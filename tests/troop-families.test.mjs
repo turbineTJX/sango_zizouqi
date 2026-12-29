@@ -13,8 +13,8 @@ import {defaultCustomBattle} from '../custom-battle.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 
-test('all 832 officers have four aptitudes and upgrades inherit the real family aptitude',()=>{
- for(const u of OFFICER_CATALOG){assert.deepEqual(Object.keys(u.aptitudes).sort(),['archer','cavalry','halberd','spear']);for(const type of troopTypes())assert.equal(troopAptitude(u,type),u.aptitudes[TROOPS[type].family]);}
+test('all 832 officers have four land aptitudes and a ship aptitude and upgrades inherit the real family aptitude',()=>{
+ for(const u of OFFICER_CATALOG){assert.deepEqual(Object.keys(u.aptitudes).sort(),['archer','cavalry','halberd','ship','spear']);for(const type of troopTypes())assert.equal(troopAptitude(u,type),u.aptitudes[TROOPS[type].family]);}
 });
 
 test('carried siege forms have distinct implemented range and gate damage',()=>{

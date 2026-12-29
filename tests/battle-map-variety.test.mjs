@@ -9,8 +9,8 @@ import {generateBattle} from '../battle-generator.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {newCampaign,campaignBattleMapId,campaignBattleTerrain} from '../strategic-campaign.mjs';
 
-test('all 21 authored maps have distinct layouts, usable deployments, exits and opposing land routes',()=>{
- assert.equal(Object.keys(BATTLE_MAPS).length,21);
+test('all authored maps have distinct layouts and passable routes for their required troops',()=>{
+ assert.equal(Object.keys(BATTLE_MAPS).length,23);
  assert.deepEqual(validateBattleMaps(),[]);
  for(const ids of Object.values(FIELD_MAP_IDS))assert.equal(new Set(ids.map(id=>JSON.stringify(BATTLE_MAPS[id].tiles))).size,3);
  const malformed=structuredClone(BATTLE_MAPS);malformed['hill-pass'].tiles[0].pop();assert.ok(validateBattleMaps(malformed).some(error=>error.includes('hill-pass')));

@@ -15,7 +15,7 @@ try{
  await ready;await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
- const campaign=newCampaign(203,'guandu-200');
+ const campaign=newCampaign(203,'guandu-200'),count=campaignOfficers(campaign).length;
  await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(campaign));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.sovereign-hud').waitFor();
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
@@ -23,8 +23,8 @@ try{
  const roster=()=>page.locator('#modal-panel-root .officer-directory');
  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
  assert.equal(await page.locator('#modal-title').innerText(),'人才名册');
- assert.equal(await page.locator('#modal-title').evaluate(el=>getComputedStyle(el).fontSize),'20px');
- assert.equal(await roster().locator('tbody tr').count(),73);
+ assert.equal(await page.locator('#modal-title').evaluate(el=>getComputedStyle(el).fontSize),await page.locator('#modal-title').evaluate(el=>getComputedStyle(el).getPropertyValue('--ui-text-title').trim()));
+ assert.equal(await roster().locator('tbody tr').count(),count);
  assert.deepEqual(await roster().locator('th').allTextContents(),['姓名 ↑','所在 ↕','任职 ↕','事务']);
  assert.equal(await tab('status').innerText(),'任职');
  const ruler=roster().locator('tbody tr').filter({hasText:'曹操'});
@@ -47,10 +47,10 @@ try{
  await page.screenshot({path:out+'/detail-desktop.png',animations:'disabled'});
  await page.locator('[data-action="directory-back"]').click();assert.equal(await tab('abilities').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#faction-directory-query').inputValue(),'曹操');assert.equal(await roster().locator('tbody tr').count(),1);
- await page.locator('#faction-directory-query').fill('');await page.waitForFunction(()=>document.querySelectorAll('.officer-directory tbody tr').length===73);
+ await page.locator('#faction-directory-query').fill('');await page.waitForFunction(n=>document.querySelectorAll('.officer-directory tbody tr').length===n,count);
  await tab('aptitudes').click();
- assert.equal(await roster().locator('th').count(),5);
- for(const family of ['spear','halberd','cavalry','archer']){
+ assert.equal(await roster().locator('th').count(),6);
+ for(const family of ['spear','halberd','cavalry','archer','ship']){
   await roster().locator(`[data-sort-key="${family}"]`).click();await roster().locator(`[data-sort-key="${family}"]`).click();
   const ids=await roster().locator('[data-action="faction-object"]').evaluateAll(es=>es.map(e=>e.dataset.id));
   const values=ids.map(id=>troopAptitude(campaignOfficers(campaign).find(r=>r.unit.id===id).unit,family));
@@ -59,7 +59,7 @@ try{
  await page.screenshot({path:out+'/aptitudes-desktop.png',animations:'disabled'});
  await roster().locator(`[data-id="${id}"]`).click();
  assert.equal(await page.locator('[data-action="campaign-info-page"][data-page="兵种适性"]').getAttribute('aria-pressed'),'true');
- assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer'].map(f=>[f,['C','B','A','S'][troopAptitude(campaignOfficers(campaign).find(r=>r.unit.id===id).unit,f)]]));
+ assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer','ship'].map(f=>[f,['C','B','A','S'][troopAptitude(campaignOfficers(campaign).find(r=>r.unit.id===id).unit,f)]]));
  await page.screenshot({path:out+'/aptitudes-detail.png',animations:'disabled'});
  await page.locator('[data-action="directory-back"]').click();assert.equal(await tab('aptitudes').getAttribute('aria-pressed'),'true');
  await roster().locator('.personnel-table-wrap').evaluate(el=>el.scrollTop=500);
@@ -71,7 +71,7 @@ try{
  assert.ok(await page.locator('.text-detail-view').isVisible());await page.locator('.modal-header [data-action="close"]').click();
  assert.equal(await tab('traits').getAttribute('aria-pressed'),'true');
  for(const [key,label,kind,section]of [['traits','特性','trait','traits'],['bonds','羁绊','bond','bonds'],['tactics','战法','tactic','tactics'],['stratagems','军略','stratagem','stratagems']]){
-  await tab(key).click();assert.equal(await roster().locator('tbody tr').count(),73);
+  await tab(key).click();assert.equal(await roster().locator('tbody tr').count(),count);
   const headers=await roster().locator('th').allTextContents();assert.equal(headers.length,2);assert.match(headers[0],/^姓名 [↑↓]$/);assert.equal(headers[1],label);
   assert.ok(await roster().locator('[data-action="ability-reference"]').count()>0);
   assert.deepEqual(await roster().locator('[data-action="ability-reference"]').evaluateAll(es=>[...new Set(es.map(e=>e.dataset.kind))]),[kind]);
@@ -92,7 +92,7 @@ try{
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.screenshot({path:out+'/aptitudes-portrait.png',animations:'disabled'});
  await roster().locator(`[data-id="${id}"]`).click();
- assert.equal(await page.locator('[data-aptitude-family]').count(),4);
+ assert.equal(await page.locator('[data-aptitude-family]').count(),5);
  await page.screenshot({path:out+'/aptitudes-detail-portrait.png',animations:'disabled'});
  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
  await page.locator('[data-action="faction-directory"][data-kind="unit"]').click();

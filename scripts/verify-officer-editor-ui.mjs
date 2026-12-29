@@ -55,7 +55,7 @@ try{
  await page.reload();await open();assert.deepEqual(await values(),original);assert.ok(await auto.isDisabled());
  await f('force').fill('101');await e('save').click();await page.locator('.officer-editor-error').filter({hasText:/0～100/}).waitFor();assert.equal((await library()).officers.length,1);
  await f('force').fill('66');await e('new').click();await page.locator('.officer-editor-confirm').waitFor();await e('cancel-confirm').click();assert.equal(await f('force').inputValue(),'66');
- await e('new').click();await e('discard-leave').click();await f('name').fill('云台将军');await f('courtesy').fill('子衡');await f('charm').fill('93');await f('force').fill('88');await f('intellect').fill('15');await f('aptitude:spear').selectOption('3');await f('biography').fill('自建武将资料测试。');
+ await e('new').click();await e('discard-leave').click();await f('name').fill('云台将军');await f('courtesy').fill('子衡');await f('charm').fill('93');await f('force').fill('88');await f('intellect').fill('15');await f('aptitude:spear').selectOption('3');await f('aptitude:ship').selectOption('2');await f('biography').fill('自建武将资料测试。');
  await f('righteousness').selectOption('1');const low=(await values()).attachment;
  await f('righteousness').selectOption('5');assert((await values()).attachment>low);
  await trait('han').fill('100');const locked=await values();
@@ -63,7 +63,7 @@ try{
  await auto.click();assert.equal((await values()).attachment,low);
  for(const [key,value] of Object.entries(manual))await trait(key).fill(String(value));
  await e('save').click();await saved();
- const custom=(await library()).officers.find(o=>o.name==='云台将军');assert.ok(custom);assert.equal(custom.id.length,39);
+ const custom=(await library()).officers.find(o=>o.name==='云台将军');assert.ok(custom);assert.equal(custom.id.length,39);assert.equal(custom.aptitudes.ship,2);
  await page.keyboard.press('F1');await page.locator('#page-guide-title').waitFor();assert.equal(await page.locator('#page-guide-title').innerText(),'武将编辑器');await page.locator('[data-guide-done]').click();
  await page.locator('[data-officer-search]').fill('');await page.locator('[data-officer-filter]').selectOption('custom');assert.equal(await e('load').count(),1);
  for(const view of [['desktop',1440,1000],['landscape',844,390],['portrait',390,844],['compact',360,740]])await capture(...view);

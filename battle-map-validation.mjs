@@ -1,4 +1,4 @@
-import {BATTLE_MAPS,DEFAULT_BATTLE_MAPS,FIELD_MAP_IDS} from './data/design/battle-maps.mjs';
+import {BATTLE_MAPS,DEFAULT_BATTLE_MAPS,FIELD_MAP_IDS,WATERWAY_MAP_IDS} from './data/design/battle-maps.mjs';
 import {hexNeighbors,insideHexGrid} from './hex-grid.mjs';
 
 export function validateBattleMaps(maps=BATTLE_MAPS){
@@ -12,9 +12,10 @@ export function validateBattleMaps(maps=BATTLE_MAPS){
   check(valid,id,'地图须有14列、8行，每格都要设置可用地形');if(!valid)continue;
   const signature=JSON.stringify(m.tiles);check(!signatures.has(signature),id,'重复地图布局');signatures.add(signature);
   check(Array.isArray(m.roads)&&m.roads.every(path=>Array.isArray(path)&&path.length>=2&&path.every(p=>Array.isArray(p)&&p.length===2&&insideHexGrid(...p))),id,'道路绘制坐标无效');
-  // Every land deployment cell must be able to reach the opposite deployment
-  // area AND its own exit. Do not mask isolated spawn pockets with one good path.
-  const pass=(x,y)=>insideHexGrid(x,y)&&!['water','rock'].includes(m.tiles[y][x]);
+  // Mixed maps must work for troops on foot. Water roads have no landings.
+  const naval=m.deployment==='naval';
+  if(naval)check(m.terrain==='river'&&m.tiles.every(row=>row.every(t=>t==='water'||t==='rock')),id,'水路遭遇图只能布置水面与山壁');
+  const pass=(x,y)=>insideHexGrid(x,y)&&m.tiles[y][x]!=='rock'&&(naval||m.tiles[y][x]!=='water');
   for(const side of [0,1]){
    const starts=m.tiles.flatMap((row,y)=>row.flatMap((t,x)=>pass(x,y)&&(side===0?x<5:x>8)?[{x,y}]:[]));
    check(starts.length>=14,id,'部署区不足以容纳上场部队');
@@ -29,5 +30,6 @@ export function validateBattleMaps(maps=BATTLE_MAPS){
   check(ids.includes(DEFAULT_BATTLE_MAPS[terrain]),terrain,'默认地图不在地形名单');
   for(const id of ids)check(maps[id]?.terrain===terrain,terrain,'普通地图缺失或地形不一致：'+id);
  }
+ for(const id of WATERWAY_MAP_IDS)check(maps[id]?.deployment==='naval',id,'水路遭遇图须为舰船专用');
  return errors;
 }

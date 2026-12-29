@@ -305,7 +305,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  }
  for(const [id,u] of Object.entries(tables.officers)){
   check(u.id===id,'officers.'+id,'记录ID与键不一致');for(const key of ['leadership','force','intellect','politics','charm'])check(numeric(u[key],0,100),'officers.'+id+'.'+key,'须为0～100');
-  check(exists(tables.troops,u.type),'officers.'+id+'.type','兵种不存在');for(const type of ['spear','halberd','cavalry','archer'])check(Number.isInteger(u.aptitudes?.[type])&&numeric(u.aptitudes[type],0,3),'officers.'+id+'.aptitudes.'+type,'适性须为0～3');
+  check(exists(tables.troops,u.type),'officers.'+id+'.type','兵种不存在');for(const type of ['spear','halberd','cavalry','archer','ship'])check(Number.isInteger(u.aptitudes?.[type])&&numeric(u.aptitudes[type],0,3),'officers.'+id+'.aptitudes.'+type,'适性须为0～3');
   const r=u.relations||{};for(const key of ['fatherId','motherId'])if(r[key])check(exists(tables.officers,r[key]),'officers.'+id+'.relations.'+key,'人物不存在');for(const key of ['spouseIds','swornSiblingIds','likedIds','dislikedIds'])ids(r[key],tables.officers,'officers.'+id+'.relations.'+key);
   check(!!tables.bondAssignments?.[id]&&Object.entries(tables.bondAssignments[id]).every(([key,n])=>BOND_IDS.includes(key)&&tables.bonds?.[key]&&Number.isInteger(n)&&n>=1&&n<=3),'bondAssignments.'+id,'羁绊上限须为1～3且引用共享池');
   check(Object.keys(tables.bondAssignments?.[id]||{}).every(key=>tables.bonds[key]?.special==='field'),'bondAssignments.'+id,'只能分配正式在场羁绊');

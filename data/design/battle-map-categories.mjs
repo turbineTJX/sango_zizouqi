@@ -12,5 +12,6 @@ export const BUILTIN_MAP_CATEGORIES=Object.freeze({
  'hill-plateau':'field','hill-pass':'gate','hill-spurs':'field',
  'marsh-flats':'field','marsh-dykes':'field','marsh-lakes':'field',
  'river-crossing':'naval','river-twin-bridges':'naval','river-harbor':'port',
+ 'river-open':'naval','river-gorge':'naval',
  xiapi:'siege',guandu:'field',chibi:'naval',hefei:'siege',yiling:'field',wuzhang:'field',
 });

@@ -88,7 +88,7 @@ export function validateCustomBattle(draft){
  if(new Set(ids).size!==ids.length)throw Error('同一武将不能重复加入军团或双方，请更换重复武将');
  validateArrivalDependencies(result);
  result.events=validateBattleEvents(draft.events,limit);
- if(mapData?.deployment==='naval'&&(battleKind!=='field'||customParticipants(result).some(u=>!u.equipment.ship)))throw Error('仅舰船地图须用于野战，双方及援军全部部队均须携船');
+ if((mapData||BATTLE_MAPS[result.mapId])?.deployment==='naval'&&(battleKind!=='field'||customParticipants(result).some(u=>!u.equipment.ship)))throw Error('仅舰船地图须用于野战，双方及援军全部部队均须携船');
  if(mapData&&battleKind!=='field'&&[1,12].some(x=>['water','rock'].includes(mapData.tiles[4][x])))throw Error('攻城地图两侧城门格须为可通行岸地');
  result.ownTroopBudget=draft.ownTroopBudget??customBattleTotals(result,0).troops;
  if(!Number.isSafeInteger(result.ownTroopBudget)||result.ownTroopBudget<1000||result.ownTroopBudget>10000000)throw Error('我方总预备兵须为1000～10000000的整数');

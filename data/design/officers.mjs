@@ -39,7 +39,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -82,7 +83,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -131,7 +133,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -175,7 +178,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -218,7 +222,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -259,7 +264,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -306,7 +312,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "坚壁清野",
     "trait": "治军严整"
@@ -347,7 +354,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -390,7 +398,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -431,7 +440,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -472,7 +482,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -517,7 +528,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -558,7 +570,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -599,7 +612,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -640,7 +654,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -681,7 +696,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -725,7 +741,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -772,7 +789,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -824,7 +842,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "名门号令",
     "trait": "名门雄主"
@@ -865,7 +884,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -912,7 +932,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -953,7 +974,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -999,7 +1021,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -1040,7 +1063,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -1084,7 +1108,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -1125,7 +1150,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -1166,7 +1192,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -1207,7 +1234,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -1248,7 +1276,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1289,7 +1318,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -1332,7 +1362,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1375,7 +1406,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1416,7 +1448,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -1460,7 +1493,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -1501,7 +1535,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -1542,7 +1577,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长",
@@ -1587,7 +1623,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -1629,7 +1666,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "攻城专长",
@@ -1676,7 +1714,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -1717,7 +1756,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1758,7 +1798,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1799,7 +1840,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1843,7 +1885,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -1884,7 +1927,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -1927,7 +1971,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -1970,7 +2015,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -2014,7 +2060,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -2059,7 +2106,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -2105,7 +2153,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -2148,7 +2197,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -2189,7 +2239,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -2232,7 +2283,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -2275,7 +2327,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -2316,7 +2369,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -2357,7 +2411,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -2398,7 +2453,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2442,7 +2498,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -2490,7 +2547,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -2531,7 +2589,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2572,7 +2631,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -2615,7 +2675,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -2658,7 +2719,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -2699,7 +2761,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -2745,7 +2808,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "奇谋破阵",
     "trait": "料敌先机"
@@ -2786,7 +2850,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2827,7 +2892,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -2868,7 +2934,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2911,7 +2978,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2952,7 +3020,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -2996,7 +3065,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3040,7 +3110,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3085,7 +3156,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3126,7 +3198,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -3167,7 +3240,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -3208,7 +3282,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3249,7 +3324,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -3293,7 +3369,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -3334,7 +3411,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -3381,7 +3459,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "疾风奔袭",
     "trait": "神速奔袭"
@@ -3422,7 +3501,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3463,7 +3543,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3504,7 +3585,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3551,7 +3633,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -3596,7 +3679,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -3637,7 +3721,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -3684,7 +3769,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "拔矢啖睛",
     "trait": "刚烈奋勇"
@@ -3728,7 +3814,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3771,7 +3858,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3812,7 +3900,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3857,7 +3946,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -3898,7 +3988,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3939,7 +4030,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -3980,7 +4072,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4022,7 +4115,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -4066,7 +4160,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4107,7 +4202,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -4150,7 +4246,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -4191,7 +4288,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4245,7 +4343,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "青龙偃月",
     "trait": "破甲斩将"
@@ -4289,7 +4388,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -4334,7 +4434,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -4380,7 +4481,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4421,7 +4523,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -4462,7 +4565,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -4503,7 +4607,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -4544,7 +4649,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4587,7 +4693,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -4632,7 +4739,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -4676,7 +4784,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "骑战专长"
@@ -4721,7 +4830,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -4762,7 +4872,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -4807,7 +4918,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -4848,7 +4960,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4893,7 +5006,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -4934,7 +5048,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -4975,7 +5090,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -5020,7 +5136,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -5061,7 +5178,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -5108,7 +5226,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "百骑劫营",
     "trait": "近战袭扰"
@@ -5150,7 +5269,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -5191,7 +5311,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -5237,7 +5358,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -5282,7 +5404,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长",
@@ -5329,7 +5452,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "河北雄锋",
     "trait": "勇冠三军"
@@ -5375,7 +5499,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "子午奇袭",
     "trait": "孤军斩击"
@@ -5417,7 +5542,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -5458,7 +5584,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -5506,7 +5633,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -5547,7 +5675,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -5590,7 +5719,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -5631,7 +5761,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -5674,7 +5805,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -5715,7 +5847,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -5756,7 +5889,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -5797,7 +5931,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -5838,7 +5973,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -5889,7 +6025,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "麒麟破阵",
     "trait": "文武压制"
@@ -5930,7 +6067,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -5971,7 +6109,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6014,7 +6153,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6055,7 +6195,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -6096,7 +6237,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6137,7 +6279,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -6178,7 +6321,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -6224,7 +6368,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "虎痴怒击",
     "trait": "悍勇护主"
@@ -6267,7 +6412,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -6308,7 +6454,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6350,7 +6497,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6394,7 +6542,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -6435,7 +6584,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -6476,7 +6626,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长",
@@ -6525,7 +6676,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -6566,7 +6718,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -6608,7 +6761,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6652,7 +6806,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -6693,7 +6848,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -6738,7 +6894,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -6783,7 +6940,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -6824,7 +6982,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -6865,7 +7024,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6906,7 +7066,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -6947,7 +7108,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -6988,7 +7150,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -7033,7 +7196,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "苦肉火船",
     "trait": "火攻承伤"
@@ -7075,7 +7239,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -7120,7 +7285,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -7161,7 +7327,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -7207,7 +7374,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -7248,7 +7416,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -7294,7 +7463,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7335,7 +7505,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7377,7 +7548,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -7418,7 +7590,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -7462,7 +7635,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7503,7 +7677,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7548,7 +7723,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -7589,7 +7765,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7630,7 +7807,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -7671,7 +7849,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -7712,7 +7891,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7758,7 +7938,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7799,7 +7980,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7840,7 +8022,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7882,7 +8065,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -7924,7 +8108,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -7969,7 +8154,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "百步穿杨",
     "trait": "远距点杀"
@@ -8010,7 +8196,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -8051,7 +8238,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -8098,7 +8286,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -8139,7 +8328,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -8182,7 +8372,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8227,7 +8418,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "奋武突击",
     "trait": "沉毅善战"
@@ -8268,7 +8460,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -8309,7 +8502,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -8350,7 +8544,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -8395,7 +8590,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -8436,7 +8632,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -8477,7 +8674,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8523,7 +8721,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8564,7 +8763,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8605,7 +8805,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8646,7 +8847,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8691,7 +8893,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8733,7 +8936,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -8774,7 +8978,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -8815,7 +9020,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -8861,7 +9067,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -8902,7 +9109,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -8943,7 +9151,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -8984,7 +9193,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -9025,7 +9235,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -9072,7 +9283,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长",
@@ -9119,7 +9331,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -9160,7 +9373,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -9203,7 +9417,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -9244,7 +9459,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -9285,7 +9501,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -9333,7 +9550,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9374,7 +9592,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -9421,7 +9640,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -9464,7 +9684,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9505,7 +9726,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -9546,7 +9768,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -9587,7 +9810,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -9628,7 +9852,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -9677,7 +9902,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "鹰视狼顾",
     "trait": "后发压制"
@@ -9723,7 +9949,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9768,7 +9995,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9812,7 +10040,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -9854,7 +10083,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -9897,7 +10127,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9938,7 +10169,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -9979,7 +10211,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -10024,7 +10257,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -10065,7 +10299,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -10107,7 +10342,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10148,7 +10384,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10192,7 +10429,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10233,7 +10471,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -10274,7 +10513,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -10315,7 +10555,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "攻城专长",
@@ -10364,7 +10605,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10408,7 +10650,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10449,7 +10692,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -10490,7 +10734,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -10543,7 +10788,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "神火燎原",
     "trait": "火攻破阵"
@@ -10584,7 +10830,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -10625,7 +10872,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "谋略专长"
@@ -10670,7 +10918,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10712,7 +10961,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10755,7 +11005,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -10796,7 +11047,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -10837,7 +11089,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -10878,7 +11131,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -10924,7 +11178,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "王佐之才",
     "trait": "王佐救急"
@@ -10965,7 +11220,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -11011,7 +11267,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11053,7 +11310,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11094,7 +11352,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11137,7 +11396,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "声东击西",
     "trait": "谋定后动"
@@ -11178,7 +11438,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -11224,7 +11485,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11265,7 +11527,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政人才专长",
@@ -11315,7 +11578,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11357,7 +11621,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11398,7 +11663,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -11445,7 +11711,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11488,7 +11755,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "",
     "trait": "弓术专长"
@@ -11531,7 +11799,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11575,7 +11844,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11616,7 +11886,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -11657,7 +11928,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -11698,7 +11970,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11739,7 +12012,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11780,7 +12054,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -11823,7 +12098,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -11870,7 +12146,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -11913,7 +12190,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -11956,7 +12234,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -11997,7 +12276,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -12046,7 +12326,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -12087,7 +12368,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -12133,7 +12415,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -12174,7 +12457,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -12215,7 +12499,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -12258,7 +12543,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -12299,7 +12585,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -12340,7 +12627,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -12389,7 +12677,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -12443,7 +12732,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 2
     },
     "skill": "八阵奇门",
     "trait": "破谋控场"
@@ -12488,7 +12778,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "长驱直入",
     "trait": "破阵削弱"
@@ -12533,7 +12824,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -12576,7 +12868,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -12619,7 +12912,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -12662,7 +12956,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -12703,7 +12998,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -12744,7 +13040,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -12787,7 +13084,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -12828,7 +13126,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -12875,7 +13174,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -12920,7 +13220,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -12961,7 +13262,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -13004,7 +13306,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13053,7 +13356,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -13094,7 +13398,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -13137,7 +13442,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -13180,7 +13486,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -13221,7 +13528,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13262,7 +13570,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -13303,7 +13612,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13346,7 +13656,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -13387,7 +13698,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13428,7 +13740,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -13469,7 +13782,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -13510,7 +13824,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -13551,7 +13866,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -13594,7 +13910,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13635,7 +13952,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -13676,7 +13994,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -13721,7 +14040,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长",
@@ -13767,7 +14087,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13808,7 +14129,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -13849,7 +14171,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13890,7 +14213,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -13931,7 +14255,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -13976,7 +14301,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14017,7 +14343,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14060,7 +14387,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14109,7 +14437,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -14150,7 +14479,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14191,7 +14521,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -14232,7 +14563,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -14273,7 +14605,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14317,7 +14650,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14358,7 +14692,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -14401,7 +14736,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -14446,7 +14782,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14487,7 +14824,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14530,7 +14868,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14579,7 +14918,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -14626,7 +14966,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14672,7 +15013,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -14713,7 +15055,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -14768,7 +15111,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "魏武之强",
     "trait": "雄才大略"
@@ -14816,7 +15160,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -14857,7 +15202,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -14904,7 +15250,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -14958,7 +15305,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -14999,7 +15347,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15040,7 +15389,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15083,7 +15433,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15124,7 +15475,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15165,7 +15517,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -15206,7 +15559,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "料敌布防",
     "trait": "筹略深远"
@@ -15249,7 +15603,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -15292,7 +15647,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -15333,7 +15689,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -15375,7 +15732,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -15421,7 +15779,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -15462,7 +15821,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -15505,7 +15865,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -15546,7 +15907,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15592,7 +15954,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -15633,7 +15996,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15674,7 +16038,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15723,7 +16088,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15768,7 +16134,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -15818,7 +16185,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "江东制衡",
     "trait": "制衡援军"
@@ -15866,7 +16234,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -15909,7 +16278,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -15961,7 +16331,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "霸王讨逆",
     "trait": "突阵压制"
@@ -16006,7 +16377,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -16049,7 +16421,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -16095,7 +16468,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -16136,7 +16510,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -16183,7 +16558,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "",
     "trait": "弓术专长"
@@ -16224,7 +16600,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -16265,7 +16642,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -16306,7 +16684,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -16353,7 +16732,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -16400,7 +16780,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政专长"
@@ -16441,7 +16822,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -16487,7 +16869,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -16530,7 +16913,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -16571,7 +16955,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -16612,7 +16997,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -16658,7 +17044,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -16705,7 +17092,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -16746,7 +17134,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -16789,7 +17178,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "弦无虚发",
     "trait": "连射压制"
@@ -16830,7 +17220,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -16871,7 +17262,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -16912,7 +17304,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -16953,7 +17346,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -16997,7 +17391,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "弓术专长"
@@ -17045,7 +17440,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "七进七出",
     "trait": "攻守救援"
@@ -17086,7 +17482,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -17127,7 +17524,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -17168,7 +17566,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17209,7 +17608,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17250,7 +17650,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -17293,7 +17694,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -17339,7 +17741,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -17380,7 +17783,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "黄天当立",
     "trait": "范围谋攻"
@@ -17424,7 +17828,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -17474,7 +17879,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -17515,7 +17921,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17556,7 +17963,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -17597,7 +18005,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -17640,7 +18049,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -17685,7 +18095,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长",
@@ -17736,7 +18147,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "巧变奇袭",
     "trait": "善识地势"
@@ -17777,7 +18189,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17818,7 +18231,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -17861,7 +18275,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17904,7 +18319,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -17951,7 +18367,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -17992,7 +18409,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -18035,7 +18453,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18080,7 +18499,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -18126,7 +18546,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18167,7 +18588,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -18213,7 +18635,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -18256,7 +18679,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -18301,7 +18725,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "闭月离间",
     "trait": "单体扰乱"
@@ -18342,7 +18767,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18383,7 +18809,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -18424,7 +18851,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18465,7 +18893,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -18506,7 +18935,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -18550,7 +18980,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18592,7 +19023,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -18645,7 +19077,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "长坂怒喝",
     "trait": "邻阵震慑"
@@ -18689,7 +19122,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -18734,7 +19168,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -18775,7 +19210,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -18816,7 +19252,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -18857,7 +19294,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -18898,7 +19336,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -18945,7 +19384,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "威震逍遥",
     "trait": "勇略过人"
@@ -18986,7 +19426,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19031,7 +19472,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -19074,7 +19516,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -19115,7 +19558,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -19158,7 +19602,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19199,7 +19644,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -19245,7 +19691,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -19291,7 +19738,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -19336,7 +19784,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -19381,7 +19830,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -19426,7 +19876,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19469,7 +19920,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19514,7 +19966,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "攻城专长",
@@ -19559,7 +20012,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -19606,7 +20060,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19652,7 +20107,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -19699,7 +20155,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -19745,7 +20202,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -19786,7 +20244,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -19829,7 +20288,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -19873,7 +20333,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -19921,7 +20382,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -19962,7 +20424,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20005,7 +20468,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -20050,7 +20514,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -20093,7 +20558,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -20139,7 +20605,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20180,7 +20647,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -20221,7 +20689,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -20268,7 +20737,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20309,7 +20779,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20355,7 +20826,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "古之恶来",
     "trait": "承压反击"
@@ -20396,7 +20868,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -20439,7 +20912,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20483,7 +20957,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -20528,7 +21003,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "审势定谋",
     "trait": "刚直多谋"
@@ -20569,7 +21045,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -20612,7 +21089,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -20656,7 +21134,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -20701,7 +21180,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -20742,7 +21222,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -20789,7 +21270,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -20831,7 +21313,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -20876,7 +21359,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -20917,7 +21401,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -20958,7 +21443,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -21001,7 +21487,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -21042,7 +21529,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -21083,7 +21571,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -21125,7 +21614,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -21167,7 +21657,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "攻城专长",
@@ -21212,7 +21703,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21253,7 +21745,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -21301,7 +21794,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "暴戾横征",
     "trait": "强攻夺气"
@@ -21342,7 +21836,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -21383,7 +21878,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "攻城专长",
@@ -21431,7 +21927,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -21472,7 +21969,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "攻城专长",
@@ -21517,7 +22015,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21558,7 +22057,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21599,7 +22099,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政人才专长",
@@ -21646,7 +22147,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "",
     "trait": "谋略专长"
@@ -21688,7 +22190,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21731,7 +22234,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -21775,7 +22279,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -21829,7 +22334,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21870,7 +22376,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21919,7 +22426,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -21960,7 +22468,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -22005,7 +22514,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -22046,7 +22556,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22091,7 +22602,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -22140,7 +22652,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22181,7 +22694,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -22222,7 +22736,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -22272,7 +22787,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "西凉铁骑",
     "trait": "骑阵破防"
@@ -22321,7 +22837,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22372,7 +22889,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22413,7 +22931,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -22457,7 +22976,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -22500,7 +23020,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -22545,7 +23066,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -22588,7 +23110,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -22630,7 +23153,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -22671,7 +23195,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -22714,7 +23239,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22755,7 +23281,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -22796,7 +23323,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22840,7 +23368,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -22881,7 +23410,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -22922,7 +23452,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -22969,7 +23500,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -23013,7 +23545,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -23058,7 +23591,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23099,7 +23633,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23140,7 +23675,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23181,7 +23717,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23226,7 +23763,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -23271,7 +23809,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -23314,7 +23853,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -23355,7 +23895,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -23396,7 +23937,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -23439,7 +23981,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -23486,7 +24029,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23527,7 +24071,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23571,7 +24116,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "破阵长驱",
     "trait": "锐不可当"
@@ -23612,7 +24158,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -23653,7 +24200,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23696,7 +24244,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -23737,7 +24286,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23783,7 +24333,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -23824,7 +24375,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -23868,7 +24420,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -23909,7 +24462,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -23953,7 +24507,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "骑战专长"
@@ -23996,7 +24551,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24042,7 +24598,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -24087,7 +24644,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "连环奇计",
     "trait": "连环谋攻"
@@ -24128,7 +24686,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -24171,7 +24730,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -24212,7 +24772,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -24253,7 +24814,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24297,7 +24859,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -24342,7 +24905,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24389,7 +24953,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政专长",
@@ -24434,7 +24999,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24479,7 +25045,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -24523,7 +25090,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -24568,7 +25136,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24609,7 +25178,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -24664,7 +25234,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -24706,7 +25277,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24747,7 +25319,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -24791,7 +25364,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -24833,7 +25407,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -24883,7 +25458,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -24924,7 +25500,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -24968,7 +25545,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政专长"
@@ -25009,7 +25587,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -25050,7 +25629,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25091,7 +25671,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25133,7 +25714,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25178,7 +25760,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -25219,7 +25802,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -25260,7 +25844,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25301,7 +25886,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -25342,7 +25928,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25383,7 +25970,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25426,7 +26014,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25469,7 +26058,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -25514,7 +26104,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25555,7 +26146,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -25599,7 +26191,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -25642,7 +26235,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25683,7 +26277,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -25724,7 +26319,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -25766,7 +26362,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -25809,7 +26406,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -25850,7 +26448,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -25891,7 +26490,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政专长",
@@ -25938,7 +26538,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "",
     "trait": "谋略专长"
@@ -25982,7 +26583,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -26033,7 +26635,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 3
     },
     "skill": "火烧连营",
     "trait": "火攻削弱"
@@ -26077,7 +26680,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -26120,7 +26724,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -26163,7 +26768,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -26207,7 +26813,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -26252,7 +26859,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -26293,7 +26901,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -26337,7 +26946,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "攻城专长",
@@ -26382,7 +26992,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -26424,7 +27035,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -26472,7 +27084,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -26518,7 +27131,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -26559,7 +27173,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长",
@@ -26604,7 +27219,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -26646,7 +27262,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -26687,7 +27304,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -26730,7 +27348,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -26771,7 +27390,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -26812,7 +27432,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -26855,7 +27476,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -26900,7 +27522,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -26941,7 +27564,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -26984,7 +27608,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27025,7 +27650,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -27066,7 +27692,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27109,7 +27736,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -27151,7 +27779,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27194,7 +27823,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27238,7 +27868,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -27279,7 +27910,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27320,7 +27952,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -27364,7 +27997,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -27408,7 +28042,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27464,7 +28099,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "义勇援军",
     "trait": "义勇救援"
@@ -27509,7 +28145,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -27550,7 +28187,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -27591,7 +28229,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 2
     },
     "skill": "",
     "trait": "攻城专长",
@@ -27638,7 +28277,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27683,7 +28323,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27728,7 +28369,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -27773,7 +28415,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27814,7 +28457,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -27855,7 +28499,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27899,7 +28544,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -27940,7 +28586,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -27981,7 +28628,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -28022,7 +28670,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -28066,7 +28715,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -28107,7 +28757,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -28151,7 +28802,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 3
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -28194,7 +28846,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -28237,7 +28890,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -28284,7 +28938,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -28330,7 +28985,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "弓术专长"
@@ -28371,7 +29027,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -28412,7 +29069,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -28453,7 +29111,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -28495,7 +29154,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "弓术专长"
@@ -28546,7 +29206,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "人中吕布",
     "trait": "震军强攻"
@@ -28591,7 +29252,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "白衣渡江",
     "trait": "攻心封技"
@@ -28634,7 +29296,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -28675,7 +29338,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -28716,7 +29380,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -28757,7 +29422,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长",
@@ -28802,7 +29468,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长",
@@ -28851,7 +29518,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "榻上定策",
     "trait": "战意补给"
@@ -28894,7 +29562,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -28940,7 +29609,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -28981,7 +29651,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29022,7 +29693,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29063,7 +29735,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29104,7 +29777,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29145,7 +29819,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29186,7 +29861,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29227,7 +29903,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29268,7 +29945,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29309,7 +29987,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29350,7 +30029,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29391,7 +30071,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29432,7 +30113,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29473,7 +30155,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29514,7 +30197,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29555,7 +30239,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29596,7 +30281,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29637,7 +30323,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29678,7 +30365,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29719,7 +30407,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29760,7 +30449,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29801,7 +30491,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29842,7 +30533,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29883,7 +30575,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29924,7 +30617,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -29965,7 +30659,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30006,7 +30701,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30047,7 +30743,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30088,7 +30785,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30129,7 +30827,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30170,7 +30869,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30213,7 +30913,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30256,7 +30957,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30297,7 +30999,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30340,7 +31043,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -30385,7 +31089,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政人才专长"
@@ -30426,7 +31131,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30471,7 +31177,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -30516,7 +31223,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30561,7 +31269,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -30608,7 +31317,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30651,7 +31361,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30694,7 +31405,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30735,7 +31447,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30776,7 +31489,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -30817,7 +31531,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30858,7 +31573,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30899,7 +31615,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30941,7 +31658,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -30983,7 +31701,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31024,7 +31743,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31065,7 +31785,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31106,7 +31827,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -31147,7 +31869,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -31188,7 +31911,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -31229,7 +31953,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 0,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -31270,7 +31995,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -31311,7 +32037,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 2
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -31352,7 +32079,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -31393,7 +32121,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -31436,7 +32165,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -31479,7 +32209,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -31521,7 +32252,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31562,7 +32294,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31603,7 +32336,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31644,7 +32378,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31685,7 +32420,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31726,7 +32462,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31767,7 +32504,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31808,7 +32546,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31849,7 +32588,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31890,7 +32630,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31931,7 +32672,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -31972,7 +32714,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32013,7 +32756,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32054,7 +32798,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32095,7 +32840,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32137,7 +32883,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32178,7 +32925,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32219,7 +32967,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32260,7 +33009,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32301,7 +33051,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32342,7 +33093,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32383,7 +33135,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32424,7 +33177,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32465,7 +33219,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32506,7 +33261,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32547,7 +33303,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32588,7 +33345,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32629,7 +33387,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32670,7 +33429,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32711,7 +33471,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32752,7 +33513,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32793,7 +33555,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32834,7 +33597,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32875,7 +33639,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32916,7 +33681,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32957,7 +33723,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -32998,7 +33765,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33039,7 +33807,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33080,7 +33849,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33121,7 +33891,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33162,7 +33933,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33203,7 +33975,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33244,7 +34017,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33285,7 +34059,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33326,7 +34101,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33367,7 +34143,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33408,7 +34185,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33449,7 +34227,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33490,7 +34269,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33531,7 +34311,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33572,7 +34353,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33613,7 +34395,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33654,7 +34437,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33695,7 +34479,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33736,7 +34521,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33777,7 +34563,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33818,7 +34605,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33859,7 +34647,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33900,7 +34689,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33941,7 +34731,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -33982,7 +34773,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34023,7 +34815,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34064,7 +34857,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34105,7 +34899,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34146,7 +34941,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34187,7 +34983,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34228,7 +35025,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34269,7 +35067,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34310,7 +35109,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34356,7 +35156,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -34399,7 +35200,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -34440,7 +35242,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -34484,7 +35287,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -34529,7 +35333,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -34570,7 +35375,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34614,7 +35420,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -34657,7 +35464,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -34702,7 +35510,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "弓术专长"
@@ -34745,7 +35554,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -34788,7 +35598,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34831,7 +35642,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -34872,7 +35684,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 1
+      "archer": 1,
+      "ship": 1
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34917,7 +35730,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -34961,7 +35775,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 3
+      "archer": 3,
+      "ship": 0
     },
     "skill": "",
     "trait": "谋略专长"
@@ -35004,7 +35819,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -35045,7 +35861,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -35086,7 +35903,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "骑战专长"
@@ -35130,7 +35948,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "骑战专长"
@@ -35171,7 +35990,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "谋略专长"
@@ -35214,7 +36034,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 3,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 0
     },
     "skill": "",
     "trait": "戟阵专长"
@@ -35256,7 +36077,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -35299,7 +36121,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -35342,7 +36165,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 3,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 0
     },
     "skill": "",
     "trait": "日阵专长"
@@ -35388,7 +36212,8 @@ export const OFFICER_DESIGNS = {
       "spear": 3,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "日阵专长"
@@ -35431,7 +36256,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 2,
       "cavalry": 3,
-      "archer": 2
+      "archer": 2,
+      "ship": 1
     },
     "skill": "",
     "trait": "骑战专长"
@@ -35474,7 +36300,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 2,
-      "archer": 1
+      "archer": 1,
+      "ship": 3
     },
     "skill": "",
     "trait": "日阵专长"
@@ -35519,7 +36346,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "治政专长"
@@ -35562,7 +36390,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 1,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"
@@ -35605,7 +36434,8 @@ export const OFFICER_DESIGNS = {
       "spear": 1,
       "halberd": 1,
       "cavalry": 1,
-      "archer": 3
+      "archer": 3,
+      "ship": 1
     },
     "skill": "",
     "trait": "谋略专长"
@@ -35648,7 +36478,8 @@ export const OFFICER_DESIGNS = {
       "spear": 2,
       "halberd": 2,
       "cavalry": 1,
-      "archer": 2
+      "archer": 2,
+      "ship": 2
     },
     "skill": "",
     "trait": "治政专长"
@@ -35692,7 +36523,8 @@ export const OFFICER_DESIGNS = {
       "spear": 0,
       "halberd": 0,
       "cavalry": 0,
-      "archer": 0
+      "archer": 0,
+      "ship": 0
     },
     "skill": "",
     "trait": "治政专长"

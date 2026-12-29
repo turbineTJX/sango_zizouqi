@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 385,
-  "referenceHash": "2ce7868e8b32063e67e2d1071acae6b98f016ec566a9f40cca8d92538cadc6b0",
+  "screenshots": 387,
+  "referenceHash": "6271c93c14133a69648efd2b7c5437260c9a056927eae5b34aed35f214d50859",
   "items": [
     {
       "id": "action-115",
@@ -485,6 +485,7 @@
       "name": "从现有部队出征",
       "screenshots": [
         "expedition-select",
+        "naval-expedition",
         "expedition-roles",
         "expedition-route",
         "expedition-review",
@@ -946,6 +947,7 @@
       "screenshots": [
         "reinforcement-intel",
         "battlefield",
+        "naval-gorge",
         "battle-unit",
         "formation-details",
         "battle-attributes",

@@ -10,10 +10,10 @@ import {aptitudesMarkup} from '../aptitude-display.mjs';
 import {troopAptitude} from '../tactic-learning.mjs';
 import {troopTypes} from '../troop-equipment.mjs';
 import {TROOPS} from '../engine.mjs';
-const families=['spear','halberd','cavalry','archer'],grades=['C','B','A','S'];
+const families=['spear','halberd','cavalry','archer','ship'],grades=['C','B','A','S'];
 const readAptitudes=html=>[...html.matchAll(/data-aptitude-family="([^"]+)">([^<]+)<b>([^<]+)<\/b>/g)].map(m=>[m[1],m[3]]);
 
-test('catalog and current officers expose the four gameplay aptitudes, without obsolete siege or naval ranks',()=>{
+test('the ordinary roster shows all four land grades and the separate naval grade',()=>{
  for(const u of OFFICER_CATALOG){
   const html=officerDetailMarkup(u.id);
   assert.deepEqual(readAptitudes(html),families.map(id=>[id,grades[u.aptitudes[id]]]));

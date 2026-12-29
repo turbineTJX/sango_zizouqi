@@ -11,7 +11,9 @@ export const remainingOfficerSlots=rows=>CUSTOM_OFFICER_LIMIT-rows.filter(o=>cus
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 export const OFFICER_STRATEGY_FIELDS=[['initiative','进取'],['han','尊汉'],['attachment','重情']];
 export const OFFICER_FAMILIES=[['spear','枪兵'],['halberd','戟兵'],['cavalry','骑兵'],['archer','弓兵']];
-export const EQUIPMENT_APTITUDES=[['siege','兵器'],['ship','舰船']];
+const shipAptitude=['ship','舰船'];
+export const OFFICER_APTITUDES=[...OFFICER_FAMILIES,shipAptitude];
+export const EQUIPMENT_APTITUDES=[['siege','兵器'],shipAptitude];
 export function officerYear(o,field){
  const year=o[field],source=o.s11Dates?.[field==='birthYear'?0:1];
  if(year==null)return '未载';
@@ -37,7 +39,7 @@ export function regionalOfficerPack(library=emptyOfficerLibrary()){
  return validateOfficerLibrary({...emptyOfficerLibrary(),officers});
 }
 export function newOfficerDocument(id){
- return {id,name:'新武将',courtesy:'',leadership:50,force:50,intellect:50,politics:50,charm:50,personality:2,righteousness:3,compatibility:75,sex:0,birthYear:170,deathYear:250,type:'spear',aptitudes:{spear:1,halberd:1,cavalry:1,archer:1},biography:''};
+ return {id,name:'新武将',courtesy:'',leadership:50,force:50,intellect:50,politics:50,charm:50,personality:2,righteousness:3,compatibility:75,sex:0,birthYear:170,deathYear:250,type:'spear',aptitudes:{spear:1,halberd:1,cavalry:1,archer:1,ship:1},biography:''};
 }
 export function validateOfficerDocument(value){
  return validateRecord(value,false);
@@ -54,7 +56,8 @@ function validateRecord(value,imported,legacy=false){
  }
  if(d.birthYear!==null&&d.deathYear!==null&&d.deathYear<=d.birthYear)fail('死亡年须晚于出生年');
  if(!OFFICER_FAMILIES.some(([k])=>k===value.type))fail('常用兵种无效');d.type=value.type;
- const fields=imported&&Object.keys(value.aptitudes??{}).length===6?[...OFFICER_FAMILIES,...EQUIPMENT_APTITUDES]:OFFICER_FAMILIES;
+ const fields=imported&&Object.keys(value.aptitudes??{}).length===6?[...OFFICER_FAMILIES,...EQUIPMENT_APTITUDES]
+  :!imported&&Object.hasOwn(value.aptitudes??{},'ship')?OFFICER_APTITUDES:OFFICER_FAMILIES;
  if(!value.aptitudes||Object.keys(value.aptitudes).length!==fields.length)fail('请填写完整的兵种适性');
  d.aptitudes=Object.fromEntries(fields.map(([k,label])=>[k,integer(value.aptitudes[k],0,3,label+'适性')]));
  text(value.biography,6000,'生平');d.biography=value.biography;

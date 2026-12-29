@@ -320,8 +320,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:46.793Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-29T09:42:39.607Z",
+    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
   },
   "troop-officer": {
     "title": "单队编制内选择主将",
@@ -332,8 +332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:13:06.411Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-29T09:42:40.346Z",
+    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
   },
   "troop-edit": {
     "title": "兵种兵力与装备配置",
@@ -344,8 +344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:49.657Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-29T09:42:41.500Z",
+    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
   },
   "troop-configured": {
     "title": "单队确认后返回部队列表",
@@ -356,8 +356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:13:08.918Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-29T09:42:42.046Z",
+    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
   },
   "troop-review": {
     "title": "城内编制最终核阅",
@@ -440,8 +440,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:49:48.218Z",
-    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+    "capturedAt": "2026-12-29T10:00:45.395Z",
+    "sourceHash": "429437f4986a955c87b2bc6a4e6b8bdd1837ccc629a29409f4124cbf8698f12b"
   },
   "army-roles": {
     "title": "整军中的指挥任命",
@@ -908,8 +908,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:58:55.666Z",
-    "sourceHash": "7a0029a8387db47435340c43997faee933268985dd67fc9f4a71e0464635baa1"
+    "capturedAt": "2026-12-29T10:00:23.968Z",
+    "sourceHash": "fc6ea69f40413033f9119bf7da32490435df823d456107b3f18d033a9f659bec"
   },
   "custom-review": {
     "title": "战前确认",
@@ -932,8 +932,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T06:22:02.085Z",
-    "sourceHash": "51355be07accb26472880effa807953aae514fb34c39d37282a2522e52618c8e"
+    "capturedAt": "2026-12-29T09:24:50.231Z",
+    "sourceHash": "026671a5b5df2e0386607731b6e3514027c56c7ecbcc9465982be5afa84526da"
   },
   "map-library": {
     "title": "已保存地图与导入导出",
@@ -944,8 +944,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T06:22:02.618Z",
-    "sourceHash": "51355be07accb26472880effa807953aae514fb34c39d37282a2522e52618c8e"
+    "capturedAt": "2026-12-29T09:24:50.781Z",
+    "sourceHash": "026671a5b5df2e0386607731b6e3514027c56c7ecbcc9465982be5afa84526da"
   },
   "map-preview": {
     "title": "真实战场地图预览",
@@ -956,8 +956,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T06:22:03.523Z",
-    "sourceHash": "51355be07accb26472880effa807953aae514fb34c39d37282a2522e52618c8e"
+    "capturedAt": "2026-12-29T09:24:51.590Z",
+    "sourceHash": "026671a5b5df2e0386607731b6e3514027c56c7ecbcc9465982be5afa84526da"
   },
   "battlefield": {
     "title": "战前战场与双方部队",
@@ -1586,26 +1586,26 @@
   "troop-disband": {
     "title": "核对解散后返还的预备兵与转入城内的伤兵",
     "file": "images/player-actions/troop-disband.webp",
-    "group": "disband",
+    "group": "garrisonReview",
     "sample": "官渡许昌解散驻军，夏侯惇有700现役、800随队伤兵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:28:22.996Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-29T10:07:52.065Z",
+    "sourceHash": "429437f4986a955c87b2bc6a4e6b8bdd1837ccc629a29409f4124cbf8698f12b"
   },
   "troop-disband-review": {
     "title": "解散军令最终核阅",
     "file": "images/player-actions/troop-disband-review.webp",
-    "group": "disband",
+    "group": "garrisonReview",
     "sample": "官渡许昌解散驻军，夏侯惇有700现役、800随队伤兵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:28:23.706Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-29T10:07:52.668Z",
+    "sourceHash": "429437f4986a955c87b2bc6a4e6b8bdd1837ccc629a29409f4124cbf8698f12b"
   },
   "intelligence-menu": {
     "title": "按势力范围和对象类别查询",
@@ -1692,16 +1692,16 @@
     "sourceHash": "2b7b8504dbe2ed76b3f376404161eb5d2e9cbe2686b9496d13f74c693986bdb7"
   },
   "personnel-aptitudes": {
-    "title": "四系兵种适性，按真实等级比较与排序",
+    "title": "按舰船适性比较水战人选",
     "file": "images/player-actions/personnel-aptitudes.webp",
-    "group": "personnel",
-    "sample": "官渡剧本演示开局",
+    "group": "navalRoster",
+    "sample": "长坂余波孙权军",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:06.000Z",
-    "sourceHash": "2b7b8504dbe2ed76b3f376404161eb5d2e9cbe2686b9496d13f74c693986bdb7"
+    "capturedAt": "2026-12-29T09:56:55.842Z",
+    "sourceHash": "e37b0add8a2f64066fc01105671394784cdd27261d2306f716f0f5349d7ff530"
   },
   "personnel-bonds": {
     "title": "羁绊独立分栏，显示固定点数并可查看效果",
@@ -1716,7 +1716,7 @@
     "sourceHash": "2b7b8504dbe2ed76b3f376404161eb5d2e9cbe2686b9496d13f74c693986bdb7"
   },
   "battle-officer-aptitudes": {
-    "title": "战场所属武将的四系适性",
+    "title": "战场所属武将的陆战和舰船适性",
     "file": "images/player-actions/battle-officer-aptitudes.webp",
     "group": "officerInspection",
     "sample": "独立战役携投石车的枪兵信息核阅",
@@ -1724,8 +1724,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:57.563Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-29T09:23:30.070Z",
+    "sourceHash": "f743e43471d7d9439ce0f0e2c15f2e85013b1a6c0033121a6a3a4d303cdfe58e"
   },
   "desktop-manual-settings": {
     "title": "电脑版设置中的操作手册入口",
@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T06:09:17.659Z",
-    "sourceHash": "3edfc47897fc72cd036d4c3a6cc6bcf90a2b2a814173365b6e9d6b64c28cffd7"
+    "capturedAt": "2026-12-29T09:42:28.425Z",
+    "sourceHash": "878a2977b9fff8e2bf8f20fcddb821c222d02781efecca637f7952196e75cb5d"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T06:09:14.717Z",
-    "sourceHash": "3edfc47897fc72cd036d4c3a6cc6bcf90a2b2a814173365b6e9d6b64c28cffd7"
+    "capturedAt": "2026-12-29T09:42:25.154Z",
+    "sourceHash": "878a2977b9fff8e2bf8f20fcddb821c222d02781efecca637f7952196e75cb5d"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -1916,8 +1916,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T15:13:07.255Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-29T09:42:40.817Z",
+    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
   },
   "scout-cities": {
     "title": "侦察派出城市表",
@@ -2408,8 +2408,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T06:59:32.109Z",
-    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
+    "capturedAt": "2026-12-29T09:23:47.518Z",
+    "sourceHash": "37d9086d423d25853807be1ea377f6c9f31a36b85fce865a505cf83b1d15cc5e"
   },
   "officer-editor-custom": {
     "title": "为云台将军手动设定三项战略倾向并保存",
@@ -2420,8 +2420,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T06:59:36.119Z",
-    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
+    "capturedAt": "2026-12-29T09:23:51.667Z",
+    "sourceHash": "37d9086d423d25853807be1ea377f6c9f31a36b85fce865a505cf83b1d15cc5e"
   },
   "officer-editor-landscape": {
     "title": "横屏查看已保存的数值与“恢复自动”按钮",
@@ -2432,8 +2432,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-28T06:59:36.551Z",
-    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
+    "capturedAt": "2026-12-29T09:23:52.198Z",
+    "sourceHash": "37d9086d423d25853807be1ea377f6c9f31a36b85fce865a505cf83b1d15cc5e"
   },
   "scenario-city-development": {
     "title": "城池设施、科技与城防",
@@ -4008,7 +4008,7 @@
     "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "defense-edit": {
-    "title": "临时守城的兵种和兵力编制",
+    "title": "临时守城的兵种、舰船适性和兵力编制",
     "file": "images/player-actions/defense-edit.webp",
     "group": "garrisonReview",
     "sample": "许昌接敌后临时整补一队守军",
@@ -4016,8 +4016,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-26T09:27:42.292Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-29T10:07:56.219Z",
+    "sourceHash": "429437f4986a955c87b2bc6a4e6b8bdd1837ccc629a29409f4124cbf8698f12b"
   },
   "historical-redistribute": {
     "title": "侯成减兵后，本军待分配两千人",
@@ -4026,10 +4026,10 @@
     "sample": "下邳之战军议，军团原有三万八千人",
     "viewport": {
       "width": 1440,
-      "height": 1000
+      "height": 900
     },
-    "capturedAt": "2026-12-26T09:48:09.315Z",
-    "sourceHash": "6bf9bf1bf5930e69fbf88522152097a45ab14b1f6d1dbcd39bee904e19c18d63"
+    "capturedAt": "2026-12-29T10:00:28.719Z",
+    "sourceHash": "fc6ea69f40413033f9119bf7da32490435df823d456107b3f18d033a9f659bec"
   },
   "historical-redistributed": {
     "title": "吕布增至七千人，兵力已全部分配",
@@ -4038,10 +4038,10 @@
     "sample": "下邳之战军议，军团原有三万八千人",
     "viewport": {
       "width": 1440,
-      "height": 1000
+      "height": 900
     },
-    "capturedAt": "2026-12-26T09:48:09.560Z",
-    "sourceHash": "6bf9bf1bf5930e69fbf88522152097a45ab14b1f6d1dbcd39bee904e19c18d63"
+    "capturedAt": "2026-12-29T10:00:29.109Z",
+    "sourceHash": "fc6ea69f40413033f9119bf7da32490435df823d456107b3f18d033a9f659bec"
   },
   "appointment-probability": {
     "title": "点先办概率比较郭嘉当前可办的事务和适用特性",
@@ -4954,5 +4954,29 @@
     },
     "capturedAt": "2026-12-29T09:22:15.831Z",
     "sourceHash": "7521e757f944aac9918e9560a8d62c1f122a3ec8f696535235757cc091f664c8"
+  },
+  "naval-expedition": {
+    "title": "周瑜和吕蒙带队，出征前核对走舸与舰船适性",
+    "file": "images/player-actions/naval-expedition.webp",
+    "group": "navalRoster",
+    "sample": "长坂余波孙权军选队出征",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-29T10:17:25.065Z",
+    "sourceHash": "1deb21aa4c6272d7517e0f7dab16a34230d74b6f0b6d99e4f9ee9475bc2efb9d"
+  },
+  "naval-gorge": {
+    "title": "峡江的三条水道，双方均乘船入场",
+    "file": "images/player-actions/naval-gorge.webp",
+    "group": "navalRoster",
+    "sample": "自定义战役，双方各三队走舸在峡江布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-29T09:57:01.739Z",
+    "sourceHash": "e37b0add8a2f64066fc01105671394784cdd27261d2306f716f0f5349d7ff530"
   }
 }

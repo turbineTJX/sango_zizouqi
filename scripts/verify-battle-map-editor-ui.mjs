@@ -2,6 +2,7 @@ import {spawn} from 'node:child_process';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
+import {BATTLE_MAPS} from '../data/design/battle-maps.mjs';
 import {validateMapDocument} from '../battle-map-document.mjs';
 import {validateSave} from '../engine.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -18,7 +19,7 @@ try{
  const open=async()=>{await action('campaign-lobby').click();await action('battle-map-editor').first().click();await page.locator('.battle-map-editor').waitFor();};
  await page.goto(`http://127.0.0.1:${port}`);await open();
  assert.deepEqual(await field('category').locator('option').allTextContents(),['野战','攻城','关卡','港口','水战']);
- assert.equal(await edit('load').count(),21);assert.equal(await cell(6,3).count(),1);
+ assert.equal(await edit('load').count(),Object.keys(BATTLE_MAPS).length);assert.equal(await cell(6,3).count(),1);
  await page.keyboard.press('F1');await page.locator('#page-guide-title').waitFor();assert.equal(await page.locator('#page-guide-title').innerText(),'战场地图编辑器');await page.locator('[data-guide-done]').click();
  await field('name').fill('');await page.waitForTimeout(500);assert.equal(await field('name').inputValue(),'');assert.equal(await field('name').evaluate(el=>el===document.activeElement),true);
  await field('name').fill('山谷港岸测试');
@@ -60,7 +61,7 @@ try{
  assert.equal((await library()).maps.find(m=>m.id===originalMap.id).description,'北岸设防');
  await edit('load').and(page.locator(`[data-id="${originalMap.id}"]`)).click();await sibling.close();
  await edit('apply').click();await page.locator('.custom-battle').waitFor();assert.match(await page.locator('.battle-map-preview').innerText(),/山谷港岸测试/);assert.equal(await page.locator('[data-custom-option="mapId"] optgroup[label="山谷阻击"]').count(),1);
- await action('launch-custom').click();await action('scenario-launch-confirm').click();await page.locator('.battle-rotate-notice').waitFor();
+ await action('launch-custom').click();await page.mouse.move(2,2);await action('scenario-launch-confirm').click();await page.locator('.battle-rotate-notice').waitFor();
  await page.setViewportSize({width:844,height:390});await page.locator('#battle-board').waitFor();
  const game=await page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));validateSave(game);assert.equal(game.battle.mapData.tiles[3][6],'rock');
  await page.evaluate(async()=>{const s=await(await import('/battle-map-library.mjs')).openMapLibrary();try{const l=await s.read();l.maps=[];await s.write(l);}finally{s.close();}});
@@ -74,6 +75,6 @@ try{
   const retained=await new Promise((ok,no)=>{const tx=db.transaction('maps'),r=tx.objectStore('maps').get('library');tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error);});db.close();return{refused,retained};
  });assert.equal(damaged.refused,true);assert.deepEqual(damaged.retained,{format:'damaged-map-pack',savedWork:'preserve'});
  await page.reload();await page.locator('#battle-board').waitFor();assert.deepEqual(errors,[]);
- writeFileSync(out+'/result.json',JSON.stringify({passed:true,builtinMaps:21,purposes:['野战','攻城','关卡','港口','水战'],checks:['paint','drag','keyboard','undo-redo','roads','preview','categories','indexeddb-reload','export-import','invalid-import-atomicity','mobile','launch','snapshot-after-library-deletion','corrupt-library-preserved'],errors},null,2));
+ writeFileSync(out+'/result.json',JSON.stringify({passed:true,builtinMaps:Object.keys(BATTLE_MAPS).length,purposes:['野战','攻城','关卡','港口','水战'],checks:['paint','drag','keyboard','undo-redo','roads','preview','categories','indexeddb-reload','export-import','invalid-import-atomicity','mobile','launch','snapshot-after-library-deletion','corrupt-library-preserved'],errors},null,2));
  console.log('PASS battlefield editor drawing, library persistence, purpose categories, JSON, mobile, actual launch and frozen battle snapshot');
 }catch(e){console.error(e,await page?.locator('.map-editor-validation').allTextContents());await page?.screenshot({path:out+'/failure.png'});process.exitCode=1;}finally{await browser?.close();server.kill();}

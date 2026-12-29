@@ -17,8 +17,8 @@ import {traitChips} from './trait-display.mjs';
 import {unitTactics} from './tactics.mjs';
 import {officerStratagems,STRATAGEMS} from './stratagems.mjs';
 import {abilityButton} from './ability-reference.mjs';
-import {APTITUDE_COLUMNS,ALL_APTITUDES,aptitudeGrade} from './aptitude-display.mjs';
-import {hasEquipmentAptitudes,troopAptitude} from './tactic-learning.mjs';
+import {ALL_APTITUDES,aptitudeGrade} from './aptitude-display.mjs';
+import {hasEquipmentAptitude,troopAptitude} from './tactic-learning.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,11 +29,11 @@ function officerDirectoryMarkup(s,filter){
  const tab=Object.hasOwn(OFFICER_PAGES,filter.tab)?filter.tab:'status',query=(filter.query||'').trim();
  const tabs=`<nav class="directory-tabs" aria-label="人才名册分类">${Object.entries(OFFICER_PAGES).map(([key,label])=>`<button type="button" data-action="officer-directory-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}</nav>`;
  if(tab==='payroll')return `<section class="faction-directory officer-directory" data-directory-kind="officer">${tabs}${payrollDirectory(s,filter)}</section>`;
- const all=campaignOfficers(s),aptitudes=all.some(r=>hasEquipmentAptitudes(r.unit))?ALL_APTITUDES:APTITUDE_COLUMNS;
+ const all=campaignOfficers(s),aptitudes=ALL_APTITUDES.filter(([k])=>!TROOP_DESIGNS[k].equipmentSlot||all.some(r=>hasEquipmentAptitude(r.unit,k)));
  const columns={status:[['name','姓名'],['place','所在'],['duty','任职'],['work','事务']],abilities:[['name','姓名'],...OFFICER_STATS,['level','等级'],['loyalty','忠诚']],aptitudes:[['name','姓名'],...aptitudes],traits:[['name','姓名'],['traits','特性']],bonds:[['name','姓名'],['bonds','羁绊']],tactics:[['name','姓名'],['tactics','战法']],stratagems:[['name','姓名'],['stratagems','军略']]}[tab];
  const rows=all.filter(r=>[r.unit.name,r.unit.courtesy,r.place,r.duty].some(v=>String(v||'').includes(query)));
  const sort=columns.some(([k])=>k===filter.sort)?filter.sort:'name',direction=filter.direction||'asc';
- const value=(r,k)=>aptitudes.some(([id])=>id===k)?(!hasEquipmentAptitudes(r.unit)&&(k==='ship'||k==='siege')?null:troopAptitude(r.unit,k)):k==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:k==='name'?r.unit.name:r[k]??r.unit[k];
+ const value=(r,k)=>aptitudes.some(([id])=>id===k)?(TROOP_DESIGNS[k].equipmentSlot&&!hasEquipmentAptitude(r.unit,k)?null:troopAptitude(r.unit,k)):k==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:k==='name'?r.unit.name:r[k]??r.unit[k];
  const cell=(r,k)=>{
   const u=r.unit;
   if(k==='name')return `<button class="personnel-name" data-action="faction-object" data-kind="officer" data-id="${esc(u.id)}"><span class="directory-portrait" data-art-portrait="${esc(u.id)}" data-art-scene="roster" aria-hidden="true"><span>${esc(u.name.slice(-1))}</span></span>${esc(u.name)}</button>`;
@@ -48,7 +48,7 @@ function officerDirectoryMarkup(s,filter){
  return `<section class="faction-directory officer-directory" data-directory-kind="officer">
  ${tabs}
  <div class="directory-toolbar"><label class="strategy-field">查找人才<input id="faction-directory-query" type="search" value="${esc(filter.query||'')}" placeholder="姓名 / 字 / 所在 / 任职"></label>${prisonerLink(s)}<p class="personnel-count" aria-live="polite">${query?`显示 ${rows.length} / ${all.length} 人`:`共 ${all.length} 人`}</p></div>
- <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?columnHeader(label):sortHeader('faction-directory',k,label,sort,direction,tab==='aptitudes'&&k!=='name'?label+'适性从高到低为 S、A、B、C。按计划使用的兵种比较人选。':undefined)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
+ <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?columnHeader(label):sortHeader('faction-directory',k,label,sort,direction,tab==='aptitudes'&&k!=='name'?k==='ship'?'配船后在水面生效。舰船适性越高，攻防和航速越高。上桥或登岸恢复陆军适性。':label+'适性从高到低为 S、A、B、C。按计划使用的兵种比较人选。':undefined)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
  ${tab==='status'?talentPanel(s):''}</section>`;
 }
 const cityWorkClass=r=>r.idle>0?'city-needs-work':'city-fully-assigned';

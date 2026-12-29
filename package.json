@@ -102,6 +102,7 @@
     "start": "node server.mjs",
     "test": "node --test tests/engine-contracts.test.mjs tests/save-continuity.test.mjs tests/save-storage.test.mjs",
     "test:all": "node --test tests/*.test.mjs",
+    "test:naval": "node --test tests/naval-combat.test.mjs tests/river-fixed-actions.test.mjs tests/road-encounter-terrain.test.mjs tests/coalition-river.test.mjs tests/s11-equipment.test.mjs",
     "test:battle-maps": "node --test tests/battle-map-variety.test.mjs tests/terrain.test.mjs tests/historical-maps.test.mjs tests/strategic-nodes.test.mjs",
     "verify:battle-maps": "node scripts/verify-battle-map-variety-ui.mjs",
     "test:treasures": "node --test tests/treasure-editor.test.mjs tests/treasures.test.mjs tests/treasure-treasury.test.mjs tests/treasure-three-slots.test.mjs tests/treasure-art.test.mjs",

@@ -63,10 +63,10 @@ test('appointment, transfer and expedition choices retain paused work and queued
  assert.equal(JSON.stringify(s),before);
 });
 
-test('new-unit commanders compare all four aptitudes and capacity rather than unallocated troop counts',()=>{
+test('new-unit commanders compare land and ship aptitudes and capacity rather than unallocated troop counts',()=>{
  const s=scene(),html=campaignRosterMarkup(s,{personnel:{}},{task:'draft',single:true,city:'xuchang',selected:[]}),columns=heads(html);
  for(const label of ['统率','武力','智力','兵种适性','带兵上限','任职','事务'])assert.ok(columns.includes(label));
- assert.ok(!columns.includes('兵力'));assert.match(html,/枪兵 [SABC].*戟兵 [SABC]<small>骑兵 [SABC].*弓兵 [SABC]/);
+ assert.ok(!columns.includes('兵力'));assert.match(html,/舰船 [SABC]/);assert.match(html,/枪兵 [SABC].*戟兵 [SABC]<small>骑兵 [SABC].*弓兵 [SABC]/);
  const p=newScenarioSetup(defaultCustomBattle(),'ownTeam');p.step='formation';p.choosingMain=true;const before=JSON.stringify(p),custom=heads(scenarioSetupMarkup(p).body);
  assert.ok(custom.includes('兵种适性'));assert.ok(custom.includes('带兵上限'));
  for(const label of ['兵力','所在','任职','事务'])assert.ok(!custom.includes(label));

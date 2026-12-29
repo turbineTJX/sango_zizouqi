@@ -9,15 +9,13 @@ import {tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
 
 // Current fixed configuration. Level and random seed never grant tactics.
 export const LEARNING_TROOPS=troopTypes();
-export function hasEquipmentAptitudes(u){
- const grades=OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
- return grades?.siege!=null&&grades.ship!=null;
-}
+const gradesOf=u=>OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
+export const hasEquipmentAptitude=(u,slot)=>gradesOf(u)?.[slot]!=null;
 export function troopAptitude(u,type=combatType(u)){
- const grades=OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
+ const grades=gradesOf(u);
  const design=TROOP_DESIGNS[type];
- // Older snapshots and the ordinary roster have only land aptitudes.
- const family=design?.equipmentSlot&&!hasEquipmentAptitudes(u)?TROOP_DESIGNS[u.type]?.family:design?.family??type;
+ // Each equipment family is independent. Grade C is an explicit zero.
+ const family=design?.equipmentSlot&&grades?.[design.equipmentSlot]==null?TROOP_DESIGNS[u.type]?.family:design?.family??type;
  return grades?.[family]??0;
 }
 export function smallTacticCategory(u){

@@ -7,7 +7,7 @@ import {passiveAttributes} from './passives.mjs';
 import {statusFraction} from './tactic-power.mjs';
 import {terrainMoveFactor,unitTerrain,TERRAIN_NAMES} from './battlefield.mjs';
 // Shared, derived battle attributes. Never store a second mutable copy in saves.
-import {APTITUDE_PERCENT,TROOP_DESIGNS} from './data/design/troops.mjs';
+import {APTITUDE_PERCENT,SHIP_MOVE_PERCENT,TROOP_DESIGNS} from './data/design/troops.mjs';
 import {troopAptitude,branchIds} from './tactic-learning.mjs';
 import {officerUpgradeId} from './officer-catalog.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
@@ -44,14 +44,15 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  }
  const leadership=u.leadership||0,politics=u.politics??65;
  const atk=[],def=[],martial=[],strategy=[],move=[],range=[],discipline=[];
- // City guards and decoys have no officer training. A ship uses naval
- // aptitude where available, otherwise the officer's embarked land branch.
+ // City guards and decoys have no officer training.
  if(!u.cityGuard&&!u.isDecoy){
   const grade=troopAptitude(u),percent=APTITUDE_PERCENT[grade];
+  const naval=t.family==='ship',label=(naval?'舰船适性 ':'兵种适性 ')+'CBAS'[grade];
   if(percent){
-   const training={label:'兵种适性 '+'CBAS'[grade],factor:1+percent/100};
+   const training={label,factor:1+percent/100};
    atk.push(training);def.push(training);
   }
+  if(naval&&SHIP_MOVE_PERCENT[grade])move.push({label,factor:1+SHIP_MOVE_PERCENT[grade]/100});
  }
  const cell=unitFormationCell(b,u);
  if(cell){

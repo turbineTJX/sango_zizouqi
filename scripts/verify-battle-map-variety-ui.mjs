@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {BATTLE_MAPS} from '../data/design/battle-maps.mjs';
+import {BATTLE_MAPS,WATERWAY_MAP_IDS} from '../data/design/battle-maps.mjs';
 import {battleMapPreview} from '../battle-map-view.mjs';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
@@ -30,7 +30,7 @@ try{
  const action=a=>page.locator(`[data-action="${a}"]`);
  await page.goto(`http://127.0.0.1:${port}`);await action('campaign-lobby').click();
  const selector=page.locator('[data-custom-option="mapId"]');
- assert.equal(await selector.locator('option').count(),22);
+ assert.equal(await selector.locator('option').count(),Object.keys(BATTLE_MAPS).length+1);
  for(const [id,m] of Object.entries(BATTLE_MAPS)){
   await selector.selectOption(id);
   assert.equal(await page.locator('[data-custom-option="terrain"]').inputValue(),m.terrain);
@@ -51,12 +51,14 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile battle overflow');
  await page.screenshot({path:out+'/pass-mobile.png'});
  await page.setViewportSize({width:1440,height:1000});
- for(const id of ['xiapi','guandu','chibi','hefei','yiling','wuzhang','river-harbor']){
-  const state=generateBattle(id==='river-harbor'?{...defaultCustomBattle(),terrain:'river',mapId:id}:historicalBattleDraft(id));
+ for(const id of ['xiapi','guandu','chibi','hefei','yiling','wuzhang','river-harbor',...WATERWAY_MAP_IDS]){
+  const draft=id.startsWith('river-')?{...defaultCustomBattle(),terrain:'river',mapId:id}:historicalBattleDraft(id);
+  if(WATERWAY_MAP_IDS.includes(id))for(const u of [...draft.ownTeam,...draft.enemyTeam])u.equipment={ship:'ship',siege:null};
+  const state=generateBattle(draft);
   validateSave(state);
   await importSaveFixture(page,state);await page.locator('#battle-board').waitFor();
   assert.equal(await page.locator('#battle-board [data-map-terrain]').count(),112);
-  assert.equal(await page.locator('.battlefield-name').innerText(),BATTLE_MAPS[id].name.replace(' · ',' '));
+  assert.equal(await page.locator('.battlefield-name').innerText(),BATTLE_MAPS[id].name);
   await page.waitForFunction(id=>window.battleMapArtSnapshot?.mapId===id,id);
   await page.screenshot({path:out+'/'+id+'.png'});
  }
@@ -67,6 +69,6 @@ try{
  writeFileSync(out+'/index.html',html);
  await sheet.setContent(html);await sheet.screenshot({path:out+'/overview.png',fullPage:true});await sheet.close();
  assert.deepEqual(errors,[]);
- writeFileSync(out+'/result.json',JSON.stringify({passed:true,mapCount:21,previewCells:112,reload:true,mobile:true,errors},null,2));
- console.log('PASS 21 map previews, terrain selection, launch, reload, six historical boards, harbor, desktop and mobile');
+ writeFileSync(out+'/result.json',JSON.stringify({passed:true,mapCount:Object.keys(BATTLE_MAPS).length,previewCells:112,reload:true,mobile:true,errors},null,2));
+ console.log('PASS all map previews, terrain selection, launch, reload, six historical boards, harbor, desktop and mobile');
 }finally{await browser?.close();server.kill();}

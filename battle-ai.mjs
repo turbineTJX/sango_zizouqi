@@ -5,7 +5,8 @@ import {needsRemedy} from './battle-status-rules.mjs';
 import {hasTrait} from './officer-traits.mjs';
 import {arrivedReserves,refreshCandidates,needsCommandRefresh} from './stratagem-events.mjs';
 import {tacticUsesLeft} from './tactic-tempo.mjs';
-import {learnedTacticIds} from './tactic-learning.mjs';
+import {learnedTacticIds,troopAptitude} from './tactic-learning.mjs';
+import {battleMap} from './data/design/battle-maps.mjs';
 import {canOccupy,unitTerrain} from './battlefield.mjs';
 import {benchBattleUnit,deployBattleUnit} from './battle-deployment.mjs';
 import {planFormationsAI,unitFormationCell} from './battle-formations.mjs';
@@ -30,7 +31,11 @@ const lineTroop=u=>['spear','halberd'].includes(combatFamily(u));
 export function rankEnemyReserves(b,candidates,side=1,opponents=b.sides[1-side].units){
   const active=b.sides[side].units.filter(u=>u.status==='active'&&u.hp>0);
   const waiting=candidates.filter(u=>u.status==='reserve'&&u.hp>0&&(u.arrivalTick||0)<=b.tick&&u.arrivalConfirmed!==false);
-  const pool=[...active,...waiting];
+  // On open water even the first reserve must enter as a ship. Evaluate the
+  // ship and its orders without boarding the real unit before it has a cell.
+  const map=battleMap(b);
+  const atSea=map?.deployment==='naval'&&map.tiles.every(row=>row.every(t=>t==='water'||t==='rock'));
+  const pool=[...active,...waiting.map(u=>atSea&&u.equipment?.ship?{...u,formType:u.equipment.ship}:u)];
   const enemies=opponents.filter(u=>u.status==='active'&&u.hp>0&&isTargetable(b,u));
   const enemyHp=enemies.reduce((n,u)=>n+u.hp,0)||1;
   const cavalryShare=enemies.filter(u=>combatFamily(u)==='cavalry').reduce((n,u)=>n+u.hp,0)/enemyHp;
@@ -53,22 +58,22 @@ export function rankEnemyReserves(b,candidates,side=1,opponents=b.sides[1-side].
       bulk:u.hp*(1+stats.defense/100),
       aid:support?Math.max(stats.supportPower,stats.strategyPower):0};
   };
-  const profiles=pool.map(profile),byUnit=new Map(profiles.map(p=>[p.u,p]));
+  const profiles=pool.map(profile),byUnit=new Map(profiles.map(p=>[p.u.id,p]));
   const maximum=key=>Math.max(1,...profiles.map(p=>p[key]));
   const maxOutput=maximum('output'),maxBulk=maximum('bulk'),maxAid=maximum('aid');
   const lines=active.filter(lineTroop).length,neededLines=pool.length>=4?2:1;
-  const supports=active.filter(u=>byUnit.get(u).support).length;
+  const supports=active.filter(u=>byUnit.get(u.id).support).length;
   const hasFront=active.some(u=>isMelee(u));
   const injured=active.some(u=>u.hp<u.initial*.8);
-  return waiting.map(u=>{
-    const p=byUnit.get(u),damage=p.output/maxOutput,bulk=p.bulk/maxBulk;
+  return waiting.map(unit=>{
+    const p=byUnit.get(unit.id),u=p.u,damage=p.output/maxOutput,bulk=p.bulk/maxBulk;
     let score=55*damage+20*bulk+5*Math.min(1,u.intellect/100);
     if(lineTroop(u))score+=(lines<neededLines?28:4)*Math.sqrt(bulk)+16*cavalryShare*damage;
     if(isRear(u)&&hasFront)score+=10*damage;
     if(combatFamily(u)==='cavalry')score+=(14*rearShare-14*lineShare-(['forest','marsh'].includes(b.terrain)?4:0))*damage;
     if(p.support)score+=(supports===0?(hasFront?34:12):injured?12:4)*p.aid/maxAid;
     if((attackingGate||attackingWorks)&&(u.equipment?.siege||combatFamily(u)==='siege'))score+=(attackingGate?28+(p.skills.some(s=>s.effect==='ram')?12:0):16)*damage;
-    return {unit:u,score};
+    return {unit,score};
   }).sort((a,c)=>c.score-a.score||a.unit.id.localeCompare(c.unit.id)).map(p=>p.unit);
 }
 
@@ -98,12 +103,15 @@ export function planEnemyArmy(b,side=1){
   for(const u of [...active].sort((a,c)=>Number(hasTrait(a,'formationSupport'))-Number(hasTrait(c,'formationSupport'))||Number(isRear(a))-Number(isRear(c))||a.id.localeCompare(c.id))){
     const preferredY=combatFamily(u)==='ship'?[3,4][front++%2]:combatFamily(u)==='cavalry'?wingRows[wing++%4]:isRear(u)?frontRows[rear++%6]:frontRows[front++%6];
     const preferredX=combatFamily(u)==='ship'?3:combatFamily(u)==='cavalry'?3:combatFamily(u)==='siege'?1:isRear(u)?2:4;
+    const sailing=b.terrain==='river'&&u.equipment?.ship?troopAptitude(u,'ship'):0;
     const candidates=[];
     for(let col=0;col<5;col++)for(let row=0;row<8;row++){
       const {x,y}=sideCell({x:col,y:row},side);
       if(!canOccupy(b,u,x,y)||occupied.has(`${x},${y}`))continue;
       const ground=unitTerrain(b,{...u,x,y});
       let score=Math.abs(col-preferredX)*4+Math.abs(row-preferredY)*2;
+      // A skilled fleet can trade a few rows of alignment for a water start.
+      if(ground==='water'&&sailing>=2)score-=sailing===3?10:6;
       // Choose the army's formation first: a column can mean different duties.
       if(gate){
         const frontCell=unitFormationCell(b,u,{x,y})?.role==='前锋';

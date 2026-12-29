@@ -21,7 +21,7 @@ export function campaignBattleTerrain(s,from,to,{siteId=null}={}){
 }
 export function campaignBattleMapId(s,from,to,{siteId=null,terrain=campaignBattleTerrain(s,from,to,{siteId})}={}){
  const placeId=siteId||(from===to?to:null),site=placeId?city(s,placeId):null;
- const kind=site?.kind;
+ const kind=!placeId&&s.campaign.scenarioId&&terrain==='river'?'water':site?.kind;
  return fieldBattleMapId(terrain,placeId||[from,to].sort().join(':'),kind);
 }
 // Coalition membership comes from a signed, specific military task. Original

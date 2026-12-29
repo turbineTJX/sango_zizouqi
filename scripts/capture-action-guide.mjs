@@ -1,5 +1,6 @@
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
+import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {nationalScenario} from '../national-scenarios.mjs';
 // Real UI captures for the maintained action guide. Isolated browser contexts
 // and labelled demonstration saves never touch a player's browser profile.
@@ -73,6 +74,7 @@ if(group==='submission')files.push('diplomatic-submission.mjs','submission-settl
 if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
 if(['revolt','appointments'].includes(group))files.push('officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
+if(group==='navalRoster')files.push('combat-comparison.mjs','data/design/battle-maps.mjs','unit-stats.mjs','data/design/troops.mjs','aptitude-display.mjs','tactic-learning.mjs','data/design/officers.mjs','data/design/han-regional.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
 if(group==='peach')files.push('peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
@@ -1493,14 +1495,36 @@ const groups={
   await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await shot('intelligence-directory','据点情报、分类筛选与固定表头');
   await load(campaignWithScoutReport(),'沿真实道路取得侦察情报的演示');await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
  },
+ async navalRoster(){
+  await load(newCampaign(208,'changban-208','sunquan'),'长坂余波孙权军');
+  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
+  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
+  await page.locator('[data-sort-key="ship"]').click();await page.locator('[data-sort-key="ship"]').click();
+  await shot('personnel-aptitudes','按舰船适性比较水战人选');
+  await load(newCampaign(208,'changban-208','sunquan'),'长坂余波孙权军选队出征');
+  await command('expedition','town-27');
+  for(const name of ['周瑜','吕蒙']){
+   const row=page.locator('.expedition-selection tr').filter({has:page.getByRole('checkbox',{name:'选择'+name+'部队',exact:true})});
+   assert.equal(await row.locator('td').nth(2).innerText(),'走舸');
+   assert.equal(await row.locator('td').nth(3).innerText(),'S');
+   await row.locator('[data-command-army-unit]').check();
+  }
+  await shot('naval-expedition','周瑜和吕蒙带队，出征前核对走舸与舰船适性');
+  const fleet=names=>names.map(name=>{
+   const {id,type}=OFFICER_CATALOG.find(o=>o.name===name);
+   return {id,type,level:6,troops:3000,equipment:{ship:'ship',siege:null}};
+  });
+  const draft={seed:208,mapId:'river-gorge',terrain:'river',ownTeam:fleet(['周瑜','吕蒙','黄盖']),enemyTeam:fleet(['曹操','曹仁','蔡瑁'])};
+  const s=generateBattle(draft);
+  assert.ok(s.battle.sides.every(side=>side.units.every(u=>u.formType==='ship')));
+  await load(s,'自定义战役，双方各三队走舸在峡江布阵',true);
+  await shot('naval-gorge','峡江的三条水道，双方均乘船入场');
+ },
  async personnel(){
   await load();await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
   await shot('personnel','人才名册查看所在、任职和事务');
   await page.locator('[data-action="officer-directory-tab"][data-tab="abilities"]').click();
   await shot('personnel-abilities','能力分栏比较五项能力、等级与忠诚');
-  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
-  await page.locator('[data-sort-key="cavalry"]').click();await page.locator('[data-sort-key="cavalry"]').click();
-  await shot('personnel-aptitudes','四系兵种适性，按真实等级比较与排序');
   await page.locator('[data-action="officer-directory-tab"][data-tab="bonds"]').click();
   await shot('personnel-bonds','羁绊独立分栏，显示固定点数并可查看效果');
   await page.locator('[data-action="officer-directory-tab"][data-tab="tactics"]').click();
@@ -1527,8 +1551,8 @@ const groups={
   await shot('battle-attributes','完整属性整数显示，移速与攻速采用整数百分比','.attribute-grid');
   await page.locator('.battle-inspection-more>summary').click();
   await shot('battle-unit','枪兵保留个人战法，携带投石车额外获得兵器战法投石');
-  await click('unit-officer');assert.equal(await page.locator('[data-aptitude-family]').count(),4);
-  await shot('battle-officer-aptitudes','战场所属武将的四系适性','.catalog-aptitudes');
+  await click('unit-officer');assert.equal(await page.locator('[data-aptitude-family]').count(),5);
+  await shot('battle-officer-aptitudes','战场所属武将的陆战和舰船适性','.catalog-aptitudes');
  },
  async areaOrders(){
   const area=defaultCustomBattle();area.ownTeam=['person-164','person-368','person-668'].map(id=>({id,type:'spear',troops:3000,level:5}));area.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));area.ownTeamRoles={leader:'person-164',advisor:'person-368'};const magic=generateBattle(area);lockDeployment(magic.battle);magic.battle.commandProgress=COMMAND_RESOURCE.capacity;
@@ -2337,14 +2361,14 @@ const groups={
   await load();await command('draft');
   const edit=async(id,men)=>{const field=page.locator('[data-command-troops="'+id+'"]');await field.fill(String(men));await field.press('Tab');await click('campaign-command-next');};
   await edit('cao',5500);
-  assert.match(await page.locator('.command-decree').innerText(),/曹操 · 2,500 → 5,500 人/);
-  assert.match(await page.locator('.command-decree').innerText(),/6 队 · 18,000 人/);
-  await shot('troop-review','许昌编制核对：曹操补入三千人，全城六队一万八千人');
+  assert.match(await page.locator('.command-decree').innerText(),/曹操\s+2,000 → 5,500 人/);
+  assert.match(await page.locator('.command-decree').innerText(),/2 队 · 7,000 人/);
+  await shot('troop-review','许昌给曹操补入三千五百人，全城两队七千人');
   await click('campaign-pick-confirm');await dismiss();await command('draft');await edit('dun',5500);
-  assert.match(await page.locator('.command-decree').innerText(),/6 队 · 21,000 人/);
+  assert.match(await page.locator('.command-decree').innerText(),/2 队 · 11,000 人/);
   await click('campaign-pick-confirm');
   const cityAfter=(await save()).cities.find(c=>c.id==='xuchang');
-  assert.equal(cityAfter.manpower,12000);assert.equal(cityAfter.units.reduce((n,u)=>n+u.troops,0),21000);
+  assert.equal(cityAfter.manpower,10500);assert.equal(cityAfter.units.reduce((n,u)=>n+u.troops,0),11000);
   await groups.disband();
   const defense=siegeMobilizationFixture({allAI:false,zeroPrepared:true});advanceCampaignStep(defense.s);
   await load(defense.s,'许昌接敌后临时整补一队守军');await page.setViewportSize({width:390,height:844});
@@ -2352,6 +2376,7 @@ const groups={
   const guard=defense.c.units[0].id;
   await page.locator('[data-action="campaign-unit-edit"][data-id="'+guard+'"]').click();
   const field=page.locator('[data-command-troops="'+guard+'"]');await field.fill('1000');await field.press('Enter');
+  await shot('defense-edit','临时守城的兵种、舰船适性和兵力编制');
   await click('campaign-command-next');await click('campaign-command-next');
   assert.match(await page.locator('.command-decree').innerText(),/1 队 · 1,000 人/);
   await shot('defense-roster-review','临时编制核对：本场守军一队一千人');

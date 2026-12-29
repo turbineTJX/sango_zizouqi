@@ -25,7 +25,7 @@
 .officer-editor .officer-strategy .officer-editor-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
 .officer-editor-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-3)}
 .officer-editor-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--ui-space-2)}
-.officer-editor-aptitudes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ui-space-2)}
+.officer-editor-aptitudes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--ui-space-2)}
 .officer-editor-footer{display:flex;flex-wrap:wrap;gap:var(--ui-space-2)}
 .officer-editor-confirm{padding:var(--ui-space-3)}
 .officer-editor-confirm p{margin:0 0 var(--ui-space-2)}

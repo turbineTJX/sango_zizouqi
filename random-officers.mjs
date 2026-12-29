@@ -66,6 +66,7 @@ export function generateCandidates({count=1,template='mixed',sex='mixed',cityId=
    const grade=role.grades[i];
    return [k,k!==role.type&&random()<.18?Math.min(grade+1,mainGrade):grade];
   }));
+  aptitudes.ship=role.type==='cavalry'?0:1;
   return validateOfficerDocument({
    id:'custom-'+crypto.randomUUID().replaceAll('-',''),name,courtesy,sex:gender,personality,
    birthYear:integer(157,174,random),deathYear:integer(225,245,random),

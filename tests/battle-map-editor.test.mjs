@@ -12,7 +12,7 @@ import {battleMapArtwork} from '../battle-map-view.mjs';
 
 test('map purposes include siege, gate and port; every purpose permits independent hex terrain',()=>{
  assert.deepEqual(Object.values(MAP_CATEGORIES).map(c=>c.name),['野战','攻城','关卡','港口','水战']);
- const catalog=mapCatalog();assert.equal(catalog.length,21);
+ const catalog=mapCatalog();assert.equal(catalog.length,Object.keys(BATTLE_MAPS).length);
  assert.equal(catalog.find(m=>m.id==='hill-pass').category.id,'gate');
  assert.equal(catalog.find(m=>m.id==='river-harbor').category.id,'port');
  assert.equal(catalog.find(m=>m.id==='xiapi').category.id,'siege');
@@ -82,7 +82,7 @@ test('battle uses a frozen custom map snapshot through library edits, deletion, 
  assert.equal(canTraverseTerrain(b,{equipment:{ship:null}},6,4),false);assert.equal(canTraverseTerrain(b,{equipment:{ship:'ship'}},6,4),true);
  const library=importMapPack(emptyMapLibrary(),map).library;library.maps[0].name='改过的图';library.maps[0].tiles[3][6]='land';
  assert.equal(mapCatalog(library,draft.mapData).find(m=>m.id===map.id).name,'自定义通路');
- library.maps=[];assert.equal(mapCatalog(library,draft.mapData).length,22);assert.equal(terrainAt(b,6,3),'rock');
+ library.maps=[];assert.equal(mapCatalog(library,draft.mapData).length,Object.keys(BATTLE_MAPS).length+1);assert.equal(terrainAt(b,6,3),'rock');
  assert.deepEqual(generateBattle({...draft,limit:100,shieldPercent:0}).battle,b);
  const art=battleMapArtwork(b);b.mapData.tiles[2][6]='hill';assert.notEqual(battleMapArtwork(b),art);b.mapData.tiles[2][6]=draft.mapData.tiles[2][6];
  assert.equal(lockDeployment(b),null);for(let i=0;i<15&&!b.result;i++)stepBattle(b,{aiSides:[0,1]});

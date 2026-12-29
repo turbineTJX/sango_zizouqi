@@ -13,6 +13,8 @@ export const FIELD_MAP_IDS={
  river:['river-crossing','river-twin-bridges','river-harbor'],
 };
 export const DEFAULT_BATTLE_MAPS=Object.fromEntries(Object.entries(FIELD_MAP_IDS).map(([terrain,ids])=>[terrain,ids[0]]));
+// Only a water road guarantees that every column, including relief, has ships.
+export const WATERWAY_MAP_IDS=['river-open','river-gorge'];
 
 export const BATTLE_MAPS={
  'plain-open':map('平原 · 阡陌旷野','land','中路宽阔，边缘树林和缓坡提供侧翼掩护，骑兵可沿两翼展开。',grid((x,y)=>[0,7].includes(y)&&[1,2,11,12].includes(x)?'forest':[0,13].includes(x)&&[1,6].includes(y)?'hill':'land'),[[[0,4],[4,4],[8,3],[13,3]]]),
@@ -61,6 +63,12 @@ export const BATTLE_MAPS={
   '...mmmwwwmm...','ww..wwwwww..ww','ww..wwwwww..ww','wwwwwwwwwwwwww',
  ]),[[[0,3],[4,2],[8,2],[13,3]],[[2,3],[2,5],[2,6]],[[11,3],[11,5],[11,6]]]),
 
+ 'river-open':{...map('大江 · 江心遭遇','river','全军携船。开阔江面没有桥岸，楼船可远射，艨艟可沿两翼突进。',grid(()=>'water')),deployment:'naval'},
+ 'river-gorge':{...map('峡江 · 石壁分流','river','全军携船。两道石壁把江面分为三路，守住中路时要提防两翼绕行。',rows([
+  'wwwwwwwwwwwwww','wwwwwwwwwwwwww','wwwwwrrrrwwwww','wwwwwwwwwwwwww',
+  'wwwwwwwwwwwwww','wwwwwrrrrwwwww','wwwwwwwwwwwwww','wwwwwwwwwwwwww',
+ ])),deployment:'naval'},
+
  xiapi:map('下邳 · 泗水围城','marsh','城外两片积水区与湿地包围堤道，中央干堤直达城前，北岸高地可用于绕行。',rows([
   '..hhhmmmmhh...','...hmmwwmmm...','....mmwwwmm...','....mmmmmm....',
   '..............','....mwwwmm....','...mmmwwmmf...','..ffffmmmff...',
@@ -93,7 +101,7 @@ export function battleMap(b){return b.mapData||BATTLE_MAPS[b.mapId]||BATTLE_MAPS
 export function fieldBattleMapId(terrain,placeId,kind){
  if(kind==='port'&&terrain==='river')return 'river-harbor';
  if(kind==='gate'&&terrain==='hill')return 'hill-pass';
- const ids=FIELD_MAP_IDS[terrain]||FIELD_MAP_IDS.land;
+ const ids=kind==='water'&&terrain==='river'?WATERWAY_MAP_IDS:FIELD_MAP_IDS[terrain]||FIELD_MAP_IDS.land;
  let hash=0;for(const c of String(placeId))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
  return ids[hash%ids.length];
 }

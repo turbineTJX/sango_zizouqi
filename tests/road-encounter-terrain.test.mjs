@@ -4,7 +4,7 @@ import {newCampaign,orderCampaignArmy,beginExecution,advanceCampaignDay,serializ
 import {fieldFromCity,approachFieldContact} from './helpers/field-campaign.mjs';
 import {campaignBattleTerrain,campaignBattleMapId} from '../strategic-campaign.mjs';
 import {chosenRoad} from '../road-metrics.mjs';
-import {BATTLE_MAPS,FIELD_MAP_IDS} from '../data/design/battle-maps.mjs';
+import {BATTLE_MAPS,FIELD_MAP_IDS,WATERWAY_MAP_IDS} from '../data/design/battle-maps.mjs';
 import {mapNode} from '../road-network.mjs';
 import {isWaterPoint} from '../national-geography.mjs';
 
@@ -15,6 +15,7 @@ test('national road encounters use the actual shared road terrain in both direct
   for(const [a,b]of [[from,to],[to,from]]){
    assert.equal(campaignBattleTerrain(s,a,b),expected,a+' → '+b);
    const mapId=campaignBattleMapId(s,a,b);assert.equal(BATTLE_MAPS[mapId].terrain,expected);
+   assert.equal(WATERWAY_MAP_IDS.includes(mapId),ground==='water',a+' → '+b);
    assert.equal(mapId,campaignBattleMapId(s,b,a));
   }
  }
@@ -41,7 +42,13 @@ for(const [name,from,to,expected]of [
  const record=s.campaign.battles.find(r=>r.armyIds.includes(a.id)&&r.armyIds.includes(enemy.id));assert.ok(record);
  assert.ok(record.armies.every(x=>x.travel),'contact must be on the road, not an arrival at the port');
  assert.equal(record.kind,'field');assert.equal(record.battle.terrain,expected);assert.equal(BATTLE_MAPS[record.battle.mapId].terrain,expected);
- if(expected==='river')assert.ok(isWaterPoint(record.point,2.7),'a real naval encounter must be located on the visible water');
+ if(expected==='river'){
+  assert.ok(isWaterPoint(record.point,2.7),'a real naval encounter must be located on the visible water');
+  for(const side of record.battle.sides){
+   const deployed=side.units.filter(u=>u.status==='active');
+   assert.ok(deployed.length&&deployed.every(u=>u.formType==='ship'));
+  }
+ }
  assert.equal(record.battle.mapId,campaignBattleMapId(s,from,to));assert.equal(record.battle.buildingSiteId,null);
  if(record.awaiting)chooseEncounter(s,record.id,false);
  const resumed=validateCampaign(JSON.parse(serializeCampaign(s)));

@@ -21,7 +21,7 @@ const queue=Object.entries(REGIONAL_BY_ID).map(([id,r])=>({
 }));
 outputs.set('portrait-briefs.json',json({collection:'汉末地方人物一',version:1,officers:queue}));
 outputs.set('汉末地方人物-武将包.json',json(pack));
-const roster=['姓名,字,编号,统率,武力,智力,政治,魅力,枪,戟,骑,弓,羁绊上限,内政特性,历史剧本最早登场年,末次可选开局年,活动地候选,史料含裴注,三国志14名录序号,生平'];
+const roster=['姓名,字,编号,统率,武力,智力,政治,魅力,枪,戟,骑,弓,舰船,羁绊上限,内政特性,历史剧本最早登场年,末次可选开局年,活动地候选,史料含裴注,三国志14名录序号,生平'];
 const placement=['剧本,姓名,字,编号,身份,势力,活动地,登场年'];
 const csv=cells=>cells.map(s=>'"'+String(s??'').replaceAll('"','""')+'"').join(',');
 for(const [id,r] of Object.entries(REGIONAL_BY_ID)){

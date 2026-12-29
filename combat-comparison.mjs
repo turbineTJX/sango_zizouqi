@@ -9,6 +9,7 @@ import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {officerTraits} from './officer-traits.mjs';
 import {PASSIVES} from './passives.mjs';
 import {troopAptitude} from './tactic-learning.mjs';
+import {aptitudeGrade} from './aptitude-display.mjs';
 import {unitTactics} from './tactics.mjs';
 import {campaignOfficers,officerWorkMarkup} from './strategic-roster.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,6 +17,14 @@ const detail=(name,text)=>`<details class="combat-effect"><summary>${esc(name)}<
 const comparisonHeader=h=>Array.isArray(h)?columnHeader(...h):typeof h==='string'?columnHeader(h):`<th scope="col">${h.content}</th>`;
 const table=(heads,rows)=>`<div class="combat-comparison"><table class="personnel-table"><thead><tr>${heads.map(comparisonHeader).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 
+// Once a fleet is available, compare even commanders who still need a ship.
+function fleetColumns(units){
+ if(!units.some(u=>u.equipment?.ship))return {heads:[],cells:()=>''};
+ return {
+  heads:[['舰船','走水路时每队都须携船。缺船时可返回编制补配。'],['舰船适性','上船后按主将的舰船适性修正攻防和航速。登岸或上桥后恢复陆战适性。']],
+  cells:u=>`<td>${TROOPS[u.equipment?.ship]?.name??'无'}</td><td>${aptitudeGrade(troopAptitude(u,'ship'))}</td>`,
+ };
+}
 const pageSelection=new Map();
 export function setCombatPage(group,page){pageSelection.set(group,page);}
 // The pages are already rendered. Only switch siblings of this tab bar so
@@ -51,15 +60,17 @@ export function relationshipMatrix(s,units,candidates=units,{attribute=null,lock
 export function expeditionSelectionMarkup(s,units,candidates,reasons=new Map()){
  const selected=new Set(units.map(u=>u.id)),people=new Map(campaignOfficers(s).map(r=>[r.unit.id,r]));
  const lineup=`<div class="selection-lineup"><b role="status">已选 ${units.length} / 10 队</b><span class="selected-unit-strip">${units.map(u=>`<span class="selected-unit-chip">${esc(u.name)} <small>统${u.leadership} 武${u.force} 智${u.intellect}</small><button type="button" data-action="campaign-selection-remove" data-id="${esc(u.id)}" aria-label="移除${esc(u.name)}" title="移除${esc(u.name)}">×</button></span>`).join('')||'尚未选择'}</span></div>`;
+ const fleet=fleetColumns(candidates);
  const rows=candidates.map(u=>{
   const reason=reasons.get(u.id),relations=units.filter(v=>v.id!==u.id).map(v=>({name:v.name,...relationshipInfo(u.id,v.id,s.relationshipScores,s.relationshipTypes)})).sort((a,b)=>b.score-a.score);
-  return `<tr class="${selected.has(u.id)?'selected':''}"><td><input type="checkbox" data-command-army-unit="${esc(u.id)}" aria-label="选择${esc(u.name)}部队" ${selected.has(u.id)?'checked':''} ${!selected.has(u.id)&&(reason||units.length>=10)?'disabled':''}></td><td><button data-action="campaign-person-detail" data-officer="${esc(u.id)}">${esc(u.name)}<small>${TROOPS[u.type]?.name}（${['C','B','A','S'][troopAptitude(u,u.type)]}）</small></button>${reason?`<small>${esc(reason)}</small>`:''}</td><td>${u.troops.toLocaleString()}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${esc(people.get(u.id)?.duty||'—')}</td><td>${officerWorkMarkup(s,u.id)}</td><td>${unitTactics(u).map(t=>abilityButton('tactic',t.id,t.name)).join('')||'—'}</td><td>${personalBondsMarkup(u)}</td><td>${relations.slice(0,2).map(r=>`<small>${esc(r.name)} ${r.score}</small>`).join('')||'—'}</td></tr>`;
+  return `<tr class="${selected.has(u.id)?'selected':''}"><td><input type="checkbox" data-command-army-unit="${esc(u.id)}" aria-label="选择${esc(u.name)}部队" ${selected.has(u.id)?'checked':''} ${!selected.has(u.id)&&(reason||units.length>=10)?'disabled':''}></td><td><button data-action="campaign-person-detail" data-officer="${esc(u.id)}">${esc(u.name)}<small>${TROOPS[u.type]?.name}（${['C','B','A','S'][troopAptitude(u,u.type)]}）</small></button>${reason?`<small>${esc(reason)}</small>`:''}</td>${fleet.cells(u)}<td>${u.troops.toLocaleString()}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${esc(people.get(u.id)?.duty||'—')}</td><td>${officerWorkMarkup(s,u.id)}</td><td>${unitTactics(u).map(t=>abilityButton('tactic',t.id,t.name)).join('')||'—'}</td><td>${personalBondsMarkup(u)}</td><td>${relations.slice(0,2).map(r=>`<small>${esc(r.name)} ${r.score}</small>`).join('')||'—'}</td></tr>`;
  });
- return `<section class="expedition-selection">${lineup}${bondsMarkup(units)}${table(['选择','部队','兵力','统率','武力','智力','任职','事务','战法','羁绊',['友好度','列出已选队伍中与本将交情最高的两人及分数。展开连携矩阵可比较所有组合。']],rows)}<details class="decision-details"><summary>连携矩阵</summary>${relationshipMatrix(s,units,candidates)}</details></section>`;
+ return `<section class="expedition-selection">${lineup}${bondsMarkup(units)}${table(['选择','部队',...fleet.heads,'兵力','统率','武力','智力','任职','事务','战法','羁绊',['友好度','列出已选队伍中与本将交情最高的两人及分数。展开连携矩阵可比较所有组合。']],rows)}<details class="decision-details"><summary>连携矩阵</summary>${relationshipMatrix(s,units,candidates)}</details></section>`;
 }
 export function combatComparison(s,units,roles=null,{prefix='本军',appointments='',only=null,relationCandidates=units,relationPicker={},showBonds=true}={}){
  const traits=[...new Set(units.flatMap(u=>officerTraits(u).filter(id=>PASSIVES[id]?.domain==='battle')))];
- const overview=table(['武将','兵种','适性','兵力',{content:columnHelp('羁绊')+' <button class="text-button" data-action="bond-overview">一览</button>'}],units.map(u=>`<tr><td>${esc(u.name)}</td><td>${TROOPS[u.type]?.name||u.type}</td><td>${['C','B','A','S'][troopAptitude(u,u.type)]}</td><td>${Math.round(u.hp??u.troops).toLocaleString()}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td></tr>`));
+ const fleet=fleetColumns(units);
+ const overview=table(['武将','兵种','适性',...fleet.heads,'兵力',{content:columnHelp('羁绊')+' <button class="text-button" data-action="bond-overview">一览</button>'}],units.map(u=>`<tr><td>${esc(u.name)}</td><td>${TROOPS[u.type]?.name||u.type}</td><td>${aptitudeGrade(troopAptitude(u,u.type))}</td>${fleet.cells(u)}<td>${Math.round(u.hp??u.troops).toLocaleString()}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td></tr>`));
  const tactics=table(['武将','统率','武力','智力',['固定战法','该武将在当前兵种下已掌握的招式。部队会按战况自行选用，点名称查看条件和效果。']],units.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${unitTactics(u).map(t=>abilityButton('tactic',t.id,t.name)).join('')||'—'}</td></tr>`));
  const traitPages=[];for(let i=0;i<traits.length;i+=4){const ids=traits.slice(i,i+4);traitPages.push(['traits-'+i,ids.map(id=>PASSIVES[id].name).join(' / '),table(['武将',...ids.map(id=>({content:abilityButton('trait',id,PASSIVES[id].name)}))],units.map(u=>`<tr><td>${esc(u.name)}</td>${ids.map(id=>`<td>${officerTraits(u).includes(id)?abilityButton('trait',id,'●'):'—'}</td>`).join('')}</tr>`))]);}
  const relations=relationshipMatrix(s,units,relationCandidates,relationPicker);
