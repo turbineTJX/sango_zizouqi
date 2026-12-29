@@ -151,7 +151,14 @@ def records():
                 batch=f'已核对 {batches} 批   ·   已听审 {heard:,} 句   ·   合格 {passed:,} 句   ·   待修 {repair:,} 句'
         if total:n=min(total,max(n,0))
         people=seen.get('complete',status.get('complete'))
-        if people is not None:details.append('已完成 '+str(people)+' 人')
+        approved=seen.get('portraits')
+        published=seen.get('publishedPortraits')
+        roster=seen.get('people')
+        if (same_thread and reg.get('localProduction') and seen.get('thread')==reg['thread']
+                and all(type(v) is int for v in (people,approved,published,roster))
+                and 0<=people<=approved<=roster and 0<=published<=approved and 3*roster==total):
+            details.extend([f'头像已接入 {published}/{roster}',f'已审待接入 {approved-published}',f'三姿齐全 {people}/{roster}'])
+        elif people is not None:details.append('已完成 '+str(people)+' 人')
         details.append('上次巡检 '+stamp(status.get('checked')))
         channel=status.get('parts',{}).get('channel')
         if channel=='verify-host':details.append('回传主机身份待核对')

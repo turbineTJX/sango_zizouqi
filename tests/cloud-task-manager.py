@@ -57,6 +57,24 @@ class CloudManagerTest(unittest.TestCase):
     def visible(self):
         return {row["name"]: row["label"] for row in self.rows()}
 
+    def test_portraits_can_reach_the_game_before_the_other_two_poses(self):
+        folder = self.add_task("头像优先", package=None, accepted=False)
+        cfg = folder / "cloud-watch.json"
+        reg = json.loads(cfg.read_text(encoding="utf-8"))
+        reg.update(total=30, localProduction=True)
+        cfg.write_text(json.dumps(reg), encoding="utf-8")
+        stats = dict(thread=reg["thread"], people=10, approved=13,
+                     portraits=9, publishedPortraits=6, complete=2)
+        path = folder / "cloud-count.json"
+        path.write_text(json.dumps(stats), encoding="utf-8")
+        row, = self.rows()
+        self.assertEqual(row["count"], 13)
+        for text in ("头像已接入 6/10", "已审待接入 3", "三姿齐全 2/10"):
+            self.assertIn(text, row["details"])
+        for bad in (dict(thread=str(uuid.uuid4())), dict(publishedPortraits=10)):
+            path.write_text(json.dumps({**stats, **bad}), encoding="utf-8")
+            self.assertNotIn("头像已接入", self.rows()[0]["details"])
+
     def test_portrait_holds_survive_restarts_and_block_delivery_until_resolved(self):
         folder = self.add_task("剧本头像")
         cfg = folder / "cloud-watch.json"
