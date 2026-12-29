@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
+import {S11_THREE_KINGDOMS} from '../data/design/s11-three-kingdoms.mjs';
 import {convertS11} from '../scripts/convert-s11.mjs';
 import {emptyOfficerLibrary,newOfficerDocument,validateOfficerLibrary,validateOfficerSnapshot} from '../officer-library-data.mjs';
 import {OFFICER_CATALOG,emptyRelations,activateOfficerLibrary} from '../officer-catalog.mjs';
@@ -30,11 +31,13 @@ const slot=n=>'s11-'+String(n).padStart(3,'0');
 const row=(n,name)=>({...newOfficerDocument(slot(n)),name,s11Edition:1,relations:emptyRelations()});
 test('edition, identity and caps are validated before any personal abilities apply',()=>{
  const library={...emptyOfficerLibrary(),officers:[row(700,'冒顿单于'),row(184,'曹操')]};
+ library.officers[1].leadership=41;
  for(const bad of [{s11Edition:2},{s11Edition:undefined},{leadership:101},{traits:['hero-cao']}]){
   assert.throws(()=>validateOfficerSnapshot({...library,officers:[{...library.officers[0],...bad},library.officers[1]]}));
  }
  withOfficerLibrary(library,()=>{
-  assert.deepEqual(officerTraits({id:slot(184)}),['hero-cao']);
+  assert.equal(makeOfficer(slot(184),3000,0,1).leadership,41,'编辑后的五维留在当前副本');
+  assert.deepEqual(officerTraits({id:slot(184)}),['armyFarm']);
   assert.equal(specialTacticId(slot(184))??null,null);
   assert.ok(officerTraits({id:slot(700)}).includes('forcedMarch'));
  });
@@ -42,9 +45,14 @@ test('edition, identity and caps are validated before any personal abilities app
   assert.ok(!officerTraits({id:slot(700)}).includes('forcedMarch'));
   assert.equal(specialTacticId(slot(184)),undefined);
   assert.equal(specialTacticId(slot(1)),undefined);
+  assert.ok(!officerTraits({id:slot(184)}).includes('armyFarm'));
+  assert.ok(!officerTraits({id:slot(1)}).includes('armyFarm'));
  });
  const legacy=row(184,'曹操');delete legacy.s11Edition;
- withOfficerLibrary({...library,officers:[legacy]},()=>assert.equal(specialTacticId(slot(184)),undefined));
+ withOfficerLibrary({...library,officers:[legacy]},()=>{
+  assert.equal(specialTacticId(slot(184)),undefined);
+  assert.ok(!officerTraits({id:slot(184)}).includes('armyFarm'));
+ });
  assert.equal(specialTacticId(slot(184)),undefined);
 });
 
@@ -62,9 +70,9 @@ test('imported commanders, passive effects, fixed tactics and bonds survive batt
   const entries=officers.map(({id})=>({id,type:'spear',troops:2000,level:10,retreatAt:null}));
   const s=generateBattle({seed:50,terrain:'land',ownTeam:entries.slice(0,7),enemyTeam:entries.slice(7),
    ownTeamRoles:{leader:slot(184),advisor:slot(142)}});
-  assert.equal(frontlineCapacity(s.battle,0),7);
+  assert.equal(frontlineCapacity(s.battle,0),6);
   const advisor=s.battle.sides[0].units.find(u=>u.id===slot(142));
-  assert.deepEqual(bondCaps(advisor),{bondEngineer:1,bondStrategist:2,bondMinister:1,bondWind:1});
+  assert.deepEqual(bondCaps(advisor),{bondEngineer:1,bondStrategist:1,bondMinister:1});
   assert.equal(bondCaps({id:'person-290'}).bondStrategist,3);
   assert.ok(unitTactics(advisor).length>0&&unitTactics(advisor).every(t=>!t.special));
   assert.equal(lockDeployment(s.battle),null);
@@ -154,13 +162,14 @@ function checkProfiles(source,doc){
   });
   assert.equal('初熟精极绝宗'.indexOf(v[types[u.type]]),Math.max(...grades));
   for(const [key,label] of OFFICER_STATS){
-   if(scores.has(v[label]))assert.equal(u[key],scores.get(v[label]));
-   scores.set(v[label],u[key]);
+   const converted=Math.max(1,v[label]-10);
+   assert.equal(u[key],S11_THREE_KINGDOMS.get(s11Identity(o))?.ratings[key]??converted,o.name+label);
+   scores.set(v[label],converted);
   }
   assert.ok(validTacticLearning(u));
   assert.ok(u.tactics.every(k=>availableTactics(u).some(t=>t.id===k)));
   assert.ok(p.stratagems.every(k=>Object.hasOwn(STRATAGEMS,k)));
-  assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(p.counterpart||S11_TRAIT_IDS.includes(k)||TRAIT_DESIGNS[k].tier!=='专属')));
+  assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(S11_TRAIT_IDS.includes(k)||TRAIT_DESIGNS[k].tier!=='专属')));
   assert.deepEqual(bondCaps(u),u.bondGrowth.levels);
   assert.deepEqual(bondCaps(u),p.bonds,o.name);
   assert.ok(Object.keys(p.bonds).length<=4&&Object.entries(p.bonds).every(([id,n])=>BOND_IDS.includes(id)&&[1,2,3].includes(n)),o.name);
@@ -303,7 +312,7 @@ if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
     const id=slot(o.编号),u=active.get(id)?.unit??free.get(id);
     if(free.has(id))assert.ok(released&&o.身份码!==0,o.姓名);
     else assert.equal(draft.officers.find(p=>p.id===id).faction,'sp11-'+o.势力编号);
-    assert.deepEqual([u.name,...OFFICER_STATS.map(([k])=>u[k])],[o.姓名,...OFFICER_STATS.map(([,k])=>Math.max(1,o[k]-10))]);
+    assert.deepEqual([u.name,...OFFICER_STATS.map(([k])=>u[k])],[o.姓名,...OFFICER_STATS.map(([key,k])=>S11_THREE_KINGDOMS.get(s11Identity(u))?.ratings[key]??Math.max(1,o[k]-10))]);
    }
    for(const [name,status] of [['在野','FREE'],['待登场','NOT_DEBUTED']]){
     assert.equal(s.campaign.domestic.people.filter(p=>p.status===status).length,source.武将.filter(o=>o.分类===name).length+(status==='FREE'?released:0));

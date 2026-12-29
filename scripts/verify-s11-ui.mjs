@@ -75,11 +75,13 @@ try{
  const saved=await save();
  assert.equal(saved.campaign.scenarioId,entries[0].id);
  assert.equal(saved.officerLibrary.officers.length,746);
+ assert.equal(saved.officerLibrary.officers.find(o=>o.name==='曹操').leadership,82);
+ assert.equal(saved.officerLibrary.officers.find(o=>o.name==='吕布').leadership,54);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').leadership,98);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const defenders=saved.cities.find(c=>c.name==='汉中').units;
- assert.equal(saved.officerDataVersion,12);
+ assert.equal(saved.officerDataVersion,13);
  const tactics=['sp11-art-132','phalanx','advanceOrder','discern','spearThrust'];
  assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,tactics);
  assert.ok(defenders.find(u=>u.name==='韩信').treasureIds.includes('divination'));
@@ -144,7 +146,7 @@ try{
  await page.screenshot({path:join(out,'lineup-mobile.png')});
  await overview.getByRole('button',{name:'求贤',exact:true}).click();
  assert.equal(await overview.locator('tbody tr').count(),49);
- for(const [query,detail] of [['秦 姜维',/二人同场（无宝物）　枪将 5 点/],['闽 俞大猷',/二人同场（无宝物）　水将 2 点/]]){
+ for(const [query,detail] of [['秦 姜维',/二人同场（无宝物）　枪将 4 点/],['闽 俞大猷',/二人同场（无宝物）　水将 2 点/]]){
   await filter.fill(query);
   assert.equal(await overview.locator('tbody tr:visible').count(),1);
   await overview.locator('tr:visible summary').click();

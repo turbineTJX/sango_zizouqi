@@ -67,7 +67,7 @@ test('six openings equip only present owners, respect three slots, and round-tri
    const items=s.campaign.treasures.items;
    assert.equal(items.length,160);
    const held=items.filter(t=>t.state==='person');
-   assert.equal(held.length,name.endsWith('六世遗烈')?18:name.endsWith('五胡乱华')?51:54);
+   assert.equal(held.length,name.endsWith('六世遗烈')?14:name.endsWith('五胡乱华')?41:44);
    assert.ok(items.every(t=>['person','hidden'].includes(t.state)));
    for(const t of held){
     const {unit}=treasureOfficer(s,t.holderId);
@@ -75,7 +75,8 @@ test('six openings equip only present owners, respect three slots, and round-tri
     assert.ok(unit.treasureIds.includes(t.id));
     assert.deepEqual(treasureDesign(t.id,unit),treasureDesign(t.id,s));
    }
-   for(const id of ['writing','threePointBlade','institutions','guling','liGuangBow','legendaryBow','liaoBlade','pacifier','whiteCloak'])assert.equal(treasureRecord(s,id).state,'hidden',id);
+   for(const id of ['writing','threePointBlade','institutions','guling','liGuangBow','legendaryBow','liaoBlade','pacifier','whiteCloak',
+    'blueSteel','eightMap','tigerSpear','shortHalberd','crimsonBlade','summons','windBow','wuRainbow','tenWins','brocadeBell'])assert.equal(treasureRecord(s,id).state,'hidden',id);
    assert.deepEqual(validateCampaign(JSON.parse(serializeCampaign(s))).campaign.treasures.items,items);
   }
  }finally{activateOfficerLibrary();}

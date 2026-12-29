@@ -31,10 +31,8 @@ export const S11_OWNERS=Object.freeze({
  goldenLance:'560李存孝',wuHook:'114伍员',dongHuBow:'40李牧',ringPommel:'162卫青',whiteHorse:'359陈庆之',
  tanBow:'31赵雍',liangzhou:'130英布',linkedArmor:'72王翦',mirrorArmor:'77蒙恬',silverArmor:'231谢玄',
  whiteDragon:'481刘秀',meteorHammer:'659岳云',dragonScaleArmor:'506郭子仪',surpriseSail:'655韩世忠',
- skyHalberd:'126吕布',greenDragon:'98关羽',serpentSpear:'432张飞',blueSteel:'395赵云',mengde:'184曹操',
- dillu:'140刘备',eightMap:'142诸葛亮',tigerSpear:'515马超',twinIronHalberds:'471典韦',shortHalberd:'389太史慈',
- crimsonBlade:'185黄忠',summons:'18袁绍',windBow:'78夏侯渊',
- wuRainbow:'367孙权',tenWins:'63郭嘉',brocadeBell:'118甘宁'
+ skyHalberd:'126吕布',greenDragon:'98关羽',serpentSpear:'432张飞',mengde:'184曹操',
+ dillu:'140刘备',twinIronHalberds:'471典韦'
 });
 
 // 输入已由宝物编辑器的校验器规范化。逐件保留手改效果及名称，避免与自定义名称重名。

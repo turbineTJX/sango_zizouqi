@@ -4,7 +4,8 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {BASE_OFFICER_CATALOG} from '../officer-catalog.mjs';
-import {s11Template} from '../data/design/s11-abilities.mjs';
+import {s11Template,s11Identity} from '../data/design/s11-abilities.mjs';
+import {S11_THREE_KINGDOMS} from '../data/design/s11-three-kingdoms.mjs';
 import {OFFICER_STATS,emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {scenarioReport,reportPage} from './s11-report.mjs';
 import {s11Rank,gameAptitude,S11_PLAYABLE} from './s11-aptitudes.mjs';
@@ -41,7 +42,7 @@ function profile(o,rel,byNumber,story,points){
  aptitudes.ship=gameAptitude(s11Rank(o.水));
  const identity={id:officer(o.编号),name:o.姓名},design=s11Template(identity);
  const best=Math.max(...grades.map(([,v])=>v)),ties=grades.filter(([,v])=>v===best).map(([k])=>k);
- const type=[design?.family,design?.counterpart&&baseTypes.get(design.counterpart)].find(t=>ties.includes(t))||ties[0];
+ const type=ties.includes(design?.family)?design.family:ties[0];
  const parent=n=>byNumber.has(n)?officer(n):null;
  const list=field=>[...new Set(String(field??'').split(',').filter(Boolean).map(Number)
   .filter(n=>n!==o.编号&&byNumber.has(n)).map(officer))];
@@ -55,7 +56,6 @@ function profile(o,rel,byNumber,story,points){
    swornSiblingIds:list(rel.义兄弟编号),likedIds:list(rel.亲爱编号),dislikedIds:list(rel.厌恶编号)}};
 }
 
-const baseTypes=new Map(BASE_OFFICER_CATALOG.map(o=>[o.id,o.type]));
 // Ordered areas on the national map. Distant ends of the two chains only
 // open after their link (张掖 or 建宁) is staffed by the same owner.
 const districts={
@@ -165,6 +165,11 @@ export function convertS11(source){
   return posting;
  });
  const cities=distribute({world,places,seats,byCity,officers,forces,byId,fixedPosts:adapted.fixedPosts});
+ // 调整武将本人的五维，保留原剧本按来源统率分配的驻城与兵力。之后玩家可以自由编辑。
+ for(const o of profiles){
+  const profile=S11_THREE_KINGDOMS.get(s11Identity(o));
+  if(profile)Object.assign(o,profile.ratings);
+ }
  const description=adapted.fixedPosts
   ?'秦、两汉、隋、唐、赵宋、明各据三城。四十二方共争天下，六座空城可取，二百五十位在野英才散居各地。'
   :'五维百分制，按人物经历配置特性和战法。按原有城池与驻将分守邻城，共据'+cities.filter(c=>c.owner!=='neutral').length+'城。';

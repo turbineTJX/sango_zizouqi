@@ -1,8 +1,8 @@
 // 两版 SP11 共用正式能力。槽位 700–702 各有两人，姓名和编号必须同时吻合。
-import {OFFICER_ASSIGNMENTS,TRAIT_IDS,STRATAGEM_IDS} from './assignments.mjs';
-import {BOND_ASSIGNMENTS,BOND_IDS} from './bond-assignments.mjs';
-import {OFFICER_BRANCHES,UPGRADES,BRANCHES} from './battle-branches.mjs';
-import {FIELD_PARTNERS} from './field-bonds.mjs';
+import {TRAIT_IDS,STRATAGEM_IDS} from './assignments.mjs';
+import {BOND_IDS} from './bond-assignments.mjs';
+import {BRANCHES} from './battle-branches.mjs';
+import {S11_THREE_KINGDOMS} from './s11-three-kingdoms.mjs';
 import {S11_ROLES} from './s11-roles.mjs';
 import {S11_AVAILABLE_TRAITS} from './traits.mjs';
 import {S11_SPECIALISTS} from './s11-signatures.mjs';
@@ -21,59 +21,6 @@ function register(key,profile){
  templates.set(key,{...profile,...job,name:key.replace(/^\d+/,'')});
 }
 
-// Only these verified identities inherit the original officer's personal abilities.
-const counterparts={
- '6于禁':'jin','8卫瓘':'person-9','18袁绍':'shao','37王濬':'person-38','60贾诩':'person-61',
- '63郭嘉':'jia','69乐进':'person-70','78夏侯渊':'yuanxia','85夏侯惇':'dun','98关羽':'person-99',
- '118甘宁':'person-119','126吕布':'person-661','136姜维':'person-137','140刘备':'person-636','142诸葛亮':'person-290',
- '144许褚':'chu','150孙坚':'person-366','184曹操':'cao','185黄忠':'person-186','189皇甫嵩':'person-190',
- '227司马炎':'person-227','228王浑':'person-33','245周瑜':'person-246','254荀彧':'person-255','259荀攸':'yu',
- '262蒋琬':'person-263','263钟会':'person-264','282诸葛恪':'person-281','290徐晃':'person-291','338满宠':'person-567',
- '339曹植':'person-340','341曹仁':'person-342','347曹丕':'person-348','367孙权':'person-368','370孙策':'person-371',
- '376邓艾':'person-482','389太史慈':'person-390','395赵云':'person-396','401张华':'person-402','411张郃':'he',
- '419张昭':'person-420','432张飞':'person-433','439张辽':'liao','471典韦':'person-472','501杜预':'person-502',
- '515马超':'person-516','556法正':'person-557','557庞统':'person-558','577羊祜':'person-578','600陆抗':'person-601',
- '602陆逊':'person-603','623司马懿':'person-226','661吕蒙':'person-662','667鲁肃':'person-668','669卢植':'person-670',
- '528费禕':'person-529','698董卓':'person-494',
-};
-// 血色衣冠的三国将集中在少数势力，逐人按本剧本适性、同阵同伴和随身宝物定点。三国本库不变。
-// 只替换明确不同的栏位。保留原有将领身份，以便寻找史实搭档。
-const localDuties={
- '6于禁':{bonds:{bondEscape:1,bondSpear:1}},
- '18袁绍':{bonds:{bondWarlord:1,bondArcher:1}},
- '37王濬':{bonds:{bondFleet:1,bondSiege:1,bondWind:1}},
- '63郭嘉':{bonds:{bondStrategist:1,bondScheme:1,bondWind:1}},
- '85夏侯惇':{bonds:{bondSpear:1,bondVanguard:1}},
- '98关羽':{bonds:{bondFleet:1,bondSpear:2,bondMight:1}},
- '118甘宁':{bonds:{bondFleet:1,bondVanguard:1,bondAmbush:1}},
- '142诸葛亮':{bonds:{bondEngineer:1,bondStrategist:2,bondMinister:1,bondWind:1}},
- '144许褚':{bonds:{bondTiger:2}},
- '150孙坚':{bonds:{bondSpear:1,bondVanguard:1}},
- '184曹操':{bonds:{bondRider:1,bondStrategist:1,bondWarlord:3}},
- '185黄忠':{bonds:{bondArcher:3,bondVeteran:1}},
- '227司马炎':{bonds:{bondWarlord:1}},
- '245周瑜':{bonds:{bondMusic:1,bondFleet:2,bondStrategist:1,bondWind:2}},
- '254荀彧':{bonds:{bondMinister:2}},
- '339曹植':{traits:['steadyResearch']},
- '341曹仁':{bonds:{bondHalberd:1,bondFortress:2}},
- '347曹丕':{bonds:{bondWarlord:1}},
- '370孙策':{bonds:{bondFleet:1,bondDuel:1,bondVanguard:1}},
- '389太史慈':{bonds:{bondRider:1,bondArcher:2,bondDuel:1}},
- '395赵云':{bonds:{bondTiger:2,bondEscape:1,bondRider:1,bondArcher:1}},
- '401张华':{traits:['relayCargo']},
- '432张飞':{bonds:{bondSpear:1,bondMight:1,bondDuel:1}},
- '439张辽':{bonds:{bondRider:2,bondVanguard:1,bondAmbush:1}},
- '471典韦':{bonds:{bondTiger:1,bondMight:1}},
- '600陆抗':{bonds:{bondArcher:1}},
- '602陆逊':{bonds:{bondFleet:1,bondStrategist:1,bondWind:1}},
- '623司马懿':{bonds:{bondStrategist:2,bondAmbush:1,bondFortress:2}},
- '661吕蒙':{bonds:{bondFleet:1,bondSiege:1,bondAmbush:1}},
-};
-for(const [key,id] of Object.entries(counterparts)){
- register(key,{counterpart:id,...(key==='528费禕'?{family:'spear'}:{}),...OFFICER_ASSIGNMENTS[id],bonds:BOND_ASSIGNMENTS[id],
-  branches:OFFICER_BRANCHES[id],upgrade:UPGRADES[id],...localDuties[key]});
-}
-
 // family 只供导入时同级适性择兵。依次为枪、戟、骑、弓、白马、走舸、艨艟的已学格，器械各自固定第一格。
 // 枪 列阵突刺震喝整队进军识破　戟 横扫架盾裂甲立垒乱阵合围　骑 冲阵追斩突围驰援扰后截道
 // 弓 乱射狙击伏射火计振旅封谋　白马 弓前三格加骑后三格　走舸 舷射狙击突围火计振旅封谋　艨艟 艨冲追斩突围火计扰后封谋
@@ -82,6 +29,25 @@ function assign(keys,family,slots){
  row.splice(5,0,'1','1','1');
  const branches=row.join(' ');
  for(const key of keys.split(' '))register(key,{family,branches,traits:[],stratagems:[],bonds:{}});
+}
+const traitIds=[...TRAIT_IDS,...S11_AVAILABLE_TRAITS];
+const knows=(d,id)=>d.branches.split(' ').some((slots,i)=>[...slots].some(n=>BRANCHES[i][n-1]===id));
+
+// 只按历代人物表配置同期人物。身份对照仅供同一人物的配音等资源复用。
+for(const [key,local] of S11_THREE_KINGDOMS){
+ const {counterpart,family,slots,bonds,trait,order,upgrade}=local;
+ assign(key,family,slots);
+ const d=entry(key);
+ if((trait&&!traitIds.includes(trait))||(order&&!STRATAGEM_IDS.includes(order))||(upgrade&&!knows(d,upgrade)))
+  throw Error('剧本能力错误 '+key);
+ for(const [id,n] of Object.entries(bonds)){
+  if(!BOND_IDS.includes(id)||![1,2,3].includes(n))throw Error('剧本羁绊错误 '+key+' '+id);
+ }
+ d.counterpart=counterpart;
+ if(trait)d.traits.push(trait);
+ if(order)d.stratagems.push(order);
+ if(upgrade)d.upgrade=upgrade;
+ d.bonds={...bonds};
 }
 
 assign('0齐小白','halberd','45 245 4 51 4 15 1');
@@ -474,7 +440,7 @@ const upgrades={
 };
 
 // 逐项列出原生 1、2、3 点。分组只表示贡献，换兵种不改变点数。
-// 三国已有的原生两点核心由对应人物继承。缺席的核心只为剧本中确有相应定位的人物补位。
+// 满档核心按历代人物自己的两点专长认定。孙膑主奇策，贾诩专精毒士。
 // 原生点与同阵加点、随身宝物合算。普通势力保留兵种专长，满档留给招人和寻宝。
 const bonds={
  bondMusic:['14邹忌 234刘琨 346柳世隆 590王峻','476李隆基'],
@@ -489,8 +455,8 @@ const bonds={
  bondSpear:['9匡章 23先轸 50吴起 102项燕 109吴阖闾 119乐毅 131彭越 162卫青 198常遇春 230桓温 232刘牢之 258冉闵 308邓羌 324王镇恶 417高敖曹 486李绩 487秦琼 500王忠嗣 504哥舒翰 505秦良玉 549王彦章 636耶律大石 693李定国 79王贲 146樊哙 628杨业 135耶律斜轸 325沈田子 461纥石烈志宁 489罗士信 547杨师厚 567符存审 658刘錡 360裴邃 362曹景宗 372杜僧明 373周文育','71白起 132韩信 182徐达 475李世民 553李存勖 653岳飞 481刘秀 359陈庆之'],
  bondHalberd:['5司马穰苴 28赵鞅 43魏舒 45魏无忌 72王翦 82章邯 132韩信 146樊哙 151周亚夫 192冯异 200马武 225赵匡胤 235祖逖 322檀道济 404宇文泰 488尉迟恭 518李愬 540葛从周 680俞大猷 682刘綎 660项籍 703戴偃 444杨忠 516马燧 530唐休璟 764完颜合达 145曹参','36廉颇 50吴起 593杨行密 671孟珙 681戚继光','231谢玄'],
  bondSiege:['9匡章 11田单 20墨翟 24鲁班 76蒙骜 79王贲 119乐毅 149周勃 182徐达 194耿弇 217傅友德 221马隆 365朱元璋 527杜杲 535侯君集 622张辅 674完颜宗翰 684李如松 686完颜宗望 690袁崇焕 695邓愈 65甘茂 96昭阳 175陈汤 247刘曜 351裴叔业 379元英 434于谨 435宇文邕 544庞师古 756杨安 71白起 72王翦','359陈庆之 486李绩 681戚继光'],
- bondStrategist:['22狐偃 23先轸 64樗里疾 70范雎 106范蠡 114伍员 129范增 163刘基 239谢艾 256张宾 266姚广孝 306王猛 390崔浩 414高欢 447韦孝宽 482杜如晦 486李绩 531王守仁 625赵普 81尉缭 455高熲 94沈尹戌 122剧辛 279封弈 288尹纬 321谢晦 386杨荣 457李德林 503封常清 563盖寓 565郭崇韬 589魏仁浦 597严可求 617梁震 755郗超 769完颜宗辅 785袁袭 798薛赞 281阳骛 586王朴 590王峻','12孙膑 137陈平 289张良 485李靖 513李泌 50吴起 113孙武'],
- bondScheme:['12孙膑 129范增 163刘基 209虞诩 266姚广孝 289张良 64樗里疾 137陈平 482杜如晦 25荀息 472李密 785袁袭'],
+ bondStrategist:['22狐偃 23先轸 64樗里疾 70范雎 106范蠡 114伍员 129范增 163刘基 239谢艾 256张宾 266姚广孝 306王猛 390崔浩 414高欢 447韦孝宽 482杜如晦 486李绩 531王守仁 625赵普 81尉缭 455高熲 94沈尹戌 122剧辛 279封弈 288尹纬 321谢晦 386杨荣 457李德林 503封常清 563盖寓 565郭崇韬 589魏仁浦 597严可求 617梁震 755郗超 769完颜宗辅 785袁袭 798薛赞 281阳骛 586王朴 590王峻 12孙膑','137陈平 289张良 485李靖 513李泌 50吴起 113孙武'],
+ bondScheme:['129范增 163刘基 209虞诩 266姚广孝 289张良 64樗里疾 137陈平 482杜如晦 25荀息 472李密 785袁袭','12孙膑'],
  bondPoison:['70范雎 137陈平 160吕雉 286姚苌 792李振'],
  bondDebate:['251陈元达 3晏婴 16鲁仲连 30张孟谈 42魏绦 52惠施 56庄周 67公孙衍 91申公巫臣 99陈轸 101黄歇 111吴季札 121苏代 154袁盎 157主父偃 169张骞 208班超 273富弼 276郦食其 448陆贾 462长孙晟 484魏徵 701蒯彻 14邹忌 641包拯 156耶律屋质 237温峤 524韩愈 576桑维翰 120苏秦','38蔺相如 66张仪'],
  bondMight:['130英布 146樊哙 198常遇春 258冉闵 349萧摩诃 417高敖曹 491薛仁贵 653岳飞 659岳云 663杨再兴','560李存孝','660项籍'],
@@ -513,7 +479,7 @@ function entry(key){
  if(!d)throw Error('缺少剧本人物 '+key);
  return d;
 }
-for(const [column,choices,ids] of [['traits',traits,[...TRAIT_IDS,...S11_AVAILABLE_TRAITS]],['stratagems',commands,STRATAGEM_IDS]]){
+for(const [column,choices,ids] of [['traits',traits,traitIds],['stratagems',commands,STRATAGEM_IDS]]){
  for(const [id,keys] of Object.entries(choices))for(const key of keys.split(' ')){
   const d=entry(key);
   if(d.counterpart||d[column].length||!ids.includes(id))throw Error('剧本能力错误 '+key+' '+id);
@@ -522,7 +488,7 @@ for(const [column,choices,ids] of [['traits',traits,[...TRAIT_IDS,...S11_AVAILAB
 }
 for(const [id,keys] of Object.entries(upgrades))for(const key of keys.split(' ')){
  const d=entry(key);
- if(d.counterpart||d.upgrade||!d.branches.split(' ').some((slots,i)=>[...slots].some(n=>BRANCHES[i][n-1]===id)))
+ if(d.counterpart||d.upgrade||!knows(d,id))
   throw Error('剧本进阶错误 '+key+' '+id);
  d.upgrade=id;
 }
@@ -553,11 +519,10 @@ for(const key of S11_ELITE){
  Object.assign(d,special);
 }
 
-// 让阵容说明和实际同阵加点共享一份名单。三国搭档也只取本剧本中身份吻合者。
-const byBase=new Map(Object.entries(counterparts).map(([key,id])=>[id,key]));
+// 阵容说明和同阵加点只读本剧本名单。
 const formations=S11_FORMATIONS.map(([title,bond,lead,other,hint,pursuit])=>{
  const leader=entry(lead);
- const peers=other===null?FIELD_PARTNERS[bond]?.[leader.counterpart]?.map(id=>byBase.get(id)).filter(Boolean):other.split(' ');
+ const peers=other.split(' ');
  if(!leader.bonds[bond]||!peers?.length||!title||!hint||new Set([lead,...peers]).size!==peers.length+1)
   throw Error('剧本同阵配置错误 '+title+' '+lead);
  for(const peer of peers)entry(peer);

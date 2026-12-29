@@ -59,7 +59,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    }
   }
  });
- assert.deepEqual([pairs.size,bonuses.size,types.size,people.size],[308,324,29,373]);
+ assert.deepEqual([pairs.size,bonuses.size,types.size,people.size],[308,323,29,373]);
  assert.equal(scenarioFormations.length,0);
  assert.ok(!bondOverview().groups.some(g=>g.name==='阵容'));
  assert.ok(!bondOverview().groups.some(g=>g.name==='求贤'));
@@ -97,12 +97,16 @@ test('本篇求贤只给收集线索，七大势力各两条，小势力在境�
   }
   assert.equal(small,11);
   const points=(key,...names)=>sideBondDetails(battle(team(...names)),0)[key].points;
-  assert.equal(points('bondSpear','白起','姜维'),5);
-  assert.equal(points('bondSpear','白起','姜维','王翦'),6);
+  assert.equal(points('bondSpear','白起','姜维'),4);
+  assert.equal(points('bondSpear','白起','姜维','王翦'),5);
+  assert.equal(points('bondRider','张辽','吕布'),3);
+  assert.equal(points('bondMight','刘备','关羽','张飞'),3);
+  assert.equal(points('bondScheme','孙膑','陈平','张良'),5);
   assert.equal(points('bondVanguard','苏定方','罗士信','秦琼','李世民'),4);
   assert.equal(points('bondWind','田单','诸葛恪'),4);
   assert.equal(points('bondWind','岑彭','甘宁'),4);
   assert.equal(points('bondFleet','周瑜','甘宁'),4);
+  assert.equal(points('bondFleet','周瑜','甘宁','吕蒙','陆逊'),6);
   assert.equal(points('bondFleet','顾全武','钱元瓘','郑和'),5);
   assert.equal(points('bondFleet','王潮','俞大猷'),2);
   assert.equal(points('bondFleet','王潮','俞大猷','郑成功'),4);

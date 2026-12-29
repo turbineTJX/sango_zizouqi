@@ -92,10 +92,10 @@ test('water replaces the land branch, while siege adds a distinct shot without r
   const u=b.sides[0].units[0],target=b.sides[1].units[0];
   const ordinary=()=>unitTactics(u).filter(t=>!t.special);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);
-  const land=['advanceOrder','discern','bombard'];
+  const land=['discern','bombard'];
   assert.deepEqual(ordinary().map(t=>t.id),land);
   const water=()=>{Object.assign(u,{x:3,y:3});syncCombatForm(b,u);assert.equal(u.formType,'louShip');};
-  water();assert.deepEqual(ordinary().map(t=>t.id),['broadside','wildfire','rally','silencePlan','discern']);
+  water();assert.deepEqual(ordinary().map(t=>t.id),['broadside','wildfire','silencePlan','discern']);
   assert.equal(ordinary()[1].name,'燎原');
   const [shot]=ordinary(),left=tacticUsesLeft(u,shot);u.skillReady[shot.id]=40;
   Object.assign(u,{x:8,y:1});syncCombatForm(b,u,b.siege.gate);

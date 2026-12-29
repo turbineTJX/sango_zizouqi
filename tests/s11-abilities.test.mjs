@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SCENARIOS,nationalScenario} from '../national-scenarios.mjs';
+import {S11_THREE_KINGDOMS} from '../data/design/s11-three-kingdoms.mjs';
+import {s11Identity} from '../data/design/s11-abilities.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {BRANCHES,FORM_BRANCH,MOVES} from '../data/design/battle-branches.mjs';
 import {FIELD_BONDS,CORE_BOND_OFFICERS} from '../data/design/field-bonds.mjs';
@@ -55,32 +57,20 @@ test('each SP11 identity has legal personal branches, attainable upgrades and fi
      assert.ok(FIELD_BONDS[key]&&[1,2,3].includes(n),name);
      if(CORE_BOND_OFFICERS[key]&&n===2)assert.equal(bondCores[key],name);
     }
-    const other=profile.counterpart;
-    if(other){
-     peers.add(other);
-     const duties={曹植:['steadyResearch'],张华:['relayCargo']};
-     assert.deepEqual(officerTraits(u),duties[name]||officerTraits({id:other}));
-     assert.deepEqual(officerStratagems(id),officerStratagems(other));
-     const local={
-      袁绍:{bondWarlord:1,bondArcher:1},夏侯惇:{bondSpear:1,bondVanguard:1},
-      司马炎:{bondWarlord:1},曹丕:{bondWarlord:1},
-      孙策:{bondFleet:1,bondDuel:1,bondVanguard:1},太史慈:{bondRider:1,bondArcher:2,bondDuel:1},
-      赵云:{bondTiger:2,bondEscape:1,bondRider:1,bondArcher:1}
-     };
-     const base=bondCaps({id:other});
-     if('于禁 王濬 郭嘉 关羽 甘宁 诸葛亮 许褚 孙坚 曹操 黄忠 周瑜 荀彧 曹仁 张飞 张辽 典韦 陆抗 陆逊 司马懿 吕蒙'.split(' ').includes(name)){
-      // 同名将聚在小势力，历代版本只收减原有点数，三国本库和共用战斗规则不变。
-      assert.notDeepEqual(bondCaps(u),base,name);
-      for(const [key,n] of Object.entries(bondCaps(u)))assert.ok(n<=base[key],name+key);
-     }else assert.deepEqual(bondCaps(u),local[name]||base,name);
-     assert.equal(officerUpgradeId(id),officerUpgradeId(other));
+    const local=S11_THREE_KINGDOMS.get(s11Identity(o));
+    assert.equal(profile.counterpart,local?.counterpart,name);
+    if(local){
+     peers.add(profile.counterpart);
+     assert.deepEqual(Object.fromEntries(Object.keys(local.ratings).map(k=>[k,u[k]])),local.ratings,name);
+     assert.deepEqual(bondCaps(u),local.bonds,name);
+     assert.ok(Object.values(profile.bonds).every(n=>n<3),name);
+     assert.ok(!profile.traits.includes('hero-cao')&&!profile.traits.includes('zhugeCoordination'),name);
     }
     const upgraded=new Set();
     for(const [type,index] of Object.entries(FORM_BRANCH)){
      const ids=branchIds(id,type),kit=unitTactics({...u,formType:type});
      assert.ok(ids.length>=1&&ids.length<=4&&new Set(ids).size===ids.length&&ids.every(key=>BRANCHES[index].includes(key)),name+' '+type);
      assert.deepEqual(kit.map(t=>t.id),profile.specialTactic?[profile.specialTactic,...ids]:ids);
-     if(other)assert.deepEqual(ids,branchIds(other,type));
      for(const t of kit){
       if(t.special){assert.equal(t.id,profile.specialTactic);continue;}
       moves.add(t.id);
@@ -95,8 +85,29 @@ test('each SP11 identity has legal personal branches, attainable upgrades and fi
  }
  assert.equal(seen.size,753);
  assert.equal(peers.size,57);
+ assert.equal(S11_THREE_KINGDOMS.size,peers.size);
  assert.deepEqual(orders,new Set(Object.keys(STRATAGEMS)));
  assert.deepEqual(moves,new Set(Object.keys(MOVES)));
+});
+
+test('SP11 specialists keep a narrow role and base-game heroes keep their own abilities',()=>{
+ const names=['马超','黄忠','吕布','庞统','孙膑','曹操','诸葛亮'];
+ const original=()=>names.slice(0,4).map(n=>bondCaps({id:S11_THREE_KINGDOMS.get(s11Identity(actor(n))).counterpart}));
+ const initial=original();
+ assert.deepEqual([initial[0].bondRider,initial[1].bondArcher,initial[2].bondMight],[3,3,3]);
+ assert.deepEqual(officerTraits({id:'cao'}),['hero-cao']);
+ withOfficerLibrary(library(...names),()=>{
+  assert.deepEqual(bondCaps(unit('马超')),{bondRider:1});
+  assert.deepEqual(bondCaps(unit('黄忠')),{bondArcher:1});
+  assert.deepEqual(bondCaps(unit('吕布')),{bondRider:1,bondMight:2});
+  assert.equal(bondCores.bondScheme,'孙膑');
+  assert.equal(bondCaps(unit('庞统')).bondScheme,1);
+  assert.equal(officerUpgradeId(actor('黄忠').id),'snipe');
+  assert.equal(officerUpgradeId(actor('庞统').id),undefined);
+  assert.deepEqual(officerTraits(unit('诸葛亮')),['steadyResearch']);
+ });
+ assert.equal(bondCores.bondScheme,'庞统');
+ assert.deepEqual(original(),initial);
 });
 
 test('switching editions, renaming or replacing a companion never leaks a branch or a paired bonus',()=>{
@@ -164,7 +175,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
  withOfficerLibrary(library(...own,...rival),()=>{
   const entries=names=>names.map(n=>({id:actor(n).id,type:actor(n).type,troops:3000,level:5,retreatAt:null}));
   const state=generateBattle({terrain:'land',seed:1227,ownTeam:entries(own),enemyTeam:entries(rival)});
-  assert.equal(state.officerDataVersion,12);
+  assert.equal(state.officerDataVersion,13);
   const b=state.battle;
   assert.equal(lockDeployment(b),null);
   assert.equal(sideBondDetails(b,0).bondRider.partnerPoints,1);
@@ -177,7 +188,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
   second.status=status;
   const step=b=>stepBattle(b,{aiSides:[0,1]});
   for(let n=0;n<40&&!b.result;n++)step(b);
-  const old=structuredClone(state);old.officerDataVersion=11;
+  const old=structuredClone(state);old.officerDataVersion=12;
   const original=structuredClone(old);
   assert.throws(()=>validateSave(old),/武将数据版本/);
   assert.deepEqual(old,original);
