@@ -1937,7 +1937,7 @@ const groups={
   await shot('submission-goal','选择势力劝降，确认交涉方向与预计安置费','#diplomacy-goal');
   for(const player of ['cao','force-7']){
    const {s,p}=submissionAudience(player),host=player==='force-7';
-   await reviewProposal(s,p,'赤壁受控继位演示，实际遣使至双方待答复');
+   await reviewProposal(s,p,host?'赤壁受控继位演示，曹操方实际遣使至双方待答复':'赤壁受控继位演示，曹操方付费整补各城现役，实际遣使至双方待答复');
    const item=page.locator('[data-diplomatic-proposal="'+p.id+'"]');
    if(host){
     await item.locator('summary').filter({hasText:'同意归附'}).click();

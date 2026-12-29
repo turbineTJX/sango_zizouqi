@@ -431,7 +431,7 @@ export function clauseError(s,p,{signing=false,inherited=false,requester=null}={
    if(error)return error;
    if(theirs.cities.length!==p.clauses[1].territory.length||theirs.cities.some(t=>!p.clauses[1].territory.includes(t.id)))return '须按已知全境出使';
   }
-  const problem=submissionError(s,p,requester,requester===f?null:context(s,g),requester?null:context(s,f));
+  const problem=submissionError(s,p,requester,context(s,g,requester||g),context(s,f,requester||f));
   if(problem)return problem;
  }
  if(!inherited){const accessError=diplomaticAccessError(s,p);if(accessError)return accessError;}
@@ -645,7 +645,8 @@ function cancelFinalProposal(s,p,error,owner){
  p.status='cancelled';
  if(p.goal==='submission'){
   closePendingReports(s,p);
-  for(const faction of p.factions)emit(s,p,'failed',owner===faction?error:'劝降条件已变，未能签署。城池和安置费均未交割。',{faction});
+  const notice=error.includes('须达到对方')?'复核时双方实力差距不足，未能签署。':'劝降条件已变，未能签署。';
+  for(const faction of p.factions)emit(s,p,'failed',owner===faction?error:notice+'城池和安置费均未交割。',{faction});
  }else emit(s,p,'failed',error,{faction:owner||p.factions[0]});
  const u=servingPeople(s).get(p.officerId)?.unit;
  if(u?.mission?.projectId===p.id)beginReturn(s,u);

@@ -30,5 +30,5 @@ export function diplomaticRelationsMarkup(s){
   ['状态','对方与我方目前是交战、和平还是同盟。签署新约时还要核对双方现有约定。'],
   ['交情','我方与对方的关系分数。达到相应门槛才能商谈部分事项，交情高也更有利于交易。'],
   ['倍率','初始交易报价倍率。120%表示付出120价值换取100价值。倍率越低越有利，供需和还价还会改变成交条件。']
- ])}${actions.map(([key,def])=>columnHeader(def.name,key==='submission'?'主城数须达对方两倍，兵力至少为对方的1.55倍。接壤且有军队进逼、近期夺城或对方新君初立时可议。选择目标可查看原因。':key==='border'?'换城要按城池价值、地理得失和补偿议价，交情影响报价倍率。':def.name+'需要交情达到'+def.minimum+'。勾号表示交情已达标，数字表示所需交情。能否成交还要看双方条件。')).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${actions.length+4}">暂无其他势力</td></tr>`}</tbody></table></div></section>`;
+ ])}${actions.map(([key,def])=>columnHeader(def.name,key==='submission'?'看守方君主性格、两方主城和兵力。进取心强或尊汉立场相悖者不降，部分君主仅在孤城告急时考虑。选择目标查看门槛，签署时复核实力。':key==='border'?'换城要按城池价值、地理得失和补偿议价，交情影响报价倍率。':def.name+'需要交情达到'+def.minimum+'。勾号表示交情已达标，数字表示所需交情。能否成交还要看双方条件。')).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${actions.length+4}">暂无其他势力</td></tr>`}</tbody></table></div></section>`;
 }

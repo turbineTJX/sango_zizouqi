@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {newCampaign} from '../../strategic-campaign.mjs';
+import {newCampaign,recruitCityUnits} from '../../strategic-campaign.mjs';
 import {servingPeople,factionLord} from '../../talent-core.mjs';
 import {resolveOfficerLoss,officerLossResult,fateRoll} from '../../officer-fates.mjs';
 import {pendingCourt,settleCourt,decideCourt} from '../../succession.mjs';
@@ -22,10 +22,17 @@ export function disputedCourt(player='cao',scenario='red-cliffs-208'){
  assert.equal(factionLord(s,faction),'person-631');
  return s;
 }
-export function submissionAudience(player='cao'){
+export function submissionAudience(player='cao',{muster=true}={}){
  const s=disputedCourt(player),d=s.campaign.diplomacy;
  if(player==='cao')proposeDiplomatic(s,{goal:'submission',other:'force-7',relation:d.relations['cao:force-7']??0});
  const find=()=>d.proposals.find(p=>p.goal==='submission'&&p.factions[0]==='cao'&&p.factions[1]==='force-7');
  untilDiplomatic(s,()=>s.campaign.phase==='planning'&&find()?.status==='pending',40);
+ // A human sender who leaves troops in reserve falls behind the mobilized
+ // host. Pay the actual recruitment bill outside the delegation's treasury.
+ if(muster&&player==='cao'){
+  for(const c of s.cities.filter(c=>c.owner===player&&c.id!==find().sites[player])){
+   for(const u of c.units)if(!u.mission)recruitCityUnits(s,c.id,[u.id]);
+  }
+ }
  return {s,p:find()};
 }

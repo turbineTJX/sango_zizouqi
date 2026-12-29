@@ -8,7 +8,9 @@ export const BALANCE_TERMS=Object.freeze({
 });
 // Settlement is paid to demobilised households, never credited back to a treasury.
 export const SUBMISSION_TERMS=Object.freeze({
- maxSeats:8,maximumShare:1/6,minimumLead:2,minimumForce:1.55,reserveWeight:.4,
+ maxSeats:8,maximumShare:1/6,minimumLead:3,minimumActive:1.5,minimumForce:2.5,reserveWeight:.4,
+ refuseInitiative:70,opposedHanGap:60,firmInitiative:45,firmAttachment:70,
+ lastSeatLead:5,lastSeatActive:2,lastSeatForce:4,
  baseGold:900,seatGold:650,outpostGold:150,demobilize:.35,
  successionDays:120,lossDays:60,retryDays:120,integrationDays:240,
  minimumThreat:.55,acceptScore:65

@@ -1,4 +1,4 @@
-import {submissionOutlook} from './diplomatic-submission.mjs';
+import {submissionOutlook,submissionRequirements,submissionThresholds} from './diplomatic-submission.mjs';
 import {factionLord} from './faction-lord.mjs';
 import {context} from './diplomatic-proposals.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
@@ -98,6 +98,7 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
  const journeys=travellers.filter(u=>u.mission.projectId===p.id&&u.mission.faction===own).map(u=>`<p>${esc(u.name)} · ${esc(journeyStatus(s,u.mission))}</p>`).join('');
  const returned=arrivals.map(n=>`<p>${esc(OFFICER_BY_ID[n.officerId]?.name)}已返回${esc(mapNode(s,n.cityId)?.name)} · ${campaignDate(s,{day:n.day})}</p>`).join('');
  const submission=p.goal==='submission',yielding=submission&&own===p.factions[1];
+ const limits=submission&&openOffer?submissionRequirements(OFFICER_BY_ID[p.clauses[1].patron],OFFICER_BY_ID[p.clauses[1].lord]):null;
  const approveButton=`<button class="button ${yielding?'secondary':'primary'}" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>${yielding?'确认归附并结束本局':submission?'批准受降':'批准'}</button>`;
  const approval=yielding?`<details class="decision-details"><summary>同意归附</summary>${approveButton}</details>`:approveButton;
  const changeButtons=`<button class="button secondary" data-action="diplomacy-renegotiate" data-proposal="${p.id}">交涉</button><button class="button secondary" data-action="diplomacy-reject" data-proposal="${p.id}">否决</button>`;
@@ -108,7 +109,7 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
    <p><b>我方给予</b>${summary(own)}</p><p><b>对方给予</b>${summary(other)}</p>
   </div><p>截止日期　${campaignDate(s,{day:p.expiresDay})}</p>`:''}
   ${warning?`<p class="decision-risk" role="status">${esc(warning)}</p>`:''}
-  ${openOffer&&submission?`<p class="decision-risk" role="status">${yielding?'一旦签署，我方交出全部城池和军团，本局以失败结束。':'签署时从君主城扣除安置费，受降后'+SUBMISSION_TERMS.integrationDays+'天内不能再次劝降。'}旧臣可能辞官。归附方的盟约终止，盟友仍独立。</p>`:''}
+  ${limits?`<p>签署复核　劝降方与守方相比，${submissionThresholds(limits)}。</p><p class="decision-risk" role="status">${yielding?'一旦签署，我方交出全部城池和军团，本局以失败结束。':'签署时从君主城扣除安置费，受降后'+SUBMISSION_TERMS.integrationDays+'天内不能再次劝降。'}旧臣可能辞官。归附方的盟约终止，盟友仍独立。</p>`:''}
   ${action?`<div class="diplomatic-decisions">${approval}${changeButtons}</div>`:''}
   <details class="decision-details diplomatic-clause-details"><summary>条款与进度</summary>
    ${journeys}${returned}
@@ -156,7 +157,8 @@ export function diplomaticPlanPreview(s,goal,target){
   const status=!target?'查看势力表的“劝降”列，选标有“可议”的邻国。交战中我军压境、近期夺城或对方新君初立时才有机会。':
    check.error?check.error+'。':check.reason+'。预计安置费 '+fmt(check.amount)+' 金。';
   const ruler=target&&OFFICER_BY_ID[factionLord(s,target)]?.name;
-  const hint=(ruler?'现任君主为'+ruler+'。':'')+status+'签署后对方交出全境，盟友仍独立。'+(changed?'保存目标后，':'')+(assigned.length?'交涉使臣将择机出使。':'请委任交涉使臣。');
+  const limits=check&&!check.limits.error?'签署时与对方相比，我方须有'+submissionThresholds(check.limits)+'。':'';
+  const hint=(ruler?'现任君主为'+ruler+'。':'')+status+limits+'签署后对方交出全境，盟友仍独立。'+(changed?'保存目标后，':'')+(assigned.length?'交涉使臣将择机出使。':'请委任交涉使臣。');
   return {direction,changed,error,hint};
  }
  const role=direction?DIRECTIONS[direction].name:'';

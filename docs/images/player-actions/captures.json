@@ -4916,32 +4916,32 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T08:45:17.949Z",
-    "sourceHash": "035079f69e17ff4027d3d5ce484faf40c07d86579972ca8183443760c309d9ed"
+    "capturedAt": "2026-12-29T09:21:33.760Z",
+    "sourceHash": "7521e757f944aac9918e9560a8d62c1f122a3ec8f696535235757cc091f664c8"
   },
   "submission-offer": {
     "title": "核对全境、安置金与旧部去留",
     "file": "images/player-actions/submission-offer.webp",
     "group": "submission",
-    "sample": "赤壁受控继位演示，实际遣使至双方待答复",
+    "sample": "赤壁受控继位演示，曹操方付费整补各城现役，实际遣使至双方待答复",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T08:45:24.579Z",
-    "sourceHash": "035079f69e17ff4027d3d5ce484faf40c07d86579972ca8183443760c309d9ed"
+    "capturedAt": "2026-12-29T09:21:44.282Z",
+    "sourceHash": "7521e757f944aac9918e9560a8d62c1f122a3ec8f696535235757cc091f664c8"
   },
   "submission-warning": {
     "title": "交出全境前确认失败后果，亦可否决",
     "file": "images/player-actions/submission-warning.webp",
     "group": "submission",
-    "sample": "赤壁受控继位演示，实际遣使至双方待答复",
+    "sample": "赤壁受控继位演示，曹操方实际遣使至双方待答复",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T08:45:33.600Z",
-    "sourceHash": "035079f69e17ff4027d3d5ce484faf40c07d86579972ca8183443760c309d9ed"
+    "capturedAt": "2026-12-29T09:22:04.958Z",
+    "sourceHash": "7521e757f944aac9918e9560a8d62c1f122a3ec8f696535235757cc091f664c8"
   },
   "submission-ending": {
     "title": "举境归附的结局和疆域变动",
@@ -4952,7 +4952,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T08:45:37.635Z",
-    "sourceHash": "035079f69e17ff4027d3d5ce484faf40c07d86579972ca8183443760c309d9ed"
+    "capturedAt": "2026-12-29T09:22:15.831Z",
+    "sourceHash": "7521e757f944aac9918e9560a8d62c1f122a3ec8f696535235757cc091f664c8"
   }
 }

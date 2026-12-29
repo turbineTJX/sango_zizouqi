@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -263,8 +263,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -346,8 +346,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -425,8 +425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -503,8 +503,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -554,8 +554,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -637,8 +637,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -727,8 +727,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -778,8 +778,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -856,8 +856,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -935,8 +935,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1013,8 +1013,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1117,8 +1117,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1226,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,8 +1331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1451,8 +1451,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1577,8 +1577,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1684,8 +1684,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1789,8 +1789,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1917,8 +1917,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2052,8 +2052,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2186,8 +2186,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2316,8 +2316,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2448,8 +2448,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2582,8 +2582,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2714,8 +2714,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2854,8 +2854,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2985,8 +2985,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3113,8 +3113,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3241,8 +3241,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3369,8 +3369,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3463,8 +3463,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3592,8 +3592,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3699,8 +3699,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3799,8 +3799,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3895,8 +3895,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3993,8 +3993,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4091,8 +4091,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4189,8 +4189,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4287,8 +4287,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4399,8 +4399,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4503,8 +4503,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4602,8 +4602,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4707,8 +4707,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4805,8 +4805,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4906,8 +4906,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5006,8 +5006,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5106,8 +5106,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5205,8 +5205,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5304,8 +5304,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5403,8 +5403,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5502,8 +5502,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5601,8 +5601,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5700,8 +5700,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:23.595Z",
-      "note": "逐项对过侦察、情报、编制、行军和军团调整步骤和实拍记录。公开继位、屏蔽他方交接明细及导出辞官函数均未改变这些界面和命令。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5793,8 +5793,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5886,8 +5886,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5980,8 +5980,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6074,8 +6074,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6172,8 +6172,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6271,8 +6271,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6369,8 +6369,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6463,8 +6463,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6583,8 +6583,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
+      "reviewedAt": "2026-12-29T09:27:37.063Z",
+      "note": "实拍核对劝降门槛与双方答复。主城、现役和折算总兵力三项分别显示，继位不能跳过性格条件，玩家交出全境仍须展开确认。",
       "screenshots": "recaptured",
       "captureGroups": [
         "diplomacyPanels",
@@ -6703,9 +6703,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -6822,9 +6822,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
         "localTechnology",
@@ -6944,9 +6944,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7063,8 +7063,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
+      "reviewedAt": "2026-12-29T09:27:37.063Z",
+      "note": "实拍核对劝降门槛与双方答复。主城、现役和折算总兵力三项分别显示，继位不能跳过性格条件，玩家交出全境仍须展开确认。",
       "screenshots": "recaptured",
       "captureGroups": [
         "diplomacyPanels",
@@ -7183,9 +7183,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7302,9 +7302,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7421,8 +7421,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:35.825Z",
-      "note": "对照家谱、双方赎回、继位选人和单人俘虏处置实拍。AI 同功诸子择嗣及归附时释放俘虏只改后台，玩家赎回、继位和个人招降操作保持原样。",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7540,8 +7540,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:35.825Z",
-      "note": "对照家谱、双方赎回、继位选人和单人俘虏处置实拍。AI 同功诸子择嗣及归附时释放俘虏只改后台，玩家赎回、继位和个人招降操作保持原样。",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7659,8 +7659,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:35.825Z",
-      "note": "对照家谱、双方赎回、继位选人和单人俘虏处置实拍。AI 同功诸子择嗣及归附时释放俘虏只改后台，玩家赎回、继位和个人招降操作保持原样。",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7778,8 +7778,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:35.825Z",
-      "note": "对照家谱、双方赎回、继位选人和单人俘虏处置实拍。AI 同功诸子择嗣及归附时释放俘虏只改后台，玩家赎回、继位和个人招降操作保持原样。",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7897,8 +7897,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:35.825Z",
-      "note": "对照家谱、双方赎回、继位选人和单人俘虏处置实拍。AI 同功诸子择嗣及归附时释放俘虏只改后台，玩家赎回、继位和个人招降操作保持原样。",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -8016,9 +8016,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:39.873Z",
-      "note": "已实拍并逐图核对可议标记、安置费、全境清单、双方批准、交涉和否决，复拍受势力表影响的使臣委任、预算、换俘与履约界面。验证手机展开确认不会自动批准。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-29T09:27:26.548Z",
+      "note": "已核对预算、任命、交涉、解任、履约、换俘与继位各图。门槛只影响劝降资格及对应提示，其他提案、人员、俘虏和继位演示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -8110,8 +8110,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8205,8 +8205,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8300,8 +8300,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -8394,8 +8394,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:19.545Z",
-      "note": "核对现有城市、委任、内政提案、调动与宝物操作和实拍记录，关联只变规则与存档版本。归附签署后的后台解职不改变手动委任、运输与授予流程。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8462,8 +8462,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8529,8 +8529,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8597,8 +8597,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8664,8 +8664,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8735,8 +8735,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8803,8 +8803,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8871,8 +8871,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8940,8 +8940,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9008,8 +9008,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -9076,8 +9076,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9143,8 +9143,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9210,8 +9210,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9277,8 +9277,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9371,8 +9371,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9469,8 +9469,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9562,8 +9562,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9662,8 +9662,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9762,8 +9762,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9862,8 +9862,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9958,8 +9958,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:27.683Z",
-      "note": "已核对守城、增援、军议和布阵步骤与原实拍记录。外交撤军沿用原路径计算，新增初始继位记录，战场撤退目的地和战斗操作没有变化。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -10051,8 +10051,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -10148,8 +10148,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10244,8 +10244,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10364,8 +10364,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -10487,8 +10487,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10605,8 +10605,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10720,8 +10720,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10833,8 +10833,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:31.805Z",
-      "note": "已核对开局、观战、任命、人才、推进、奏报、旬收获及战史示例。新增外交选择和劝降条款摘要只在相关提案显示，原有入口、示例事件及实拍一致。",
+      "reviewedAt": "2026-12-29T09:27:16.470Z",
+      "note": "逐项核对规则183前后的军议、出阵、观战、旬内推进、人才及战史步骤和原实拍，仅规则号变动，无劝降操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10949,8 +10949,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T08:48:43.858Z",
-      "note": "对照原统一结局和实拍的举境归附结局。核对签约两位君主、交出十城、零场交战与返回、导出操作。",
+      "reviewedAt": "2026-12-29T09:27:48.121Z",
+      "note": "按收紧后的实力条件重拍刘琮归附结局，复核疆域单列交出十城、零场交战与原有返回入口。",
       "screenshots": "recaptured",
       "captureGroups": [
         "submission",
@@ -11002,8 +11002,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11059,8 +11059,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11112,8 +11112,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11164,8 +11164,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11220,8 +11220,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11272,8 +11272,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11334,8 +11334,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -11388,8 +11388,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T08:48:15.049Z",
-      "note": "逐项核对关联差异及原实拍和步骤记录，仅规则版本号变化。战役、编辑、战中控制、设置与存档操作未改，旧战略档需重新开局。",
+      "reviewedAt": "2026-12-29T09:27:05.818Z",
+      "note": "逐项比对规则183和上一轮实拍，相关差异只有版本号。编辑、战役、存读档、城市、内政、调动、宝物与军团命令及步骤保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

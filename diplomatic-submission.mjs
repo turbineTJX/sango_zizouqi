@@ -21,9 +21,33 @@ const fresh=(s,f)=>{
  const a=s.campaign.court.accessions[f];
  return a&&a.id===factionLord(s,f)&&s.campaign.day-a.day<R.successionDays;
 };
-function scaleError(s,large,small){
+// The public rulers' profiles set hard limits. A persuasive envoy, a
+// succession bonus or the player's consent cannot buy past these limits.
+export function submissionRequirements(patron,lord){
+ const standard={lead:R.minimumLead,active:R.minimumActive,force:R.minimumForce,desperate:false};
+ if(!lord||!patron)return {...standard,error:'双方须各有在位君主'};
+ const t=strategyTraits(lord);
+ if(t.initiative>=R.refuseInitiative)return {...standard,error:'守方君主进取心强，不肯交出基业'};
+ if(Math.abs(t.han-strategyTraits(patron).han)>=R.opposedHanGap)return {...standard,error:'两位君主尊汉立场相悖，不议归附'};
+ const firm=t.initiative>=R.firmInitiative||t.attachment>=R.firmAttachment||lord.personality>=3;
+ return firm?{lead:R.lastSeatLead,active:R.lastSeatActive,force:R.lastSeatForce,desperate:true}:standard;
+}
+function requirements(s,f,g){
+ return submissionRequirements(OFFICER_BY_ID[factionLord(s,f)],OFFICER_BY_ID[factionLord(s,g)]);
+}
+export function submissionThresholds(r){
+ return '主城至少'+r.lead+'倍、现役至少'+r.active+'倍、总兵力至少'+r.force+'倍（预备兵按'+Math.round(R.reserveWeight*100)+'%计）';
+}
+function scaleError(s,large,small,r){
+ if(r.error)return r.error;
+ if(r.desperate&&small!==1)return '守方君主性情坚定，尚有多座主城可守';
  if(!small||small>R.maxSeats||small>Math.max(1,Math.floor(seats(s.cities)*R.maximumShare)))return '对方主城过多，难以整军安置';
- if(large<small*R.minimumLead)return '劝降方须有对方两倍以上的主城';
+ if(large<small*r.lead)return '劝降方主城数须达到对方的'+r.lead+'倍';
+ return null;
+}
+function forceError(large,small,r){
+ if(large.power<r.active*Math.max(1,small.power))return '劝降方现役须达到对方的'+r.active+'倍';
+ if(strength(large)<r.force*Math.max(1,strength(small)))return '计入四成预备兵后，劝降方总兵力须达到对方的'+r.force+'倍';
  return null;
 }
 export function submissionCost(cities){
@@ -69,13 +93,14 @@ function recentConquest(s,f,g){
  return false;
 }
 export function submissionOutlook(s,view,ours,theirs,except=null){
- const f=ours.faction,g=theirs.faction,amount=submissionCost(theirs.cities);
- const error=bilateralError(s,f,g)||cooldown(s,f,g,except)||scaleError(view,seats(ours.cities),seats(theirs.cities))||
+ const f=ours.faction,g=theirs.faction,amount=submissionCost(theirs.cities),r=requirements(s,f,g);
+ const error=r.error||bilateralError(s,f,g)||cooldown(s,f,g,except)||scaleError(view,seats(ours.cities),seats(theirs.cities),r)||
   (!onBorder(view,f,g)&&'须与对方接壤')||
+  (r.desperate&&(!recentConquest(s,f,g)||!advancing(view,f,g))&&'守方君主性情坚定，须新失城池且本军正逼近其最后一城')||
   (!fresh(s,g)&&!advancing(view,f,g)&&!recentConquest(s,f,g)&&'须有本军进逼城境或近期夺城')||
-  (strength(ours)<Math.max(1,strength(theirs))*R.minimumForce&&'与已知守军相比，兵力优势不足')||
+  forceError(ours,theirs,r)||
   (ours.gold<amount&&'君主城可用金不足，安置需'+amount+'金');
- return {error:error||null,amount,reason:fresh(s,g)?'邻境新君初立，遣使招抚':'本军压境，争取举境归附'};
+ return {error:error||null,amount,limits:r,reason:fresh(s,g)&&!r.desperate?'邻境新君初立，遣使招抚':'本军压境，争取举境归附'};
 }
 export function submissionClauses(s,f,g,cities){
  return [{kind:'gold',from:f,to:g,amount:submissionCost(cities),resettlement:true},
@@ -112,8 +137,16 @@ function ownCrisis(s,x,f){
  const near=x.threats.filter(a=>a.faction===f).reduce((n,a)=>n+a.units.reduce((t,u)=>t+u.troops,0),0);
  return {beaten,ratio:near/Math.max(1,x.power),newLord:!!fresh(s,g)};
 }
+function crisisError(r,{beaten,ratio,newLord}){
+ if(r.desperate&&(!beaten||ratio<R.minimumThreat))return '守方君主性情坚定，须新失城池且最后一城仍有敌军压境';
+ if(!newLord&&!beaten&&ratio<R.minimumThreat)return '局势已缓和，暂不议降';
+ return null;
+}
 export function assessSubmission(s,p,x,y){
- const [f,g]=p.factions,offering=x.faction===f,expense=p.clauses[0].amount;
+ const [f,g]=p.factions,offering=x.faction===f,expense=p.clauses[0].amount,r=requirements(s,f,g);
+ const large=offering?x:y,small=offering?y:x;
+ const no=scaleError(s,seats(large.cities),seats(small.cities),r)||((offering||large.militaryComplete)&&forceError(large,small,r));
+ if(no)return {approve:false,score:-1,benefit:0,cost:0,reason:no+'。'};
  if(offering){
   const approve=x.gold>=expense&&!x.shortGrain&&x.pressure<=x.power*.5;
   return {approve,score:approve?1:-1,benefit:0,cost:expense,reason:approve?'粮饷足以接收，仍须对方首肯。':'暂缓受降，先保本境粮饷。'};
@@ -139,30 +172,36 @@ export function assessSubmission(s,p,x,y){
  const envoy=OFFICER_BY_ID[p.officerId];
  const argument=envoy?(envoy.intellect-65)*.12+(envoy.charm-60)*.06:0;
  const score=Math.round(pressure+transition+argument-resolve-R.acceptScore);
- const exposed=newLord||beaten||ratio>=R.minimumThreat;
- const approve=exposed&&scale>=R.minimumLead&&score>=0;
+ const obstacle=crisisError(r,{beaten,ratio,newLord});
+ const approve=!obstacle&&score>=0;
  const factors=[newLord&&'新君立足未稳',rival&&'另有公子在朝',beaten&&'新失城池',ratio>=R.minimumThreat&&'敌军压境',disparity>=2&&'已知敌军多出一倍以上',x.shortGrain&&'缺粮',
-  relief?'援军在途':support&&'尚有盟约',traits.initiative>=70&&'君主锐意进取',confidence>=85&&'部属忠心'].filter(Boolean);
+  relief?'援军在途':support&&'尚有盟约',r.desperate&&'君主不愿轻降',confidence>=85&&'部属忠心'].filter(Boolean);
  return {approve,score,benefit:Math.round(pressure+transition+argument),cost:Math.round(resolve+R.acceptScore),
-  reason:(factors.length?factors.join('、')+'。':'')+(approve?'继续抵抗恐难保全，宜议归附。':'尚可自守，宜拒绝归附。')};
+  reason:obstacle?obstacle+'。':(factors.length?factors.join('、')+'。':'')+(approve?'继续抵抗恐难保全，宜议归附。':'尚可自守，宜拒绝归附。')};
 }
 // Each ruler may only check their own position. Binding the whole territory
 // and testing actual military superiority happen together at signature.
 export function submissionError(s,p,requester,x,y){
  const [f,g]=p.factions,c=p.clauses[1];
- const error=bilateralError(s,f,g);
+ const r=requirements(s,f,g),error=bilateralError(s,f,g)||r.error;
  if(error)return error;
  if(c.lord!==factionLord(s,g)||c.patron!==factionLord(s,f))return '君主已更替，须另遣使臣';
  if(requester!==g){
   const wait=cooldown(s,f,g,p.id);
   if(wait)return wait;
-  if(scaleError(s,seats(s.cities.filter(t=>t.owner===f)),seats(s.cities.filter(t=>c.territory.includes(t.id)))))return '主城规模已不合受降条件';
+  const scale=scaleError(s,seats(s.cities.filter(t=>t.owner===f)),seats(s.cities.filter(t=>c.territory.includes(t.id))),r);
+  if(scale)return scale;
  }
- if(requester===f)return null;
+ if(requester===f)return forceError(y,x,r);
+ if(requester===g){
+  const barrier=scaleError(s,seats(y.cities),seats(x.cities),r)||(y.militaryComplete&&forceError(y,x,r));
+  if(barrier)return barrier;
+ }
  const cities=s.cities.filter(t=>t.owner===g);
  if(cities.length!==c.territory.length||cities.some(t=>!c.territory.includes(t.id)))return '交接城池已经变化';
- const {beaten,ratio,newLord}=ownCrisis(s,x,f);
- if(!newLord&&!beaten&&ratio<R.minimumThreat)return '局势已缓和，暂不议降';
+ if(r.desperate&&seats(cities)!==1)return '守方尚有多座主城可守';
+ const crisis=crisisError(r,ownCrisis(s,x,f));
+ if(crisis)return crisis;
  const d=s.campaign.diplomacy;
  if(s.campaign.battles.some(b=>!b.settled&&(c.territory.includes(b.cityId)||b.armies.some(a=>a.faction===g))))return '尚有交战未决，不能交接';
  if(d.contracts.some(q=>q.factions.includes(g)&&(q.escrow.some(e=>e.amount>0)||q.clauses.some(t=>t.deferred&&t.status==='waiting'))))return '尚有债务或托管财物待结清';
@@ -172,6 +211,6 @@ export function submissionError(s,p,requester,x,y){
  if(requester)return null;
  const m=servingPeople(s).get(p.officerId)?.unit.mission;
  if(m?.projectId!==p.id||m.purpose!=='envoy'||m.phase!=='work'||m.location!==p.sites[g]||m.cancelled||m.blocked)return '劝降使臣未能在场签署';
- if(!onBorder(s,f,g)||strength(y)<Math.max(1,strength(x))*R.minimumForce)return '实际边境或军力已不符合受降条件';
- return null;
+ if(!onBorder(s,f,g))return '双方已不接壤';
+ return forceError(y,x,r);
 }

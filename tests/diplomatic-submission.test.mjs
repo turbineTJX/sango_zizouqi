@@ -6,7 +6,9 @@ import {diplomaticCandidates,diplomaticAIPlan,approveDiplomaticProposal,decideDi
 import {context,signProposal,clauseError,reviewFinalProposal,evaluateDiplomaticProposal} from '../diplomatic-proposals.mjs';
 import {diplomaticPlanPreview,diplomaticProposalMarkup} from '../diplomacy-view.mjs';
 import {factionsAllied,factionsHostile,diplomaticAssetReserve} from '../diplomacy-relations.mjs';
-import {submissionOutlook,submissionCost} from '../diplomatic-submission.mjs';
+import {OFFICER_BY_ID,withOfficerLibrary} from '../officer-catalog.mjs';
+import {emptyOfficerLibrary,officerEdit} from '../officer-library-data.mjs';
+import {submissionRequirements,submissionOutlook,submissionCost} from '../diplomatic-submission.mjs';
 import {intelligenceWorld,cityVisible} from '../strategic-vision.mjs';
 import {servingPeople,factionLord} from '../talent-core.mjs';
 import {campaignEnding} from '../campaign-ending.mjs';
@@ -64,6 +66,45 @@ test('使团只据己方情报拟案，稳定开局、同盟、大国和资金�
  assert.ok(submissionOutlook(empire,intelligenceWorld(empire,'caohuan'),context(empire,'caohuan'),context(empire,'sunxiu','caohuan')).error);
  s.cities.find(c=>c.id==='xuchang').gold=100;
  assert.equal(read(),undefined);
+});
+
+test('进取、尊汉立场和守成性格限制玩家及 AI，继位和高分不得绕过',()=>{
+ const {s,p}=audience(g),id=p.clauses[1].lord;
+ const ordinary=disputedCourt();
+ const tryCourt=(traits,pattern)=>{
+  const lord={...officerEdit(OFFICER_BY_ID[id]),strategyTraits:{initiative:30,han:50,attachment:50,...traits}};
+  const patron={...officerEdit(OFFICER_BY_ID[p.clauses[1].patron]),strategyTraits:{initiative:80,han:10,attachment:50}};
+  withOfficerLibrary({...emptyOfficerLibrary(),officers:[lord,patron]},()=>{
+   assert.match(probe(ordinary).error,pattern);
+   assert.equal(evaluateDiplomaticProposal(s,p,g).approve,false);
+   assert.match(diplomaticApprovalError(s,p.id,p.version),pattern);
+   assert.match(clauseError(s,p,{signing:true}),pattern);
+   assert.ok(!p.approvals[g]);
+  });
+ };
+ tryCourt({initiative:70},/进取/);
+ tryCourt({han:95},/尊汉/);
+ tryCourt({initiative:45},/多座主城/);
+ tryCourt({attachment:70},/多座主城/);
+ const r=submissionRequirements(OFFICER_BY_ID.cao,{personality:3,strategyTraits:{initiative:20,attachment:20,han:50}});
+ assert.ok(r.desperate);assert.deepEqual([r.lead,r.active,r.force],[5,2,4]);
+ assert.equal(diplomaticApprovalError(s,p.id,p.version),null);
+});
+
+test('现役与总兵力都要达标，空有预备兵、疆域或擅自批准都不能受降',()=>{
+ const s=disputedCourt(),view=intelligenceWorld(s,f),x=context(s,f),y=context(s,g,f);
+ const army=(n,reserves)=>({...x,power:n,cities:x.cities.map((c,i)=>({...c,manpower:i?0:reserves}))});
+ const enemy={...y,power:10000,cities:y.cities.map(c=>({...c,manpower:0}))};
+ const check=(n,reserves)=>submissionOutlook(s,view,army(n,reserves),enemy).error;
+ assert.match(check(14999,500000),/现役/);
+ assert.match(check(15000,24999),/总兵力/);
+ assert.equal(check(15000,25000),null);
+ const idle=submissionAudience(f,{muster:false}),coinsBefore=coins(idle.s);
+ approve(idle.s,idle.p);
+ assert.match(clauseError(idle.s,idle.p,{signing:true}),/现役/);
+ signProposal(idle.s,idle.p);
+ assert.equal(idle.p.status,'cancelled');assert.equal(coins(idle.s),coinsBefore);
+ assert.ok(holdings(idle.s,g).length&&factionsAllied(idle.s,g,ally));
 });
 
 test('受控继位后双方 AI 自主遣使、改赴新驻城并签署，盟友不跟降',()=>{
