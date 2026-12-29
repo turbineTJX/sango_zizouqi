@@ -6,7 +6,7 @@ import {servingPeople} from './serving-people.mjs';
 import {isPlayerControlled} from './player-faction.mjs';
 import {totalMerit} from './progression.mjs';
 import {MERIT_SHORTLIST} from './data/design/succession.mjs';
-import {personnelEvent,ransomCost,settleRoyalCaptive} from './officer-fates.mjs';
+import {fateRoll,personnelEvent,ransomCost,settleRoyalCaptive} from './officer-fates.mjs';
 import {clearDiplomaticAppointments} from './diplomatic-operations.mjs';
 
 import {officerKinship} from './officer-kinship.mjs';
@@ -66,6 +66,7 @@ function enact(s,q,choice){
  }
  if(!q.candidates.some(o=>o.id===choice))return '该武将不在继承人选之列';
  const o=servingPeople(s).get(choice);
+ court.accessions[f]={day:s.campaign.day,id:choice,former:q.id};
  court.rulers[f]=choice;delete court.losses[f];
  domestic.loyalty[choice]=100;
  // In-flight envoys finish their current journey before leaving the post.
@@ -76,6 +77,15 @@ function enact(s,q,choice){
  personnelEvent(s,q.key+':succeed','SUCCESSION',o.unit,text,{faction:f,siteId:seat});
  s.campaign.lastNotice=text;
  return null;
+}
+// Brothers of equal standing can draw different support. Resolve the court's
+// choice once, after casualties. Neither previews nor saved games roll again.
+function chooseSuccessor(s,q){
+ const first=q.candidates[0];
+ if(!first.son)return first.id;
+ const peers=q.candidates.filter(o=>o.merit===first.merit);
+ const support=o=>fateRoll(s,q.key+':council:'+o.id)+OFFICER_BY_ID[o.id].charm/400;
+ return peers.sort((a,b)=>support(b)-support(a)||a.id.localeCompare(b.id))[0].id;
 }
 // Run only after the whole casualty batch, so a second loss in the same
 // encounter cannot be enthroned. Vacancies retry when new people enter service.
@@ -93,7 +103,7 @@ export function settleCourt(s){
   }
   if(p.status!=='DEAD')continue;
   court.rulers[f]=null;
-  if(q&&!q.player)enact(s,q,q.candidates[0].id);
+  if(q&&!q.player)enact(s,q,chooseSuccessor(s,q));
  }
 }
 export function decideCourt(s,key,kind,choice){
@@ -105,7 +115,12 @@ export function decideCourt(s,key,kind,choice){
 }
 export function validateCourt(s,fail){
  const {court,domestic}=s.campaign,table=t=>t&&typeof t==='object'&&!Array.isArray(t);
- fail(table(court)&&table(court.rulers)&&table(court.losses),'君主记录无效');
+ fail(table(court)&&table(court.rulers)&&table(court.losses)&&table(court.accessions),'君主记录无效');
+ for(const [f,a] of Object.entries(court.accessions)){
+  fail(table(a)&&Number.isSafeInteger(a.day)&&a.day>0&&a.day<=s.campaign.day&&a.id!==a.former&&
+   Object.hasOwn(OFFICER_BY_ID,a.id)&&Object.hasOwn(OFFICER_BY_ID,a.former)&&
+   (court.rulers[f]===a.id||court.losses[f]?.id===a.id)&&domestic.people.some(p=>p.id===a.former&&p.status==='DEAD'&&p.fate?.originalFaction===f),'继位记录无效');
+ }
  const serving=servingPeople(s);
  for(const [f,id] of Object.entries(court.rulers)){
   fail(Object.hasOwn(s.campaign.talent.knowledge,f)&&

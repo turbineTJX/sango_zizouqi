@@ -1,3 +1,5 @@
+import {FACTIONS} from './national-scenarios.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {isCampaignPlanning} from './ai-turn.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 import {isPeaceCession} from './diplomatic-access.mjs';
@@ -23,8 +25,18 @@ export function canReviewDiplomaticReport(s,e){
   p.id===e.result.proposalId&&p.version===e.result.version&&awaitsPlayerReply(s,p));
 }
 
+export function negotiatorName(p,faction){
+ if(p.goal!=='submission')return FACTIONS[faction].name;
+ const c=p.clauses[1];
+ return OFFICER_BY_ID[faction===c.from?c.lord:c.patron].name;
+}
+
 export function diplomaticOfferTitle(p,own,otherName){
  const incoming=p.factions[0]!==own;
+ if(p.goal==='submission'){
+  const c=p.clauses[1];
+  return incoming?OFFICER_BY_ID[c.patron].name+'遣使劝降':'遣使劝降'+OFFICER_BY_ID[c.lord].name;
+ }
  if(p.clauses.length===1&&p.clauses[0].kind==='gold'&&p.clauses[0].gift){
   return p.clauses[0].from===own?`我方向${otherName}赠礼`:`${otherName}向我方赠礼`;
  }

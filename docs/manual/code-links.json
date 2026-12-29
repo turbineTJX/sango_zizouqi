@@ -516,6 +516,8 @@
         "diplomatic-labels.mjs",
         "diplomatic-travel.mjs",
         "diplomatic-proposals.mjs",
+        "diplomatic-submission.mjs",
+        "submission-settlement.mjs",
         "diplomatic-balance.mjs",
         "diplomatic-operations.mjs",
         "ai-policy/diplomatic-purpose.mjs",

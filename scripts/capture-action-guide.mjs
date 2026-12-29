@@ -68,7 +68,8 @@ await mkdir(out,{recursive:true});await mkdir('outputs/action-guide',{recursive:
 const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(manifestPath,'utf8').catch(()=>'{}'));
  const files=['battle-onboarding.mjs','battle-help.mjs','page-guide-view.mjs','app.js','military-flow.mjs','city-budget.mjs','page-guides.mjs','strategic-command.mjs','battle-council.mjs','army-appointments-view.mjs','combat-comparison.mjs','status-display.mjs','battle-presentation.css','battle-labels.mjs','battle-health-view.mjs','battle-effects.mjs','battle-info.mjs','battle-inspection-view.mjs','art-battle.mjs','art-models.mjs','strategic.css','faction-directory.mjs','detail-panels.mjs','map-object-menu.mjs','strategic-workspace.css','management-ui.css','assignment-picker.mjs','scouting-view.mjs','diplomacy-view.mjs'];
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
-if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
+if(['diplomacy','diplomacyPanels','diplomacyOverview','diplomacyReplies','diplomacyRelations','submission'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
+if(group==='submission')files.push('diplomatic-submission.mjs','submission-settlement.mjs','campaign-ending.mjs','campaign-ending-view.mjs','diplomatic-proposals.mjs','diplomatic-labels.mjs','diplomacy.mjs','data/design/diplomacy-rules.mjs');
 if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
 if(['revolt','appointments'].includes(group))files.push('officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
@@ -139,7 +140,7 @@ async function reviewProposal(s,p,label){
  acknowledgeActivityReports(s,pendingActivityReports(s).filter(n=>n.result?.proposalId!==p.id||n.phase!=='pending').map(n=>n.id));
  await load(s,label,false,true);
  await page.locator(`[data-action="diplomacy-review"][data-proposal="${p.id}"]`).first().click();
- await page.locator(`[data-diplomatic-proposal="${p.id}"] [data-action="diplomacy-approve"]`).waitFor();
+ await page.locator(`[data-diplomatic-proposal="${p.id}"] [data-action="diplomacy-approve"]`).waitFor({state:p.goal==='submission'?'attached':'visible'});
 }
 async function portraitClick(side){const el=page.locator('.battle-unit.side-'+side+' .map-portrait-row').first(),r=await el.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await el.click();}
 function campaignWithScoutReport(){
@@ -224,6 +225,26 @@ async function captureCustomReview(){
   await page.setViewportSize({width:1440,height:900});
   await page.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]').click();await shot('custom-army','自定义战役单军编制');await click('scenario-setup-cancel');
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
+}
+async function showBalanceGoals(){
+  const red=newCampaign(417,'red-cliffs-208','sunquan');
+  await load(red,'赤壁风云孙权开局，查看可联合的诸侯与助饷方向');
+  await click('faction-diplomacy');
+  const original=await save();
+  await page.locator('#diplomacy-goal').selectOption('balance');
+  assert.match(await page.locator('.diplomacy-panel').innerText(),/曹操占25座主城/);
+  await shot('balance-coalition','孙权按所知形势比较合纵伙伴和助饷方向','#diplomacy-goal');
+  assert.deepEqual(await save(),original);
+  const two=newCampaign(81);
+  await load(two,'两强对峙，曹操与袁绍分别拥有两座和四座主城');
+  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('peace');
+  assert.match(await page.locator('.diplomacy-panel').innerText(),/300金换30天/);
+  await shot('balance-truce','两强对峙时查看短期休兵的代价与期限','#diplomacy-goal');
+}
+async function showAllianceGoal(s){
+  await load(s,'赤壁孙权开局，刘备与孙权和平，交情65');
+  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('alliance');
+  await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
 }
 const groups={
  async peach(){
@@ -665,19 +686,7 @@ const groups={
   validateCampaign(last);
  },
  async balanceCareer(){
-  const red=newCampaign(417,'red-cliffs-208','sunquan');
-  await load(red,'赤壁风云孙权开局，查看可联合的诸侯与助饷方向');
-  await click('faction-diplomacy');
-  const original=await save();
-  await page.locator('#diplomacy-goal').selectOption('balance');
-  assert.match(await page.locator('.diplomacy-panel').innerText(),/曹操占25座主城/);
-  await shot('balance-coalition','孙权按所知形势比较合纵伙伴和助饷方向','#diplomacy-goal');
-  assert.deepEqual(await save(),original);
-  const two=newCampaign(81);
-  await load(two,'两强对峙，曹操与袁绍分别拥有两座和四座主城');
-  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('peace');
-  assert.match(await page.locator('.diplomacy-panel').innerText(),/300金换30天/);
-  await shot('balance-truce','两强对峙时查看短期休兵的代价与期限','#diplomacy-goal');
+  await showBalanceGoals();
   const {servingPeople}=await import('../serving-people.mjs'),{changeMerit}=await import('../progression.mjs');
   const {reviewCareer,presentPetitions}=await import('../officer-career.mjs');
   const {report}=await import('../talent-search.mjs');
@@ -736,9 +745,7 @@ const groups={
   await shot('talent-local-fit','庐江的人才官比较本城农商人手，程普保举蒋琬');
   const {setDiplomaticGoal,approveDiplomaticProposal}=await import('../diplomacy.mjs');
   const s=newCampaign(417,'red-cliffs-208','sunquan'),d=s.campaign.diplomacy;
-  await load(s,'赤壁孙权开局，刘备与孙权和平，交情65');
-  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('alliance');
-  await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
+  await showAllianceGoal(s);
   assert.equal(setDiplomaticGoal(s,'peace','force-7'),null);
   const envoy=diplomaticOfficerCandidates(s,'sunquan','negotiation').find(o=>o.unit.name==='吕蒙');
   assert.ok(assignDiplomat(s,envoy.unit.id,'negotiation',{choice:'now'}).applied);
@@ -1918,6 +1925,38 @@ const groups={
   const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="sunZiNotes"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
   await load(newCampaign(7),'武将开局装备');await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();await shot('treasure-slots','武器坐骑其它三栏同时装备','.unit-treasure');
  },
+ async submission(){
+  const {disputedCourt,submissionAudience}=await import('../tests/helpers/submission.mjs');
+  const {setDiplomaticGoal}=await import('../diplomacy.mjs');
+  const s=disputedCourt();
+  assert.equal(setDiplomaticGoal(s,'submission','force-7'),null);
+  await load(s,'赤壁受控继位演示，刘琮继位后由曹操方选择目标');
+  await click('faction-diplomacy');
+  assert.equal(await page.locator('#diplomacy-goal').inputValue(),'submission');
+  assert.equal(await page.locator('[data-diplomatic-faction="force-7"] [data-diplomatic-action="submission"]').innerText(),'可议');
+  await shot('submission-goal','选择势力劝降，确认交涉方向与预计安置费','#diplomacy-goal');
+  for(const player of ['cao','force-7']){
+   const {s,p}=submissionAudience(player),host=player==='force-7';
+   await reviewProposal(s,p,'赤壁受控继位演示，实际遣使至双方待答复');
+   const item=page.locator('[data-diplomatic-proposal="'+p.id+'"]');
+   if(host){
+    await item.locator('summary').filter({hasText:'同意归附'}).click();
+    assert.ok(await item.getByRole('button',{name:'确认归附并结束本局'}).isVisible());
+   }
+   await shot(host?'submission-warning':'submission-offer',host?'交出全境前确认失败后果，亦可否决':'核对全境、安置金与旧部去留','[data-diplomatic-proposal="'+p.id+'"]');
+   await item.locator('[data-action="diplomacy-approve"]').click();
+   const signed=validateCampaign(await save());
+   assert.equal(signed.campaign.diplomacy.proposals.find(q=>q.id===p.id).approvals[player].controller,'player');
+   if(host){
+    const {diplomaticDay}=await import('../tests/helpers/diplomacy-campaign.mjs');
+    diplomaticDay(signed,{validate:true});
+    assert.equal(signed.finished,'defeat');
+    await load(signed,'赤壁受控继位演示，玩家确认归附后由外交日结签署并结束本局');
+    assert.match(await page.locator('.campaign-ending').innerText(),/举境归附/);
+    await shot('submission-ending','举境归附的结局和疆域变动');
+   }
+  }
+ },
  async diplomacyRelations(){
   const d=newCampaign(281,'guandu-200'),o=diplomaticOfficerCandidates(d,'cao','commerce')[0];assert.ok(assignDiplomat(d,o.unit.id,'commerce',{choice:'now'}).applied);await load(d,'已实际委任外交负责人的操作演示');await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();await shot('diplomat-assigned','已委任使臣与召回入口','[data-action="diplomacy-dismiss"]');
   const s=newCampaign(15,'guandu-200');fundCities(s,100000);for(const [from,to]of [['cao','yuan'],['yuan','cao']]){const prison=s.cities.find(c=>c.owner===to&&c.units.length).id,unit=s.cities.filter(c=>c.owner===from).flatMap(c=>c.units).find(u=>!['cao','shao'].includes(u.id));let eventId;for(let i=0;i<10000;i++){const key='guide-swap:'+from+':'+i,v=fateRoll(s,key);if(officerLossResult(v,to)==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:from,enemy:to,location:prison,eventId}),'CAPTIVE');}const {p}=proposeDiplomatic(s,{goal:'prisoners',direction:'negotiation',other:'yuan'});untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');await load(s,'双方固定合法被俘人员，经真实谈判至旬初的交换方案演示');await click('faction-diplomacy');await shot('prisoner-exchange','外交交换俘虏的双方名单与批准');
@@ -1935,9 +1974,18 @@ const groups={
   await shot('diplomacy-waiting','我方已批准，等对方答复时可继续交涉或否决','[data-diplomatic-proposal="'+p.id+'"] .diplomatic-decisions');
   untilDiplomatic(signed,()=>final.status!=='pending');assert.equal(final.status,'signed');untilDiplomatic(signed,()=>signed.campaign.phase==='planning');await load(signed,'玩家批准后按共同外交日结实际签署与履约的演示，不提前交付物资');await click('faction-diplomacy');await page.locator('.diplomatic-contracts>summary').click();await page.locator(`[data-diplomatic-proposal="${p.id}"] .diplomatic-clause-details>summary`).click();await shot('diplomacy-approved','实际批准后签署与履约',`[data-diplomatic-proposal="${p.id}"]`);
  },
- async diplomacy(){
+ async diplomacyPanels(){
+  await showBalanceGoals();
+  await showAllianceGoal(newCampaign(417,'red-cliffs-208','sunquan'));
+  await groups.diplomacyRelations();
+  await groups.diplomacyOverview();
+ },
+ async diplomacyOverview(){
   const s=newCampaign(281,'guandu-200');await load(s);await click('faction-diplomacy');await shot('diplomacy','外交待处理与目标方针');await page.locator('.diplomatic-staff>summary').click();const o=diplomaticOfficerCandidates(s,'cao','commerce')[0];await page.locator('#diplomacy-city-commerce-button').click();await shot('diplomacy-cities','外交派出城市表');await page.locator('[data-assignment-choice="'+o.location+'"]').check();await click('assignment-picker-confirm');await page.locator('#diplomacy-officer-commerce-button').click();await shot('diplomacy-officers','外交执行人表');await page.locator('[data-assignment-choice="'+o.unit.id+'"]').check();await click('assignment-picker-confirm');await shot('diplomacy-appoint','先选出发城市再选使臣');await page.locator('.diplomatic-budget-settings>summary').click();await shot('diplomacy-budget','外交预算与保存','[data-action="diplomacy-budget"]');
   await groups.diplomacyReplies();
+ },
+ async diplomacy(){
+  await groups.diplomacyOverview();
   const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
  },
  async teamwork(){

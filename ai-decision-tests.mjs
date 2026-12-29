@@ -166,6 +166,7 @@ behaviorTests.scouting.push(...cases('talent-subversion',...['cao','yuan'].map(f
 behaviorTests.captive.push(...cases('talent-subversion',...['cao','yuan'].map(f=>f+' custody reveals current captive loyalty without enlisting or exposing other prisoners')));
 behaviorTests.scouting.push(...cases('talent-subversion','real scouting leaves fixed timed wards which keep live officer information after recall until their last coverage expires','one expired ward cannot hide officer details while another ward still covers the city'));
 behaviorTests.timing.push(...cases('staging-work-orders','a transfer waits for the paid project once and preserves the reservation on reload'));
+behaviorTests.diplomacy.push(...cases('diplomatic-submission','受控继位后双方 AI 自主遣使、改赴新驻城并签署，盟友不跟降'));
 behaviorTests.diplomacy.push(...cases('staffing-envoy-handoff',
  'player envoy appointments respect the journey and first real staffing job',
  'AI envoy appointments respect the journey and first real staffing job',

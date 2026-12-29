@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {newCampaign} from '../../strategic-campaign.mjs';
+import {servingPeople,factionLord} from '../../talent-core.mjs';
+import {resolveOfficerLoss,officerLossResult,fateRoll} from '../../officer-fates.mjs';
+import {pendingCourt,settleCourt,decideCourt} from '../../succession.mjs';
+import {proposeDiplomatic,untilDiplomatic} from './diplomacy-campaign.mjs';
+
+// A mechanism fixture only. Resolve a real vacancy; do not transplant any
+// city, waive the envoy journey or write either ruler's approval.
+export function disputedCourt(player='cao',scenario='red-cliffs-208'){
+ const s=newCampaign(917,scenario,player==='observer'?undefined:player,{allAI:player==='observer'});
+ const faction='force-7',id=factionLord(s,faction),o=servingPeople(s).get(id);
+ let eventId;
+ for(let i=0;i<10000;i++){
+  eventId='test:'+i;
+  if(officerLossResult(fateRoll(s,eventId),'cao')==='DEAD'&&
+     fateRoll(s,eventId+':council:person-631')>fateRoll(s,eventId+':council:person-618')+.02)break;
+ }
+ assert.equal(resolveOfficerLoss(s,{...o,eventId,enemy:'cao'}),'DEAD');
+ settleCourt(s);
+ if(pendingCourt(s))assert.equal(decideCourt(s,eventId,'succession','person-631'),null);
+ assert.equal(factionLord(s,faction),'person-631');
+ return s;
+}
+export function submissionAudience(player='cao'){
+ const s=disputedCourt(player),d=s.campaign.diplomacy;
+ if(player==='cao')proposeDiplomatic(s,{goal:'submission',other:'force-7',relation:d.relations['cao:force-7']??0});
+ const find=()=>d.proposals.find(p=>p.goal==='submission'&&p.factions[0]==='cao'&&p.factions[1]==='force-7');
+ untilDiplomatic(s,()=>s.campaign.phase==='planning'&&find()?.status==='pending',40);
+ return {s,p:find()};
+}

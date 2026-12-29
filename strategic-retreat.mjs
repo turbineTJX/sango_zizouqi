@@ -1,3 +1,4 @@
+import {roadLength} from './campaign-state.mjs';
 import {canRallyAt} from './army-rally.mjs';
 import {mapNode,mapNodes} from './road-network.mjs';
 import {roadCost} from './strategic-movement.mjs';
@@ -44,6 +45,7 @@ export function nearestRetreat(s,faction,location,edge=null){
  return [...retreatPaths(s,faction,location,edge)].map(([id,path])=>({id,path})).sort((a,b)=>a.path.cost-b.path.cost||a.id.localeCompare(b.id))[0]||null;
 }
 export function diplomaticRetreat(s,faction,location,edge,parties){return [...retreatPaths(s,faction,location,edge,parties)].map(([id,path])=>({id,path})).filter(x=>mapNode(s,x.id)?.owner===faction).sort((a,b)=>a.path.cost-b.path.cost||a.id.localeCompare(b.id))[0]||null;}
+export function applyDiplomaticWithdrawal(s,a,best,parties){a.location=best.path.location;a.route=best.path.route;a.target=a.route.length?best.id:null;a.travel=best.path.progress>0&&a.route.length?{from:a.location,to:a.route[0],road:'main',progress:roadLength(s,a.location,a.route[0])*best.path.progress/roadCost(s,a.location,a.route[0])}:null;a.task='按约撤军';a.diplomaticWithdrawal={from:parties[0],to:parties[1],route:[...a.route]};}
 export function retreatDestinations(s,b,side=0){
  const r=s.campaign?.battles.find(r=>r.battle.id===b.id);if(!r)return [];
  const faction=b.sides[side].faction;

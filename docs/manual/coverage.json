@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 381,
-  "referenceHash": "531e6eef73f954bc6f15e2ae06c6d25b467d0e012c129cc64c8c35a8b108e478",
+  "screenshots": 385,
+  "referenceHash": "a71d3c05d9384eb4c23841e526489861e44725a2d8455ca7f68eab2caf71b95b",
   "items": [
     {
       "id": "action-115",
@@ -688,7 +688,8 @@
         "diplomacy",
         "diplomacy-alliance",
         "balance-coalition",
-        "balance-truce"
+        "balance-truce",
+        "submission-goal"
       ]
     },
     {
@@ -724,7 +725,9 @@
         "diplomacy-visitors",
         "diplomacy-proposal",
         "diplomacy-terms",
-        "diplomacy-approved"
+        "diplomacy-approved",
+        "submission-offer",
+        "submission-warning"
       ]
     },
     {
@@ -1108,7 +1111,8 @@
       "id": "action-98",
       "name": "查看整局结果",
       "screenshots": [
-        "ending"
+        "ending",
+        "submission-ending"
       ]
     },
     {

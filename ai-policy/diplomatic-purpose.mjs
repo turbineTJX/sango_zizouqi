@@ -130,6 +130,7 @@ export function diplomaticPriorities(s,faction){
   const motive=(priority,reason)=>({priority,reason});
   const sideFront=attacking.size>0&&!attacking.has(other);
   if(kind==='prisoners')return motive(75,'赎回或交换本方被俘武将');
+  if(kind==='submission')return needGrain||needGold||totalPressure>0&&!danger?null:candidate;
   if(kind==='withdraw'||kind==='terminate')return candidate;
   if(attacking.has(other))return null;
   if(kind==='peace'){

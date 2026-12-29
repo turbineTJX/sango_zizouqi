@@ -5,13 +5,21 @@ import {diplomaticRelation,diplomaticTradeMultiplier,diplomaticActionUnlocked} f
 import {factionsHostile,factionsAllied} from './diplomacy-relations.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {FACTIONS} from './engine.mjs';
+import {intelligenceWorld} from './strategic-vision.mjs';
+import {submissionOutlook} from './diplomatic-submission.mjs';
+import {context} from './diplomatic-proposals.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function diplomaticRelationsMarkup(s){
- const own=playerFaction(s),actions=Object.entries(ACTIONS);
+ const own=playerFaction(s),actions=Object.entries(ACTIONS),view=intelligenceWorld(s,own),ours=context(s,own);
  const rows=Object.keys(s.campaign.diplomacy.policies).filter(f=>f!==own&&s.cities.some(c=>c.owner===f)).map(f=>{
   const state=factionsAllied(s,own,f)?'同盟':factionsHostile(s,own,f)?'交战':'和平';
   const cells=actions.map(([key,def])=>{
+   if(key==='submission'){
+    const {error,amount}=submissionOutlook(s,view,ours,context(s,f,own));
+    const label=esc(error||'可遣使劝降，预计安置费'+amount+'金，仍需双方批准');
+    return `<td class="diplomatic-action-cell ${error?'locked':'unlocked'}" data-diplomatic-action="submission" data-unlocked="${!error}" title="${label}"><span role="img" aria-label="${label}">${error?'—':'可议'}</span></td>`;
+   }
    const unlocked=diplomaticActionUnlocked(s,own,f,key),label=key==='border'?'换城按城池价值、地理得失与补偿议价，交情影响报价倍率':unlocked?`${def.name}已解锁`:`${def.name}需交情${def.minimum}`;
    return `<td class="diplomatic-action-cell ${unlocked?'unlocked':'locked'}" data-diplomatic-action="${key}" data-unlocked="${unlocked}" title="${label}"><span role="img" aria-label="${label}">${key==='border'?'议价':unlocked?'✓':def.minimum}</span></td>`;
   }).join('');
@@ -22,5 +30,5 @@ export function diplomaticRelationsMarkup(s){
   ['状态','对方与我方目前是交战、和平还是同盟。签署新约时还要核对双方现有约定。'],
   ['交情','我方与对方的关系分数。达到相应门槛才能商谈部分事项，交情高也更有利于交易。'],
   ['倍率','初始交易报价倍率。120%表示付出120价值换取100价值。倍率越低越有利，供需和还价还会改变成交条件。']
- ])}${actions.map(([key,def])=>columnHeader(def.name,key==='border'?'换城要按城池价值、地理得失和补偿议价，交情影响报价倍率。':def.name+'需要交情达到'+def.minimum+'。勾号表示交情已达标，数字表示所需交情。能否成交还要看双方条件。')).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${actions.length+4}">暂无其他势力</td></tr>`}</tbody></table></div></section>`;
+ ])}${actions.map(([key,def])=>columnHeader(def.name,key==='submission'?'主城数须达对方两倍，兵力至少为对方的1.55倍。接壤且有军队进逼、近期夺城或对方新君初立时可议。选择目标可查看原因。':key==='border'?'换城要按城池价值、地理得失和补偿议价，交情影响报价倍率。':def.name+'需要交情达到'+def.minimum+'。勾号表示交情已达标，数字表示所需交情。能否成交还要看双方条件。')).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${actions.length+4}">暂无其他势力</td></tr>`}</tbody></table></div></section>`;
 }

@@ -1,3 +1,4 @@
+import {validSubmission} from './diplomatic-submission.mjs';
 import {createOpportunity,envoyReturns,opportunityName,opportunityUse,validOpportunityReceipt} from './city-opportunities.mjs';
 import {runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
@@ -30,7 +31,7 @@ import {interceptCaptive,releaseCaptive,resolveOfficerLoss} from './officer-fate
 import {transportEnemy} from './personnel-movement.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
 import {requestFactionOrder} from './strategic-orders.mjs';
-import {diplomaticRetreat} from './strategic-retreat.mjs';
+import {diplomaticRetreat,applyDiplomaticWithdrawal} from './strategic-retreat.mjs';
 import {diplomaticRoute,beginMission,beginReturn,escortedCaptive,updateEscortedPosition,validateDiplomaticMission} from './diplomatic-travel.mjs';
 import {emit,closePendingReports,cancelUnsignedProposal,declareDiplomaticWar,clearDiplomaticAppointments} from './diplomatic-operations.mjs';
 import {factions,lordCity,diplomaticResources,context,leg,mutual,terms,cityTransferError,clauseError,reviewFinalProposal,signProposal,prepareDiplomaticAssignment} from './diplomatic-proposals.mjs';
@@ -299,7 +300,7 @@ function militaryTasks(s,p){
   applyDiplomaticWithdrawal(s,a,path,p.factions);delete a.diplomaticTask;if(c.status!=='failed')c.status='done';for(const f of p.factions)emit(s,p,'aid-end','任务结束，援军正在返城。',{faction:f,result:{clauseId:c.id,armyId:a.id}});
  }
 }
-function applyDiplomaticWithdrawal(s,a,best,parties){a.location=best.path.location;a.route=best.path.route;a.target=a.route.length?best.id:null;a.travel=best.path.progress>0&&a.route.length?{from:a.location,to:a.route[0],road:'main',progress:roadLength(s,a.location,a.route[0])*best.path.progress/roadCost(s,a.location,a.route[0])}:null;a.task='按约撤军';a.diplomaticWithdrawal={from:parties[0],to:parties[1],route:[...a.route]};}
+
 function withdrawUnpermittedGuests(s){
  for(const a of s.armies){
   const node=a.travel?.to||a.location,owner=town(s,node)?.owner;
@@ -352,7 +353,7 @@ function settleDiplomaticMerit(s,p){
  const award=(kind,amount,reason)=>{if(p.meritAwards[kind]!==null)return;settleOfficerMerit(s,actor.unit,{sourceId:`diplomacy-${kind}:${p.id}`,amount,faction:f,cityId:p.sites[f],category:'diplomacy',reason});p.meritAwards[kind]=s.campaign.day;};
  if(meaningful.some(c=>['active','done'].includes(c.status)))award('effective',PROGRESSION.diplomacy.effective,'促成外交方案实际生效');
  // Conditions already met are credited once, independently of later expiry.
- if(meaningful.length&&meaningful.every(c=>c.kind==='deploy'?c.status==='done':['done','active'].includes(c.status))){const major=meaningful.some(c=>['city','prisoner','deploy','alliance'].includes(c.kind));
+ if(meaningful.length&&meaningful.every(c=>c.kind==='deploy'?c.status==='done':['done','active'].includes(c.status))){const major=meaningful.some(c=>['city','prisoner','deploy','alliance','submission'].includes(c.kind));
   if(p.meritAwards.fulfilled===null&&p.originCity&&p.goal!=='terminate'){
    const city=town(s,p.originCity);
    if(city?.owner===f){
@@ -393,6 +394,15 @@ export function validateDiplomacy(s){
  const queued=new Set();for(const q of d.orders){fail(int(q.id)&&q.id>0&&q.id<d.nextId&&FACTIONS[q.faction]&&['now','after'].includes(q.choice)&&int(q.requestedDay)&&q.requestedDay<=s.campaign.day&&q.command&&['assign','march','expedition','transfer','dismiss'].includes(q.command.kind)&&Array.isArray(q.officerIds)&&q.officerIds.length>0);for(const id of q.officerIds){fail(OFFICER_BY_ID[id]&&!queued.has(id));queued.add(id);}}
  const actors=new Set();for(const a of d.assignments){fail(int(a.id)&&a.id<d.nextId&&(a.version===undefined||int(a.version)&&a.version>0)&&OFFICER_BY_ID[a.officerId]&&!actors.has(a.officerId)&&FACTIONS[a.faction]&&DIRECTIONS[a.direction]&&town(s,a.homeCity)&&int(a.nextDay)&&(a.waitAction===null||int(a.waitAction)));actors.add(a.officerId);}
  for(const p of [...d.proposals,...d.contracts]){fail(int(p.id)&&p.id>0&&p.id<d.nextId&&!ids.has(p.id)&&int(p.version)&&p.version>0&&p.factions.length===2&&p.factions[0]!==p.factions[1]&&p.factions.every(f=>FACTIONS[f]&&town(s,p.sites[f]))&&OFFICER_BY_ID[p.officerId]&&DIRECTIONS[p.direction]&&GOALS[p.goal]&&['outbound','negotiating','pending','approved','signed','completed','rejected','expired','cancelled','failed'].includes(p.status)&&Array.isArray(p.clauses)&&p.clauses.length>0&&p.clauses.length<=60&&int(p.createdDay)&&p.createdDay<=s.campaign.day&&int(p.expiresDay)&&p.approvals);ids.add(p.id);
+  fail(validSubmission(s,p));
+  if(p.goal==='submission'){
+   const completed=p.signedDay!==undefined,both=p.factions.every(f=>p.approvals[f]?.version===p.version);
+   fail(Array.isArray(p.escrow)&&completed===d.contracts.includes(p)&&int(p.attempts));
+   if(completed)fail(p.status==='completed'&&p.clauses.every(c=>c.status==='done'&&c.delivered===(c.amount||1)&&c.remaining===0)&&
+     p.escrow.length===1&&p.escrow[0].amount===0&&s.campaign.talent.processedEvents.includes('submission:'+p.id)&&!s.cities.some(c=>c.owner===p.factions[1]));
+   else fail(!p.escrow.length&&p.signedTerms===undefined&&(p.status!=='approved'||both)&&(p.status!=='pending'||!both)&&
+     (!['outbound','negotiating'].includes(p.status)||!Object.keys(p.approvals).length));
+  }
   const seen=new Set();for(const c of p.clauses){fail(int(c.id)&&c.id>0&&!seen.has(c.id)&&ACTIONS[c.kind]&&p.factions.includes(c.from)&&p.factions.includes(c.to)&&c.from!==c.to);seen.add(c.id);if(c.amount!==undefined)fail(int(c.amount)&&c.amount>0);if(c.kind==='intelligence'){
    fail(FACTIONS[c.enemy]&&!p.factions.includes(c.enemy)&&p.clauses.length===2&&p.clauses.some(x=>x.kind==='intelligence'&&x.to===c.from&&x.enemy===c.enemy));
    if(c.delivered!==undefined)fail(int(c.delivered)&&(c.status==='done'?c.delivered>=1&&c.delivered<=3:c.delivered===0));

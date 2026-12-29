@@ -112,8 +112,9 @@ export function outcomeReportData(s,e){
    const saved=p.signedTerms||Object.values(p.approvals||{}).find(a=>a.version===r.version)?.terms;
    let clauses=p.clauses;if(saved){try{const terms=JSON.parse(saved);if(terms.version===r.version)clauses=terms.clauses;}catch{}}
    for(const c of clauses.filter(c=>!r.clauseId||c.id===r.clauseId)){
-    const side=(c.from===e.faction?'本方':'对方')+(e.phase==='pending'?'拟':'约定'),action=DIPLOMACY_ACTIONS[c.kind]||'履行';
+    const side=(c.from===e.faction?'本方':'对方')+(e.phase==='pending'?'拟':'约定'),action=c.resettlement?'安置军民':DIPLOMACY_ACTIONS[c.kind]||'履行';
     if(['gold','grain','manpower','supply'].includes(c.kind))number(side+action,c.amount,c.kind==='gold'?'金':c.kind==='manpower'?'人':'粮');
+    else if(c.kind==='submission')add(side+action,c.territory.map(place).join('、'));
     else if(c.cityId||c.targetId)add(side+action,place(c.cityId||c.targetId));
     else if(c.officerId)add(side+action,OFFICER_BY_ID[c.officerId]?.name||'未知武将');
     else if(c.enemy)add(side+action,faction(c.enemy));

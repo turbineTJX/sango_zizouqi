@@ -6,7 +6,7 @@ import {isMainCity} from './city-classification.mjs';
 import {isCampaignPlanning,nextCampaignPlanningDay} from './ai-turn.mjs';
 import {diplomaticActionUnlocked,diplomaticTradeMultiplier,diplomaticAccessError,isPeaceCession,mutualPortDefense} from './diplomatic-access.mjs';
 import {campaignDate} from './national-scenarios.mjs';
-import {diplomaticProposalLabel} from './diplomatic-labels.mjs';
+import {diplomaticProposalLabel,negotiatorName} from './diplomatic-labels.mjs';
 import {diplomaticRate,diplomaticFee,envoyMethod,proposedGift,purchaseLot} from './diplomatic-traits.mjs';
 import {ENVOY_TERMS,DIPLOMACY_RULES as R,DIPLOMACY_AI as AI,DIPLOMACY_CITY_EXCHANGE as EXCHANGE,DIPLOMACY_WORK as WORK,DIPLOMACY_DIRECTIONS as DIRECTIONS,DIPLOMACY_GOALS as GOALS,DIPLOMACY_ACTIONS as ACTIONS} from './data/design/diplomacy-rules.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
@@ -37,6 +37,9 @@ import {intelligenceWorld,cityIntelligence,dispatchOffers} from './strategic-vis
 import {STRATEGIC_PLANNING_RULES as PLANNING} from './data/design/strategic-planning-rules.mjs';
 import {diplomaticRoute,routeDays,beginMission,beginReturn} from './diplomatic-travel.mjs';
 import {emit,closePendingReports} from './diplomatic-operations.mjs';
+
+import {submissionOutlook,submissionClauses,confirmSubmission,validSubmission,submissionError,assessSubmission} from './diplomatic-submission.mjs';
+import {settleSubmission} from './submission-settlement.mjs';
 
 // Envoy assignment, candidate evaluation and bilateral approval use the same legal proposal rules.
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -97,7 +100,7 @@ function knownFactionTroops(view,cities,faction){
  for(const a of dated.values())troops+=a.troops;
  return troops;
 }
-export function context(s,f,observer=f,settlementId=null){
+export function context(s,f,observer=f,settlementId=null,exclude=null){
  const view=intelligenceWorld(s,observer),known=observer===f?lordCity(s,f):view.cities.find(c=>c.owner===f&&c.units.some(u=>u.id===factionLord(s,f)));
  // A signed agreement discloses its settlement cities to its participants.
  // Keep that factual contact without revealing another faction's agreements
@@ -110,7 +113,7 @@ export function context(s,f,observer=f,settlementId=null){
  const unknown=!!c&&!cityIntelligence(s,c.id,observer).data;
  // Unknown quantities are bounded requests to negotiate, never claims that
  // inventory exists. Only an actual meeting can validate the foreign offer.
- const r=observer===f?diplomaticResources(s,f,settlementId):{city:c,gold:c?(unknown?R.loanAmount:Math.max(0,c.gold-R.goldReserve)):0,grain:c?(unknown?R.grainBatch:Math.max(0,c.grain-R.grainReserve)):0,manpower:c?(unknown?R.manpowerReserve:Math.max(0,c.manpower-R.manpowerReserve)):0};
+ const r=observer===f?diplomaticResources(s,f,settlementId,exclude):{city:c,gold:c?(unknown?R.loanAmount:Math.max(0,c.gold-R.goldReserve)):0,grain:c?(unknown?R.grainBatch:Math.max(0,c.grain-R.grainReserve)):0,manpower:c?(unknown?R.manpowerReserve:Math.max(0,c.manpower-R.manpowerReserve)):0};
  const cities=view.cities.filter(c=>c.owner===f);
  const garrisons=cities.filter(c=>(c.observedOwner??c.owner)===f);
  const threats=view.armies.filter(a=>a.faction!==f&&!a.disbanded&&factionsHostile(s,f,a.faction)&&cities.some(c=>a.travel?.to===c.id||a.location===c.id||view.roads.some(([x,y])=>x===c.id&&y===(a.travel?.to||a.location)||y===c.id&&x===(a.travel?.to||a.location))));
@@ -177,7 +180,7 @@ function peaceCessionCity(view,ours,theirs){
 export const diplomaticGoalsByDirection=Object.freeze({
  friendship:Object.freeze(['friendship','intelligence']),
  commerce:Object.freeze(['buyGrain','sellGrain','manpower','trade','funding']),
- negotiation:Object.freeze(['renew','prisoners','peace','contain','balance','alliance','aid','border','withdraw','terminate'])
+ negotiation:Object.freeze(['renew','prisoners','peace','submission','contain','balance','alliance','aid','border','withdraw','terminate'])
 });
 export function diplomaticCandidates(s,a){
  return withPlanningQueries(s,()=>readDiplomaticCandidates(s,a));
@@ -266,6 +269,11 @@ function readDiplomaticCandidates(s,a){
    if(goal==='manpower'&&theirs.manpower>=1000&&ours.gold>=300&&(policy.goal!=='auto'||ours.manpower<1500)){clauses=[leg('gold',f,other,{amount:300}),leg('manpower',other,f,{amount:1000})];priority=35;}
    if(goal==='friendship'&&ours.gold>=R.gift&&(s.campaign.diplomacy.relations[diplomaticPair(f,other)]||0)<95){clauses=[leg('gold',f,other,{amount:proposedGift(method,s.campaign.diplomacy.relations[diplomaticPair(f,other)]||0,ours.gold),gift:true})];priority=25-(s.campaign.diplomacy.relations[diplomaticPair(f,other)]||0)/10;}
    if(goal==='prisoners'){const captive=s.campaign.domestic.people.find(p=>p.status==='CAPTIVE'&&p.fate?.originalFaction===f&&p.fate.captor===other&&!p.diplomaticLock);if(captive){const counterpart=s.campaign.domestic.people.find(p=>p.status==='CAPTIVE'&&p.fate?.originalFaction===other&&p.fate.captor===f&&!p.diplomaticLock);clauses=[leg('prisoner',other,f,{officerId:captive.id})];if(counterpart&&diplomaticActionUnlocked(s,f,other,'exchange'))clauses.push(leg('prisoner',f,other,{officerId:counterpart.id}));else if(ours.gold>=ransomCost(captive))clauses.push(leg('gold',f,other,{amount:ransomCost(captive)}));else clauses=[];priority=70;}}
+   if(goal==='submission'){
+    const offer=submissionOutlook(s,view,ours,theirs);
+    if(offer.error)continue;
+    clauses=submissionClauses(s,f,other,theirs.cities);priority=95;
+   }
    if(goal==='balance'&&balance.leader){
     const pair=levyPartner(s,f,other);
     if(!pair||pair.payer===f&&ours.gold<B.subsidy+B.reserveAfterGrant)continue;
@@ -324,7 +332,7 @@ function readDiplomaticCandidates(s,a){
    if(isAIControlled(s,f)&&policy.goal==='auto'&&goal==='renew'&&strategy?.victory?.status==='active'&&focusOwner===other&&ours.pressure===0&&ours.shortGrain===0&&strategy.goal?.kind!=='recover'&&clauses.some(c=>['peace','nonaggression','alliance'].includes(c.kind)))continue;
    const deployment=clauses.find(c=>c.kind==='deploy');if(deployment){for(const c of clauses)if(['gold','grain'].includes(c.kind))c.aid=true;const available=ours.grain-clauses.filter(c=>c.kind==='grain'&&c.from===f).reduce((n,c)=>n+c.amount,0);if(deployment.task==='defend'&&deployment.targetId===ours.city.id&&available>=1000)clauses.push(leg('supply',f,other,{amount:1000,deploymentId:'proposed',duration:60}));}
    const preference=isAIControlled(s,f)&&strategy?.neighbors[other]?.mode==='peace'&&['peace','renew'].includes(goal)?PLANNING.peacePriority:0;
-   const score=priority+preference-routeDays(s,a.homeCity,path)*AI.routeDayCost;options.push({goal,other,clauses,path,targetCity:theirs.city.id,priority,score,reason:GOALS[goal]});
+   const score=priority+preference-routeDays(s,a.homeCity,path)*AI.routeDayCost;options.push({goal,other,clauses,path,targetCity:theirs.city.id,priority,score,reason:goal==='submission'?'趁强弱悬殊，遣使劝降':GOALS[goal]});
    if(goal==='alliance'&&method.relief){
     const relief=alliedRelief(s,view,ours,theirs,commonFront(s,f,other)[0],routeDays(s,a.homeCity,path));
     if(relief)options.push({goal,other,clauses:[...clauses,...relief],path,targetCity:theirs.city.id,priority:priority+1,score:score+1,reason:'结盟并派兵协防共同战线'});
@@ -335,6 +343,10 @@ function readDiplomaticCandidates(s,a){
 
 export function evaluateDiplomaticProposal(s,p,faction){
  const x=context(s,faction,faction,p.sites?.[faction]),other=p.factions.find(f=>f!==faction),y=context(s,other,faction),view=intelligenceWorld(s,faction);let benefit=0,cost=0;const reasons=[];
+ if(p.goal==='submission'){
+  if(p.factions[0]===faction)x.gold=diplomaticResources(s,faction,p.sites[faction],p.id).gold;
+  return assessSubmission(s,p,x,y);
+ }
  const profile=factionStrategicProfile(s,faction),grainValue=R.grainPrice*clamp((x.shortGrain+R.grainReserve)/Math.max(R.grainReserve,x.grain),AI.grainLowValue,AI.grainHighValue),goldValue=x.gold<AI.scarceGoldThreshold?AI.scarceGoldValue:1;
  // Peace, alliance and mutual pledges can all cover the same pair of factions.
  if(p.clauses.some(c=>clausePreventsWar(c,other,faction))){
@@ -410,6 +422,18 @@ export function cityTransferError(s,p,requester=null){
 }
 export function clauseError(s,p,{signing=false,inherited=false,requester=null}={}){
  if(!Array.isArray(p.clauses)||!p.clauses.length||p.clauses.length>60)return '外交条款无效';
+ if(!validSubmission(s,p))return '劝降须单独议定全境及安置费';
+ if(p.goal==='submission'){
+  const [f,g]=p.factions;
+  if(p.status==='outbound'&&!s.campaign.diplomacy.proposals.includes(p)){
+   const ours=context(s,f),theirs=context(s,g,f);
+   const {error}=submissionOutlook(s,intelligenceWorld(s,f),ours,theirs);
+   if(error)return error;
+   if(theirs.cities.length!==p.clauses[1].territory.length||theirs.cities.some(t=>!p.clauses[1].territory.includes(t.id)))return '须按已知全境出使';
+  }
+  const problem=submissionError(s,p,requester,requester===f?null:context(s,g),requester?null:context(s,f));
+  if(problem)return problem;
+ }
  if(!inherited){const accessError=diplomaticAccessError(s,p);if(accessError)return accessError;}
  if(p.clauses.some(c=>c.kind==='city')&&p.goal!=='border'&&!isPeaceCession(p))return '只有调整边境或割地停战方案可以主动交城';
  if(isPeaceCession(p)){const cities=p.clauses.filter(c=>c.kind==='city');if(p.clauses.some(c=>['peace','nonaggression'].includes(c.kind)&&cities.some(t=>!c.after?.includes(t.id))))return '割地停战须先完成城池交付，再生效停战承诺';}
@@ -492,6 +516,7 @@ export function diplomaticOpening(s,a,candidate){
  const policy=d.policies[f],turn=Math.floor((s.campaign.day-1)/10),fees=policy.feeTurn===turn?policy.fees:0;
  const home=town(s,actor.location),work=visitPlan(s,home,actor.unit,a.direction,diplomaticWork(candidate.clauses)),fee=work.fee;
  if(fees+fee>policy.feeBudget||home.gold<fee+Math.max(home.budget.goldReserve,policy.goldReserve))return {turn,fees,error:'办事经费不足'};
+ if(candidate.goal==='submission'&&home.id===seat.id&&diplomaticResources(s,f).gold<fee+candidate.clauses[0]?.amount)return {turn,fees,error:'君主城须同时负担接洽费与安置费'};
  const p={id:d.nextId,version:1,factions:[f,other],officerId:a.officerId,direction:a.direction,goal:candidate.goal,sites:{[f]:seat.id,[other]:candidate.targetCity},clauses:structuredClone(candidate.clauses),status:'outbound',approvals:{},createdDay:s.campaign.day,expiresDay:s.campaign.day+routeDays(s,a.homeCity,candidate.path)+Math.ceil(work.days/diplomaticRate(actor.unit,a.direction))+R.offerDays,progress:0,workDays:work.days,expenses:{[f]:fee},attempts:0,reason:candidate.reason,score:candidate.score,escrow:[],receivers:{},meetingCity:candidate.targetCity};
  if(p.clauses.some(c=>['grain','manpower','prisoner','city'].includes(c.kind)))p.clauses.push(...mutual('tradePass',f,other,90),...mutual('envoyPass',f,other,90));
  p.visitPermit={officerId:a.officerId,untilDay:p.expiresDay+routeDays(s,a.homeCity,candidate.path)+30};
@@ -509,7 +534,7 @@ export function prepareDiplomaticProposal(s,a,candidate){
  if(!beginMission(s,actor.unit,{faction:f,homeCity:a.homeCity,targetCity:candidate.targetCity,other,projectId:p.id,route:candidate.path}))return null;
  p.originCity=home.id;
  if(work.lead)p.introduction=useOpportunity(s,work.lead,work.amount,work.unit);
- addCityGold(s,home,-fee);policy.fees+=fee;a.projectId=p.id;a.waiting='实际出使';d.proposals.push(p);emit(s,p,'departure',`${actor.unit.name}出使${FACTIONS[other].name}，争取${diplomaticProposalLabel(p,f)}，已用接洽费${fee}金。${p.introduction?opportunityReceipt(p.introduction)+'。':''}`,{cityId:home.id,result:p.introduction?{ownEnvoy:true,introduction:p.introduction}:{}});return p;
+ addCityGold(s,home,-fee);policy.fees+=fee;a.projectId=p.id;a.waiting='实际出使';d.proposals.push(p);emit(s,p,'departure',`${actor.unit.name}出使${negotiatorName(p,other)}，争取${diplomaticProposalLabel(p,f)}，已用接洽费${fee}金。${p.introduction?opportunityReceipt(p.introduction)+'。':''}`,{cityId:home.id,result:p.introduction?{ownEnvoy:true,introduction:p.introduction}:{}});return p;
 }
 
 export function diplomaticReplyError(s,p,{faction=playerFaction(s),automatic=false}={}){
@@ -525,7 +550,7 @@ export function diplomaticApprovalError(s,id,version,{faction=playerFaction(s),a
  if(p.approvals[faction]?.version===p.version)return '本方已批准，正等待对方答复';
  return clauseError(s,p,{requester:faction});
 }
-function shared_approveDiplomaticProposal(s,id,version,{faction=playerFaction(s),automatic=false}={}){const error=diplomaticApprovalError(s,id,version,{faction,automatic});if(error)return error;const p=s.campaign.diplomacy.proposals.find(p=>p.id===id),f=faction;p.approvals[f]={version:p.version,day:s.campaign.day,controller:automatic?'ai':'player',terms:terms(p)};if(!automatic)closePendingReports(s,p);emit(s,p,'approved',`${automatic?FACTIONS[f].name:'玩家'}批准${diplomaticProposalLabel(p,f)}最终方案。`,{faction:f});if(p.factions.every(f=>p.approvals[f]?.version===p.version))p.status='approved';return null;}
+function shared_approveDiplomaticProposal(s,id,version,{faction=playerFaction(s),automatic=false}={}){const error=diplomaticApprovalError(s,id,version,{faction,automatic});if(error)return error;const p=s.campaign.diplomacy.proposals.find(p=>p.id===id),f=faction;p.approvals[f]={version:p.version,day:s.campaign.day,controller:automatic?'ai':'player',terms:terms(p)};if(!automatic)closePendingReports(s,p);emit(s,p,'approved',`${automatic?negotiatorName(p,f):'玩家'}批准${diplomaticProposalLabel(p,f)}最终方案。`,{faction:f});if(p.factions.every(f=>p.approvals[f]?.version===p.version))p.status='approved';return null;}
 export function decideDiplomaticProposal(s,id,decision,{faction=playerFaction(s),automatic=false}={}){const p=s.campaign.diplomacy.proposals.find(p=>p.id===id),f=faction,error=diplomaticReplyError(s,p,{faction,automatic});if(error)return error;const u=servingPeople(s).get(p.officerId)?.unit;
  if(!['renegotiate','reject'].includes(decision))return '方案处理方式无效';
  // A party can disclose its own changed seat when requesting fresh terms.
@@ -540,7 +565,7 @@ export function decideDiplomaticProposal(s,id,decision,{faction=playerFaction(s)
    if(!route)return '通往新驻城的道路已断，暂时无法交涉';
   }
  }
- if(!automatic)closePendingReports(s,p);
+ if(!automatic||p.goal==='submission')closePendingReports(s,p);
  if(decision==='renegotiate'){
   p.sites[f]=seat.id;
   if(route){p.meetingCity=seat.id;m.targetCity=seat.id;m.route=route;m.progress=0;m.phase=route.length?'outbound':'work';m.workStartDay=s.campaign.day+1;delete m.blocked;}
@@ -548,7 +573,9 @@ export function decideDiplomaticProposal(s,id,decision,{faction=playerFaction(s)
   p.expiresDay=s.campaign.day+(route?routeDays(s,m.location,route):0)+Math.ceil(p.workDays/diplomaticRate(u,p.direction))+R.offerDays;
   emit(s,p,'returned',route?.length?'使臣将前往新驻城继续交涉。':'使臣将继续交涉。',{faction:f});
  }
- else {p.status='rejected';emit(s,p,'rejected',`${FACTIONS[f].name}否决了提案。`,{faction:f});if(u)beginReturn(s,u);}recordOfficerActivities(s);return null;
+ else {p.status='rejected';if(p.goal==='submission'){
+   for(const side of p.factions)emit(s,p,'failed',f===p.factions[1]?`${negotiatorName(p,f)}拒绝归附，原有城池和盟约不变。`:'劝降方撤回招抚条件。',{faction:side});
+  }else emit(s,p,'rejected',`${FACTIONS[f].name}否决了提案。`,{faction:f});if(u)beginReturn(s,u);}recordOfficerActivities(s);return null;
 }
 // After contact, the host can offer its own contingent at a river entrance.
 // Neither side binds the other until the revised roster is approved by both.
@@ -589,24 +616,46 @@ function offerPortGuard(s,p){
 }
 export function reviewFinalProposal(s,p,{planning=false}={}){
  if(!planning){
+  if(p.goal==='submission')confirmSubmission(s,p);
   offerPortGuard(s,p);
   p.status='pending';p.expiresDay=s.campaign.day+R.offerDays;
   for(const f of p.factions)emit(s,p,'pending',`${diplomaticProposalLabel(p,f)}方案已谈妥，等待${isPlayerControlled(s,f)?'玩家':'君主'}旬初答复。`,{faction:f});
   return;
  }
  for(const f of p.factions){if(p.approvals[f]?.version===p.version)continue;const assessment=evaluateDiplomaticProposal(s,p,f);if(isAIControlled(s,f)){
+   if(p.goal==='submission'&&assessment.approve&&p.attempts<2){
+    const seat=lordCity(s,f);
+    // Only the ruler who moved can disclose a different treasury. Reopen the
+    // audience through the same action offered to the player and travel again.
+    if(seat&&seat.id!==p.sites[f]&&!decideDiplomaticProposal(s,p.id,'renegotiate',{faction:f,automatic:true}))return;
+   }
+   if(!assessment.approve&&p.goal==='submission'){
+    decideDiplomaticProposal(s,p.id,'reject',{faction:f,automatic:true});
+    return;
+   }
    if(!assessment.approve){p.status='negotiating';p.progress=Math.max(0,p.workDays-2);p.attempts++;const money=p.clauses.find(c=>c.kind==='gold'&&c.to===f&&!c.gift);if(money&&p.attempts<=2&&p.goal!=='balance'&&!(p.goal==='peace'&&balanceOfPower(s,f).duel)){money.amount=Math.ceil(money.amount*1.15/10)*10;p.version++;p.approvals={};emit(s,p,'counteroffer',`${FACTIONS[f].name}提出反报价：${money.amount}金。`);return;}p.status='rejected';emit(s,p,'rejected',`${FACTIONS[f].name}认为代价或军事责任不合适，未同意。`);const u=servingPeople(s).get(p.officerId)?.unit;if(u){settleOfficerMerit(s,u,{sourceId:`diplomacy-refused:${p.id}`,amount:-PROGRESSION.diplomacy.refused,faction:p.factions[0],cityId:p.sites[p.factions[0]],category:'diplomacy',reason:'外交交涉未成'});beginReturn(s,u);}return;}
-   const error=approveDiplomaticProposal(s,p.id,p.version,{faction:f,automatic:true});if(error){p.status='cancelled';emit(s,p,'failed',error,{faction:f});const u=servingPeople(s).get(p.officerId)?.unit;if(u)beginReturn(s,u);return;}
+   const error=approveDiplomaticProposal(s,p.id,p.version,{faction:f,automatic:true});
+   if(error){cancelFinalProposal(s,p,error,f);return;}
   }
-  emit(s,p,'pending',`${diplomaticProposalLabel(p,f)}方案已谈妥，待${FACTIONS[f].name}批准。${assessment.reason}`,{faction:f,result:{assessment}});
+  emit(s,p,'pending',`${diplomaticProposalLabel(p,f)}方案已谈妥，待${negotiatorName(p,f)}批准。${assessment.reason}`,{faction:f,result:{assessment}});
  }
  if(p.factions.every(f=>p.approvals[f]?.version===p.version))p.status='approved';
 }
+function cancelFinalProposal(s,p,error,owner){
+ p.status='cancelled';
+ if(p.goal==='submission'){
+  closePendingReports(s,p);
+  for(const faction of p.factions)emit(s,p,'failed',owner===faction?error:'劝降条件已变，未能签署。城池和安置费均未交割。',{faction});
+ }else emit(s,p,'failed',error,{faction:owner||p.factions[0]});
+ const u=servingPeople(s).get(p.officerId)?.unit;
+ if(u?.mission?.projectId===p.id)beginReturn(s,u);
+}
 export function signProposal(s,p){
- const error=clauseError(s,p,{signing:true,inherited:!!p.parentId});if(error){p.status='cancelled';emit(s,p,'failed',`未签署：${error}`);const u=servingPeople(s).get(p.officerId)?.unit;if(u?.mission?.projectId===p.id)beginReturn(s,u);return;}
+ if(p.goal==='submission'&&(p.status!=='approved'||!s.campaign.diplomacy.proposals.includes(p)))return;
+ const error=clauseError(s,p,{signing:true,inherited:!!p.parentId});if(error){cancelFinalProposal(s,p,`未签署：${error}`);return;}
  p.signedTerms=terms(p);p.status='signed';p.signedDay=s.campaign.day;p.deadline=s.campaign.day+Math.max(R.contractGraceDays,...p.clauses.map(c=>c.dueOffset?c.dueOffset+R.contractGraceDays:c.deadline?c.deadline-s.campaign.day+30:0));p.meritAwards={effective:null,fulfilled:null};
  for(const c of p.clauses){
-  const first=['gold','grain','manpower','prisoner','city'].includes(c.kind)?s.campaign.day:s.campaign.day+1;
+  const first=['gold','grain','manpower','prisoner','city','submission'].includes(c.kind)?s.campaign.day:s.campaign.day+1;
   const effectiveDay=Math.max(first,c.startDay||0);
   Object.assign(c,{status:'waiting',delivered:0,effectiveDay,untilDay:c.duration?effectiveDay+c.duration-1:null,remaining:c.amount||0});
   if(['gold','grain','manpower','supply'].includes(c.kind)){const resource=c.kind==='supply'?'grain':c.kind;if(c.deferred){c.dueDay=s.campaign.day+c.dueOffset;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:0});}else{if(resource==='gold')addCityGold(s,town(s,p.sites[c.from]),-c.amount);else town(s,p.sites[c.from])[resource]-=c.amount;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:c.amount});}}
@@ -614,6 +663,7 @@ export function signProposal(s,p){
  }
  for(const c of p.clauses.filter(c=>c.kind==='gold'))if(p.clauses.some(x=>['peace','nonaggression','alliance'].includes(x.kind)&&x.after?.includes(c.id)))c.effectiveDay=s.campaign.day+1;
  s.campaign.diplomacy.contracts.push(p);s.campaign.diplomacy.proposals=s.campaign.diplomacy.proposals.filter(x=>x!==p);
+ if(p.goal==='submission')settleSubmission(s,p);
  for(const f of p.factions)emit(s,p,'signed',`${diplomaticProposalLabel(p,f)}正式签署，逐项履约。`,{faction:f});const u=servingPeople(s).get(p.officerId)?.unit;if(u?.mission?.projectId===p.id)beginReturn(s,u);
 }
 

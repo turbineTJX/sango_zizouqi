@@ -367,7 +367,7 @@ function endFormerEmbassy(s,id){
  cancelUnsignedProposal(s,a.projectId);
  clearDiplomaticAppointments(s,[id]);
 }
-function freeOfficer(s,o,{hardDays=60,defeat=null,departing=false}={}){
+export function freeOfficer(s,o,{hardDays=60,defeat=null,departing=false}={}){
  followTreasureOfficerFaction(s,o.unit.id,'neutral');
  const t=data(s),r=record(s,o.unit.id);s.campaign.idle=s.campaign.idle.filter(x=>x!==o);
  endFormerEmbassy(s,o.unit.id);

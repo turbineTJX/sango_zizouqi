@@ -1,3 +1,8 @@
+import {submissionOutlook} from './diplomatic-submission.mjs';
+import {factionLord} from './faction-lord.mjs';
+import {context} from './diplomatic-proposals.mjs';
+import {intelligenceWorld} from './strategic-vision.mjs';
+import {SUBMISSION_TERMS} from './data/design/diplomacy-rules.mjs';
 import {balanceOutlook} from './diplomatic-balance.mjs';
 import {decisionItem,officerItem} from './decision-items.mjs';
 import {orderWarning} from './strategic-order-view.mjs';
@@ -24,6 +29,8 @@ import {campaignOfficers,officerWorkMarkup} from './strategic-roster.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Math.floor(n||0).toLocaleString('zh-CN');
 const statuses={outbound:'出使中',negotiating:'谈判中',pending:'待批准',approved:'已批准，待签署',signed:'履约中',completed:'已完成',rejected:'未接受',expired:'已到期',cancelled:'已取消',failed:'履约中止',waiting:'待执行',active:'生效中',done:'已完成'};
 export function diplomaticClauseText(s,c){
+ if(c.kind==='submission')return OFFICER_BY_ID[c.lord].name+'率全境归附'+OFFICER_BY_ID[c.patron].name+'（'+c.territory.map(id=>mapNode(s,id).name).join('、')+'）';
+ if(c.resettlement)return '安置军民 '+fmt(c.amount)+' 金（不入城库）';
  if(c.kind==='gold'&&c.gift){
   const current=diplomaticRelation(s,c.from,c.to);
   return `赠礼 ${fmt(c.amount)} 金`+(!c.delivered?`（交情预计由${current}升至${relationAfterGift(current,c.amount)}）`:'');
@@ -90,6 +97,9 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
  const warning=approvalError||p.failure||p.clauses.some(c=>c.overdue)&&'债务逾期';
  const journeys=travellers.filter(u=>u.mission.projectId===p.id&&u.mission.faction===own).map(u=>`<p>${esc(u.name)} · ${esc(journeyStatus(s,u.mission))}</p>`).join('');
  const returned=arrivals.map(n=>`<p>${esc(OFFICER_BY_ID[n.officerId]?.name)}已返回${esc(mapNode(s,n.cityId)?.name)} · ${campaignDate(s,{day:n.day})}</p>`).join('');
+ const submission=p.goal==='submission',yielding=submission&&own===p.factions[1];
+ const approveButton=`<button class="button ${yielding?'secondary':'primary'}" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>${yielding?'确认归附并结束本局':submission?'批准受降':'批准'}</button>`;
+ const approval=yielding?`<details class="decision-details"><summary>同意归附</summary>${approveButton}</details>`:approveButton;
  const changeButtons=`<button class="button secondary" data-action="diplomacy-renegotiate" data-proposal="${p.id}">交涉</button><button class="button secondary" data-action="diplomacy-reject" data-proposal="${p.id}">否决</button>`;
  const terms=f=>`<section><h4>${f===own?'我方':'对方'}给予</h4><p class="diplomatic-settlement-site">收支地点：${esc(mapNode(s,p.sites[f])?.name)}</p><ul>${side(f)||'<li>无</li>'}</ul></section>`;
  return `<article class="diplomatic-proposal${action?' needs-approval':''}" data-diplomatic-proposal="${p.id}">
@@ -98,7 +108,8 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
    <p><b>我方给予</b>${summary(own)}</p><p><b>对方给予</b>${summary(other)}</p>
   </div><p>截止日期　${campaignDate(s,{day:p.expiresDay})}</p>`:''}
   ${warning?`<p class="decision-risk" role="status">${esc(warning)}</p>`:''}
-  ${action?`<div class="diplomatic-decisions"><button class="button primary" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>批准</button>${changeButtons}</div>`:''}
+  ${openOffer&&submission?`<p class="decision-risk" role="status">${yielding?'一旦签署，我方交出全部城池和军团，本局以失败结束。':'签署时从君主城扣除安置费，受降后'+SUBMISSION_TERMS.integrationDays+'天内不能再次劝降。'}旧臣可能辞官。归附方的盟约终止，盟友仍独立。</p>`:''}
+  ${action?`<div class="diplomatic-decisions">${approval}${changeButtons}</div>`:''}
   <details class="decision-details diplomatic-clause-details"><summary>条款与进度</summary>
    ${journeys}${returned}
    ${p.factions[0]===own&&p.introduction?`<p>${esc(opportunityReceipt(p.introduction))}</p>`:''}
@@ -139,6 +150,15 @@ export function diplomaticPlanPreview(s,goal,target){
  const changed=goal!==policy.goal||(target||null)!==(policy.target||null);
  const relation=target?`与${FACTIONS[target]?.name}交情 ${diplomaticRelation(s,own,target)}。`:'';
  const error=target&&diplomaticAccessError(s,{goal,factions:[own,target],clauses:[]});
+ if(goal==='submission'){
+  const x=context(s,own),view=intelligenceWorld(s,own);
+  const check=target&&submissionOutlook(s,view,x,context(s,target,own));
+  const status=!target?'查看势力表的“劝降”列，选标有“可议”的邻国。交战中我军压境、近期夺城或对方新君初立时才有机会。':
+   check.error?check.error+'。':check.reason+'。预计安置费 '+fmt(check.amount)+' 金。';
+  const ruler=target&&OFFICER_BY_ID[factionLord(s,target)]?.name;
+  const hint=(ruler?'现任君主为'+ruler+'。':'')+status+'签署后对方交出全境，盟友仍独立。'+(changed?'保存目标后，':'')+(assigned.length?'交涉使臣将择机出使。':'请委任交涉使臣。');
+  return {direction,changed,error,hint};
+ }
  const role=direction?DIRECTIONS[direction].name:'';
  const next=assigned.length?`已有 ${assigned.length} 名${role}使臣，谈妥后由你批准。`:
   role?`委任一名${role}使臣，谈妥后由你批准。`:'委任使臣后自动洽谈，谈妥后由你批准。';

@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 181,
+  "rulesVersion": 182,
   "files": [
     "docs/协作/跨电脑开发.md",
     "docs/协作/项目交接.md",
@@ -155,8 +155,8 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 181,
-    "campaign": 81,
+    "rules": 182,
+    "campaign": 82,
     "ai": 23,
     "strategy": 14,
     "domestic": 28

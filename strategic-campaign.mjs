@@ -105,7 +105,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,tre
   if(customDocument)faction=nationalScenario(scenarioId).factionMap[faction]||faction;
   if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('观战须选择天下剧本');
   const s=newGame(seed);if(treasureDesigns)installTreasureCatalog(s,treasureDesigns);s.cities.forEach(c=>{c.units=[];c.hunger=0;});
-  s.campaign={version:CAMPAIGN.version,playerFaction:faction,allAI,day:1,phase:'planning',dayPrepared:false,stepInDay:0,battles:[],focusId:null,resumeId:null,idle:[],court:{rulers:{},losses:{}},personnelEvents:[],turnReports:[],lastNotice:'筹划中'};
+  s.campaign={version:CAMPAIGN.version,playerFaction:faction,allAI,day:1,phase:'planning',dayPrepared:false,stepInDay:0,battles:[],focusId:null,resumeId:null,idle:[],court:{rulers:{},losses:{},accessions:{}},personnelEvents:[],turnReports:[],lastNotice:'筹划中'};
   if(scenarioId){if(!nationalScenario(scenarioId)?.factions.includes(faction))throw new Error('剧本势力无效');return initializeNationalCampaign(s,scenarioId);}
   s.cities.forEach(c=>Object.assign(c,{grain:8000,manpower:6500,order:80,farm:1,commerce:1,barracks:1,walls:1,granary:1,governor:null,project:null,reliefTurn:0,drafted:0}));
   s.armies.forEach(a=>{

@@ -31,16 +31,28 @@ export function campaignEnding(s){
    events.push({day:node.day,sequence:node.sequence,kind:'territory',text:node.text});
   }
  }
+ // A negotiated handover is a territory event, never a battle. Use the
+ // permanent contract even after the daily embassy report has expired.
+ const handover={received:0,ceded:0,decision:''};
+ for(const p of s.campaign.diplomacy?.contracts||[]){
+  if(p.goal!=='submission'||p.status!=='completed'||!p.factions.includes(faction))continue;
+  const c=p.clauses[1],count=c.territory.length;
+  if(c.from===faction){
+   handover.ceded+=count;
+   handover.decision=OFFICER_BY_ID[c.lord].name+'归附'+OFFICER_BY_ID[c.patron].name;
+  }else handover.received+=count;
+  events.push({day:p.signedDay,sequence:p.id,kind:'territory',text:OFFICER_BY_ID[c.lord].name+'率'+count+'处城池归附'+OFFICER_BY_ID[c.patron].name+'。'});
+ }
  const controlled=s.cities.filter(c=>c.owner===faction).length;
  let initial=controlled;
  // Reverse all actual transfers, including recaptures of the same city.
- initial+=lost-captured;
+ initial+=lost-captured+handover.ceded-handover.received;
  const wins=[...battles.values()].filter(n=>n.result.winner===faction).length;
  const draws=[...battles.values()].filter(n=>!n.result.winner).length;
  return {outcome:s.finished,observer,winner,faction,factionName:FACTIONS[faction]?.name||faction,
-  title:observer?`${FACTIONS[winner]?.name||winner}统一天下`:s.finished==='victory'?'天下一统':'势力覆灭',
+  title:observer?`${FACTIONS[winner]?.name||winner}统一天下`:s.finished==='victory'?'天下一统':handover.ceded?'举境归附':'势力覆灭',
   scenario:nationalScenario(s.campaign.scenarioId)?.name||s.campaign.scenarioId,
-  days:Math.max(0,s.campaign.day-1),territory:{initial,controlled,captured,lost},
+  days:Math.max(0,s.campaign.day-1),territory:{initial,controlled,captured,lost},handover,
   battles:{total:battles.size,wins,draws,losses:battles.size-wins-draws},casualty,
   officers:[...officers.values()].map(o=>({...o,battles:o.battles.size})).sort((a,b)=>b.merit-a.merit||b.battles-a.battles||a.id.localeCompare(b.id)),
   events:events.sort((a,b)=>b.day-a.day||b.sequence-a.sequence)};
