@@ -804,8 +804,8 @@ const groups={
   await shot('reinforcement-roles','援军军议中可核对新到夏侯渊军团的军团长和军师','[data-appointment-army="'+arrivedId+'"]');
 
   const chibi=generateBattle(historicalBattleDraft('chibi')),b=chibi.battle;
-  assert.equal(lockDeployment(b),null);while(b.tick<71)stepBattle(b);
-  await load(chibi,'赤壁原图第71回合，荆州前锋已到，刘备追击军次回合抵达',true);
+  assert.equal(lockDeployment(b),null);while(b.tick<24&&!b.result)stepBattle(b);
+  await load(chibi,'赤壁第24回合，荆州前锋等候补位，刘备追击军尚在途中',true);
   await page.getByRole('button',{name:'战况',exact:true}).click();
   const intel=page.locator('#battle-sidebar');
   const waitingCount=side=>b.sides[side].units.filter(u=>u.status==='reserve'&&(u.arrivalTick??0)<=b.tick);
@@ -819,7 +819,14 @@ const groups={
   await shot('reinforcement-intel','赤壁战况中每批援军的在场数、候补数与预计到达时间','.reinforcement-panel');
   const waiting=intel.locator('.reserve-list').last();assert.match(await waiting.innerText(),/刘备[\s\S]*关羽[\s\S]*张飞/);
   await shot('reinforcement-queue','赤壁后备序列与仍在路上的刘备、关羽、张飞','#battle-sidebar .reserve-list');
-  await click('close-battle-panel');await click('pause');
+  await click('close-battle-panel');
+  await page.getByRole('button',{name:'战斗日志',exact:true}).click();
+  await page.locator('#battle-log-filters [data-kind="attack"]').click();
+  assert.ok(await page.locator('#battle-journal .compact-journal-row').count()>0);
+  await shot('battle-journal-attack','从战斗日志筛选本场的攻击记录');
+  while(b.tick<71&&!b.result)stepBattle(b);
+  await load(chibi,'赤壁第71回合，刘备追击军次回合抵达',true);
+  await click('pause');
   await click('battle-reinforcement-continue');await click('choose-stratagem');
   await page.locator('.modal [data-command="retreat"]').click();
   const participation=page.locator('.modal .battle-report-units');

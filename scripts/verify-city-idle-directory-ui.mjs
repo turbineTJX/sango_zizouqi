@@ -36,6 +36,13 @@ try{
  assert.equal(Number(await staff.innerText()),1);assert.equal(await targetRow.locator('.city-work-status .icon').count(),1);await staff.click();
  const detail=page.locator('dialog.list-detail[open]');assert.equal(await detail.locator('tbody tr').count(),1);assert.equal(await detail.locator('td').last().innerText(),candidate.name);await detail.getByRole('button',{name:'返回'}).click();
  await targetRow.scrollIntoViewIfNeeded();const listScroll=await list.locator('.city-directory-list').evaluate(e=>e.scrollTop);assert.ok(listScroll>0);await targetRow.click();assert.equal(await list.locator('.city-directory-list').evaluate(e=>e.scrollTop),listScroll);
+ await list.locator('[data-action="map-directory-toggle"]').click();
+ assert.equal(await list.locator('.city-directory-item').count(),0,'closed directory releases the list');
+ await page.locator('.faction-navigation [data-kind="city"]').click();
+ assert.equal(await list.locator('.city-directory-list').evaluate(e=>e.scrollTop),listScroll,'reopen preserves scroll');
+ await list.locator('nav [data-kind="army"]').click();
+ await list.locator('nav [data-kind="city"]').click();
+ assert.equal(await list.locator('.city-directory-list').evaluate(e=>e.scrollTop),listScroll,'tab switch preserves scroll');
  await list.locator('[data-filter="idle"]').click();assert.equal(await list.locator('.city-fully-assigned').count(),0);await list.locator('[data-filter="all"]').click();
  await list.locator('#map-quick-query').fill(candidate.name);await targetRow.waitFor();await grayRow.waitFor({state:'detached'});assert.equal(await list.locator('[data-action="map-quick-select"]').count(),1);await list.locator('#map-quick-query').fill('');await grayRow.waitFor();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);await list.locator('.city-fully-assigned').first().scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop.png',animations:'disabled'});
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.ok(await list.isVisible());assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);await grayRow.focus();await page.keyboard.press('Enter');assert.ok(await list.isVisible());const closeCard=page.locator('[data-action="map-object-close"]');await closeCard.click();await targetRow.click();await closeCard.click();assert.ok(await list.isVisible());assert.ok(await list.locator('[data-action="city-idle-assign"]').isVisible());}

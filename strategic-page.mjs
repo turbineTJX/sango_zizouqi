@@ -38,6 +38,22 @@ export function resetCampaignPage(ui){
  });
 }
 
+// The previous DOM still identifies the list being left, even if ui already
+// points to a different tab. Apply the same rules when reusing the live map.
+export function rememberDirectoryScroll(root,ui){
+ const panel=root.querySelector('.map-quick-directory');
+ const kind=panel?.querySelector('nav [aria-pressed="true"]')?.dataset.kind;
+ if(!kind)return;
+ const list=panel.querySelector('.city-directory-list');
+ if(list?.clientHeight)(ui.mapQuickScrolls??={})[kind]=list.scrollTop;
+}
+export function restoreDirectoryScroll(root,ui){
+ if(!ui.mapDirectoryOpen)return;
+ const kind=ui.mapQuickKind||'city';
+ if(ui.mapQuickResetScroll){delete ui.mapQuickScrolls?.[kind];ui.mapQuickResetScroll=false;}
+ const list=root.querySelector('.map-quick-directory .city-directory-list');
+ if(list)list.scrollTop=ui.mapQuickScrolls?.[kind]||0;
+}
 export function mountCampaignPage(root,state,ui,advanceMarch,render){
  const positions=captureArmyMarch(root);
  const terrain=root.querySelector(':scope > .strategy-map-first .national-map-terrain .ancient-atlas-terrain');
@@ -47,18 +63,12 @@ export function mountCampaignPage(root,state,ui,advanceMarch,render){
   root.innerHTML=markup;
   rememberStrategicDOM(root);
  }
- ui.mapQuickScrolls??={};
- const kind=ui.mapQuickKind||'city';
- if(ui.mapQuickResetScroll){delete ui.mapQuickScrolls[kind];ui.mapQuickResetScroll=false;}
- const list=root.querySelector('.map-quick-directory .city-directory-list');
- if(list?.clientHeight)list.scrollTop=ui.mapQuickScrolls[kind]||0;
+ restoreDirectoryScroll(root,ui);
  attachStrategicMap(root,ui,render);
  animateArmyMarch(root,positions,{advance:advanceMarch,duration:ui.paused?undefined:MAP_DAY_MS});
 
  return ()=>{
-  const visibleKind=root.querySelector('.map-quick-directory nav [aria-pressed="true"]')?.dataset.kind;
-  const visibleList=root.querySelector('.map-quick-directory .city-directory-list');
-  if(visibleKind&&visibleList?.clientHeight)ui.mapQuickScrolls[visibleKind]=visibleList.scrollTop;
+  rememberDirectoryScroll(root,ui);
   detachStrategicMap(root);
  };
 }

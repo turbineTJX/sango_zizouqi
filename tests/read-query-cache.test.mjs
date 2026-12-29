@@ -5,7 +5,7 @@ import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {servingPeople,withServingPeopleQueries} from '../talent-core.mjs';
 import {intelligenceWorld,cityVisible} from '../strategic-vision.mjs';
 import {withRoadQueries,cityRoads,adjacentCityPath} from '../road-network.mjs';
-import {campaignRoads,chosenRoad,roadCost,withRoadMetricQueries,inheritRoadMetricQueries} from '../road-metrics.mjs';
+import {campaignRoads,chosenRoad,roadCost,withRoadMetricQueries,inheritRoadMetricQueries,roadNeighborMap} from '../road-metrics.mjs';
 import {cityBudget,cityGoldCommitment,withCityBudgetQueries} from '../city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
 import {actionCandidates,withDomesticCandidateQueries} from '../domestic.mjs';
@@ -25,6 +25,18 @@ test('person query scopes isolate fog perspectives, leave state untouched and ex
  assert.equal(withServingPeopleQueries(()=>servingPeople(s)).get(unit.id).location,target.id);
  assert.throws(()=>withServingPeopleQueries(()=>{servingPeople(s);throw Error('closed');}),/closed/);
  target.units.pop();city.units.unshift(unit);assert.equal(servingPeople(s).get(unit.id).location,city.id);
+});
+
+test('a road scope indexes geometry on demand and uses one adjacency map for costs and paths',()=>{
+ let reads=0;
+ const s={cities:[{id:'east'},{id:'west'}],get roads(){reads++;return [['east','west']];},roadSegments:{'east:west':{distance:17}}};
+ withRoadMetricQueries(s,()=>{
+  assert.equal(reads,0);
+  assert.deepEqual(roadNeighborMap(s).get('east'),['west']);
+  assert.ok(Number.isFinite(roadCost(s,'west','east')));
+  assert.equal(roadCost(s,'east','north'),Infinity);
+  assert.equal(reads,1);
+ });
 });
 
 test('direct road lookups in projected worlds reuse the public map only during the original read',()=>{

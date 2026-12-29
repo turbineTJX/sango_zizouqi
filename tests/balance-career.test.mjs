@@ -3,9 +3,9 @@ import test from 'node:test';
 import {afterGanNingDefects} from './helpers/guandu-defection.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {balanceOfPower,levyPartner,balanceOutlook,recentTruce} from '../diplomatic-balance.mjs';
-import {diplomaticCandidates,diplomaticOpening,clauseError,reviewFinalProposal,signProposal,
+import {diplomaticCandidates,diplomaticOpening,clauseError,reviewFinalProposal,
  diplomaticOfficerCandidates,setDiplomaticGoal,approveDiplomaticProposal,evaluateDiplomaticProposal} from '../diplomatic-proposals.mjs';
-import {advanceDiplomacy,validateDiplomacy} from '../diplomacy.mjs';
+import {advanceDiplomacy,validateDiplomacy,signProposal} from '../diplomacy.mjs';
 import {diplomaticProtection,militaryAidRestricted,factionsHostile} from '../diplomacy-relations.mjs';
 import {servingPeople} from '../serving-people.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';

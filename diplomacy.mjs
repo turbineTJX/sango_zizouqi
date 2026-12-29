@@ -1,3 +1,4 @@
+import {settleSubmission} from './submission-settlement.mjs';
 import {validSubmission} from './diplomatic-submission.mjs';
 import {createOpportunity,envoyReturns,opportunityName,opportunityUse,validOpportunityReceipt} from './city-opportunities.mjs';
 import {runDecisionModule} from './ai-policy/action-runtime.mjs';
@@ -34,7 +35,7 @@ import {requestFactionOrder} from './strategic-orders.mjs';
 import {diplomaticRetreat,applyDiplomaticWithdrawal} from './strategic-retreat.mjs';
 import {diplomaticRoute,beginMission,beginReturn,escortedCaptive,updateEscortedPosition,validateDiplomaticMission} from './diplomatic-travel.mjs';
 import {emit,closePendingReports,cancelUnsignedProposal,declareDiplomaticWar,clearDiplomaticAppointments} from './diplomatic-operations.mjs';
-import {factions,lordCity,diplomaticResources,context,leg,mutual,terms,cityTransferError,clauseError,reviewFinalProposal,signProposal,prepareDiplomaticAssignment} from './diplomatic-proposals.mjs';
+import {factions,lordCity,diplomaticResources,context,leg,mutual,terms,cityTransferError,clauseError,reviewFinalProposal,cancelFinalProposal,prepareDiplomaticAssignment} from './diplomatic-proposals.mjs';
 import {mapNode as town} from './road-network.mjs';
 
 export {diplomaticRoute,withDiplomaticRouteQueries,validateDiplomaticMission} from './diplomatic-travel.mjs';
@@ -309,6 +310,24 @@ function withdrawUnpermittedGuests(s){
   if(best){applyDiplomaticWithdrawal(s,a,best,[a.faction,owner]);emit(s,{id:`guest-${a.id}`,version:1,factions:[a.faction,owner],sites:{[owner]:node}},'withdrawal','通行许可已到期，军团正在返城。',{faction:owner,officerId:null,result:{armyId:a.id}});}else a.task='等待退路恢复';
  }
 }
+// Signing commits resources and can transfer a whole faction. Keep it out of planning imports.
+export function signProposal(s,p){
+ if(p.goal==='submission'&&(p.status!=='approved'||!s.campaign.diplomacy.proposals.includes(p)))return;
+ const error=clauseError(s,p,{signing:true,inherited:!!p.parentId});if(error){cancelFinalProposal(s,p,`未签署：${error}`);return;}
+ p.signedTerms=terms(p);p.status='signed';p.signedDay=s.campaign.day;p.deadline=s.campaign.day+Math.max(R.contractGraceDays,...p.clauses.map(c=>c.dueOffset?c.dueOffset+R.contractGraceDays:c.deadline?c.deadline-s.campaign.day+30:0));p.meritAwards={effective:null,fulfilled:null};
+ for(const c of p.clauses){
+  const first=['gold','grain','manpower','prisoner','city','submission'].includes(c.kind)?s.campaign.day:s.campaign.day+1;
+  const effectiveDay=Math.max(first,c.startDay||0);
+  Object.assign(c,{status:'waiting',delivered:0,effectiveDay,untilDay:c.duration?effectiveDay+c.duration-1:null,remaining:c.amount||0});
+  if(['gold','grain','manpower','supply'].includes(c.kind)){const resource=c.kind==='supply'?'grain':c.kind;if(c.deferred){c.dueDay=s.campaign.day+c.dueOffset;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:0});}else{if(resource==='gold')addCityGold(s,town(s,p.sites[c.from]),-c.amount);else town(s,p.sites[c.from])[resource]-=c.amount;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:c.amount});}}
+  if(c.kind==='prisoner')s.campaign.domestic.people.find(t=>t.id===c.officerId).diplomaticLock=p.id;
+ }
+ for(const c of p.clauses.filter(c=>c.kind==='gold'))if(p.clauses.some(x=>['peace','nonaggression','alliance'].includes(x.kind)&&x.after?.includes(c.id)))c.effectiveDay=s.campaign.day+1;
+ s.campaign.diplomacy.contracts.push(p);s.campaign.diplomacy.proposals=s.campaign.diplomacy.proposals.filter(x=>x!==p);
+ if(p.goal==='submission')settleSubmission(s,p);
+ for(const f of p.factions)emit(s,p,'signed',`${diplomaticProposalLabel(p,f)}正式签署，逐项履约。`,{faction:f});const u=servingPeople(s).get(p.officerId)?.unit;if(u?.mission?.projectId===p.id)beginReturn(s,u);
+}
+
 function processTradeFramework(s,p,c){
  if(c.status!=='active'||p.failure||c.batchId&&s.campaign.diplomacy.contracts.some(b=>b.id===c.batchId&&b.status==='signed'))return;
  if(c.batchId){const previous=s.campaign.diplomacy.contracts.find(b=>b.id===c.batchId);c.used=(c.used||0)+(previous?.clauses.find(x=>x.kind==='grain')?.delivered||0);delete c.batchId;}

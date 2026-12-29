@@ -3,14 +3,55 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {newCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {factionDirectoryRows,factionDirectoryMarkup,mapQuickDirectory,FACTION_DIRECTORIES} from '../faction-directory.mjs';
-import {campaignOfficers} from '../strategic-roster.mjs';
+import {campaignOfficerCount,campaignOfficers} from '../strategic-roster.mjs';
 import {strategicView} from '../strategic-view.mjs';
+import {factionNavigation} from '../strategic-hud.mjs';
+import {intelligenceWorld,withIntelligenceQueries} from '../strategic-vision.mjs';
 import {assignDomestic,assignmentFor} from '../domestic.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
 import {pickerReason} from '../strategic-roster.mjs';
 import {NATIONAL_SCENARIOS} from '../national-scenarios.mjs';
 import {factionLord} from '../talent-core.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
+test('a closed map directory skips its rows and all five badges match the live directories',()=>{
+ const s=newCampaign(203,'red-cliffs-208'),ui={paused:true,city:'xuchang'};
+ const render=()=>withIntelligenceQueries(s,()=>strategicView(s,ui,{deferHiddenPanel:true,retainMap:true}));
+ const check=()=>{
+  const before=JSON.stringify(s),view=intelligenceWorld(s),nav=factionNavigation(view,ui);
+  const html=render();
+  assert.ok(html.includes(nav));
+  assert.doesNotMatch(html,/map-quick-query|data-action="map-quick-select"/);
+  for(const [kind,label]of Object.entries(FACTION_DIRECTORIES)){
+   const rows=factionDirectoryRows(view,kind);
+   const badge=kind==='city'?'城市<b>'+rows.filter(r=>r.idle>0).length+'/':label+'<b>';
+   assert.ok(nav.includes(badge+rows.length+'</b>'),kind);
+  }
+  for(const kind of ['city','army','battle']){
+   Object.assign(ui,{mapDirectoryOpen:true,mapQuickKind:kind});
+   const open=render();
+   assert.ok(open.includes(mapQuickDirectory(view,ui)));
+   assert.equal((open.match(/data-action="map-quick-select"/g)||[]).length,factionDirectoryRows(view,kind).length);
+  }
+  ui.mapDirectoryOpen=false;
+  assert.equal(JSON.stringify(s),before);
+ };
+ check();
+ fieldFromCity(s,'xuchang');
+ check();
+});
+test('the officer badge counts returning officers once without counting disbanded units',()=>{
+ const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang');
+ const total=campaignOfficers(s).length;
+ assert.ok(army.units.length>1);
+ army.disbanded=true;
+ const returning={unit:army.units[0],faction:army.faction,location:army.location};
+ army.returningOfficers=[returning];
+ assert.equal(campaignOfficerCount(s),total-army.units.length+1);
+ assert.equal(campaignOfficerCount(s),campaignOfficers(s).length);
+ s.campaign.idle.push(returning);
+ assert.equal(campaignOfficerCount(s),total-army.units.length+1);
+ assert.equal(campaignOfficerCount(s),campaignOfficers(s).length);
+});
 test('owned directories restrict scope, search without mutations and expose all fixed entrances',()=>{
  const s=newCampaign(203,'guandu-200'),before=JSON.stringify(s);
  assert.deepEqual(factionDirectoryRows(s,'city').map(r=>r.id),s.cities.filter(c=>c.owner==='cao').map(c=>c.id));

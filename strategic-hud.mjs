@@ -13,7 +13,7 @@ import {playerFaction} from './player-faction.mjs';
 import {awaitsPlayerReply} from './diplomatic-labels.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {isPlanning,activeBattles} from './strategic-campaign.mjs';
-import {FACTION_DIRECTORIES,factionDirectoryRows} from './faction-directory.mjs';
+import {FACTION_DIRECTORIES,factionDirectoryCounts,mapDirectoryData} from './faction-directory.mjs';
 import {icon} from './ui-icons.mjs';
 import {turnPlanBadge} from './turn-plan-view.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,15 +30,15 @@ export function mapPlayback(s,ui){
  const running=!s.finished&&(!!ui.campaignComputing||ui.paused===false);
  return {running,action:!running&&isPlanning(s)?'campaign-begin':'campaign-run',label:running?'暂停':'进行'};
 }
-export function factionNavigation(s,ui={}){
- const cities=factionDirectoryRows(s,'city'),idleCities=cities.filter(c=>c.idle>0).length;
- const cityLabel=`城市<b>${idleCities}/${cities.length}</b>`;
- const cityHint=`共 ${cities.length} 座城，${idleCities} 座有空闲武将`;
+export function factionNavigation(s,ui={},directory=mapDirectoryData(s)){
+ const {idleCities}=directory,counts=factionDirectoryCounts(s,directory);
+ const cityLabel=`城市<b>${idleCities}/${counts.city}</b>`;
+ const cityHint=`共 ${counts.city} 座城，${idleCities} 座有空闲武将`;
  return `<nav class="faction-navigation" aria-label="本势力总览">${Object.entries(FACTION_DIRECTORIES).map(([kind,label])=>{
   const quick=['city','army','battle'].includes(kind);
   const expanded=quick?`aria-expanded="${!!ui.mapDirectoryOpen&&(ui.mapQuickKind||'city')===kind}"`:'';
   const cityAttrs=kind==='city'?`class="self-city-navigation${idleCities?' has-idle':''}" title="${cityHint}" aria-label="城市，${cityHint}"`:'';
-  return button(quick?'map-quick-open':'faction-directory',kind==='city'?cityLabel:`${label}<b>${factionDirectoryRows(s,kind).length}</b>`,`data-kind="${kind}" ${expanded} ${cityAttrs}`);
+  return button(quick?'map-quick-open':'faction-directory',kind==='city'?cityLabel:`${label}<b>${counts[kind]}</b>`,`data-kind="${kind}" ${expanded} ${cityAttrs}`);
  }).join('')}</nav>`;
 }
 function managementCommands(pendingOffers){
@@ -71,7 +71,7 @@ function openingPlan(s,ui){
  return `<aside class="opening-plan" aria-label="首旬筹划" data-ready="${!!appointed&&(!scout||!!tasks.length)}">${toggle}${ui.openingFolded?'':scout+staff}</aside>`;
 }
 import {factionLord} from './faction-lord.mjs';
-export function strategicHUD(s,ui,approach='balanced'){
+export function strategicHUD(s,ui,approach='balanced',directory){
  const faction=FACTIONS[playerFaction(s)],leader=OFFICER_BY_ID[factionLord(s,playerFaction(s))],battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const turn=campaignTurnControl(s,ui);
  const pendingOffers=s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).length;
@@ -82,5 +82,5 @@ export function strategicHUD(s,ui,approach='balanced'){
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
  <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>
- ${factionNavigation(s,ui)}${openingPlan(s,ui)}`;
+ ${factionNavigation(s,ui,directory)}${openingPlan(s,ui)}`;
 }

@@ -84,8 +84,15 @@ try{
  const pixelError=pa.reduce((sum,value,i)=>sum+Math.abs(value-pb[i]),0)/pa.length;
  assert.ok(pixelError<1.5,'instancing preserves the same model geometry, colors, lighting and pose: '+pixelError);assert.equal(batched.triangles,ordinary.triangles);assert.ok(batched.calls<ordinary.calls*.65,'batching substantially reduces native draw calls without reducing geometry');
  await page.evaluate(()=>{artUnderTest.models.batches.enabled=true;artUnderTest.invalidate();});
+ const staticBoard=await page.evaluateHandle(()=>({
+  field:document.querySelector('.hex-grid'),cells:[...document.querySelectorAll('polygon[data-tactic-aim]')],
+  bonds:document.querySelector('#battle-bonds .bond-list')
+ }));
  await page.locator('[data-action="pause"]').first().click();await page.waitForTimeout(1000);const resumed=await page.evaluate(()=>modelDraws);assert.ok(resumed>before,'resume wakes the real render loop');
  await page.locator('[data-action="pause"]').first().click();await page.waitForTimeout(500);const stopped=await page.evaluate(()=>modelDraws);await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>modelDraws),stopped);
+ assert.equal(await page.locator('#battle-sidebar *,#battle-journal *,#battle-log-filters *').count(),0,'closed panels stay empty while combat advances');
+ assert.ok(await page.evaluate(({field,cells,bonds})=>field===document.querySelector('.hex-grid')&&cells.length===112&&cells.every(cell=>cell.isConnected)&&bonds===document.querySelector('#battle-bonds .bond-list'),staticBoard),'terrain cells and scroll container survive live updates');
+ await staticBoard.dispose();
  assert.equal(await page.locator('.battle-playback [data-action="audio-toggle"]').count(),1,'incremental battle updates retain exactly one audio control');
  assert.deepEqual(errors,[]);const result={passed:true,archives,batched,ordinary,pixelError,checks:['read-only close retains map and texture','search preserves final text and caret','command return restores terrain','background archives fully validate and load exact state','paused draw loop sleeps and resumes','instanced and ordinary pixels/triangle counts match']};
  await writeFile(out+'/result.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

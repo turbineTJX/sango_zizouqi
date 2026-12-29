@@ -18,6 +18,42 @@ test('officer and troop details keep tactics and stratagems on separate read-onl
  }
  assert.equal(JSON.stringify(s),before);
 });
+test('dossier pages do not evaluate hidden stats and keep standalone status snapshots independent',()=>{
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),u=home.units[1];
+ const id=u.id,merit=u.merit;
+ let reads=0;
+ Object.defineProperty(u,'merit',{get(){reads++;return merit;}});
+ const page=page=>campaignInfoMarkup(s,{type:'officer',id,page,objectOnly:true}).body;
+ assert.match(page('军略'),/data-info-section="stratagems"/);
+ const status=campaignInfoDetail(s,'officer',id,{sections:['status']});
+ assert.deepEqual(status.sections.map(row=>row.id),['status']);
+ assert.equal(reads,0);
+ assert.match(page('能力'),/<dt>功绩<\/dt>/);
+ assert.equal(reads,1);
+ assert.match(status.sections[0].html,/许昌/);
+ home.name='新城名';
+ assert.match(page('基本'),/新城名/);
+ assert.match(status.sections[0].html,/许昌/);
+});
+
+test('combined dossiers show the linked location and each embedded heading once',()=>{
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),id=home.units[1].id;
+ const basic=(type,id)=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body.split('</nav>').at(-1);
+ assert.equal(basic('city',home.id).split(home.province).length,2);
+ for(const type of ['unit','officer']){
+  const html=basic(type,id);
+  assert.match(html,/data-kind="city" data-id="xuchang">许昌/);
+  assert.equal((html.match(/<dt>(位置|所在)<\/dt>/g)||[]).length,1);
+  assert.equal((html.match(/<h[34]>宝物<\/h[34]>/g)||[]).length,1);
+  assert.match(html,/data-action="treasure-open"/);
+ }
+ const army=fieldFromCity(s,'xuchang',{target:'chenliu'}),html=basic('army',army.id);
+ assert.equal((html.match(/<dt>位置<\/dt>/g)||[]).length,1);
+ assert.equal((html.match(/<dt>(行军)?目的地<\/dt>/g)||[]).length,1);
+ assert.match(html,/data-kind="city" data-id="chenliu">陈留/);
+ assert.match(html,/每日耗粮/);
+});
+
 test('metropolis details show their actual members without duplicating counts on the main map',()=>{
  const s=newCampaign(81,'guandu-200','yuan'),c=s.cities.find(c=>c.id==='jinyang'),before=JSON.stringify(s),members=metropolitanMembers(s,c);
  const map=metropolitanMapMarkup(s,{city:c.id}),base=campaignInfoMarkup(s,{type:'city',id:c.id,objectOnly:true}).body;
@@ -200,6 +236,13 @@ test('a city unit stays listed at home while its commander travels on a personal
   assert.match(overview,/主将外出/);
   const status=unit.sections.find(x=>x.id==='status').html;
   assert.match(status,new RegExp('部队驻地[^]*?'+home.name));assert.match(status,new RegExp('主将位置[^]*?'+destination.name));
+  const dossier=campaignInfoMarkup(s,{type:'unit',id:u.id,objectOnly:true}).body;
+  assert.match(dossier,new RegExp('部队驻地[^]*?'+home.name));
+  assert.match(dossier,new RegExp('主将位置[^]*?'+destination.name));
+  assert.equal((dossier.match(/<dt>部队驻地<\/dt>/g)||[]).length,1);
+  const commander=campaignInfoMarkup(s,{type:'officer',id:u.id,objectOnly:true}).body;
+  assert.equal((commander.match(/<dt>当前事务<\/dt>/g)||[]).length,1);
+  assert.doesNotMatch(commander,/<dt>当前事务<\/dt><dd>无/);
   assert.ok(officer.sections.find(x=>x.id==='overview').html.includes('data-id="'+destination.id+'"'));
   assert.equal(JSON.stringify(s),before);
  }

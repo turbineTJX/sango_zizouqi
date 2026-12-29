@@ -16,13 +16,11 @@ export function cachedBudget(s,c,kind,key,evaluate){
  // references, just as the uncached filter does; containers remain detached.
  return Object.fromEntries(Object.entries(values.get(cacheKey)).map(([name,value])=>[name,Array.isArray(value)?[...value]:value&&typeof value==='object'?{...value}:value]));
 }
-export function cachedCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy},evaluate){
- // Supply forecasts can be caller-provided counterfactuals. Their object
- // identities are part of the query key, rather than just the city's id.
+export function cachedCityBudget(s,c,{supply,includeWork,workPolicy},evaluate){
+ // Key by the exact withdrawal row, including a caller's own forecast.
  if(!budgetQueryScope)return evaluate();
  const roots=budgetQueryScope.forecasts;
- let bySupplies=roots.get(supplies);if(!bySupplies){bySupplies=new WeakMap();roots.set(supplies,bySupplies);}
- let token=bySupplies.get(supplyForecast);if(token===undefined){token=++budgetQueryScope.nextForecast;bySupplies.set(supplyForecast,token);}
+ let token=roots.get(supply);if(token===undefined){token=++budgetQueryScope.nextForecast;roots.set(supply,token);}
  return cachedBudget(s,c,'budget',JSON.stringify([includeWork,workPolicy,token]),evaluate);
 }
 let candidateQueryScope=null;

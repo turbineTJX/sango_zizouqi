@@ -8,7 +8,7 @@ export function visibleDomesticProposals(s,{cityId=null,actionKey=''}={}){
  return pendingDomesticProposals(s).filter(a=>(!cityId||a.cityId===cityId)&&(!actionKey||a.proposal.pick.key===actionKey));
 }
 export function domesticApprovalMarkup(s,{cityId=null,actionKey=''}={}){
- const all=visibleDomesticProposals(s,{cityId}),proposals=visibleDomesticProposals(s,{cityId,actionKey});
+ const all=visibleDomesticProposals(s,{cityId}),proposals=actionKey?all.filter(a=>a.proposal.pick.key===actionKey):all;
  if(!all.length)return '<section class="domestic-proposals domestic-proposals-empty"><p class="strategy-muted">暂无资源冲突提案</p></section>';
  const rows=proposals.map(a=>{
   const conflicts=domesticProposalConflicts(s,a);
@@ -17,10 +17,13 @@ export function domesticApprovalMarkup(s,{cityId=null,actionKey=''}={}){
  const ready=rows.filter(row=>!row.error);
  const costsText=items=>['gold','grain','manpower'].map(key=>[({gold:'金',grain:'粮',manpower:'预备兵'})[key],items.reduce((sum,{a})=>sum+(a.proposal.expenses[key]||0),0)]).filter(([,amount])=>amount>0).map(([label,amount])=>`${label} ${amount.toLocaleString('zh-CN')}`).join(' · ')||'无';
  const totalText=costsText(rows)+(ready.length&&ready.length<rows.length?'，其中可办 '+costsText(ready):'');
- const keys=[...new Set(all.map(a=>a.proposal.pick.key))];
- if(actionKey&&!keys.includes(actionKey))keys.push(actionKey);
- const filter=`<label>提案类型 <select data-domestic-proposal-filter aria-label="提案类型"><option value="">全部 · ${all.length}</option>${keys.map(key=>`<option value="${esc(key)}" ${key===actionKey?'selected':''}>${esc(ACTIONS[key]?.name||key)} · ${all.filter(a=>a.proposal.pick.key===key).length}</option>`).join('')}</select></label>`;
- return `<section class="domestic-proposals">${filter}<header><h3>资源冲突 <span>${proposals.length}</span></h3><div class="domestic-proposal-actions"><button class="button secondary" data-action="domestic-proposal-reject-page" data-city="${esc(cityId||'')}" data-proposal-action="${esc(actionKey)}" ${proposals.length?'':'disabled'}>暂缓本页 · ${proposals.length}</button><button class="button secondary" data-action="domestic-proposal-approve-page" data-city="${esc(cityId||'')}" data-proposal-action="${esc(actionKey)}" data-proposal-ids="${ready.map(({a})=>a.proposal.id).join(',')}" ${ready.length?'':'disabled'}>同意可办 · ${ready.length}</button></div></header><p class="proposal-total">本页拟支用：${esc(totalText)}（各城分别支付）</p>${rows.map(({a,conflicts,error})=>{
+ const counts=new Map();
+ for(const {proposal:{pick}} of all)counts.set(pick.key,(counts.get(pick.key)||0)+1);
+ if(actionKey&&!counts.has(actionKey))counts.set(actionKey,0);
+ const separate=proposals.some(a=>a.cityId!==proposals[0].cityId);
+ const totals=proposals.length?`<p class="proposal-total">本页拟支用：${esc(totalText)}${separate?'（各城分别支付）':''}</p>`:'';
+ const filter=`<label>提案类型 <select data-domestic-proposal-filter aria-label="提案类型"><option value="">全部 · ${all.length}</option>${[...counts].map(([key,count])=>`<option value="${esc(key)}" ${key===actionKey?'selected':''}>${esc(ACTIONS[key]?.name||key)} · ${count}</option>`).join('')}</select></label>`;
+ return `<section class="domestic-proposals">${filter}<header><h3>资源冲突</h3><div class="domestic-proposal-actions"><button class="button secondary" data-action="domestic-proposal-reject-page" data-city="${esc(cityId||'')}" data-proposal-action="${esc(actionKey)}" ${proposals.length?'':'disabled'}>暂缓本页 · ${proposals.length}</button><button class="button secondary" data-action="domestic-proposal-approve-page" data-city="${esc(cityId||'')}" data-proposal-action="${esc(actionKey)}" data-proposal-ids="${ready.map(({a})=>a.proposal.id).join(',')}" ${ready.length?'':'disabled'}>同意可办 · ${ready.length}</button></div></header>${totals}${rows.map(({a,conflicts,error})=>{
   const shortages=conflicts.map(x=>[({gold:'金',grain:'粮',manpower:'预备兵'})[x.key],x.needed,Math.floor(x.available),Math.ceil(x.shortage)]);
   const conflictText=shortages.map(([label,need,have,missing])=>decisionItem({
    symbol:({金:'coin',粮:'grain',预备兵:'people'})[label],title:label+'不足',label:'缺 '+missing+' '+label,

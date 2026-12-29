@@ -1,7 +1,7 @@
 import {diplomaticProposalLabel} from '../diplomatic-labels.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {observeFixtureCity} from './helpers/observed-city.mjs';
-import {prepareGrainBuyer} from './helpers/diplomacy-campaign.mjs';
+import {prepareGrainBuyer,proposeDiplomatic} from './helpers/diplomacy-campaign.mjs';
 import {servingPeople} from '../talent-core.mjs';
 import {assignmentFor} from '../domestic.mjs';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import {factionsHostile} from '../diplomacy-relations.mjs';
 import {pendingActivityReports,acknowledgeActivityReports,recentActivityReports} from '../activity-nodes.mjs';
 import {cityStaffStatus,pendingDomesticAlerts,pendingReportDecisions} from '../domestic-feedback.mjs';
 import {strategicHUD} from '../strategic-hud.mjs';
-import {diplomacyMarkup,diplomaticPlanPreview} from '../diplomacy-view.mjs';
+import {diplomacyMarkup,diplomaticPlanPreview,diplomaticProposalMarkup} from '../diplomacy-view.mjs';
 
 const fresh=()=>{const s=newCampaign(281,'guandu-200');fundCities(s,9000);for(const pair of Object.keys(s.campaign.diplomacy.wars))if(pair.split(':').includes('cao'))s.campaign.diplomacy.relations[pair]=90;return s;};
 // Isolate logistics from new military offensives. Diplomacy AI, economics,
@@ -35,6 +35,27 @@ test('goal preview shows the matching assignment and the same threshold as savin
  assert.equal(diplomaticPlanPreview(s,'peace','sunce').direction,'negotiation');
  assert.equal(diplomaticPlanPreview(s,'friendship','sunce').direction,'friendship');
  assert.equal(serializeCampaign(s),before);
+});
+
+test('conditional delivery shows one current state without dropping its quantity or prerequisites',()=>{
+ const s=fresh(),other='force-7';
+ assert.match(diplomaticPlanPreview(s,'buyGrain',null).hint,/目标未保存。尚未委任通商使臣/);
+ const {p}=proposeDiplomatic(s,{goal:'buyGrain',direction:'commerce',other,clauses:[
+  {kind:'gold',from:'cao',to:other,amount:10},
+  {kind:'grain',from:other,to:'cao',amount:80,after:[1]}
+ ]});
+ const gold=p.clauses.find(c=>c.kind==='gold'),grain=p.clauses.find(c=>c.kind==='grain');
+ const terms=()=>diplomaticProposalMarkup(s,p).split('交付粮 80').at(-1).split('</li>')[0];
+ assert.match(terms(),/前置交付后生效/);
+ gold.status=grain.status='waiting';
+ assert.match(terms(),/待前置交付 · 0 \/ 80/);
+ assert.doesNotMatch(terms(),/待交付/);
+ gold.status='done';gold.delivered=gold.amount;
+ assert.match(terms(),/待交付 · 0 \/ 80/);
+ assert.doesNotMatch(terms(),/前置交付/);
+ grain.status='done';grain.delivered=grain.amount;
+ assert.match(terms(),/已完成 · 80 \/ 80/);
+ assert.doesNotMatch(terms(),/待交付|待前置交付/);
 });
 
 test('direction appointment excludes actual idle staff and browsing does not mutate simulation',()=>{

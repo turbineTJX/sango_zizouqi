@@ -30,15 +30,35 @@ export function armySupplyRouteMarkup(s,ui){
  return `<g class="army-supply-route" data-supply-army="${esc(info.army.id)}" data-supply-source="${esc(info.link.source)}" role="img" aria-label="${esc(info.label)}至${esc(info.army.name)}的粮道">${renderSupplyRoute(intelligenceWorld(s),info.army,info.link)}</g>`;
 }
 // The directory and draft preview share these sections and the map movement rule.
-export function armyDetailSections(a,{soldiers=a.units.reduce((n,u)=>n+(u.hp??u.troops),0),wounded=a.units.reduce((n,u)=>n+(u.wounded||0),0),unitCount=a.units.filter(u=>(u.hp??u.troops)>0).length,consumption,supplyLabel,person=id=>esc(a.units.find(u=>u.id===id)?.name||'未任命')}={}){
- const followers=a.units.filter(u=>u.troops===0),spoilsGold=a.units.reduce((n,u)=>n+(u.spoilsGold||0),0),spoilsGrain=a.units.reduce((n,u)=>n+(u.spoilsGrain||0),0);
- const commanders=armyCommanders(a),strategies=[...new Set(commanders.flatMap(commanderStratagems))];
+const immediateSection=(id,title,render)=>({id,title,html:render()});
+export function armyDetailSections(a,options={},section=immediateSection){
+ const followers=a.units.filter(u=>u.troops===0);
  return [
-  {id:'bonds',title:'羁绊',html:bondsMarkup(a.units,{army:a})},
-  {id:'command',title:'指挥',html:fields([['军团长',person(a.leader)],['军师',person(a.advisor)],['视野半径',integerText(armyVisionRadius(a))],['探城半径',integerText(cityDetailRadius(armyVisionRadius(a)))]])},
-  {id:'supply',title:'兵力与行军',html:fields([['现役兵',number(soldiers)],['伤兵',number(wounded)],['部队数',number(unitCount)+' 队'],['随军待整编',number(followers.length)+' 人'],['行动力',number(movementPoints(a))+' 点 / 日'],['士气',number(a.morale)+' / 100'],...(a.supply!==undefined?[['携粮',number(a.supply)+' / '+number(a.supplyCapacity)]]:[]),...(consumption!==undefined?[['每日耗粮',number(consumption)],...(a.supply!==undefined?[['无补给续航',supplyDuration(a.supply,consumption)]]:[])]:[]),...(spoilsGold||spoilsGrain?[['缴获物资（待入库）',number(spoilsGold)+' 金 · '+number(spoilsGrain)+' 粮']]:[]),...(supplyLabel!==undefined?[['粮道',esc(supplyLabel)]]:[])])},
-  ...(followers.length?[{id:'followers',title:'随军待整编',html:'<div class="roster-group"><b>待返城整补</b>'+rosterSummary(followers.map(u=>u.name))+'</div>'}]:[]),
-  {id:'strategy',title:'军略',html:strategies.map(id=>{const source=selectStratagemSource(commanders,id);return abilityButton('stratagem',id,source.name+'「'+STRATAGEMS[id].name+'」',stratagemEffectText(source));}).join('')||'<p>暂无可用军略</p>'}
+  section('bonds','羁绊',()=>bondsMarkup(a.units,{army:a})),
+  section('command','指挥',()=>{
+   const {person=id=>esc(a.units.find(u=>u.id===id)?.name||'未任命')}=options,radius=armyVisionRadius(a);
+   return fields([['军团长',person(a.leader)],['军师',person(a.advisor)],['视野半径',integerText(radius)],['探城半径',integerText(cityDetailRadius(radius))]]);
+  }),
+  section('supply','兵力与行军',()=>{
+   const {soldiers=a.units.reduce((n,u)=>n+(u.hp??u.troops),0),wounded=a.units.reduce((n,u)=>n+(u.wounded||0),0),unitCount=a.units.filter(u=>(u.hp??u.troops)>0).length,consumption,supplyLabel}=options;
+   const spoilsGold=a.units.reduce((n,u)=>n+(u.spoilsGold||0),0),spoilsGrain=a.units.reduce((n,u)=>n+(u.spoilsGrain||0),0);
+   return fields([
+    ['现役兵',number(soldiers)],['伤兵',number(wounded)],['部队数',number(unitCount)+' 队'],['随军待整编',number(followers.length)+' 人'],
+    ['行动力',number(movementPoints(a))+' 点 / 日'],['士气',number(a.morale)+' / 100'],
+    ...(a.supply!==undefined?[['携粮',number(a.supply)+' / '+number(a.supplyCapacity)]]:[]),
+    ...(consumption!==undefined?[['每日耗粮',number(consumption)],...(a.supply!==undefined?[['无补给续航',supplyDuration(a.supply,consumption)]]:[])]:[]),
+    ...(spoilsGold||spoilsGrain?[['缴获物资（待入库）',number(spoilsGold)+' 金 · '+number(spoilsGrain)+' 粮']]:[]),
+    ...(supplyLabel!==undefined?[['粮道',esc(supplyLabel)]]:[])
+   ]);
+  }),
+  ...(followers.length?[section('followers','随军待整编',()=>'<div class="roster-group"><b>待返城整补</b>'+rosterSummary(followers.map(u=>u.name))+'</div>')]:[]),
+  section('strategy','军略',()=>{
+   const commanders=armyCommanders(a),strategies=[...new Set(commanders.flatMap(commanderStratagems))];
+   return strategies.map(id=>{
+    const source=selectStratagemSource(commanders,id);
+    return abilityButton('stratagem',id,source.name+'「'+STRATAGEMS[id].name+'」',stratagemEffectText(source));
+   }).join('')||'<p>暂无可用军略</p>';
+  })
  ];
 }
 export function armyDetailsMarkup(a,options={}){

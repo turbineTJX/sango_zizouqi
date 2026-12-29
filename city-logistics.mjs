@@ -51,8 +51,13 @@ function readCitySupplyBudgets(s,includeUnloads,faction=null){
   const matching=cache.get(null).filter(row=>row.army.faction===faction);
   cache.set(faction,matching);return matching;
  }
+ // A local depot check can precede the shared-road forecast. Reuse the
+ // already evaluated armies while retaining world order across factions.
+ const prior=faction===null&&cache.size?new Map():null;
+ if(prior)for(const rows of cache.values())for(const row of rows)prior.set(row.army,row);
  const views=new Map(),links=!includeUnloads&&fixedLinks.get(s);
  const result=s.armies.filter(a=>!a.disbanded&&(faction===null||a.faction===faction)).map(a=>{
+  if(prior?.has(a))return prior.get(a);
   if(links&&links.has(a))return {army:a,link:links.get(a),need:dailyConsumption(s,a)};
   if(!views.has(a.faction)){
    let view=supplyRoutingWorld(s,a.faction,{blockadesOnly:true});
@@ -60,11 +65,14 @@ function readCitySupplyBudgets(s,includeUnloads,faction=null){
     if(c.owner!==a.faction||c.grain!==0||!c.pendingArmyGrain)return c;
     const depot={...c};unloadArmyGrain(depot);depot.grain=Math.max(0,depot.grain-localFoodUse(c));return depot;
    })});
-   views.set(a.faction,{view,empty:null});
+   views.set(a.faction,{view});
   }
   const entry=views.get(a.faction),link=supplyConnection(entry.view,a);
-  if(!link)entry.empty??=inheritMetropolitanTopology(entry.view,{...entry.view,cities:entry.view.cities.map(c=>c.grain>0?c:{...c,grain:1})});
-  const selected=link||supplyConnection(entry.empty,a);
+  // Opening an empty foreign warehouse cannot make a new friendly source.
+  if(!link&&entry.empty===undefined)entry.empty=entry.view.cities.some(c=>c.owner===a.faction&&!(c.grain>0))
+   ?inheritMetropolitanTopology(entry.view,{...entry.view,cities:entry.view.cities.map(c=>c.grain>0?c:{...c,grain:1})})
+   :null;
+  const selected=link||(entry.empty&&supplyConnection(entry.empty,a));
   if(links)links.set(a,selected);
   return {army:a,link:selected,need:dailyConsumption(s,a)};
  });
@@ -108,28 +116,35 @@ export function forecastArmySupply(s,{days=ECONOMY_RULES.budget.days,funded=fals
  }
  const result={cities,armies:rows};if(scope){if(!scope.forecasts.has(supplies))scope.forecasts.set(supplies,new Map());scope.forecasts.get(supplies).set(key,result);}return result;
 }
-export function cityFoodRequirement(s,c,days=ECONOMY_RULES.budget.days,{supplies}={}){
- if(supplies===undefined){
-  // A depot only supplies armies of its own faction. No such army means this
-  // city pays garrison food alone; unrelated factions need no route forecast.
-  if(!s.armies.some(a=>!a.disbanded&&a.faction===c.owner))return Math.ceil(localFoodUse(c)*days);
-  return withCitySupplyQueries(s,()=>{
-   // Most domestic candidates are not supplying a field army. Only an
-   // actual depot's own side can draw here. A dated report may have a
-   // different owner, so never apply this shortcut to projected cities.
-   if(!isIntelligenceView(s)&&s.cities.includes(c)){
-    const own=readCitySupplyBudgets(s,false,c.owner);
-    if(!own.some(x=>x.link?.source===c.id))return Math.ceil(localFoodUse(c)*days);
-   }
-   // Once there is a withdrawal, all traffic competes for road capacity.
-   return foodFromDepot(s,c,days,citySupplyBudgets(s));
-  });
- }
- return foodFromDepot(s,c,days,supplies);
+const noWithdrawals=Object.freeze({grain:0,daily:Object.freeze([])});
+// Between a capture and the next observation a column may still route to
+// a former depot. Fall back to all views whenever local ownership is unsure.
+function needsAllSupplyViews(s,c){
+ return isIntelligenceView(s)||!s.cities.includes(c)||s.armies.some(a=>{
+  if(a.disbanded||a.faction===c.owner)return false;
+  const report=s.campaign.vision?.factions[a.faction]?.cities[c.id];
+  return (report?.data?.owner??report?.owner)===a.faction;
+ });
 }
-function foodFromDepot(s,c,days,supplies){
- if(!supplies.some(x=>x.link?.source===c.id))return Math.ceil(localFoodUse(c)*days);
- return Math.ceil(localFoodUse(c)*days+forecastArmySupply(s,{days,supplies}).cities[c.id].grain);
+export function budgetWithdrawals(s,c,{supplies,supplyForecast}={}){
+ if(supplyForecast!==undefined)return supplyForecast.cities[c.id];
+ if(supplies===undefined&&needsAllSupplyViews(s,c))supplies=citySupplyBudgets(s);
+ return depotWithdrawals(s,c,ECONOMY_RULES.budget.days,supplies);
+}
+function depotWithdrawals(s,c,days,supplies){
+ const drawsHere=x=>x.link?.source===c.id;
+ const forecast=traffic=>traffic.some(drawsHere)?forecastArmySupply(s,{days,supplies:traffic}).cities[c.id]:noWithdrawals;
+ if(supplies!==undefined)return forecast(supplies);
+ if(!s.armies.some(a=>!a.disbanded&&a.faction===c.owner))return noWithdrawals;
+ return withCitySupplyQueries(s,()=>{
+  // A real idle depot has no outgoing demand. For a supplying city include
+  // every army, in the original order, because roads have shared capacity.
+  if(!isIntelligenceView(s)&&s.cities.includes(c)&&!readCitySupplyBudgets(s,false,c.owner).some(drawsHere))return noWithdrawals;
+  return forecast(citySupplyBudgets(s));
+ });
+}
+export function cityFoodRequirement(s,c,days=ECONOMY_RULES.budget.days,{supplies}={}){
+ return Math.ceil(localFoodUse(c)*days+depotWithdrawals(s,c,days,supplies).grain);
 }
 // Long-term demand is consumption, even if a narrow grain road cannot carry it.
 export function cityDailyFood(s,c,{supplies}={}){

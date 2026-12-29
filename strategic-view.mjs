@@ -28,7 +28,7 @@ import {hexCenter} from './hex-grid.mjs';
 import {battleDay,battleDays} from './player-time.mjs';
 import {campaignTurnControl,strategicHUD} from './strategic-hud.mjs';
 import {marchModes} from './strategic-traits.mjs';
-import {FACTION_DIRECTORIES,factionDirectoryRows,mapQuickDirectory} from './faction-directory.mjs';
+import {mapDirectoryData,mapQuickDirectory} from './faction-directory.mjs';
 import {factionStrategicProfile} from './strategic-ai.mjs';
 import {siegeDefenseOptionsMarkup} from './military-flow.mjs';
 import {domesticReference,buildingReference} from './domestic-reference.mjs';
@@ -73,16 +73,21 @@ export function strategicView(s,ui,options){
   // Fog removes AI plans. Only pass the observer's own opening label through.
   const approach=s.campaign.allAI?s.campaign.ai?.factions[playerFaction(s)]?.approach:null;
   s=intelligenceWorld(s);
-  const d=calendar(s),planning=isPlanning(s),a=s.armies.find(a=>a.id===ui.army)||s.armies.find(a=>a.faction===playerFaction(s)),selected=s.cities.find(c=>c.id===ui.city)||s.cities.find(c=>c.owner===playerFaction(s))||s.cities[0];
+  const planning=isPlanning(s),a=s.armies.find(a=>a.id===ui.army)||s.armies.find(a=>a.faction===playerFaction(s)),selected=s.cities.find(c=>c.id===ui.city)||s.cities.find(c=>c.owner===playerFaction(s))||s.cities[0];
   const live=activeBattles(s),pending=live.filter(r=>r.awaiting||r.battle.reinforcementCouncil==='pending'),tabs=ui.strategyTab==='battles'?{battles:'战役'}:ui.strategyTab==='node'?{node:'据点'}:ui.strategyTab==='battle'?{battle:'战场'}:ui.strategyTab==='army'?{army:'军团'}:{city:'据点',officers:'人事'};
   const tab=ui.strategyTab||'city',unpaid=arrearsAlert(s),warnings=s.cities.filter(c=>c.owner===playerFaction(s)&&c.budget.warning);
   const classes=['campaign','strategy-page','strategy-map-first',campaignTurnControl(s,ui).running?'map-running':'map-paused',ui.mapPanelOpen&&'panel-open',ui.mapDirectoryOpen&&'directory-open'].filter(Boolean).join(' ');
-  return `<main class="${classes}">${strategicHUD(s,ui,approach)}
+  const directory=mapDirectoryData(s),proposalCount=pendingDomesticProposals(s).length;
+  // Keep the sibling before the map in place when its list is closed.
+  const quick=options?.deferHiddenPanel&&!ui.mapDirectoryOpen
+   ?'<section class="city-directory map-quick-directory"></section>'
+   :mapQuickDirectory(s,ui,directory);
+  return `<main class="${classes}">${strategicHUD(s,ui,approach,directory)}
   ${warnings.length||unpaid?`<aside class="city-budget-alerts" role="alert">${unpaid}${warnings.length?'<b>城市钱粮不足</b>':''}${warnings.map(c=>`<button data-action="domestic-alert-city" data-town="${c.id}">${esc(c.name)} · ${c.budget.warning.includes("gold")?"金不足":""}${c.budget.warning.includes("grain")?" 粮不足":""}</button>`).join("")}</aside>`:""}
   ${pending.map(r=>`<section class="encounter-callout"><div><b>${esc(r.name)}</b></div><div>${siegeDefenseOptionsMarkup(s,r)}${button(r.battle.reinforcementCouncil?'campaign-focus':'campaign-prepare',r.battle.reinforcementCouncil?'部署':'开战',false,`data-battle="${r.id}"`)}${r.battle.reinforcementCouncil?button('reinforcement-continue','继续作战',false,`data-battle="${r.id}"`):''}</div></section>`).join('')}
-  <div class="strategy-layout">${mapQuickDirectory(s,ui)}<section class="strategy-map-panel" ${options?.retainMap?'data-retain-map':''}><div class="strategy-map-caption"><b>${s.campaign.scenarioId?'当前操作区域':'中原战区'}</b><span><i class="legend-own"></i>己方　<i class="legend-enemy"></i>敌军　<span class="supply-key">实线：道路 · 虚线：横向小路 · 蓝线：粮道</span></span></div>${options?.retainMap?'':map(s,ui,a,options)}<div class="strategy-map-caption"><b>${s.armies.filter(a=>a.route.length&&!armyBattle(s,a.id)).length} 支军团行军中</b></div></section>
+  <div class="strategy-layout">${quick}<section class="strategy-map-panel" ${options?.retainMap?'data-retain-map':''}><div class="strategy-map-caption"><b>${s.campaign.scenarioId?'当前操作区域':'中原战区'}</b><span><i class="legend-own"></i>己方　<i class="legend-enemy"></i>敌军　<span class="supply-key">实线：道路 · 虚线：横向小路 · 蓝线：粮道</span></span></div>${options?.retainMap?'':map(s,ui,a,options)}<div class="strategy-map-caption"><b>${s.armies.filter(a=>a.route.length&&!armyBattle(s,a.id)).length} 支军团行军中</b></div></section>
   <aside class="strategy-panel"><button class="map-panel-close" data-action="map-panel-toggle">收起</button><nav class="strategy-tabs">${Object.entries(tabs).map(([key,label])=>`<button data-action="campaign-tab" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</nav>${options?.deferHiddenPanel&&!ui.mapPanelOpen?'':tab==='node'?nodePanel(s,mapNode(s,ui.city)):tab==='city'?cityPanel(s,selected,ui):tab==='army'?armyPanel(s,a):tab==='officers'?officerPanel(s,selected):tab==='battles'?battlesPanel(s,planning):battlesPanel({...s,campaign:{...s.campaign,battles:s.campaign.battles.filter(r=>r.id===ui.directoryBattle),archive:[]}},planning)}</aside></div>
-  ${pendingDomesticProposals(s).length?'<aside class="city-budget-alerts"><button data-action="domestic-proposals">待处理 '+pendingDomesticProposals(s).length+'</button></aside>':''}${mapObjectMenu(s,ui.mapObject)}</main>`;
+  ${proposalCount?'<aside class="city-budget-alerts"><button data-action="domestic-proposals">待处理 '+proposalCount+'</button></aside>':''}${mapObjectMenu(s,ui.mapObject)}</main>`;
 }
 export function campaignJournalMarkup(s,requested='all'){
  const reports=recentActivityReports(s).length;

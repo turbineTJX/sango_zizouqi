@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {diplomaticCandidates,diplomaticAIPlan,approveDiplomaticProposal,decideDiplomaticProposal,
- diplomaticApprovalError,advanceDiplomacy,validateDiplomacy} from '../diplomacy.mjs';
-import {context,signProposal,clauseError,reviewFinalProposal,evaluateDiplomaticProposal} from '../diplomatic-proposals.mjs';
+ diplomaticApprovalError,advanceDiplomacy,validateDiplomacy,signProposal} from '../diplomacy.mjs';
+import {context,clauseError,reviewFinalProposal,evaluateDiplomaticProposal} from '../diplomatic-proposals.mjs';
 import {diplomaticPlanPreview,diplomaticProposalMarkup} from '../diplomacy-view.mjs';
 import {factionsAllied,factionsHostile,diplomaticAssetReserve} from '../diplomacy-relations.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from '../officer-catalog.mjs';

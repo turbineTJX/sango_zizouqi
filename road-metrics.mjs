@@ -13,7 +13,9 @@ export function inheritRoadMetricQueries(origin,view){projections.set(view,origi
 // a return to game execution, where roads, ownership and blockades can change.
 export function withRoadMetricQueries(s,evaluate){
  if(scopes.has(s))return evaluate();
- scopes.set(s,scopes.get(projections.get(s))||{edges:new Set(s.roads.map(([a,b])=>edge(a,b))),nodes:new Map([...s.cities,...(s.junctions||[])].map(n=>[n.id,n])),variants:new Map()});
+ // Many personnel and budget checks never touch a road. Index geometry
+ // only on first use, against the world that opened this read scope.
+ scopes.set(s,scopes.get(projections.get(s))||{world:s,variants:new Map()});
  try{return evaluate();}finally{scopes.delete(s);}
 }
 // The map order breaks ties between equal-cost routes. Only physical adjacency
@@ -22,7 +24,7 @@ export function roadNeighborMap(s){
  const scope=geometryScope(s);
  if(scope?.neighbors)return scope.neighbors;
  const neighbors=new Map();
- for(const [from,to] of s.roads){
+ for(const [from,to] of (scope?.world||s).roads){
   if(!neighbors.has(from))neighbors.set(from,[]);
   if(!neighbors.has(to))neighbors.set(to,[]);
   neighbors.get(from).push(to);neighbors.get(to).push(from);
@@ -37,7 +39,10 @@ function variants(s,a,b){
 export const roadDistance=(s,a,b)=>segment(s,a,b)?.distance??Math.max(RULES.distance.minimum,Math.round(Math.hypot(mapNode(s,a).x-mapNode(s,b).x,mapNode(s,a).y-mapNode(s,b).y)*RULES.distance.coordinateScale));
 function calculateRoads(s,a,b){
  const scope=geometryScope(s);
- if(scope?!scope.edges.has(edge(a,b)):!s.roads.some(([x,y])=>x===a&&y===b||x===b&&y===a))return [];
+ if(scope){
+  if(!roadNeighborMap(s).get(a)?.includes(b))return [];
+  scope.nodes??=new Map([...scope.world.cities,...(scope.world.junctions||[])].map(n=>[n.id,n]));
+ }else if(!s.roads.some(([x,y])=>x===a&&y===b||x===b&&y===a))return [];
  const x=scope?.nodes.get(a)||mapNode(s,a),y=scope?.nodes.get(b)||mapNode(s,b),distance=roadDistance(s,a,b),data=segment(s,a,b);
  const terrain=data?.terrain||(x.kind==='port'&&y.kind==='port'?'water':x.kind==='gate'||y.kind==='gate'?'mountain':'land');
  // Embarkation and landing are physical port nodes, never arbitrary banks.

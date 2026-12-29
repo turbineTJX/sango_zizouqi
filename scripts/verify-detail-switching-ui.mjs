@@ -11,6 +11,15 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4204',SANGO_ART:'off'},stdio:'pipe',windowsHide:true});
 const ready=new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)));});
 const out='outputs/detail-switching';let browser;const errors=[];
+async function testPage(){
+ const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+ });
+ return page;
+}
 async function clickFieldUnit(unit){
  const position=await unit.evaluate(el=>{
   const r=el.getBoundingClientRect();
@@ -23,8 +32,7 @@ try{
  await ready;await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});
  const ids=Object.keys(OFFICER_BY_ID).filter(id=>id!=='shao').slice(0,10),team=ids.map(id=>({id,type:'spear',level:5,troops:3000}));
  const state=createScenario('custom-battle',3,20,null,{seed:3,terrain:'land',ownTeam:team,enemyTeam:[{id:'shao',type:'spear',level:5,troops:3000}]});
- const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});
+ const page=await testPage();
  await addSaveFixture(page, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),state);await page.goto('http://127.0.0.1:4204/#historical-battle');
  const first=page.locator('.battle-unit.side-0').first(),second=page.locator('.battle-unit.side-0').nth(1),secondId=await second.getAttribute('data-unit');
  await page.waitForFunction(()=>['ready','fallback'].includes(document.querySelector('#battle-board')?.dataset.modelStatus));
@@ -49,7 +57,7 @@ try{
  await page.screenshot({path:out+'/battle-desktop.png',animations:'disabled'});
  await page.setViewportSize({width:844,height:390});await clickFieldUnit(first);await clickFieldUnit(second);assert.equal(await page.locator('#inspect-unit').inputValue(),secondId);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:out+'/battle-mobile.png',animations:'disabled'});
 
- const campaign=newCampaign(1,'guandu-200'),strategy=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});strategy.on('pageerror',e=>errors.push(e.message));
+ const campaign=newCampaign(1,'guandu-200'),strategy=await testPage();
  await addSaveFixture(strategy, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(campaign));await strategy.goto('http://127.0.0.1:4204/#strategy');
  await strategy.locator('[data-action="campaign-info"]').first().click();await strategy.locator('[data-action="info-menu-list"][data-kind="officer"]').click();
  const people=strategy.locator('.info-directory [data-action="campaign-info-detail"][data-kind="officer"]');assert.ok(await people.count()>2);
@@ -66,7 +74,7 @@ try{
  const beforeDraft=await strategy.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await strategy.locator('.close-button').click();await strategy.locator('.map-search>summary').click();await strategy.selectOption('#national-city-search','chenliu');await strategy.locator('.city-command-menu [data-group="military"]').click();await strategy.locator('.city-command-menu [data-task="draft"]').click();
  const compiled=strategy.locator('.unit-muster-name').first(),compiledId=await compiled.getAttribute('data-id');await compiled.click();assert.equal(await strategy.locator('#inspect-unit').inputValue(),compiledId);assert.ok(await strategy.locator('#detail-source-root .unit-muster,.map-command-screen .unit-muster').isVisible());await strategy.locator('.close-button').click();await strategy.locator('[data-action="campaign-command-cancel"]').click();assert.equal(await strategy.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),beforeDraft);
- const editor=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});editor.on('pageerror',e=>errors.push(e.message));const draft={battleKind:'field',gateHp:12000,terrain:'land',seed:521306,ownTeam:team,enemyTeam:[{id:'shao',type:'spear',level:5,troops:3000}]};
+ const editor=await testPage();const draft={battleKind:'field',gateHp:12000,terrain:'land',seed:521306,ownTeam:team,enemyTeam:[{id:'shao',type:'spear',level:5,troops:3000}]};
  await editor.addInitScript(d=>localStorage.setItem('sango-custom-draft-v46',JSON.stringify(d)),draft);await editor.goto('http://127.0.0.1:4204/');await editor.locator('[data-action="campaign-lobby"]').click();const original=await editor.evaluate(()=>localStorage.getItem('sango-custom-draft-v46'));
  await editor.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]').click();await editor.locator('.unit-muster-name').first().click();assert.ok(await editor.locator('#inspect-unit').isVisible());await editor.locator('.close-button').click();await editor.locator('.modal [data-action="scenario-unit-edit"]').first().click();await editor.locator('[data-scenario-type]').selectOption('halberd');await editor.locator('.modal [data-action="scenario-setup-detail"]').first().click();assert.ok(await editor.locator('#detail-source-root [data-scenario-type]').isVisible());
  await editor.locator('.modal [data-action="unit-stats"]').click();await editor.locator('.close-button').click();assert.equal(await editor.locator('.modal [data-scenario-type]').inputValue(),'halberd');await editor.locator('.modal [data-action="scenario-setup-cancel"]').click();assert.equal(await editor.evaluate(()=>localStorage.getItem('sango-custom-draft-v46')),original);

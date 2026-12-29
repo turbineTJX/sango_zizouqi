@@ -3,17 +3,8 @@ import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
-import {generateBattle} from '../battle-generator.mjs';
-import {defaultCustomBattle} from '../custom-battle.mjs';
-import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {unitTactics,setStatus} from '../tactics.mjs';
-import {OFFICER_CATALOG} from '../officer-catalog.mjs';
-const id=name=>OFFICER_CATALOG.find(u=>u.name===name).id;
-const own=[['黄忠','longbow'],['赵云','cavalry'],['魏延','spear'],['严颜','halberd'],['邓芝','archer'],['诸葛瑾','archer'],['法正','archer'],['陈到','baier']];
-const foe=[['袁绍','spear'],['颜良','cavalry'],['文丑','halberd'],['张郃','cavalry'],['沮授','archer'],['田丰','archer']];
-const entries=a=>a.map(([name,type])=>({id:id(name),type,troops:3000,level:10}));
-const state=generateBattle({...defaultCustomBattle(),seed:812321,terrain:'land',mapId:'plain-open',battleKind:'field',events:[],ownTroopBudget:24000,ownTeam:entries(own),enemyTeam:entries(foe)});
-validateSave(structuredClone(state));
+import {lockedAreaMiss} from '../tests/helpers/locked-area.mjs';
+const {state,pending,shooter,skill}=lockedAreaMiss('黄忠','longbow','scatter');
 const out='work/autochess-trial/ui',port=4337;await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser;
 try{
@@ -27,7 +18,7 @@ try{
  await page.goto('http://127.0.0.1:'+port);
  await page.evaluate(async()=>{const {BattleEffects}=await import('./battle-effects.mjs'),original=BattleEffects.prototype.update;BattleEffects.prototype.update=function(b,options){window.positioningBattle=b;return original.call(this,b,options);};});
  await importSaveFixture(page,state);
- const unit=id('法正');
+ const unit=state.battle.sides[0].units.find(u=>u.name==='法正').id;
  const benchUnit=page.locator(`[data-council-unit="${unit}"]`);
  const openEntry=async()=>{await benchUnit.click();await page.locator('[data-action="reserve-entry-select"]').click();};
  const selectedCell=page.locator('[data-deploy-x="4"][data-deploy-y="7"]');
@@ -64,21 +55,17 @@ try{
  await page.keyboard.press('Escape');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.setViewportSize({width:1600,height:1000});
- // A real cast creates the lock, then a displaced target supplies a UI fixture
- // for an empty impact. This is mechanism/UI evidence, not natural gameplay.
- const pending=structuredClone(state),b=pending.battle;lockDeployment(b);
- b.sides[0].units.filter(u=>u.status==='active').forEach((u,i)=>Object.assign(u,{x:i?1:4,y:i?i-1:3}));
- b.sides[1].units.forEach((u,i)=>Object.assign(u,{x:i?11+i%3:8,y:i?i-1:3}));
- for(const u of b.sides.flatMap(s=>s.units)){setStatus(b,u,'root',999);u.cooldown=999;u.intent=0;u.skillReady=Object.fromEntries(unitTactics(u).map(t=>[t.id,999]));}
- const shooter=b.sides[0].units.find(u=>u.id===id('黄忠'));shooter.intent=55;shooter.skillReady['longbow-shot']=0;
- stepBattle(b,{aiSides:[]});assert.ok(shooter.tacticAim);Object.assign(b.sides[1].units.find(u=>u.id===shooter.tacticAim.targetId),{x:8,y:6});validateSave(structuredClone(pending));
  await importSaveFixture(page,pending);
- assert.ok(await page.locator('[data-tactic-aim="'+shooter.id+'"]').count()>0);
+ const aim=page.locator('.hex-grid [data-tactic-aim="'+shooter.id+'"]');
+ assert.equal(await aim.count(),shooter.tacticAim.cells.length);
+ assert.equal(await page.locator('.hex-grid .hex-tactic-aim.aim-side-0').count(),shooter.tacticAim.cells.length);
  await page.screenshot({path:out+'/desktop-locked-area.png',fullPage:true});
  await page.locator('[data-action="pause"]').first().click();
- await page.waitForFunction(()=>positioningBattle.logs.some(l=>l.text.includes('长弓狙射')&&l.text.includes('落空')));
- if((await page.locator('[data-action="pause"]').first().innerText()).includes('暂停'))await page.locator('[data-action="pause"]').first().click();
- await page.locator('[data-action="battle-panel"][data-panel="events"]').first().click();
+ await page.waitForFunction(name=>positioningBattle.logs.some(l=>l.kind==='tactic'&&l.text.includes(name)&&l.text.includes('锁定区域：落空')),skill.name);
+ assert.equal(await aim.count(),0);
+ assert.equal(await page.locator('.hex-grid :is(.hex-tactic-aim,.aim-side-0,.aim-side-1)').count(),0);
+ if((await page.locator('[data-action="pause"]').first().getAttribute('aria-label')).includes('暂停'))await page.locator('[data-action="pause"]').first().click();
+ await page.locator('.arena-dock [data-action="battle-panel"][data-panel="events"]').click();
  assert.match(await page.locator('#battle-journal').innerText(),/落空/);await page.screenshot({path:out+'/desktop-miss.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/mobile-miss.png',fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.deepEqual(errors,[]);

@@ -1,5 +1,4 @@
 import {cityBudget} from '../city-budget.mjs';
-import {citySupplyBudgets,forecastArmySupply} from '../city-logistics.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {rankOfficerCandidates,compareRecommendations} from '../officer-recommendation.mjs';
@@ -51,9 +50,8 @@ export function occupationRoster(s,c){
  const leaving=new Set([...outgoing,...offensivePlans(s).filter(p=>p.faction===c.owner)].flatMap(p=>p.officerIds));
  return c.units.filter(u=>!u.mission&&!leaving.has(u.id));
 }
-export function strategicCityBudget(s,c,options={}){
+export function strategicCityBudget(s,c,{supplies,supplyForecast}={}){
  return withPlanningQueries(s,()=>{
-  const {supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies})}=options;
   const budget=cityBudget(s,c,{supplies,supplyForecast,workPolicy:'essential'});
   return {budget,goldNeed:Math.ceil(Math.max(cityReserve(s,c),budget.costs.gold+budget.reserve.gold)),grainNeed:Math.ceil(Math.max(2500,cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays)+plannedGrain(s,c.id)+c.budget.grainReserve))};
  });

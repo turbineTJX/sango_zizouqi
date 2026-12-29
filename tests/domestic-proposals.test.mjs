@@ -284,11 +284,12 @@ test('proposal filtering and batch decisions preserve hidden proposals and empty
  const options={cityId:c.id,actionKey:a.proposal.pick.key},before=serializeCampaign(s),hiddenProposal=structuredClone(hidden.proposal),gold=c.gold;
  assert.deepEqual(visibleDomesticProposals(s,options),[a]);
  const html=domesticApprovalMarkup(s,options);assert.match(html,/提案类型/);assert.match(html,/暂缓本页 · 1/);
+ assert.doesNotMatch(html,/资源冲突 <span>|各城分别支付/);
  assert.ok(html.includes(`data-domestic-proposal="${a.proposal.id}"`));assert.ok(!html.includes(`data-domestic-proposal="${hidden.proposal.id}"`));
  assert.ok(html.includes(`本页拟支用：金 ${a.proposal.expenses.gold.toLocaleString('zh-CN')}`));assert.equal(serializeCampaign(s),before);
  for(const item of visibleDomesticProposals(s,options))assert.equal(decideDomesticProposal(s,item.proposal.id,false),null);
  assert.equal(c.gold,gold);assert.deepEqual(hidden.proposal,hiddenProposal);assert.equal(a.action,null);
  assert.deepEqual(visibleDomesticProposals(s,options),[]);
- const empty=domesticApprovalMarkup(s,options);assert.match(empty,/暂缓本页 · 0/);assert.match(empty,/暂无待处理提案/);assert.ok(!empty.includes(`data-domestic-proposal="${hidden.proposal.id}"`));
+ const empty=domesticApprovalMarkup(s,options);assert.match(empty,/暂缓本页 · 0/);assert.match(empty,/暂无待处理提案/);assert.doesNotMatch(empty,/本页拟支用/);assert.ok(!empty.includes(`data-domestic-proposal="${hidden.proposal.id}"`));
  assert.equal(visibleDomesticProposals(s,{cityId:'missing'}).length,0);restore(s);
 });

@@ -1,3 +1,4 @@
+import '../tests/helpers/library-bonds.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -20,9 +21,18 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1600,height:1000},serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
+ await page.addInitScript(()=>{
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+ });
+ // The archive worker and page must use the same isolated effect library as Node.
+ await page.context().route('**/campaign-worker.mjs',async route=>{
+  const response=await route.fetch();
+  await route.fulfill({response,body:"import './tests/helpers/library-bonds.mjs';\n"+await response.text()});
+ });
  await page.goto('http://127.0.0.1:'+port);
  await page.locator('[data-action="settings"]').first().waitFor({state:'visible'});
+ await page.evaluate(async()=>{await import('./tests/helpers/library-bonds.mjs');});
  await page.evaluate(async()=>{const {BattleEffects}=await import('./battle-effects.mjs'),original=BattleEffects.prototype.update;BattleEffects.prototype.update=function(b,options){window.positioningBattle=b;return original.call(this,b,options);};});
  async function load(s,name){if(!await page.locator('[data-action="settings"]').first().isVisible())await page.getByRole('button',{name:'战斗工具',exact:true}).click();await page.locator('[data-action="settings"]').first().click();await page.locator('#import-file').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(s))});await page.locator('#battle-board').waitFor();}
  // A real cast creates the lock, then a displaced target supplies a UI fixture

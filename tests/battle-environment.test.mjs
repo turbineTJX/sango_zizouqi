@@ -2,7 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BATTLE_MAPS} from '../data/design/battle-maps.mjs';
 import {terrainAreaPath,battleEnvironmentArtwork,battleBuildingArtwork} from '../battle-environment-art.mjs';
-import {battleMapArtwork} from '../battle-map-view.mjs';
+import {battleMapArtwork,visibleTacticAims} from '../battle-map-view.mjs';
+import {HEX_GRID} from '../hex-grid.mjs';
+
+test('area markers follow visible active casters and keep the first overlapping lock',()=>{
+ const cell=(x,y)=>({cells:[{x,y}]}),index=(x,y)=>y*HEX_GRID.cols+x;
+ const own={id:'a',side:0,status:'active',tacticAim:cell(3,4),beautyAims:[cell(4,4)]};
+ const foe={id:'b',side:1,status:'active',lureAims:[cell(3,4),cell(5,4)],statuses:{stealth:{until:2}}};
+ const b={tick:1,sides:[{units:[own]},{units:[foe]}]};
+ const markers=()=>[...visibleTacticAims(b)].map(([i,u])=>[i,u.id]);
+ assert.deepEqual(markers(),[[index(3,4),'a'],[index(4,4),'a']]);
+ b.tick=2;
+ assert.deepEqual(markers(),[[index(3,4),'a'],[index(4,4),'a'],[index(5,4),'b']]);
+ own.status='reserve';
+ assert.deepEqual(markers(),[[index(3,4),'b'],[index(5,4),'b']]);
+ foe.lureAims=[];
+ assert.deepEqual(markers(),[]);
+});
 
 test('continuous areas dissolve shared boundaries and preserve disconnected terrain',()=>{
  assert.equal(terrainAreaPath([['land']],['water']),'');

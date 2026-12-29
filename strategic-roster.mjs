@@ -44,18 +44,39 @@ import {aptitudeColumns,aptitudeGrade} from './aptitude-display.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 import {watchOfficers} from './war-recovery.mjs';
+// A count and a full roster must include the same people, including officers
+// still returning from a dissolved army. Only the roster needs job descriptions.
+function officerGroups(s){
+ const own=playerFaction(s);
+ const stationed=cityUnitRows(s).filter(o=>o.faction===own);
+ const armies=s.armies.filter(a=>a.faction===own&&!a.disbanded);
+ const returning=s.armies.filter(a=>a.disbanded).flatMap(a=>a.returningOfficers||[]);
+ const idle=[...s.campaign.idle,...returning].filter(o=>o.faction===own);
+ return {stationed,armies,idle};
+}
+export function campaignOfficerCount(s){
+ const {stationed,armies,idle}=officerGroups(s);
+ const ids=new Set(stationed.map(o=>o.unit.id));
+ for(const a of armies)for(const unit of a.units)ids.add(unit.id);
+ for(const o of idle)ids.add(o.unit.id);
+ return ids.size;
+}
 export function campaignOfficers(s){
+ const {stationed,armies,idle}=officerGroups(s);
  const town=id=>mapNode(s,id)?.name||'—',rows=new Map();
  const guard=new Set(s.cities.filter(c=>c.owner===playerFaction(s)).flatMap(c=>watchOfficers(c,s).map(u=>u.id)));
  const appointments=id=>{const a=assignmentFor(s,id),d=diplomaticAssignment(s,id);return [s.cities.some(c=>c.governor===id)?'太守':'',guard.has(id)&&!a&&!d&&!scoutAssignment(s,id)?'轮值守备':'',a?DIRECTIONS[a.direction]+'负责人':'',scoutAssignment(s,id)?'侦察负责人':'',d?DIPLOMACY_DIRECTIONS[d.direction].name+'使臣':''].filter(Boolean);};
- for(const o of cityUnitRows(s).filter(o=>o.faction===playerFaction(s)))rows.set(o.unit.id,{...o,home:o.unit.homeCity,place:town(o.location),status:'驻城部队',duty:appointments(o.unit.id).join(' · ')||'—',appointments:appointments(o.unit.id)});
- for(const a of s.armies.filter(a=>a.faction===playerFaction(s)&&!a.disbanded))for(const unit of a.units){
+ for(const o of stationed){
+  const jobs=appointments(o.unit.id);
+  rows.set(o.unit.id,{...o,home:o.unit.homeCity,place:town(o.location),status:'驻城部队',duty:jobs.join(' · ')||'—',appointments:jobs});
+ }
+ for(const a of armies)for(const unit of a.units){
   const moving=!!a.travel,battle=armyBattle(s,a.id);
   const roles=[a.leader===unit.id?'军团长':'',a.advisor===unit.id?'军师':''].filter(Boolean);
-  rows.set(unit.id,{unit,location:moving?null:a.location,home:unit.homeCity,place:moving?`${town(a.travel.from)} → ${town(a.travel.to)}`:town(a.location),status:battle?'交战':moving?'行军':a.route.length?'待出征':'驻军',duty:[roles.join(' / ')||'随军',a.name,...appointments(unit.id)].join(' · '),appointments:appointments(unit.id),army:a});
+  const jobs=appointments(unit.id);
+  rows.set(unit.id,{unit,location:moving?null:a.location,home:unit.homeCity,place:moving?`${town(a.travel.from)} → ${town(a.travel.to)}`:town(a.location),status:battle?'交战':moving?'行军':a.route.length?'待出征':'驻军',duty:[roles.join(' / ')||'随军',a.name,...jobs].join(' · '),appointments:jobs,army:a});
  }
- const idle=[...s.campaign.idle,...s.armies.filter(a=>a.disbanded).flatMap(a=>a.returningOfficers||[])];
- for(const o of idle.filter(o=>o.faction===playerFaction(s))){
+ for(const o of idle){
   const duty=assignmentFor(s,o.unit.id),governor=s.cities.find(c=>c.governor===o.unit.id),returning=!s.campaign.idle.includes(o);
   const place=o.journey?.blocked?personnelPosition(o,town):o.destination?`${town(o.location)} → ${town(o.destination)}（${remainingPersonnelDays(s,o)}天）`:town(o.location);
   rows.set(o.unit.id,{unit:o.unit,location:o.destination||o.retreating||returning?null:o.location,home:o.unit.homeCity,place,status:returning?'待返城':o.retreating?(o.journey?.blocked||'撤离'):o.destination?(isTransport(o)?'运输':'调任'):governor?'太守':duty?'内政':'待命',duty:[governor?'太守':'',duty?DIRECTIONS[duty.direction]+'负责人':''].filter(Boolean).join(' · ')||'—',appointments:appointments(o.unit.id),idle:o,returning});

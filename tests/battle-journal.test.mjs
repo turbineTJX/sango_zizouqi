@@ -5,8 +5,20 @@ import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {recordBattleEffects,recordRoutIntent} from '../battle-journal.mjs';
 import {appendBattleLog,BATTLE_LOG_LIMIT} from '../battle-log.mjs';
+import {battleJournalMarkup} from '../report-presentation.mjs';
 import {unitTactics,setStatus} from '../tactics.mjs';
 import {createDecoy,decoyTargets,hitDecoy} from '../battle-status-rules.mjs';
+
+test('a report matches overlapping and literal names on every row and escapes untrusted text',()=>{
+ const b={tick:2,sides:[{units:[{name:'曹'},{name:'曹操'}]},{units:[{name:'甲(乙)'}]}]};
+ for(const kind of ['attack','tactic'])appendBattleLog(b,'曹操 甲(乙) 「鼓舞」 12% <tag>',kind,0);
+ const html=battleJournalMarkup(b);
+ assert.equal(html.match(/class="report-person">曹操<\/em>/g).length,2);
+ assert.equal(html.match(/class="report-person">甲\(乙\)<\/em>/g).length,2);
+ assert.match(html,/class="report-value">12%<\/strong> &lt;tag&gt;/);
+ assert.equal(battleJournalMarkup(b,'attack').match(/report-ability/g).length,1);
+ assert.doesNotMatch(battleJournalMarkup(b,'trait'),/曹操/);
+});
 function scene(){
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const s=createScenario('custom-battle',14,20,null,{seed:14,terrain:'land',ownTeam:[entry('person-668','crossbow')],enemyTeam:[entry('shao','spear')]});

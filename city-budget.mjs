@@ -6,7 +6,7 @@ import {ACTIONS} from './domestic-designs.mjs';
 import {pendingDomesticOrder} from './domestic-state.mjs';
 import {cityInformation,hungerNotice} from './information-display.mjs';
 import {grainCapacity,harvestGrain,harvestReserves} from './city-resources.mjs';
-import {citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply,localFoodUse,budgetWithdrawals} from './city-logistics.mjs';
 import {committedCityGrain,plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
@@ -51,16 +51,16 @@ export function cityGoldCommitment(s,c,{includeWork=false,workPolicy='all'}={}){
   return {...readCityGoldCommitment(s,c,cost),byKind};
  });
 }
-export function cityBudget(s,c,{supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies}),includeWork=true,workPolicy='all'}={}){
- const options={supplies,supplyForecast,includeWork,workPolicy};
+export function cityBudget(s,c,{supplies,supplyForecast,includeWork=true,workPolicy='all'}={}){
+ const options={supply:budgetWithdrawals(s,c,{supplies,supplyForecast}),includeWork,workPolicy};
  return cachedCityBudget(s,c,options,()=>readCityBudget(s,c,options));
 }
-function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
+function readCityBudget(s,c,{supply,includeWork,workPolicy}){
  const days=ECONOMY_RULES.budget.days,toHarvest=10-(s.campaign.day-1)%10;
  const besieged=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===c.id);
  const production=besieged?{gold:0,grain:0,manpower:0}:cityRecurringIncome(s,c);
  const {work,byKind,fees,training,cargo,debt,contactFees,farePerDay,debtBefore,maintenance,payroll,goldBuffer,goldReserved}=cityGoldCommitment(s,c,{includeWork,workPolicy});
- const localDaily=localFoodUse(c),supply=supplyForecast.cities[c.id];
+ const localDaily=localFoodUse(c);
  const remainingRations=toHarvest-(s.campaign.dayPrepared?1:0);
  const grainBeforeHarvest=localDaily*remainingRations+supply.daily.slice(0,remainingRations).reduce((n,x)=>n+x,0);
  // Returned baggage fills space before the harvest, but is spendable only after unloading.

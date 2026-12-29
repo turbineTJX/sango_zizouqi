@@ -39,7 +39,6 @@ import {diplomaticRoute,routeDays,beginMission,beginReturn} from './diplomatic-t
 import {emit,closePendingReports} from './diplomatic-operations.mjs';
 
 import {submissionOutlook,submissionClauses,confirmSubmission,validSubmission,submissionError,assessSubmission} from './diplomatic-submission.mjs';
-import {settleSubmission} from './submission-settlement.mjs';
 
 // Envoy assignment, candidate evaluation and bilateral approval use the same legal proposal rules.
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -641,7 +640,7 @@ export function reviewFinalProposal(s,p,{planning=false}={}){
  }
  if(p.factions.every(f=>p.approvals[f]?.version===p.version))p.status='approved';
 }
-function cancelFinalProposal(s,p,error,owner){
+export function cancelFinalProposal(s,p,error,owner){
  p.status='cancelled';
  if(p.goal==='submission'){
   closePendingReports(s,p);
@@ -651,23 +650,6 @@ function cancelFinalProposal(s,p,error,owner){
  const u=servingPeople(s).get(p.officerId)?.unit;
  if(u?.mission?.projectId===p.id)beginReturn(s,u);
 }
-export function signProposal(s,p){
- if(p.goal==='submission'&&(p.status!=='approved'||!s.campaign.diplomacy.proposals.includes(p)))return;
- const error=clauseError(s,p,{signing:true,inherited:!!p.parentId});if(error){cancelFinalProposal(s,p,`未签署：${error}`);return;}
- p.signedTerms=terms(p);p.status='signed';p.signedDay=s.campaign.day;p.deadline=s.campaign.day+Math.max(R.contractGraceDays,...p.clauses.map(c=>c.dueOffset?c.dueOffset+R.contractGraceDays:c.deadline?c.deadline-s.campaign.day+30:0));p.meritAwards={effective:null,fulfilled:null};
- for(const c of p.clauses){
-  const first=['gold','grain','manpower','prisoner','city','submission'].includes(c.kind)?s.campaign.day:s.campaign.day+1;
-  const effectiveDay=Math.max(first,c.startDay||0);
-  Object.assign(c,{status:'waiting',delivered:0,effectiveDay,untilDay:c.duration?effectiveDay+c.duration-1:null,remaining:c.amount||0});
-  if(['gold','grain','manpower','supply'].includes(c.kind)){const resource=c.kind==='supply'?'grain':c.kind;if(c.deferred){c.dueDay=s.campaign.day+c.dueOffset;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:0});}else{if(resource==='gold')addCityGold(s,town(s,p.sites[c.from]),-c.amount);else town(s,p.sites[c.from])[resource]-=c.amount;p.escrow.push({clauseId:c.id,kind:resource,faction:c.from,cityId:p.sites[c.from],amount:c.amount});}}
-  if(c.kind==='prisoner')s.campaign.domestic.people.find(t=>t.id===c.officerId).diplomaticLock=p.id;
- }
- for(const c of p.clauses.filter(c=>c.kind==='gold'))if(p.clauses.some(x=>['peace','nonaggression','alliance'].includes(x.kind)&&x.after?.includes(c.id)))c.effectiveDay=s.campaign.day+1;
- s.campaign.diplomacy.contracts.push(p);s.campaign.diplomacy.proposals=s.campaign.diplomacy.proposals.filter(x=>x!==p);
- if(p.goal==='submission')settleSubmission(s,p);
- for(const f of p.factions)emit(s,p,'signed',`${diplomaticProposalLabel(p,f)}正式签署，逐项履约。`,{faction:f});const u=servingPeople(s).get(p.officerId)?.unit;if(u?.mission?.projectId===p.id)beginReturn(s,u);
-}
-
 export function prepareDiplomaticAssignment(s,a){
  const d=s.campaign.diplomacy,o=servingPeople(s).get(a.officerId);
  if(!o||o.faction!==a.faction&&!o.unit.mission){d.assignments=d.assignments.filter(x=>x!==a);return;}

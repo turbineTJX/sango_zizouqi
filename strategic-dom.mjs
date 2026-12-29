@@ -8,6 +8,8 @@ const compatible=(a,b)=>a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.
 // Keep only the latest input tree per live root. Comparing input trees skips
 // unchanged subtrees without erasing camera, portrait or animation DOM state.
 const previousTrees=new WeakMap();
+// Key by the source tree so replacing or forgetting it also drops its input.
+const markupByTree=new WeakMap();
 const sourceTargets=new WeakMap();
 function rememberNodes(target,source){
  sourceTargets.set(source,target);
@@ -74,12 +76,17 @@ export function rememberStrategicDOM(root){
 export function forgetMarkup(root){previousTrees.delete(root);}
 export function patchMarkup(root,markup){
  if(!root)return false;
+ const before=previousTrees.get(root);
+ if(before&&typeof markup==='string'&&markupByTree.get(before)===markup){
+  syncControls(root,before);
+  return false;
+ }
  const template=root instanceof SVGElement?document.createElementNS(root.namespaceURI,'g'):document.createElement('template');
  template.innerHTML=markup;
  const next=template.content||document.createDocumentFragment();
  if(!template.content)next.append(...template.childNodes);
- const before=previousTrees.get(root);if(before?.isEqualNode(next)){syncControls(root,next);return false;}
- patch(root,next,false,before);previousTrees.set(root,next);return true;
+ if(before?.isEqualNode(next)){syncControls(root,next);return false;}
+ patch(root,next,false,before);previousTrees.set(root,next);markupByTree.set(next,markup);return true;
 }
 export function patchElement(root,markup){
  if(!root)return;

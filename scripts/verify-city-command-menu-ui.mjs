@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
-import {DIRECTIONS} from '../domestic.mjs';
+import {DIRECTIONS,pendingDomesticProposals} from '../domestic.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -55,7 +55,16 @@ try{
  assert.deepEqual((await page.locator('.domestic-direction [data-direction]').evaluateAll(ns=>ns.map(n=>n.dataset.direction))).sort(),Object.keys(DIRECTIONS).sort());
  assert.equal(await page.locator('.domestic-workbench .domestic-proposals,.domestic-workbench [data-city-incident]').count(),0);
  await page.locator('.domestic-direction [data-direction="agriculture"]').click();await page.locator('.domestic-slots').waitFor();await close();await page.locator('.domestic-directions').waitFor();await close();
- await page.locator('.world-commands [data-action="faction-domestic"]').click();await page.locator('.faction-affairs .domestic-proposals').waitFor();assert.equal(await page.locator('.faction-priorities').isVisible(),true);await close();
+ await page.locator('.world-commands [data-action="faction-domestic"]').click();
+ const affairs=page.locator('.faction-affairs.domestic-ledger');
+ await affairs.locator('.domestic-governance').waitFor();
+ assert.ok(await affairs.locator('.faction-priorities').isVisible());
+ // The opening has no resource conflicts. Its empty proposals block must stay hidden.
+ assert.equal(pendingDomesticProposals(fixture).length,0);
+ assert.equal(await affairs.locator('.domestic-proposals-empty').count(),1);
+ assert.ok(await affairs.locator('.domestic-proposals').isHidden());
+ assert.equal(await affairs.locator('.domestic-proposal').count(),0);
+ await close();
  await page.locator('.world-commands [data-action="faction-diplomacy"]').click();await page.locator('.diplomacy-panel').waitFor();await close();
  await select();await command('人事').click();await command('武将').click();await page.locator('.modal .personnel-summary').waitFor();await close();
  for(const id of ['xuchang','chenliu']){

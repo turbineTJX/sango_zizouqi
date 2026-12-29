@@ -5,6 +5,60 @@ import {intelligenceWorld,supplyRoutingWorld,updateVision} from '../strategic-vi
 import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries,withFixedArmyRoutes,cityFoodRequirement,sharePersonnelSupplyRoutes} from '../city-logistics.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {receiveResidentWounded} from '../city-wounded.mjs';
+import {cityBudget} from '../city-budget.mjs';
+import {strategicCityBudget} from '../ai-policy/faction-assessment.mjs';
+
+test('idle depots skip unrelated traffic but working depots keep the full shared-road forecast',()=>{
+ const s=newCampaign(81,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');
+ own.supply=enemy.supply=0;
+ const supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies});
+ const home=s.cities.find(c=>c.id===supplies.find(x=>x.army===own).link.source);
+ const idle=s.cities.find(c=>c.owner===own.faction&&c!==home);
+ assert.ok(supplyForecast.cities[home.id].grain>0);
+ const expected=c=>cityBudget(s,c,{supplies,supplyForecast,includeWork:false});
+ const homeBudget=expected(home),idleBudget=expected(idle);
+ const idleStrategy=strategicCityBudget(s,idle,{supplies,supplyForecast});
+ let reads=0;
+ Object.defineProperty(enemy,'supply',{get(){reads++;return 0;}});
+ withCitySupplyQueries(s,()=>{
+  assert.deepEqual(cityBudget(s,idle,{includeWork:false}),idleBudget);
+  assert.deepEqual(strategicCityBudget(s,idle),idleStrategy);
+  assert.equal(reads,0,'a local calculation did not request the other army’s baggage');
+  assert.deepEqual(cityBudget(s,home,{includeWork:false}),homeBudget);
+  assert.ok(reads>0,'a supplying depot included competition from all armies');
+ });
+ assert.deepEqual(cityBudget(s,{...home,owner:'yuan'},{includeWork:false}),expected({...home,owner:'yuan'}));
+});
+
+test('a budget keeps supply demand from a dated report until the next observation',()=>{
+ const s=newCampaign(81,'guandu-200'),army=fieldFromCity(s,'xuchang');
+ const home=s.cities.find(c=>c.id===army.location);
+ army.location='junction:atlas-pengcheng:town-10';army.supply=0;
+ home.owner='yuan';
+ for(const c of s.cities)if(c.owner===army.faction)c.grain=0;
+ const before=originalBudgets(s);
+ assert.equal(before[0].link?.source,home.id);
+ const full=supplies=>cityBudget(s,home,{supplies,includeWork:false});
+ assert.deepEqual(full(),full(before));
+ assert.ok(full().costs.grain>full([]).costs.grain);
+ updateVision(s);
+ assert.deepEqual(full(),full([]));
+});
+
+test('local then global supply queries reuse the same army rows in world order and separate hypothetical unloads',()=>{
+ const s=newCampaign(81,'guandu-200'),a=fieldFromCity(s,'xuchang');
+ fieldFromCity(s,'ye');fieldFromCity(s,'chenliu');
+ const home=s.cities.find(c=>c.id===a.location);
+ home.grain=0;home.pendingArmyGrain=5000;
+ const expected=originalBudgets(s),funded=citySupplyBudgets(s,{funded:true});
+ withCitySupplyQueries(s,()=>{
+  const own=citySupplyBudgets(s,{faction:a.faction}),all=citySupplyBudgets(s);
+  assert.deepEqual(all,expected);
+  assert.equal(all[0],own[0]);assert.equal(all[2],own[1]);
+  assert.deepEqual(citySupplyBudgets(s,{funded:true}),funded);
+  assert.notEqual(citySupplyBudgets(s,{funded:true})[0],own[0]);
+ });
+});
 
 test('assigning domestic work can admit field wounded without retaining yesterday’s ration or depot forecast',()=>{
  const s=newCampaign(81,'guandu-200'),a=fieldFromCity(s,'xuchang');
