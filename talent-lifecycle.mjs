@@ -24,10 +24,10 @@ import {strategyTraits} from './officer-strategy.mjs';
 import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
-import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
+import {socialGain,settleService} from './officer-reactions.mjs';
 import {setHireGrade} from './officer-salaries.mjs';
 import {canFundHire} from './personnel-budget.mjs';
-import {expectedGrade,failPersuasion,persuasionStep,contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,steadfastOfficer,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
+import {expectedGrade,failPersuasion,persuasionStep,contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
 import {data,day,talentRandom,report,record,discoverTalent} from './talent-search.mjs';
@@ -172,8 +172,8 @@ export function completeTalentProject(s,a,c,factor){
  const interest=p.mode==='hire'?Math.min(room-basic-extra,serviceProgress(s,p.personId,c.owner,factor)):0;
  const gain=basic+extra+interest;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?20:0)+1;
- if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，'+(check.refuge?.reason||'有意来投')+'多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ const tieGain=gain?socialGain(s,a.officerId,p.personId,'contact',1,x.id):0;
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${tieGain?'，双方交情增加'+tieGain+'点':''}${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，'+(check.refuge?.reason||'有意来投')+'多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;
@@ -463,12 +463,12 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   trackOfficeDay(s,o,seats);
   r.idleTurns=Math.floor(r.idleDays/10);
   if(day(s)%10||isLord(s,o.unit.id,o.faction))continue;
-  const high=steadfastOfficer(s,o.unit.id,o.faction);let loyalty=s.campaign.domestic.loyalty[o.unit.id]??85;
   const penaltyStep=Math.floor(r.idleDays/30);
-  if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){loyalty=Math.max(0,loyalty-(high?2:5)*(penaltyStep-r.idlePenaltyStep));r.idlePenaltyStep=penaltyStep;}
-  // Monthly duty loyalty is awarded by settleStipends only after actual pay.
-  s.campaign.domestic.loyalty[o.unit.id]=loyalty;
-  reviewCareer(s,o,r,high,report,petitions,openOffices);
+  if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){
+   r.idlePenaltyStep=penaltyStep;
+   settleService(s,o.unit.id,o.faction,'idle');
+  }
+  reviewCareer(s,o,r,report,petitions,openOffices);
  }
  presentPetitions(s,petitions,report);
  for(const p of s.campaign.domestic.people){

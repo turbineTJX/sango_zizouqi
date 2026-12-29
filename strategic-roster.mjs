@@ -7,6 +7,7 @@ import {supervisionProfile,supervisionLabel,supervisionBonus} from './governor-s
 import {columnHeader,columnHelp} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {cooperationProfile,pairFactor,constructionHelp,progressHelp,compatibilityInfo,cooperationSavingRate,specialistSaving} from './domestic-cooperation.mjs';
+import {socialOutlook} from './officer-reactions.mjs';
 import {DOMESTIC_COOPERATION_RULES as COOP} from './data/design/domestic-actions.mjs';
 import {cityIncomeBreakdown} from './economy.mjs';
 import {officerItem} from './decision-items.mjs';
@@ -146,14 +147,16 @@ export function appointmentDuties(s,rows){
  return {columns,cell:(id,key)=>byId.get(id)[key]??'—'};
 }
 const bonusText=points=>points==null?'—':signedGainText(points)+'%';
-function cooperationDetail(partner,helper,profile,direction){
+function cooperationDetail(s,partner,helper,profile,direction){
  const chance=Math.round(profile.chance*100)+'%',factor=pairFactor(profile);
- const example={...profile,success:true},distance=compatibilityInfo(partner,helper).distance;
+ const example={...profile,success:true},{distance,growth}=compatibilityInfo(partner,helper);
+ const tie=socialOutlook(s,partner.id,helper.id,'cooperation',growth);
  const tasks=Object.values(ACTIONS).filter(d=>d.direction===direction);
  const progress=direction==='technology'?'研究':direction==='military'?'修缮':'';
  const rows=[
   ['经办',partner.name],['协助',helper.name],['交情',profile.relation],['相性',distance==null?'未载':profile.affinity+'（距离'+distance+'）'],
-  ['概率',chance],
+  ['协作',chance],
+  ['增进',tie.delta?'协作带来实效后，有'+tie.chance+'%的机会增加'+tie.delta+'点交情。每对每旬判定一次。':'当前交情无法通过协作提高。'],
   ...(tasks.some(d=>d.cooperation==='quantity')?[['成果',factor>1?'本次按'+factor+'倍计算':'本次增加'+Math.round(profile.gain*100)+'%']]:[]),
   ['施工','额外推进最多'+integerText(constructionHelp(example,100))+'天'],
   ...(factor>1&&tasks.some(d=>['build','research'].includes(d.kind))?[['节支','建设或研究首次实际提速，按多做的工程比例节省，最多为已付费用的'+cooperationSavingRate(profile)+'%。同一笔费用只算一次。']]:[]),
@@ -271,7 +274,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   }
   const profile=partner&&u.id!==partner.id&&!u.mission&&cooperationProfile(s,partner,u,{stat:DIRECTION_STATS[pick.direction]});
   const fields={
-   work:outlookDetail(s,u,plan),probability:workChoiceDetail(u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
+   work:outlookDetail(s,u,plan),probability:workChoiceDetail(u,plan),cooperation:profile?cooperationDetail(s,partner,u,profile,pick.direction):null,
    supervision:bonusText(supervisionBonus(plan.supervision,plan.work)),skills:skills?.join('、')||'—',
    days:plan.days==null?plan.days:remainingDaysText(plan.days),cost:plan.cost
   };

@@ -179,6 +179,11 @@
         "appointment-methods.mjs",
         "strategic-roster.mjs",
         "domestic-cooperation.mjs",
+        "domestic-incidents.mjs",
+        "data/design/domestic-incidents.mjs",
+        "officer-reactions.mjs",
+        "event-roll.mjs",
+        "data/design/talent-loyalty.mjs",
         "economy.mjs",
         "domestic.mjs",
         "domestic-direction-view.mjs",
@@ -231,6 +236,32 @@
       ]
     },
     {
+      "name": "忠诚变化",
+      "sources": [
+        "officer-reactions.mjs",
+        "payroll-view.mjs",
+        "faction-lord.mjs",
+        "officer-strategy.mjs"
+      ],
+      "actions": [
+        "查阅人物与部队",
+        "安排人才工作"
+      ]
+    },
+    {
+      "name": "人物纪事",
+      "sources": [
+        "domestic-incidents.mjs",
+        "data/design/domestic-incidents.mjs",
+        "officer-reactions.mjs",
+        "event-roll.mjs"
+      ],
+      "actions": [
+        "处理奏报",
+        "查看内政事务"
+      ]
+    },
+    {
       "name": "自立与反叛",
       "sources": [
         "officer-revolt.mjs",
@@ -262,6 +293,9 @@
         "strategic-roster.mjs",
         "talent-view.mjs",
         "talent-core.mjs",
+        "officer-reactions.mjs",
+        "event-roll.mjs",
+        "domestic-candidates.mjs",
         "faction-lord.mjs",
         "payroll-view.mjs",
         "officer-career.mjs",
@@ -468,6 +502,7 @@
         "diplomatic-access.mjs",
         "diplomacy-relations.mjs",
         "officer-fates.mjs",
+        "event-roll.mjs",
         "court-view.mjs",
         "court.css",
         "succession.mjs",

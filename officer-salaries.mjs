@@ -1,3 +1,4 @@
+import {settleService,changeLoyalty} from './officer-reactions.mjs';
 import {servingPeople} from './serving-people.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cachedRead} from './read-query-scope.mjs';
@@ -45,8 +46,7 @@ export const officerSalary=(s,id)=>gradeSalary(officerGrade(s,id));
 const loyalty=(s,id)=>s.campaign.domestic.loyalty[id]??85;
 function adjust(s,id,faction,points){
  if(!points||isLord(s,id,faction))return 0;
- const before=loyalty(s,id),after=Math.max(0,Math.min(100,before+points));
- s.campaign.domestic.loyalty[id]=after;return after-before;
+ return changeLoyalty(s,id,points);
 }
 function breach(s,r,grade){
  return r.since>0&&!r.broken&&s.campaign.day-r.since<90&&grade<r.pledge;
@@ -127,7 +127,7 @@ export function settleStipends(s,c,funds,{backpayOnly=false}={}){
   r.months=gap?r.months+1:0;
   const penalty=Math.round(gap*Math.min(8,2+2*r.months)/pending);
   r.loss-=adjust(s,id,c.owner,-penalty);
-  if(!r.arrears&&s.campaign.talent?.records[id]?.workedDays>=30&&loyalty(s,id)<95)adjust(s,id,c.owner,1);
+  if(!r.arrears&&s.campaign.talent?.records[id]?.workedDays>=30&&!isLord(s,id,c.owner))settleService(s,id,c.owner,'duty');
  }
  const p=c.payroll;
  if(p.lastTurn!==turn){p.lastTurn=turn;p.lastPaid=0;}

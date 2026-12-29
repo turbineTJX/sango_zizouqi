@@ -10,6 +10,8 @@ export {servingPeople,withServingPeopleQueries} from './serving-people.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {battleWounded} from './combat-rules.mjs';
 import {relationshipScore} from './relationships.mjs';
+import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
+import {loyaltyAction} from './officer-reactions.mjs';
 import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve,diplomaticProtection} from './diplomacy-relations.mjs';
 import {cityPayroll,initialGrade,officerGrade} from './officer-salaries.mjs';
@@ -82,7 +84,7 @@ export function disaffectionCandidates(s,c){
   .map(o=>{
    const id=o.unit.id,loyalty=s.campaign.domestic.loyalty[id]??85,limit=transferLoyaltyLimit(s,id,o.faction);
    const approachable=!o.cityUnit&&!o.unit.troops&&!o.unit.wounded&&!s.cities.some(t=>t.governor===id);
-   const opening=approachable&&loyalty-12<limit;
+   const opening=approachable&&loyalty-loyaltyAction(s,id,o.faction,'disaffect',DOMESTIC_ACTION_DESIGNS.disaffect.value).amount<limit;
    const link=approachable&&relation(s,id,factionLord(s,c.owner))>=70;
    return {...o,score:36+clamp((talentQuality(o.unit)-70)/2,0,15)+(opening?20:0)+(link?12:0)};
   }).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));

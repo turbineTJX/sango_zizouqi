@@ -2060,8 +2060,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:01:09.846Z",
-    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
+    "capturedAt": "2026-12-29T07:56:00.249Z",
+    "sourceHash": "0a18eadab35b0f151531298787fdd22e46a32b6807856bd2c6cfb9a25a973ac0"
   },
   "transfer-empty-review": {
     "title": "空身调任核阅：无随行部队与物资",
@@ -2096,8 +2096,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T11:30:39.029Z",
-    "sourceHash": "deaa2529eb29834cc730b62294895f196389eff78c3d59fa33e51c1075881868"
+    "capturedAt": "2026-12-29T07:56:01.624Z",
+    "sourceHash": "0a18eadab35b0f151531298787fdd22e46a32b6807856bd2c6cfb9a25a973ac0"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -3692,8 +3692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T11:20:40.696Z",
-    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
+    "capturedAt": "2026-12-29T07:38:12.888Z",
+    "sourceHash": "7672bfe19be95aa3a6932a17df52649e806b8f9bcde38e14378a95641ce89766"
   },
   "siege-deployment": {
     "title": "散阵的前锋接敌，荀攸在中军持投石车攻门",
@@ -4064,8 +4064,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T13:32:54.767Z",
-    "sourceHash": "9cad2911589911381e1b744e2437ae24ca7ec58dbd64a72b9f7987ebd4342683"
+    "capturedAt": "2026-12-29T07:57:48.538Z",
+    "sourceHash": "fc4f68610f0d1f9606131fd3390e80a9b984db4b92196225ce0c064e3050a25c"
   },
   "incident-receipt": {
     "title": "核对荀彧和夏侯惇的交情及事发时实际扣除的预备兵",
@@ -4074,10 +4074,10 @@
     "sample": "许昌强夺市货，到下一旬主动核对实际损失",
     "viewport": {
       "width": 1440,
-      "height": 900
+      "height": 1050
     },
-    "capturedAt": "2026-12-26T13:32:55.192Z",
-    "sourceHash": "9cad2911589911381e1b744e2437ae24ca7ec58dbd64a72b9f7987ebd4342683"
+    "capturedAt": "2026-12-29T07:57:49.035Z",
+    "sourceHash": "fc4f68610f0d1f9606131fd3390e80a9b984db4b92196225ce0c064e3050a25c"
   },
   "journal-reports": {
     "title": "从日志打开本旬与上旬的奏报",
@@ -4100,8 +4100,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T13:32:53.618Z",
-    "sourceHash": "9cad2911589911381e1b744e2437ae24ca7ec58dbd64a72b9f7987ebd4342683"
+    "capturedAt": "2026-12-29T07:57:47.163Z",
+    "sourceHash": "fc4f68610f0d1f9606131fd3390e80a9b984db4b92196225ce0c064e3050a25c"
   },
   "incident-risks": {
     "title": "核对本城尚有几天能保粮、办理费用和当前负责人",
@@ -4784,8 +4784,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T06:53:59.470Z",
-    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
+    "capturedAt": "2026-12-29T07:36:18.799Z",
+    "sourceHash": "0bb5262e4e2c6303c97f3a7facfcc1863cbdf23006b4bada5be46bd738cff2ec"
   },
   "revolt-outcome": {
     "title": "失城奏报列出起兵者与拒绝追随的部属",
@@ -4894,5 +4894,17 @@
     },
     "capturedAt": "2026-12-29T06:47:55.044Z",
     "sourceHash": "9d777539eecfb52cae05b9b7fcb1f2115ad720718a4e954ea0c08c087961c619"
+  },
+  "officer-loyalty": {
+    "title": "在武将基本页展开忠诚变化，查看在现任主君麾下的个人预估",
+    "file": "images/player-actions/officer-loyalty.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-29T07:36:19.505Z",
+    "sourceHash": "0bb5262e4e2c6303c97f3a7facfcc1863cbdf23006b4bada5be46bd738cff2ec"
   }
 }

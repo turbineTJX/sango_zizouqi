@@ -49,6 +49,7 @@ import {newWarDamage,validWarDamage,assignWatches,validWatch,sufferSiegeDay,rest
 import {finishDistrictDay} from './officer-career.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions,report as talentReport} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
+import {loyaltyAction,changeLoyalty} from './officer-reactions.mjs';
 import {domesticAbility,cooperationProfile,growCooperationRelationship,cooperationFactor,constructionHelp,progressHelp,validCooperationRates,fractionalBenefit,
  cooperationSavingRate,projectSaving,specialistSaving,savingLimit} from './domestic-cooperation.mjs';
 import {DIRECTIONS,BUILDINGS,ACTIONS} from './domestic-designs.mjs';
@@ -117,8 +118,8 @@ function proposalEffect(c,u,p,def){
   case 'grain':return '增加本城入仓粮食，受仓储容量限制';
   case 'explore':return '寻访尚未发现的人才，发现后可另行招揽';
   case 'hire':case 'persuade':return '争取目标武将加入本势力';
-  case 'disaffect':return `赴访成功后降低对方忠诚，通常降低${def.value}点；招揽须另行劝说`;
-  case 'reassure':return '提高目标武将的忠诚';
+  case 'disaffect':return '赴访离间以降低对方忠诚，成效因人而异，招揽须另行劝说';
+  case 'reassure':return '提高本城武将的忠诚，成效因人而异';
   default:return '';
  }
 }
@@ -592,8 +593,31 @@ function complete(s,a,c){
   case 'prepare':if(factor){const old=c.domestic.preparation[def.value],previous=old?.until>=day(s)?old.amount:0,raw=def.power*Math.min(1,factor),cap=Math.max(0,(def.value==='intent'?(work.effect?ECONOMY_RULES.work.preparationIntentMax:30)-drillOpeningIntent(c,s):(work.effect?ECONOMY_RULES.work.preparationShieldMax:.35)-.13-c.walls*.02));const amount=boost(raw,cap,n=>Math.round(n*10000)/10000);extraQuantity=Math.max(0,coopBefore-Math.max(previous,coopBefore-extraQuantity));coopBefore=Math.max(previous,coopBefore);coopAfter=Math.max(previous,coopAfter);c.domestic.preparation[def.value]={amount:Math.max(previous,amount),until:day(s)+(work.durationDays||30),actionId:x.id};}details=factor?`取得${work.durationDays||30}天内下一场本城守城战的一次准备加成`:'准备未奏效';break;
   case 'explore':{const pool=unknownTalent(s,c.id,c.owner);if(factor&&pool.length){const found=seekIntroductions(s,pool,o.unit,c.owner,domesticRandom(s),factor>=1);changed=!!found.length;details=`发现${found.map(p=>OFFICER_BY_ID[p.id].name).join('、')}，可查看求仕态度`;}else details='未发现新人';break;}
   case 'hire':case 'persuade':{const result=completeTalentProject(s,a,c,factor);actual=result.actual;changed=actual>0;details=result.details;break;}
-  case 'disaffect':{const before=s.campaign.domestic.loyalty[x.targetId]??85;actual=Math.min(before,Math.max(0,Math.floor(def.value*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity)));s.campaign.domestic.loyalty[x.targetId]=before-actual;details=`${OFFICER_BY_ID[x.targetId].name}忠诚降低${actual}，未改变所属势力`;break;}
-  case 'reassure':{const d=s.campaign.domestic,u=ownTargets(s,c).find(u=>u.id===x.targetId);if(u){const d=s.campaign.domestic,g=residentOfficer(s,c.governor),bonus=Math.max(domesticEffects(g?.location===c.id&&g?.faction===c.owner?g.unit:null).relief||0,domesticEffects(o.unit).relief||0);actual=Math.max(0,Math.min(reassuranceCap(s,u.id)-(d.loyalty[u.id]??85),Math.floor((def.value+bonus)*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity)));d.loyalty[u.id]=(d.loyalty[u.id]??85)+actual;}const primary=actual;let others=0;if(primary>0&&factor>=1&&work.secondaryTargets){const targets=ownTargets(s,c).filter(v=>v.id!==x.targetId&&!targetBusy(s,v.id,c.owner)&&(d.loyalty[v.id]??85)<85&&reassuranceCap(s,v.id)>(d.loyalty[v.id]??85)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id)).slice(0,work.secondaryTargets);for(const v of targets){const n=Math.max(0,Math.min(reassuranceCap(s,v.id)-(d.loyalty[v.id]??85),Math.floor(primary*work.secondaryFraction)));d.loyalty[v.id]=(d.loyalty[v.id]??85)+n;others+=n;}}actual+=others;details=`原目标忠诚提高${primary}${others?'；其他本城目标合计提高'+others:''}`;break;}
+  case 'disaffect':{
+   const base=Math.floor(def.value*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity);
+   const {amount}=loyaltyAction(s,x.targetId,x.targetFaction,def.kind,base);
+   actual=Math.abs(changeLoyalty(s,x.targetId,-amount));
+   details=OFFICER_BY_ID[x.targetId].name+(actual?'忠诚降低'+actual:'忠诚未变')+'，未改变所属势力';
+   break;
+  }
+  case 'reassure':{
+   const d=s.campaign.domestic,g=residentOfficer(s,c.governor);
+   const bonus=Math.max(domesticEffects(g?.location===c.id&&g?.faction===c.owner?g.unit:null).relief||0,domesticEffects(o.unit).relief||0);
+   const base=Math.floor((def.value+bonus)*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity);
+   const reassure=(id,n)=>changeLoyalty(s,id,loyaltyAction(s,id,c.owner,def.kind,n).amount,reassuranceCap(s,id));
+   const primary=reassure(x.targetId,base);
+   let others=0;
+   if(primary>0&&factor>=1&&work.secondaryTargets){
+    const targets=ownTargets(s,c).filter(v=>v.id!==x.targetId&&!targetBusy(s,v.id,c.owner)&&(d.loyalty[v.id]??85)<Math.min(85,reassuranceCap(s,v.id)))
+     .sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id)).slice(0,work.secondaryTargets);
+    // Secondary effects copy a fraction of the primary's actual gain.
+    // The primary has already reacted, so never multiply that gain twice.
+    for(const v of targets)others+=changeLoyalty(s,v.id,Math.floor(primary*work.secondaryFraction),reassuranceCap(s,v.id));
+   }
+   actual=primary+others;
+   details=OFFICER_BY_ID[x.targetId].name+(primary?'忠诚提高'+primary:'忠诚未变')+(others?'，其他本城目标合计提高'+others:'');
+   break;
+  }
  }
  if(coop&&!['research','repair'].includes(def.kind)){
   const metric=({restore:'消除战损',cash:'金收入',grain:'入仓粮食',research:'研究进度',recruit:'征募人数',heal:'恢复人数',repair:'城防耐久',effect:'临时产出倍率',discount:'建设折扣',prepare:'守城准备'})[def.kind]||'成功把握';
@@ -850,7 +874,7 @@ export function validateDomestic(s){
  for(const [key,r]of Object.entries(d.cooperation)){
   fail(r&&town(s,r.cityId)&&DIRECTIONS[r.direction]&&key===r.cityId+':'+r.direction&&int(r.turn,turn(s))&&r.turn>0&&int(r.day,day(s))&&r.day>0&&r.turn===Math.floor((r.day-1)/10)+1&&int(r.actionId)&&r.actionId<d.nextId&&ACTIONS[r.actionKey]?.direction===r.direction&&r.mode===ACTIONS[r.actionKey].cooperation,'协作记录无效');
   if(r.savedGold!==undefined)fail(r.success&&r.applied&&r.actual>0&&int(r.savedGold)&&r.savedGold>0&&cooperationSavingRate(r)>0&&['build','research'].includes(ACTIONS[r.actionKey].kind),'协作节省记录无效');
-  fail(OFFICER_BY_ID[r.officerId]&&OFFICER_BY_ID[r.helperId]&&r.officerId!==r.helperId&&num(r.chance,.95)&&r.chance>=.05&&validCooperationRates(r)&&int(r.relation,100)&&['未载','很合拍','合拍','一般','不太合拍','难合拍'].includes(r.affinity)&&typeof r.success==='boolean'&&typeof r.applied==='boolean'&&num(r.before)&&num(r.after)&&num(r.actual)&&Math.abs(r.actual-Math.max(0,r.after-r.before))<.00011&&int(r.relationGain,3),'协作数值无效');
+  fail(OFFICER_BY_ID[r.officerId]&&OFFICER_BY_ID[r.helperId]&&r.officerId!==r.helperId&&num(r.chance,.95)&&r.chance>=.05&&validCooperationRates(r)&&int(r.relation,100)&&['未载','很合拍','合拍','一般','不太合拍','难合拍'].includes(r.affinity)&&typeof r.success==='boolean'&&typeof r.applied==='boolean'&&num(r.before)&&num(r.after)&&num(r.actual)&&Math.abs(r.actual-Math.max(0,r.after-r.before))<.00011&&int(r.relationGain,5),'协作数值无效');
   fail(r.success||r.actual===0&&r.relationGain===0);fail(!r.relationGain||r.applied&&r.actual>0);
  }
  for(const [key,t]of Object.entries(d.cooperationGrowth)){const pair=key.split('|');fail(pair.length===2&&pair[0]!==pair[1]&&pair.every(id=>OFFICER_BY_ID[id])&&[...pair].sort().join('|')===key&&int(t,turn(s))&&t>0,'协作关系成长记录无效');}

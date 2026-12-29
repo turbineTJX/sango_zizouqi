@@ -20,7 +20,7 @@ export function officeScenario(){
   const [id,kind]=requests.get(day),o=people.get(id),r=s.campaign.talent.records[id],queue=new Map();
   r.workedDays=day-140;s.campaign.domestic.loyalty[id]=81;
   changeMerit(o.unit,800);
-  reviewCareer(s,o,r,false,report,queue);presentPetitions(s,queue,report);
+  reviewCareer(s,o,r,report,queue);presentPetitions(s,queue,report);
   assert.equal(s.campaign.stipends[id].career.request?.kind,kind);
  }
  s.campaign.day=201;s.turn=21;s.campaign.domestic.lastFinishedDay=s.campaign.talent.lastDay=200;

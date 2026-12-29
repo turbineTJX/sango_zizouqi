@@ -70,6 +70,7 @@ const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(man
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
+if(['revolt','appointments'].includes(group))files.push('officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
@@ -688,7 +689,7 @@ const groups={
    else r.workedDays=100;
    if(id==='liao')changeMerit(o.unit,1200);
    const queue=new Map();
-   reviewCareer(demo,o,r,false,report,queue);presentPetitions(demo,queue,report);
+   reviewCareer(demo,o,r,report,queue);presentPetitions(demo,queue,report);
   }
   demo.campaign.day=181;demo.turn=19;demo.campaign.domestic.lastFinishedDay=demo.campaign.talent.lastDay=180;
   validateCampaign(JSON.parse(serializeCampaign(demo)));
@@ -987,6 +988,11 @@ const groups={
   await page.locator('.payroll-rules summary').click();
   await shot('revolt-payroll','在薪册按姓名核对自立传闻，展开查看应对办法');
   await page.locator('[data-payroll-officer="'+id+'"] [data-action="faction-object"]').click();
+  const trust=page.locator('details.payroll-rules').filter({has:page.getByText('忠诚变化',{exact:true})});
+  await trust.locator('summary').click();
+  await trust.scrollIntoViewIfNeeded();
+  assert.match(await trust.innerText(),/主君.*交情.*变化概率.*领俸.*闲置.*安抚.*离间/s);
+  await shot('officer-loyalty','在武将基本页展开忠诚变化，查看在现任主君麾下的个人预估');
   await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click({timeout:4500});
   await page.getByText('重情',{exact:true}).first().waitFor({timeout:4500});
   await shot('revolt-ambition','在武将的能力页对照进取、尊汉、重情和当前忠诚');
@@ -1124,7 +1130,8 @@ const groups={
   await shot('incident-review','内政页下方可查本方城池的上旬纪事','[data-city-incident]');
   await story.getByRole('button').click();
   const detail=page.locator('.modal').filter({has:page.getByRole('heading',{name:'内政纪事',exact:true})});
-  assert.match(await detail.innerText(),/预备兵减少800.+友好度下降12/);
+  assert.match(await detail.innerText(),/预备兵减少800.+友好度下降14/);
+  await page.setViewportSize({width:1440,height:1050});
   await shot('incident-receipt','核对荀彧和夏侯惇的交情及事发时实际扣除的预备兵');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
@@ -1435,6 +1442,7 @@ const groups={
   await chance.click();
   const detail=page.locator('dialog.list-detail');
   assert.match(await detail.innerText(),/荀彧.*郭嘉.*5倍.*45%/s);
+  assert.match(await detail.innerText(),/增进.*实效.*%的机会增加.*点交情/s);
   await shot('appointment-cooperation','点郭嘉的协作概率查看与荀彧同岗的实际条件');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);

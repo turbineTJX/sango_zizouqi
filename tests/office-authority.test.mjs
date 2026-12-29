@@ -31,7 +31,7 @@ const turn=s=>{assert.equal(beginExecution(s),null);for(let i=0;i<10;i++)advance
 test('有资历和实绩才请命，同一方同类尚在办理时不排第二人',()=>{
  const s=newCampaign(81),o=servingPeople(s).get(liao),r=s.campaign.talent.records[liao],queue=new Map();
  changeMerit(o.unit,R.officeMerit-1);
- const check=open=>reviewCareer(s,o,r,false,()=>{},queue,open);
+ const check=open=>reviewCareer(s,o,r,()=>{},queue,open);
  s.campaign.day=180;check();assert.equal(queue.size,0);
  changeMerit(o.unit,1);s.campaign.day=170;check();assert.equal(queue.size,0);
  s.campaign.day=180;check(new Set(['cao:command']));assert.equal(queue.size,0);
@@ -58,8 +58,8 @@ test('调阶不替代太守任职，卸任中断，复任后重新计三旬，�
  days(29);assert.equal(career(s,chen).request.progress,29);
  assert.equal(appointGovernor(s,home.id,null),null);assert.equal(loyalty(s,chen),74);days(1);assert.equal(career(s,chen).request.progress,0);
  reply(s,chen,'governor');days(30);s.campaign.day=260;
- reviewCareer(s,o,s.campaign.talent.records[chen],false,()=>{},new Map());
- assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),74+R.loyaltyReward);
+ reviewCareer(s,o,s.campaign.talent.records[chen],()=>{},new Map());
+ assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),80);
 });
 test('都督将督办分给邻城。两边各取一人，原有审批和资源不被搬走，收权后恢复',()=>{
  const s=officeScenario(),home=town(s,'xuchang'),peer=town(s,'chenliu'),gold=home.gold,grain=peer.grain,before=profile(s,home.id);
@@ -98,8 +98,8 @@ test('都督任满九十个有效日后归还督办，下一旬只兑现一次�
  }
  assert.equal(s.campaign.districts.length,0);assert.equal(profile(s,'chenliu'),null);
  const o=servingPeople(s).get(xun);s.campaign.day=300;
- for(let i=0;i<2;i++)reviewCareer(s,o,s.campaign.talent.records[xun],false,()=>{},new Map());
- assert.equal(loyalty(s,xun),87);assert.ok(career(s,xun).commissioned);assert.equal(career(s,xun).request,null);
+ for(let i=0;i<2;i++)reviewCareer(s,o,s.campaign.talent.records[xun],()=>{},new Map());
+ assert.equal(loyalty(s,xun),88);assert.ok(career(s,xun).commissioned);assert.equal(career(s,xun).request,null);
 });
 test('任命复核身份、阶段和原有太守。婉拒总损失封顶，不能靠重复点选扣忠诚',()=>{
  const s=officeScenario(),q=officeConfirmation(s,{id:chen,choice:'governor'});
@@ -140,12 +140,12 @@ test('同一支军团选将，实力接近时请命有用，差距大时仍由�
 });
 test('请领军久候期间闲置和欠薪不重复扣，实领时免扣，仍未履职满半年撤回',()=>{
  const s=officeScenario(),o=servingPeople(s).get(liao),r=s.campaign.talent.records[liao],pay=s.campaign.stipends[liao];
- const check=day=>{s.campaign.day=day;reviewCareer(s,o,r,false,()=>{},new Map());};
+ const check=day=>{s.campaign.day=day;reviewCareer(s,o,r,()=>{},new Map());};
  r.workedDays=0;check(240);assert.equal(pay.career.request.loss,0);
  r.workedDays=30;pay.arrears=45;check(250);assert.equal(pay.career.request.loss,0);
  pay.arrears=0;check(260);assert.equal(pay.career.request.loss,4);
  const field={leader:liao,units:[o.unit],travel:{}};check(270);assert.equal(pay.career.request.loss,4);
- s.campaign.day=290;reviewCareer(s,{...o,army:field},r,false,()=>{},new Map());
+ s.campaign.day=290;reviewCareer(s,{...o,army:field},r,()=>{},new Map());
  assert.equal(pay.career.request.loss,4);check(320);assert.equal(pay.career.request.loss,8);
  check(360);assert.equal(pay.career.request,null);assert.equal(pay.career.restUntil,540);assert.equal(loyalty(s,liao),73);
 });

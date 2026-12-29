@@ -1,3 +1,4 @@
+import {settleService} from './officer-reactions.mjs';
 import {CAREER_RULES as R} from './data/design/talent-loyalty.mjs';
 import {districtOf,districtOptions,districtState,governorInSeat,officeDays,officeKinds,officeName} from './district-governance.mjs';
 import {isMainCity} from './city-classification.mjs';
@@ -36,7 +37,7 @@ export function validCareer({career:c,since,pledge,lastMonth},day,cities){
  return !!q&&['post','growth','rank',...officeKinds].includes(q.kind)&&[q.opened,q.start,q.target,q.progress,q.loss,q.lastLoss].every(nat)&&
   q.opened%10===0&&q.opened>=Math.max(1,since)+R.serviceDays-1&&q.opened<=day&&q.opened>=c.restUntil&&
   q.start>=c.base&&q.start<=c.peak&&q.lastLoss<=day&&q.lastLoss>=q.opened&&q.loss<=R.maximumLoss&&
-  (q.loss?q.kind!=='post'&&q.lastLoss>=q.opened+R.tolerance:q.lastLoss===q.opened)&&
+  (q.lastLoss===q.opened?!q.loss:q.kind!=='post'&&q.lastLoss>=q.opened+R.tolerance&&q.lastLoss%10===0)&&
   (q.kind==='rank'?q.target>=Math.min(5,pledge+1)&&q.target<=Math.min(5,pledge+2)&&q.start-c.base>=(q.target>pledge+1?R.secondMerit:R.firstMerit):q.target===0)&&
   (q.kind==='growth'?q.progress<=Math.min(R.proofMerit,c.peak-q.start):officeKinds.includes(q.kind)||q.progress===0);
 }
@@ -103,7 +104,7 @@ export function finishDistrictDay(s,report){
 
 // Track service in this faction, not a lifetime total carried over from a former lord.
 // Only a new personal high counts as progress, so losing and regaining merit cannot farm it.
-export function reviewCareer(s,o,work,steadfast,report,queue,openOffices){
+export function reviewCareer(s,o,work,report,queue,openOffices){
  const {unit:u,faction}=o,{day,stipends,domestic}=s.campaign,pay=stipends[u.id];
  if(!pay||pay.faction!==faction)return;
  const c=pay.career,merit=totalMerit(u);
@@ -139,15 +140,13 @@ export function reviewCareer(s,o,work,steadfast,report,queue,openOffices){
  if(q.kind==='growth')q.progress=Math.min(R.proofMerit,Math.max(0,merit-q.start));
  const paid=pay.lastMonth>=Math.ceil(q.opened/30)&&c.paidGrade>=q.target&&pay.grade>=q.target;
  const done=officeKinds.includes(q.kind)?q.progress>=officeDays[q.kind]:q.kind==='post'?work.workedDays>=R.dutyDays:q.kind==='growth'?q.progress>=R.proofMerit:paid;
- const loyalty=domestic.loyalty[u.id]??85;
  if(done&&!pay.arrears){
   if(q.kind==='district')c.commissioned=true;
   if(q.kind==='rank')c.recognized=q.target===5?2:Math.max(c.recognized,q.target-pay.pledge);
-  const reward=Math.min(100-loyalty,R.loyaltyReward);
-  domestic.loyalty[u.id]=loyalty+reward;
+  const reward=settleService(s,u.id,faction,'fulfilled');
   c.request=null;c.restUntil=day+R.repeatDays;
   const reason=({command:'已独立领军',governor:'已任满太守差事',district:'已督领两城满任'})[q.kind]||(q.kind==='post'?'获任满'+R.dutyDays+'天':q.kind==='growth'?'立下新功':'已实领'+rankName(q.target)+'俸禄');
-  report(s,'career-met',u.id,u.name+reason+'，诉求已满足。忠诚增加'+reward+'点。',faction,{requestKind:q.kind});
+  report(s,'career-met',u.id,u.name+reason+'，诉求已满足。'+(reward?'忠诚增加'+reward+'点。':'忠诚已满。'),faction,{requestKind:q.kind});
   return;
  }
  if(officeKinds.includes(q.kind)){
@@ -158,9 +157,11 @@ export function reviewCareer(s,o,work,steadfast,report,queue,openOffices){
  // Idleness and unpaid wages already have their own penalties.
  if(q.kind==='post'||pay.arrears||work.workedDays===0||day-q.opened<R.tolerance||
     day-q.lastLoss<30||q.loss>=R.maximumLoss)return;
- const loss=Math.min(loyalty,R.maximumLoss-q.loss,steadfast?R.monthlyLoss/2:R.monthlyLoss);
+ // A missed monthly check also spends the interval.
+ q.lastLoss=day;
+ const loss=-settleService(s,u.id,faction,'waiting',R.maximumLoss-q.loss);
  if(!loss)return;
- q.lastLoss=day;q.loss+=loss;domestic.loyalty[u.id]=loyalty-loss;
+ q.loss+=loss;
  report(s,'career-loss',u.id,u.name+'的'+(officeName[q.kind]||(q.kind==='growth'?'历练':'晋阶'))+'诉求未获回应，忠诚降低'+loss+'点。',faction);
 }
 

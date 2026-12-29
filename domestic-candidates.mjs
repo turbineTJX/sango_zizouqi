@@ -4,6 +4,7 @@ import {buildingDurability,gateDurability,buildingWorkQuote,buildingWorkMode} fr
 import {committedCityGold as cityGoldCommitment} from './city-commitments.mjs';
 import {grainCapacity,unloadArmyGrain,harvestGrain,harvestReserves,ordinaryGrainLimit} from './city-resources.mjs';
 import {localOpportunities,opportunityReady,availableOpportunity} from './city-opportunities.mjs';
+import {loyaltyAction} from './officer-reactions.mjs';
 import {chooseTalentContact} from './appointment-methods.mjs';
 import {cityFoodRequirement,cityDailyFood,citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
 import {foodConsumption} from './army-supply.mjs';
@@ -63,8 +64,14 @@ export function actionChance(s,c,u,def,target=null,{traits=true}={}){
 
  // Current sight and our own custody reveal loyalty. Missing sight uses a
  // common prior; browsing never reads or updates an old personnel report.
- if(['persuade','disaffect'].includes(def.kind)){const id=target?.unit?.id||target?.id;const loyalty=id?intelligenceWorld(s,c.owner).campaign.domestic.loyalty[id]:undefined;p-=(loyalty??85)/100*.25;}
- if(['hire','persuade','disaffect','reassure'].includes(def.kind)&&target){const id=target.unit?.id||target.id;if(id!==u.id&&!(def.kind==='hire'&&isLord(s,u.id,c.owner)))p+=(relationshipInfo(u.id,id,s.relationshipScores,s.relationshipTypes).score-50)*.003;}
+ const id=target?.unit?.id||target?.id;
+ if(['persuade','disaffect'].includes(def.kind)){
+  const loyalty=id?intelligenceWorld(s,c.owner).campaign.domestic.loyalty[id]:undefined;
+  p-=(loyalty??85)/100*.25;
+  if(def.kind==='disaffect'&&loyalty!==undefined&&target.faction)p+=loyaltyAction(s,id,target.faction,def.kind,def.value).chanceBonus;
+ }
+ if(def.kind==='reassure'&&id)p+=loyaltyAction(s,id,c.owner,def.kind,def.value).chanceBonus;
+ if(['hire','persuade','disaffect','reassure'].includes(def.kind)&&id&&id!==u.id&&!(def.kind==='hire'&&isLord(s,u.id,c.owner)))p+=(relationshipInfo(u.id,id,s.relationshipScores,s.relationshipTypes).score-50)*.003;
  return Math.max(OUTCOMES.minChance,Math.min(OUTCOMES.maxChance,p));
 }
 

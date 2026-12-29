@@ -2,8 +2,8 @@
   "date": "2026-12-28",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 380,
-  "referenceHash": "b9915d146ec8184c91ff0d007fcd9e7b5d9a74ef72661baf509541baa0649009",
+  "screenshots": 381,
+  "referenceHash": "531e6eef73f954bc6f15e2ae06c6d25b467d0e012c129cc64c8c35a8b108e478",
   "items": [
     {
       "id": "action-115",
@@ -190,6 +190,7 @@
         "personnel-stratagems",
         "officer",
         "revolt-ambition",
+        "officer-loyalty",
         "officer-current-sight",
         "captive-current-loyalty",
         "battle-unit",
@@ -376,6 +377,7 @@
       "screenshots": [
         "revolt-warning",
         "revolt-payroll",
+        "officer-loyalty",
         "loyalty-warning",
         "loyalty-talent",
         "loyalty-appointment",

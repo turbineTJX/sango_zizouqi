@@ -1,4 +1,6 @@
 import {treasureFate} from './treasures.mjs';
+import {fateRoll} from './event-roll.mjs';
+export {fateRoll};
 import {mapNode} from './road-network.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
 import {officerActivities} from './officer-activity.mjs';
@@ -22,7 +24,6 @@ export function personnelEvent(s,id,type,unit,text,context=null){
  const at=context||officerActivities(s).get(unit.id);
  appendActivityNode(s,{sourceId:'personnel:'+id,category:'personnel',phase:type,faction:at?.faction,officerId:unit.id,cityId:at?.siteId||at?.location||null,text,result:context?.edge?{edge:context.edge}:{}});
 }
-export function fateRoll(s,key){let h=s.seed>>>0;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>16;h=Math.imul(h,0x45d9f3b)>>>0;return h/4294967296;}
 export function removeOfficer(s,id){
  cancelDomestic(s,id,'人员离队');
  for(const c of s.cities){c.units=c.units.filter(u=>u.id!==id);if(c.governor===id){c.governor=null;c.domestic.approvalGovernor=null;}}

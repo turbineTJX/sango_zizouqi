@@ -171,7 +171,7 @@ test('reigning lord is excluded even as a local idle officer with zero loyalty',
  assert.equal(talentEligibility(s,'shao','cao','xuchang','persuade').reason,'lord');const r=s.campaign.talent.records.shao;r.idleDays=300;r.idleTurns=30;r.graceUntilDay=1;s.campaign.day=30;finishTalentDay(s,cancelDomestic);assert.equal(r.loyaltyWarning,false);
 });
 test('arrival grace on a non-boundary day neither leaks loyalty nor avoids later idle penalties',()=>{
- const s=scene(),o=s.campaign.idle.find(o=>o.location==='xuchang'),r=s.campaign.talent.records[o.unit.id];r.graceUntilDay=93;s.campaign.domestic.loyalty[o.unit.id]=80;
+ const s=scene(16),o=s.campaign.idle.find(o=>o.location==='xuchang'),r=s.campaign.talent.records[o.unit.id];r.graceUntilDay=93;s.campaign.domestic.loyalty[o.unit.id]=80;
  for(let n=1;n<=190;n++){s.campaign.day=n;finishTalentDay(s,cancelDomestic);if(n===90)assert.equal(s.campaign.domestic.loyalty[o.unit.id],80);}
  assert.ok(s.campaign.domestic.loyalty[o.unit.id]<80);const before=s.campaign.domestic.loyalty[o.unit.id];for(let n=191;n<=200;n++){s.campaign.day=n;finishTalentDay(s,cancelDomestic);}assert.equal(s.campaign.domestic.loyalty[o.unit.id],before);
 });

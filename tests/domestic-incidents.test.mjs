@@ -64,8 +64,8 @@ test('hostile same-work officers can obstruct both participants without new fees
 test('the concrete Xun Yu and Xiahou Dun market story loses real reserves and lowers their friendship',()=>{
  const base=fixture(),s=base.s;s.campaign.domestic.incidents.seed=3171201372;const before=base.c.manpower,gold=base.c.gold;advanceCampaignDay(s);
  const r=s.campaign.domestic.incidents.events[0];assert.equal(r.code,'marketAbuse');assert.equal(r.sourceOfficerId,'person-255');assert.equal(r.otherOfficerId,'dun');
- assert.equal(base.c.manpower,before-800);assert.equal(base.c.gold,gold);assert.equal(r.relationship.delta,-12);assert.equal(relationshipInfo('person-255','dun',s.relationshipScores,s.relationshipTypes).score,r.relationship.after);
- const report=pendingActivityReports(s).find(n=>n.phase==='incident');assert.match(report.text,/荀彧.+夏侯惇强夺/);assert.match(report.text,/预备兵减少800.+友好度下降12/);assert.equal(reportTone(report),'concern');
+ assert.equal(base.c.manpower,before-800);assert.equal(base.c.gold,gold);assert.equal(r.relationship.delta,-14);assert.equal(relationshipInfo('person-255','dun',s.relationshipScores,s.relationshipTypes).score,r.relationship.after);
+ const report=pendingActivityReports(s).find(n=>n.phase==='incident');assert.match(report.text,/荀彧.+夏侯惇强夺/);assert.match(report.text,/预备兵减少800.+友好度下降14/);assert.equal(reportTone(report),'concern');
  for(const id of [r.sourceOfficerId,r.otherOfficerId])assert.ok(officerActivityDays(s,id,{beforeDay:report.day}).rows.some(d=>d.actions.some(a=>a.nodeId===report.id)));restore(s);
  acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
  days(s,11);
@@ -126,8 +126,18 @@ test('departure breaks the joint effect, and different tasks never produce socia
  cancelDomestic(f.s,helper);assert.equal(transferOfficer(f.s,helper,'chenliu',{scheduled:true}),null);assert.equal(incidentFor(f.s,actor),null);assert.equal(incidentModifiers(f.s,actor).quantity,1);restore(f.s);
  const base=fixture(['fair','research'],'sworn');for(let seed=1;seed<=20;seed++){const s=structuredClone(base.s);s.campaign.domestic.incidents.seed=seed;advanceCampaignDay(s);assert.ok(s.campaign.domestic.incidents.events.every(r=>!['unity','rivalry'].includes(r.code)));}
 });
+test('市肆解纷没有增进交情时仍到账，纪事和读档保留这次结果',()=>{
+ const f=example(fixture(),'marketPeace',r=>r.relationship.delta===0),r=f.r;
+ assert.ok(r.relationship.before<79);
+ assert.equal(r.relationship.before,r.relationship.after);
+ assert.equal(r.resources.delta.gold,2000);
+ assert.equal(f.c.gold,f.before.cities.find(c=>c.id===f.c.id).gold+2000);
+ assert.match(pendingActivityReports(f.s).find(n=>n.phase==='incident').text,/交情未变/);
+ const copy=restore(f.s);
+ assert.equal(serializeCampaign(copy),serializeCampaign(f.s));
+});
 test('positive stories improve friendship and saved settlement never rerolls or pays twice',()=>{
- const f=example(fixture(),'marketPeace'),r=f.r,before=serializeCampaign(f.s),copy=restore(f.s);assert.equal(serializeCampaign(copy),before);assert.equal(r.relationship.delta,12);assert.equal(r.resources.delta.gold,2000);
+ const f=example(fixture(),'marketPeace',r=>r.relationship.delta>0),r=f.r,before=serializeCampaign(f.s),copy=restore(f.s);assert.equal(serializeCampaign(copy),before);assert.ok(r.relationship.after>r.relationship.before);assert.equal(r.resources.delta.gold,2000);
  assert.doesNotMatch(cityDomesticMarkup(f.s,f.c.id),/data-city-incident/);assert.match(factionAffairsMarkup(f.s),/已结算/);pendingActivityReports(f.s);assert.equal(serializeCampaign(f.s),before);
  const reports=pendingActivityReports(f.s);acknowledgeActivityReports(f.s,reports.map(n=>n.id));assert.equal(pendingActivityReports(restore(f.s)).length,0);acknowledgeActivityReports(copy,reports.map(n=>n.id));
  advanceCampaignDay(f.s);advanceCampaignDay(copy);assert.equal(serializeCampaign(f.s),serializeCampaign(copy));assert.equal(f.s.campaign.domestic.incidents.events.length,1);days(f.s,11);restore(f.s);

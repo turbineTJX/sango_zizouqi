@@ -37,3 +37,19 @@ export const CAREER_RULES=Object.freeze({
  governorDays:30,districtTenure:60,districtDays:90,homeShare:.7,peerShare:.8,
  declineLoss:4,recallLoss:10,governorLoss:8,officePriority:135,officeBonus:8
 });
+
+// Chance adjustments are percentage points. A reaction of zero gives the
+// base chance and the base number of points, before caps on actual changes.
+export const OFFICER_REACTIONS=Object.freeze({
+ loyalty:Object.freeze({
+  initiativeAtWork:.25,initiativeForPost:.55,politics:.40,
+  attachment:.40,tieSpan:30,tieAmplifier:.50,
+  actionChance:14,monthlyChance:80,monthlySwing:18,amount:.40,
+  idleLoss:5,dutyCeiling:95
+ }),
+ relationship:Object.freeze({
+  initiative:.25,politics:.30,attachment:.45,
+  cooperation:78,contact:70,incident:85,swing:20,maximumChance:98,amount:.50,
+  contactCeiling:65
+ })
+});

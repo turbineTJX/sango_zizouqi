@@ -22,13 +22,13 @@ try{
  await addSaveFixture(context, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},serializeCampaign(s));await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();
  const before=await saved();
  await openJournalReports(page);
- const card=page.locator('[data-report-node]').filter({hasText:'强夺市货'});await card.waitFor();assert.match(await card.innerText(),/荀彧.+夏侯惇强夺/);assert.doesNotMatch(await card.innerText(),/%|概率|undefined/);assert.match(await card.innerText(),/预备兵减少800.+友好度下降12/);
+ const card=page.locator('[data-report-node]').filter({hasText:'强夺市货'});await card.waitFor();assert.match(await card.innerText(),/荀彧.+夏侯惇强夺/);assert.doesNotMatch(await card.innerText(),/%|概率|undefined/);assert.match(await card.innerText(),/预备兵减少800.+友好度下降14/);
  await page.screenshot({animations:'disabled',path:out+'/cross-domain-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({animations:'disabled',path:out+'/cross-domain-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  const node=await card.getAttribute('data-report-node');
  await card.locator('[data-action="activity-alert-record"]').click();
  const detail=page.locator('.activity-report-detail');await detail.waitFor();
  assert.equal(await detail.getAttribute('data-activity-node'),node);
- assert.match(await detail.locator('.report-narrative').innerText(),/预备兵减少800.+友好度下降12/);
+ assert.match(await detail.locator('.report-narrative').innerText(),/预备兵减少800.+友好度下降14/);
  assert.equal((await saved()).campaign.day,2);
  await page.getByRole('button',{name:'返回奏报',exact:true}).click();await card.waitFor();
  await page.reload();await openJournalReports(page);await card.waitFor();assert.deepEqual((await saved()).campaign.domestic.incidents.events,expected);
@@ -51,8 +51,8 @@ try{
  const prior=await saved();
  await story.getByRole('button').click();
  const review=page.locator('.modal').filter({has:page.getByRole('heading',{name:'内政纪事',exact:true})});
- assert.match(await review.innerText(),/18,?000 → 17,?200.*50 → 38/s);
- assert.match(await review.innerText(),/预备兵减少800.+友好度下降12/);
+ assert.match(await review.innerText(),/18,?000 → 17,?200.*50 → 36/s);
+ assert.match(await review.innerText(),/预备兵减少800.+友好度下降14/);
  await review.getByRole('button',{name:'返回',exact:true}).click();
  assert.deepEqual(await saved(),prior);
  await story.scrollIntoViewIfNeeded();
@@ -70,8 +70,12 @@ try{
  await page.screenshot({animations:'disabled',path:out+'/warehouse-mobile.png',fullPage:true});
  await details.getByRole('button',{name:'返回',exact:true}).click();
  assert.deepEqual(await saved(),untouched);await action('close').last().click();
- const positive=fixture(false,260931841);await importSaveFixture(page,serializeCampaign(positive));await page.reload();await openJournalReports(page);const good=page.locator('[data-report-node]').filter({hasText:'市肆解纷'});await good.waitFor();assert.match(await good.innerText(),/本城金增加2000.+友好度提高12/);assert.equal(await good.getAttribute('data-report-tone'),'notice');await page.screenshot({animations:'disabled',path:out+'/positive-mobile.png',fullPage:true});
+ const unchanged=fixture(false,260931841);await importSaveFixture(page,serializeCampaign(unchanged));await page.reload();await openJournalReports(page);
+ const same=page.locator('[data-report-node]').filter({hasText:'市肆解纷'});await same.waitFor();
+ assert.match(await same.innerText(),/50 → 50.*本城金增加2000.+交情未变/s);
+ await closeJournalReports(page);
+ const positive=fixture(false,2105892559);await importSaveFixture(page,serializeCampaign(positive));await page.reload();await openJournalReports(page);const good=page.locator('[data-report-node]').filter({hasText:'市肆解纷'});await good.waitFor();assert.match(await good.innerText(),/70 → 79.*本城金增加2000.+友好度提高9/s);assert.equal(await good.getAttribute('data-report-tone'),'notice');await page.screenshot({animations:'disabled',path:out+'/positive-mobile.png',fullPage:true});
  await closeJournalReports(page);
  const joint=fixture(true);await importSaveFixture(page,serializeCampaign(joint));await page.reload();await openJournalReports(page);const pair=page.locator('[data-report-node]').filter({hasText:'同心协力'});await pair.waitFor();assert.equal(joint.campaign.domestic.incidents.events[0].officerIds.length,2);assert.match(await pair.innerText(),/默契有加/);await page.screenshot({animations:'disabled',path:out+'/joint-mobile.png',fullPage:true});
- assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,crossDomain:expected[0],positive:positive.campaign.domestic.incidents.events[0],joint:joint.campaign.domestic.incidents.events[0],desktop:[1440,1000],mobile:[390,844],errors},null,2));console.log('Domestic incident UI passed: cross-domain report, incident detail, reload, read-only journal, city story, friendship gain and joint report.');
+ assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,crossDomain:expected[0],unchanged:unchanged.campaign.domestic.incidents.events[0],positive:positive.campaign.domestic.incidents.events[0],joint:joint.campaign.domestic.incidents.events[0],desktop:[1440,1000],mobile:[390,844],errors},null,2));console.log('Domestic incident UI passed: cross-domain report, incident detail, reload, read-only journal, city story, friendship gain and joint report.');
 }catch(e){await page.screenshot({animations:'disabled',path:out+'/failure.png',fullPage:true});console.error(errors);throw e;}finally{await browser.close();server.kill();}

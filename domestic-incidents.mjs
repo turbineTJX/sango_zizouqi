@@ -1,3 +1,4 @@
+import {relationshipDelta} from './officer-reactions.mjs';
 import {DOMESTIC_INCIDENT_RULES as RULES,DOMESTIC_INCIDENTS as EVENTS} from './data/design/domestic-incidents.mjs';
 import {DOMESTIC_OUTCOME_RULES as OUTCOMES} from './data/design/domestic-actions.mjs';
 import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
@@ -67,13 +68,16 @@ function chooseStoryActor(s,entries,e,check){
  const weights=entries.map(p=>actorWeight(p.person.unit,e.story.actor)),total=weights.reduce((a,b)=>a+b,0);check.peerRoll=incidentRandom(s);
  let n=check.peerRoll*total;for(let i=0;i<entries.length;i++){n-=weights[i];if(n<0)return entries[i];}return entries.at(-1);
 }
+function incidentDelta(s,r,e){
+ return relationshipDelta(s,r.sourceOfficerId,r.otherOfficerId,'incident',e.relationDelta,r.code+':'+r.day);
+}
 function settleIncident(s,c,r,e){
  const before=stocks(c),key=e.story?.resource;
  if(key){const amount=Math.min(Math.abs(e.story.amount),storyCapacity(s,c,e)),actual=e.story.amount>0?amount:-amount;c[key]+=actual;}
  const after=stocks(c);r.resources={before,after,reserved:c.domestic.reserved,delta:Object.fromEntries(Object.keys(resourceNames).map(k=>[k,Math.round((after[k]-before[k])*1e8)/1e8]))};
  // Only the world changes; a running battle keeps its opening relationship snapshot.
  const world={relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a=r.sourceOfficerId,b=r.otherOfficerId,old=relationshipInfo(a,b,world.relationshipScores,world.relationshipTypes);
- const error=changeRelationshipScore(world,a,b,e.relationDelta);if(error)throw new Error(error);
+ const error=changeRelationshipScore(world,a,b,incidentDelta(s,r,e));if(error)throw new Error(error);
  const next=relationshipInfo(a,b,world.relationshipScores,world.relationshipTypes);r.relationship={key:old.key,before:old.score,after:next.score,beforeType:old.type,afterType:next.type,delta:next.score-old.score};
  syncResourceTotals(s);
 }
@@ -163,7 +167,7 @@ export function validateDomesticIncidents(s,fail){
   const people=[r.sourceOfficerId,r.otherOfficerId];fail(Array.isArray(r.participants)&&r.participants.length===2&&new Set(r.participants.map(p=>p.id)).size===2&&r.participants.every(p=>people.includes(p.id)&&p.cityId===r.cityId&&typeof p.faction==='string'&&(p.direction===null||DIRECTIONS[p.direction])&&(p.key===null||ACTIONS[p.key]?.direction===p.direction))&&r.participants[0].faction===r.participants[1].faction,'内政事件实际当事人无效');
   const forceTurn=r.participants[0].faction+':'+r.turn;fail(!forceTurns.has(forceTurn),'同一势力本旬重复发生内政事件');forceTurns.add(forceTurn);
   const relation=r.relationship;fail(relation&&int(relation.before,100)&&int(relation.after,100)&&relation.delta===relation.after-relation.before&&validRelationshipScores({[relation.key]:relation.before},{[relation.key]:relation.beforeType})&&validRelationshipScores({[relation.key]:relation.after},{[relation.key]:relation.afterType}),'内政事件交情结算无效');
-  const world={relationshipScores:{[relation.key]:relation.before},relationshipTypes:{[relation.key]:relation.beforeType}},old=relationshipInfo(...people,world.relationshipScores,world.relationshipTypes);fail(relation.key===old.key&&(!e.social||r.relation===relation.before)&&changeRelationshipScore(world,...people,e.relationDelta)===null,'内政事件交情来源无效');
+  const world={relationshipScores:{[relation.key]:relation.before},relationshipTypes:{[relation.key]:relation.beforeType}},old=relationshipInfo(...people,world.relationshipScores,world.relationshipTypes);fail(relation.key===old.key&&(!e.social||r.relation===relation.before)&&changeRelationshipScore(world,...people,incidentDelta(s,r,e))===null,'内政事件交情来源无效');
   const next=relationshipInfo(...people,world.relationshipScores,world.relationshipTypes);fail(next.score===relation.after&&next.type===relation.afterType,'内政事件交情结果不符');
   const receipt=r.resources,keys=Object.keys(resourceNames);fail(receipt&&[receipt.before,receipt.after,receipt.delta].every(v=>map(v)&&Object.keys(v).sort().join(',')==='gold,grain,manpower')&&keys.every(k=>Number.isFinite(receipt.before[k])&&receipt.before[k]>=0&&Number.isFinite(receipt.after[k])&&receipt.after[k]>=0&&Number.isSafeInteger(receipt.delta[k])&&Math.abs(receipt.after[k]-receipt.before[k]-receipt.delta[k])<1e-6),'内政事件资源凭据无效');
   fail(int(receipt.reserved)&&receipt.before.manpower>=receipt.reserved&&receipt.after.manpower>=receipt.reserved,'内政事件损害已预留兵源');

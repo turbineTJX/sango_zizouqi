@@ -1,6 +1,7 @@
 
+import {socialGain} from './officer-reactions.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
-import {relationshipInfo,relationshipKey,changeRelationshipScore} from './relationships.mjs';
+import {relationshipInfo,relationshipKey} from './relationships.mjs';
 import {DOMESTIC_COOPERATION_RULES as R} from './data/design/domestic-actions.mjs';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -72,9 +73,7 @@ export const COOPERATION_MODES=Object.freeze({build:'progress',research:'quantit
 export function growCooperationRelationship(s,a,b,currentTurn){
  const ledger=s.campaign.domestic.cooperationGrowth,key=relationshipKey(a.id,b.id),info=relationshipInfo(a.id,b.id,s.relationshipScores,s.relationshipTypes);
  if(ledger[key]===currentTurn||info.type==='disliked')return 0;
- const world={relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes};
- const error=changeRelationshipScore(world,a.id,b.id,compatibilityInfo(a,b).growth);
- if(error)return 0;
+ // Spend the pair's opportunity even if this particular encounter leaves no impression.
  ledger[key]=currentTurn;
- return relationshipInfo(a.id,b.id,s.relationshipScores,s.relationshipTypes).score-info.score;
+ return socialGain(s,a.id,b.id,'cooperation',compatibilityInfo(a,b).growth,currentTurn);
 }

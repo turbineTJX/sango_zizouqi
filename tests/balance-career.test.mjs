@@ -105,10 +105,10 @@ function fixture(){
  const s=newCampaign(81),id='liao',o=servingPeople(s).get(id),city=s.cities.find(c=>c.id===o.location);
  const pay=s.campaign.stipends[id],work=s.campaign.talent.records[id],notes=[];
  s.campaign.domestic.loyalty[id]=77;work.workedDays=90;
- const review=(day,steadfast=false)=>{
+ const review=day=>{
   s.campaign.day=day;s.turn=Math.ceil(day/10);const q=new Map();
   const post=(_s,code)=>notes.push(code);
-  reviewCareer(s,o,work,steadfast,post,q);presentPetitions(s,q,post);
+  reviewCareer(s,o,work,post,q);presentPetitions(s,q,post);
  };
  return {s,o,id,city,pay,work,review,notes};
 }
@@ -118,21 +118,21 @@ test('一旬每方只受理一份新诉求，闲置求任不能靠放进名单�
  const q=new Map(),messages=[];
  for(const who of [o,servingPeople(s).get('jia')]){
   const w=s.campaign.talent.records[who.unit.id];w.workedDays=0;w.idleDays=90;
-  reviewCareer(s,who,w,false,()=>assert.fail(),q);
+  reviewCareer(s,who,w,()=>assert.fail(),q);
  }
  presentPetitions(s,q,(_s,code)=>messages.push(code));
  assert.deepEqual(messages,['career-request']);assert.equal(pay.career.request.kind,'post');
  assert.equal(changeOfficerGrade(s,id,5),null);review(240);
  assert.equal(s.campaign.domestic.loyalty[id],77,'不重复扣闲置忠诚');
  work.workedDays=29;review(270);assert.ok(pay.career.request);
- work.workedDays=30;review(280);assert.equal(pay.career.request,null);assert.equal(s.campaign.domestic.loyalty[id],83);
+ work.workedDays=30;review(280);assert.equal(pay.career.request,null);assert.equal(s.campaign.domestic.loyalty[id],84);
 });
 test('长期无功求历练，立新功才满足。怨气有上限，欠俸不重复惩罚',()=>{
  const {s,o,id,pay,review}=fixture();
  review(100);assert.equal(pay.career.request.kind,'growth');
  review(140);assert.equal(s.campaign.domestic.loyalty[id],77);
- review(160,true);assert.equal(s.campaign.domestic.loyalty[id],75);
- pay.arrears=90;review(180);assert.equal(s.campaign.domestic.loyalty[id],75);pay.arrears=0;
+ review(160);assert.equal(s.campaign.domestic.loyalty[id],73);
+ pay.arrears=90;review(180);assert.equal(s.campaign.domestic.loyalty[id],73);pay.arrears=0;
  for(let d=210;d<=390;d+=30)review(d);
  assert.equal(s.campaign.domestic.loyalty[id],77-R.maximumLoss);
  changeMerit(o.unit,29);review(400);assert.equal(pay.career.request.progress,29);
@@ -145,8 +145,8 @@ test('请功核对实发新俸，调阶不立即加忠诚，履约不重复奖�
  review(100);assert.equal(pay.career.request.target,4);assert.equal(changeOfficerGrade(s,id,4),null);
  review(110);assert.equal(s.campaign.domestic.loyalty[id],77);assert.ok(pay.career.request);
  review(120);settleStipends(s,city,100000);
- review(130);assert.equal(pay.career.request,null);assert.equal(s.campaign.domestic.loyalty[id],84);
- review(140);assert.equal(s.campaign.domestic.loyalty[id],84);
+ review(130);assert.equal(pay.career.request,null);assert.equal(s.campaign.domestic.loyalty[id],85);
+ review(140);assert.equal(s.campaign.domestic.loyalty[id],85);
  const earned=pay.career.peak;
  setHireGrade(s,id,'yuan',4);assert.equal(s.campaign.stipends[id].career.base,earned);
 });
@@ -177,7 +177,7 @@ test('个人诉求只进本方薪册。当前存档可续行，缺失履历的�
  const s=red(),id='person-246',pay=s.campaign.stipends[id];
  const o=servingPeople(s).get(id),queue=new Map();
  s.campaign.day=100;changeMerit(o.unit,R.firstMerit);
- reviewCareer(s,o,s.campaign.talent.records[id],false,()=>{},queue);presentPetitions(s,queue,()=>{});
+ reviewCareer(s,o,s.campaign.talent.records[id],()=>{},queue);presentPetitions(s,queue,()=>{});
  const q=pay.career.request;assert.equal(q.target,5);
  s.campaign.day=101;s.turn=11;s.campaign.domestic.lastFinishedDay=s.campaign.talent.lastDay=100;
  const raw=serializeCampaign(s);
