@@ -28,6 +28,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -134,6 +136,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -254,6 +258,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -372,6 +378,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -476,6 +484,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -575,6 +585,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -673,6 +685,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -746,6 +760,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -856,6 +872,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -966,6 +984,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1038,6 +1058,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1144,6 +1166,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1243,6 +1267,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1344,6 +1370,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1472,6 +1500,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1612,6 +1642,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1744,6 +1776,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1895,6 +1929,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2049,6 +2085,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2178,6 +2216,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2304,6 +2344,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2465,6 +2507,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2623,6 +2667,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2784,6 +2830,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2935,6 +2983,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3096,6 +3146,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3256,6 +3308,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3411,6 +3465,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3580,6 +3636,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3730,6 +3788,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3880,6 +3940,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4030,6 +4092,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4180,6 +4244,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4297,6 +4363,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4454,6 +4522,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4585,6 +4655,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4702,6 +4774,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4821,6 +4895,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4938,6 +5014,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5057,6 +5135,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5179,6 +5259,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5300,6 +5382,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5444,6 +5528,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5567,6 +5653,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5674,7 +5762,9 @@
         "bandit-view.mjs",
         "combat-comparison.mjs",
         "styles.css",
-        "trait-display.mjs"
+        "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5803,6 +5893,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5927,6 +6019,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6052,6 +6146,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6177,6 +6273,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6301,6 +6399,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6425,6 +6525,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6549,6 +6651,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6679,6 +6783,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6803,6 +6909,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6927,6 +7035,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7048,6 +7158,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7163,6 +7275,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7279,6 +7393,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7395,6 +7511,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7509,6 +7627,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7635,6 +7755,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7760,6 +7882,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7885,6 +8009,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8001,6 +8127,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8152,6 +8280,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8292,6 +8422,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8435,6 +8567,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8575,6 +8709,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8716,6 +8852,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8856,6 +8994,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8996,6 +9136,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9136,6 +9278,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9276,6 +9420,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9421,6 +9567,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9561,6 +9709,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9701,6 +9851,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9841,6 +9993,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9967,6 +10121,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10083,6 +10239,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10198,6 +10356,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10315,6 +10475,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10404,6 +10566,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10494,6 +10658,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10583,6 +10749,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10672,6 +10840,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10766,6 +10936,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10856,6 +11028,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10947,6 +11121,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11037,6 +11213,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11127,6 +11305,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11216,6 +11396,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11305,6 +11487,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11394,6 +11578,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11483,6 +11669,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11602,6 +11790,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11715,6 +11905,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11828,6 +12020,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11948,6 +12142,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12069,6 +12265,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12190,6 +12388,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12305,6 +12505,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12404,7 +12606,9 @@
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
-        "trait-display.mjs"
+        "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -12510,7 +12714,9 @@
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
-        "trait-display.mjs"
+        "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css"
       ],
       "groups": [
         "战斗与战后"
@@ -12625,6 +12831,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12775,6 +12983,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12935,6 +13145,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13081,6 +13293,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13206,7 +13420,9 @@
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
-        "trait-display.mjs"
+        "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css"
       ],
       "groups": [
         "本旬安排与改派",
@@ -13349,6 +13565,8 @@
         "strategic-workspace.css",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13485,6 +13703,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13558,6 +13778,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13635,6 +13857,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13707,6 +13931,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13779,6 +14005,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13855,6 +14083,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13927,6 +14157,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -14011,6 +14243,8 @@
         "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
+        "ui-theme.css",
+        "ui-tokens.css",
         "unit-stats.mjs"
       ],
       "groups": [

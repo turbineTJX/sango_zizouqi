@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "02b5bce8bc40468fdf7485aae5f16da83d1709a0c754e7958de876f6abc54d42",
+  "revision": "415c4dc1ee0e6ed74b2a131959979f01774c35a0e38705a4d411588ffe9861d7",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -1257,8 +1257,8 @@ self.SANGO_SOURCE_OFFLINE = {
     "ui-materials/scout.svg": "fa5b955ab4720e0b0a65cbf8637585571ec975420473075691767a5e8bb423de",
     "ui-materials/standard.svg": "8bbbd6a213de371b6df3b05999242a5a1e3d71a912ef46e258cb6235199acb4a",
     "ui-materials/treaty.svg": "50d4b0030b80c3f1ad469dfdd355f58f4f8f706429c5e541e075604e1bfb2c71",
-    "ui-theme.css": "7f62e8af3d12ec406931e97da40cdf1169863ba4fabb10dfd1aeab6a9048c845",
-    "ui-tokens.css": "4892817c910fd6fa9a025558fda6c89e2ccd5288d68a38cbe275cf1aae4b59fb",
+    "ui-theme.css": "17da843c6b176177646469158785439f1f84d0df2ddc813d8e72f509e91944d0",
+    "ui-tokens.css": "564b1ecdf7c4d99bd45f9ae3a2612afcd4db0f232687e65f8e1a5ea71208432f",
     "unit-appearance.mjs": "27aa8432c188feb9aa591a62c257f5079c4f84242380057667120a74a7c1770d",
     "unit-stats.mjs": "58933a61fe3162a6bdf746356a1b93156730d271b9349bc42d8af094553e3ceb",
     "unit-tactics.mjs": "1023b180bf2571102e99628136c135e7bc366a24980673e2bdfe600364f116d5",
