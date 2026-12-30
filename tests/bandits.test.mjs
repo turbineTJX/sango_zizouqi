@@ -25,10 +25,36 @@ function contact(f=fixture()){const {s,camp,city}=f,units=city.units.slice(0,3);
 
 test('bandit generals use a saved national mean, unique procedural identities and current levels',()=>{
  const {s}=fixture(),b=s.campaign.bandits,average=nationalOfficerAverage(s),names=new Set();assert.ok(b.camps.length>0&&b.camps.length<=BANDIT_RULES.maximumCamps);
- for(const c of b.camps){assert.deepEqual(c.average,average);assert.ok(c.units.length>=BANDIT_RULES.minGenerals&&c.units.length<=BANDIT_RULES.maxGenerals);for(const u of c.units){assert.ok(u.name&&u.courtesy);assert.equal(u.level,Math.round(average.level));assert.ok(!names.has(u.id));names.add(u.id);for(const k of GENERATED_STATS)assert.ok(u[k]<=Math.floor(average[k]*BANDIT_RULES.abilityMaximum));assert.ok(u.troops>=BANDIT_RULES.minTroops&&u.troops<=BANDIT_RULES.maxTroops);}}
+ for(const c of b.camps){assert.deepEqual(c.average,average);assert.ok(c.units.length>=BANDIT_RULES.minGenerals&&c.units.length<=BANDIT_RULES.maxGenerals);
+  const total=c.units.reduce((sum,u)=>sum+u.troops,0),size=c.units.length;
+  assert.ok(total>=900+300*size&&total<=900+500*size);
+  for(const u of c.units){
+   assert.ok(u.name&&u.courtesy);
+   assert.equal(u.level,Math.round(average.level)+(size===1?1:0));
+   assert.ok(!names.has(u.id));names.add(u.id);for(const k of GENERATED_STATS)assert.ok(u[k]<=Math.floor(average[k]*BANDIT_RULES.abilityMaximum));assert.ok(u.troops>=BANDIT_RULES.minTroops+c.gain&&u.troops<=BANDIT_RULES.maxTroops+c.gain);
+  }
+ }
  assert.deepEqual(restore(s).campaign.bandits,b);s.cities[0].units.forEach(u=>u.level=9);assert.deepEqual(b,fixture().s.campaign.bandits);
  const bad=JSON.parse(serializeCampaign(fixture().s));bad.campaign.bandits.camps[0].units[0].force++;assert.throws(()=>validateCampaign(bad),/贼将/);
 });
+for(const troops of [1500,2000])test('a level-one officer can train against a lone bandit with '+troops+' troops',()=>{
+ const {s,camp}=fixture('junction:atlas-qiao:xuchang',521204);
+ const city=s.cities.find(c=>c.id==='atlas-qiao'),officer=city.units[0];
+ assert.equal(officer.level,1);
+ assert.equal(camp.units.length,1);
+ officer.troops=troops;
+ assert.equal(launchExpedition(s,{cityId:city.id,officerIds:[officer.id],leader:officer.id,advisor:officer.id,target:camp.nodeId,policy:'auto'}),null);
+ approachDestination(s,s.armies.at(-1));
+ tick(s,()=>s.campaign.battles.some(r=>r.banditCampId===camp.id&&r.settled));
+ const {report,attackSide}=s.campaign.battles.find(r=>r.banditCampId===camp.id);
+ assert.equal(report.winner,attackSide);
+ const {initial,remaining}=report.stats[attackSide];
+ assert.equal(initial,troops);
+ assert.ok(remaining>initial*.4&&remaining<initial*.95);
+ const growth=report.growth.find(g=>g.id===officer.id);
+ assert.ok(growth.gained>=20&&growth.gained<=50);
+});
+
 test('actual scouts discover camps once and each faction keeps its own dated report',()=>{
  const {s,camp,city}=fixture();assert.equal(banditIntelligence(s,camp.id,'cao'),null);assert.doesNotMatch(banditMapMarkup(s),new RegExp(camp.id));
  const officer=scoutCandidates(s,city.id)[0];assert.equal(dispatchScout(s,city.id,officer.unit.id,'chenliu'),null);
@@ -110,7 +136,8 @@ test('rallies and new camps vary independently of opening size and survive reloa
  observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);
  const report=structuredClone(banditIntelligence(s,camp.id));
  planningDay(s,61);
- assert.ok(b.camps.every(c=>c.units.length<=3&&c.units.every(u=>u.troops<700)));
+ assert.ok(b.camps.every(c=>c.units.length<=3&&c.units.every(u=>u.troops<=1500)));
+ assert.ok(opening.every((c,i)=>b.camps[i].gain-c.gain<=150));
  const resumed=restore(s);
  planningDay(s,951);planningDay(resumed,951);
  assert.deepEqual(resumed.campaign.bandits,b);
@@ -178,7 +205,7 @@ test('a cleared site stays quiet, then a distinct camp can appear without reusin
 
 test('a randomly formed bandit army uses real reserves and relieves casualties after reload',()=>{
  const f=fixture(),{s,camp,city}=f;
- planningDay(s,951);
+ planningDay(s,1201);
  observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);
  const bench=camp.units.length-6;
  assert.ok(bench>0);

@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "12193dbc06f755a098994470261e515587e84389562ab5d7e149da69061fcd7d",
+  "revision": "16fe004356cb1d485795c6c2e2731768e5b4158ca6248390167fbad2d795b5ae",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -723,7 +723,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "audio-synth.mjs": "f38706fcf0344cf78996d335c275ec62fd4d110e6d6580a30d3100f6cbb7af1c",
     "audio.css": "a22c3f62f853067cd9f317ddc20dbbfef1ee295116397fb1a1f6becec8e5713c",
     "bandit-loot.mjs": "0b08dddb42b448e428a0d288f4c236ee6f2b108cc6584ee8fb2b50355709a734",
-    "bandit-state.mjs": "11fb8ab5e9c2f4910567a965e5bb2565a8729e24ebafa8f032cbd7de5333f957",
+    "bandit-state.mjs": "3aaf613f27ad4f7cf4011c794f2d7b766ae622105d58f769d97932ef7780c093",
     "bandit-view.mjs": "e3c070fb0a4f94bcf43605fcffa9d2a233f0d770a1212c3892a7c79952fb5b66",
     "bandits.mjs": "5b9db8d4e493e6596fd3456749c58642ad40390bae34968e3922eb45b64ceaa5",
     "battle-aftermath.mjs": "e666c7f43440c2009415201711e280322cd577f7cdcf175fb77107ce36e32660",
@@ -853,7 +853,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "data/design/ancient-atlas.mjs": "55a924d60863a0cbe9ce48810ffe63844714a40b52a23bff2953eb6124a04aa9",
     "data/design/assignments.mjs": "f2e1e4521ee281493a0da276a7bb79fc8235129389d4fd88cf47e354d722fc61",
     "data/design/atlas-cities.mjs": "78480fe90e4961a1fcf45c149454541caa0f1eb11372a1321981f739a72c3a05",
-    "data/design/bandits.mjs": "338b7b2010b0c575c808d57c457bbdab621a6818e8a8c19d448de0950daf4154",
+    "data/design/bandits.mjs": "10ffb47ef8a837af4f06fd7a22e46fb4cb57f0f91cef3bb481b0c649a41682f8",
     "data/design/battle-branches.mjs": "8fa5fb2c7a1a5f6b968e9ce05409f9c2aedf0e2be7b64a2ef49653cd0a215b9a",
     "data/design/battle-events.mjs": "1a42c43b1e3620a357003edc2ec00989d4231fd5d7d233b48be4ff1c552a276b",
     "data/design/battle-formations.mjs": "014ffb376fd188bee012e814eca09102d00f2cd56b429716207351da4dde823e",

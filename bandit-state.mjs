@@ -45,6 +45,9 @@ function provision(camp,before){
 function createCamp(s,n,average,size,gain,randomInt){
  const {camps}=s.campaign.bandits,day=s.campaign.day;
  const year=(nationalScenario(s.campaign.scenarioId).year||200)+Math.floor((day-1)/360);
+ // Split a single founding contingent among the initial officers. A lone
+ // officer can put up a fight without tripling the same bonus for three.
+ gain=Math.max(gain,Math.floor(R.foundingTroops/size));
  const camp={id:'bandit-camp-'+(camps.length+1),gain,engaged:false,nodeId:n.id,name:n.name+'贼寨',createdDay:day,average:clone(average),units:[],battleId:null,clearedDay:null,winner:null,receipt:null};
  for(let i=0;i<size;i++)recruit(camp,year,randomInt);
  camp.gold=randomInt(R.goldMinimum,R.goldMaximum);
@@ -61,8 +64,8 @@ function rally(camp,day,progress,war){
  const roll=key=>fateRoll(founder,day+':'+key);
  if(roll('rally')>=R.rallyChance*(.4+drive+war*.45)*(.25+progress))return;
  const before=headcount(camp.units);
- const ceiling=Math.round(R.maxGain*progress*(.42+.58*drive));
- const gain=Math.max(0,Math.min(ceiling-camp.gain,Math.round(35+roll('troops')*85)));
+ const ceiling=R.foundingTroops+Math.round((R.maxGain-R.foundingTroops)*progress*(.42+.58*drive));
+ const gain=Math.max(0,Math.min(ceiling-camp.gain,Math.round(R.rallyMinimum+roll('troops')*(R.rallyMaximum-R.rallyMinimum))));
  camp.gain+=gain;
  for(const unit of camp.units){
   const level=banditLevel(camp);
@@ -70,7 +73,7 @@ function rally(camp,day,progress,war){
   unit.troops=Math.min(troopCapacity(unit),unit.troops+gain);
  }
  // Larger groups recruit less often. Only the ordinary army limit is absolute.
- const ready=camp.units.length<R.maxGenerals||camp.gain>=R.minTroops;
+ const ready=camp.units.length<R.maxGenerals||camp.gain>=R.foundingTroops/R.maxGenerals+R.minTroops;
  const size=camp.units.length,pressure=progress*(.35+.85*drive+war*.15);
  const chance=pressure*.55*Math.min(1,Math.exp(1.6*(1+pressure*(R.armyLimit-R.maxGenerals)-size)));
  if(ready&&size<R.armyLimit&&roll('recruit')<chance){

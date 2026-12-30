@@ -41,7 +41,8 @@ const metropolitanWorld=nationalWorld('guandu-200');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),folder=resolve(root,'docs/design-tables'),mode=process.argv[2]||'check';
 assertDesignTables();
 const bandits=d.bandits;
-if(!['armyLimit','paceTurns','maxGain','quietDays','warDays','levelGain'].every(k=>Number.isSafeInteger(bandits[k])&&bandits[k]>0)||
+if(!['armyLimit','paceTurns','foundingTroops','rallyMinimum','rallyMaximum','maxGain','quietDays','warDays','levelGain'].every(k=>Number.isSafeInteger(bandits[k])&&bandits[k]>0)||
+ bandits.foundingTroops>bandits.maxGain||bandits.rallyMinimum>bandits.rallyMaximum||
  bandits.levelGain>9||bandits.armyLimit>10||bandits.armyLimit<bandits.maxGenerals||
  ![bandits.rallyChance,bandits.spawnChance].every(x=>x>0&&x<=1)||bandits.aiMaximumUnits>10||
  !(bandits.goldPerTroop>0&&bandits.goldPerTroop<=1&&bandits.grainPerTroop>0&&bandits.grainPerTroop<=3&&
@@ -147,7 +148,7 @@ pages['经济规则一览表.md']+='\n## 中立库存与占领交接\n\n势力�
 pages['剧本与开局配置一览表.md']+='\n## 人物身份与登场配置\n\n三国剧本都含832名公共人物和128名地方人物，编辑器副本带入各人的身份、驻地和兵额。人物登场按年初处理，取来源、年满16岁和剧本最早年份的最大值，另核对生卒与活动期。柳城、赤壁和长坂的刘琮按来源表于207年登场，开局无兵。每处有主城府均有带兵驻将，中立城府均有当年在野人物。两个架空集结均不受年代限制。未来在职的预设驻城失守时转为原地在野。\n\n'+table(['剧本','开局在职','未来在职','开局在野','未来在野','死亡','不登场'],hanOpenings.map(s=>{const people=nationalPersonnel(s.id,nationalWorld(s.id).cities),count=(state,future)=>people.filter(o=>o.state===state&&(future===undefined||(o.debutDate.year>s.year)===future)).length;return [s.name,count('serving',false),count('serving',true),count('free',false),count('free',true),count('dead'),count('excluded')];}))+'\n来源、字段和更新入口见[剧本编辑器](../剧本编辑器.md)。\n';
 pages['外交规则与原子动作一览表.md']+='\n## 剧本开局关系\n\n未列出的组合默认交战，交情为零。和平无约时可宣战。\n\n'+table(['剧本','势力','对象','交情','状态'],hanOpenings.flatMap(s=>openingDiplomacy(s.id).map(({a,b,relation,state,days})=>[s.name,NATIONAL_FACTIONS[a].name,NATIONAL_FACTIONS[b].name,relation,state==='alliance'?'同盟 '+days+' 天':state==='war'?'交战':'和平无约'])));
 const counts={宝物:Object.keys(d.treasures).length,待接入表:PENDING_DESIGN_TABLES.length,内政动作:Object.keys(d.domesticActions).length,建筑:Object.keys(d.buildings).length,全国道路:roadWorlds[0][1].roads.length,野外路口:roadWorlds[0][1].junctions.length,横向小路:Object.values(roadWorlds[0][1].roadSegments).filter(r=>r.trail).length,入门道路:d.demoRoads.length,特性:Object.keys(d.traits).length,羁绊:Object.keys(d.bonds).length,战法:Object.keys(d.tactics).length,军略:Object.keys(d.stratagems).length,兵种:Object.keys(d.troops).length,武将:Object.keys(d.officers).length,全国据点:d.cities.length,入门据点:d.demoCities.length};
-pages['固定贼寨与随机贼将一览表.md']=page('固定贼寨与随机贼将','bandits','开局按全国已登场武将均值生成贼将，保留身份与能力。随时间与周边战事随机聚兵、招将、积粮，也可能出现新寨。超过首发名额的部队转入后备，首次交战后停止成长。钱粮为随机底数加守军人数对应的储备，实际缴获随军返城入库。\n\n'+table(['参数','值'],Object.entries(d.bandits)));
+pages['固定贼寨与随机贼将一览表.md']=page('固定贼寨与随机贼将','bandits','开局按全国已登场武将均值生成贼将，全寨平分一批起兵人马，每将另带随机兵力。讨贼按战场贡献记功。随时间与周边战事随机聚兵、招将、积粮，也可能出现新寨。超过首发名额的部队转入后备，首次交战后停止成长。钱粮为随机底数加守军人数对应的储备，实际缴获随军返城入库。\n\n'+table(['参数','值'],Object.entries(d.bandits)));
 if(mode==='export'||mode==='verify'){
  if(mode==='export')mkdirSync(folder,{recursive:true});
  for(const [name,content] of Object.entries(pages)){const path=resolve(folder,name);if(mode==='export')writeFileSync(path,content);else if(readFileSync(path,'utf8')!==content)throw new Error('一览表未同步：'+name+'；运行 npm run design:export');}
