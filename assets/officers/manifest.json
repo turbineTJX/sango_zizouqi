@@ -62439,6 +62439,600 @@
           ]
         }
       }
+    },
+    "s11-590": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-590/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "9d474c050df15bcb4b9a61c50655fb06d6b6286a1836ee42a8422d754a044f1a",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.29866117404737386,
+            0,
+            0.3583934088568486,
+            0.21494749845583694
+          ],
+          "half": [
+            0.11122554067971163,
+            0,
+            0.7157569515962925,
+            0.5978999382334774
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "1a4271a9fa19398259a4dec7e6df9a83ba4025124aed895ee7d959ce492678aa"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-590/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "a01aa0787abc043f9ec7625e2b3796f0ffdee734cf44d2bfabf8fb25caecf233",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.31307929969104015,
+            0,
+            0.3820803295571576,
+            0.2291537986411365
+          ],
+          "half": [
+            0.09165808444902163,
+            0,
+            0.776519052523172,
+            0.5552810376775787
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-590/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "d5e67576f3af954bf6171433b3506859f30dfb0303ae18438b2e89f9b8615a87",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.32646755921730175,
+            0.0012353304508956147,
+            0.35633367662203913,
+            0.21371216800494133
+          ],
+          "half": [
+            0.035015447991761074,
+            0,
+            0.9001029866117405,
+            0.5497220506485485
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "s11-592": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-592/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "8719ee200f4cbb55cdf6f5ce90f13b052d1405ed3c024dba4ed08d721902f5f3",
+        "width": 972,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3168724279835391,
+            0,
+            0.3477366255144033,
+            0.20877084620135886
+          ],
+          "half": [
+            0.07098765432098765,
+            0,
+            0.8220164609053497,
+            0.6139592340951204
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "d81c78018963cac1da9dc2503ac1c8d38b237caf4cc86f5b5183bf7c148be046"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-592/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "28f49c5f7c16372b32a4ff39ce2ea4fe22b05daf5b0f72bc0c9f00818b993f07",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2924819773429454,
+            0,
+            0.3913491246138002,
+            0.23471278567016676
+          ],
+          "half": [
+            0.09474768280123584,
+            0,
+            0.7899073120494335,
+            0.4898085237801112
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-592/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "3ad0f34628eb83c4cc8d6e264f54b4d1c79752aaa8c19606947a11ab6530ab08",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.28321318228630277,
+            0,
+            0.37384140061791965,
+            0.22421247683755405
+          ],
+          "half": [
+            0.04531410916580844,
+            0,
+            0.9248197734294542,
+            0.5348980852378011
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "s11-593": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-593/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "d62ff60ba48ed4200603d04375e5c79dcc062fb16fc0a6eb29b866c1d910eaaa",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.30895983522142123,
+            0.0012353304508956147,
+            0.35633367662203913,
+            0.21371216800494133
+          ],
+          "half": [
+            0.1596292481977343,
+            0,
+            0.690010298661174,
+            0.6102532427424336
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "3ee8d50f5b1615b204f5e18a97c7f4e6658aa7b7bc9f437f2d61ff56e808286f"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-593/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "52439c3b9bdc2dfb54ad95303372475dae9531db71c3e2bbee74d5b7938a1da6",
+        "width": 971,
+        "height": 1620,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2996910401647786,
+            0.0012345679012345679,
+            0.3820803295571576,
+            0.22901234567901235
+          ],
+          "half": [
+            0.09165808444902163,
+            0,
+            0.7476828012358393,
+            0.4641975308641975
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-593/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "5641b3606dff2b4c95289ce15c6e2bf26f2341a3e8e146a4387d3e7ad7eacb49",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.32852729145211124,
+            0.0012353304508956147,
+            0.36560247167868176,
+            0.2192711550339716
+          ],
+          "half": [
+            0.015447991761071062,
+            0,
+            0.870236869207003,
+            0.4898085237801112
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "s11-594": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-594/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "ce2f96abbe2c11ee808299c1bc1b620a9f896940681a788e4677dffce723136c",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3213182286302781,
+            0,
+            0.345005149330587,
+            0.20691785052501543
+          ],
+          "half": [
+            0.10710607621009269,
+            0,
+            0.7693099897013388,
+            0.5948116121062385
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "3809c7d12e83ad97a366289784331bea96a8acab15d06da99a91a5649abad7a8"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-594/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "1572ff9b34f6ac2097ba8beab722183d45ee49eed659f9614957175b8c183e23",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3192584963954686,
+            0.0012353304508956147,
+            0.37384140061791965,
+            0.22421247683755405
+          ],
+          "half": [
+            0.14521112255406798,
+            0,
+            0.709577754891864,
+            0.4669549104385423
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-594/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "23f4737cf1e368633b0eae828f32f15c163a9ac82aab7773b40f5e1035149449",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.35118434603501547,
+            0.01173563928350834,
+            0.3666323377960865,
+            0.2198888202594194
+          ],
+          "half": [
+            0.016477857878475798,
+            0,
+            0.8722966014418125,
+            0.4922791846819024
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "s11-596": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-596/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "76c5a12340ed388a3ee22b219a45200c5498532c4b06db80083c13366055ba04",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2811534500514933,
+            0,
+            0.3800205973223481,
+            0.2279184681902409
+          ],
+          "half": [
+            0.0854788877445932,
+            0,
+            0.7548918640576725,
+            0.6349598517603459
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "d8aa0b1a599301f69b9072627823b4cc9fb0ab0fd5b5ceb9b60502622e9bbde8"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-596/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "35518dd17a83dd2955439fe1706a30f6f3994412563942a1116457d0c37f1697",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.28527291452111225,
+            0,
+            0.3903192584963955,
+            0.23409512044471897
+          ],
+          "half": [
+            0.12049433573635428,
+            0,
+            0.7497425334706488,
+            0.5571340333539222
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-596/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "f19fb62b8b88c5db30d2d0c59642e1366bfb0b15c1b83e5f0332d4150cf6db1f",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.30484037075180226,
+            0,
+            0.3944387229660144,
+            0.23656578134651018
+          ],
+          "half": [
+            0.017507723995880537,
+            0,
+            0.870236869207003,
+            0.5682520074119827
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "s11-597": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-597/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "e6bfbfc47fa032d62b85e78e13fa347c468635aec89b04d11d46a473badce0bb",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2996910401647786,
+            0.0006176652254478073,
+            0.3717816683831102,
+            0.22297714638665844
+          ],
+          "half": [
+            0.1400617919670443,
+            0,
+            0.7198764160659115,
+            0.6528721432983323
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "b0bc1be70cc660023bd381497b037fe6d6a6846b635137928775cad6a8f4b161"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-597/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "deefc82a5fc5cceeb059b27ad25b30330597e1ff0737b1b89f770d0b3851b5cf",
+        "width": 971,
+        "height": 1620,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.27703398558187436,
+            0,
+            0.37899073120494337,
+            0.2271604938271605
+          ],
+          "half": [
+            0.08753861997940268,
+            0,
+            0.7404737384140062,
+            0.4777777777777778
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-597/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "6d018cc6dd6244c2c1e0272bf352a9960381849f7a7b654b8d3e38ecd011e096",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3367662203913491,
+            0.0012353304508956147,
+            0.3604531410916581,
+            0.21618282890673254
+          ],
+          "half": [
+            0.024716786817713696,
+            0,
+            0.8496395468589083,
+            0.544780728844966
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
     }
   }
 }
