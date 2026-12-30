@@ -1351,7 +1351,7 @@ function finishAssignmentPicker(confirm){
 // Keep one set of map controls and one renderer for the active world. A
 // command only replaces its form, targets and draft path. Its camera belongs
 // to the draft, so cancelling restores the player's original viewport.
-function commandScreen(mapUI,army){
+function commandScreen(mapUI,army,reviewRoute=null){
  const root=$('#app'),reuse=hasLiveWorld();
  let targets;
  const map=reuse?selection=>{targets=selection;return '';}:commandMap(state,mapUI,army);
@@ -1370,17 +1370,21 @@ function commandScreen(mapUI,army){
     root.replaceChildren(next);
    }
    ui.mapCommandView=true;
-   withIntelligenceQueries(state,()=>updateMapView(root,intelligenceWorld(state),mapUI,{army,targets,onMapFailure:renderModal}));
   }else{
    parkedWorld=null;ui.mapCommandView=true;
    detachStrategicMap(root);root.innerHTML=markup;
    attachStrategicMap(root,mapUI,renderModal);
    mapNeedsRefresh=false;renderedWorld=state;
   }
+  if(reviewRoute){
+   frameCommandMap(mapUI,{city:mapNode(state,reviewRoute.from),route:reviewRoute.route});
+   targets??={ids:[reviewRoute.from,...reviewRoute.route],selected:mapUI.city};
+  }
+  if(reuse||reviewRoute)withIntelligenceQueries(state,()=>updateMapView(root,intelligenceWorld(state),mapUI,{army,targets,onMapFailure:renderModal}));
   syncMapTargetAttributes(root);
  }};
 }
-function frameScoutMap(mapUI,{city,targets,route}){
+function frameCommandMap(mapUI,{city,targets,route}){
  const bounds=$('.command-map .national-world')?.getBoundingClientRect();
  if(!city||!bounds?.width||!bounds.height)return;
  const {width,height}=bounds,points=[city,...(route?route.map(id=>mapNode(state,id)):targets)];
@@ -1402,7 +1406,7 @@ function showScoutRoute(mapUI,selected){
   const n=mapNode(state,id),x=(n.x-view.x)*bounds.width/view.width,y=(n.y-view.y)*bounds.height/view.height;
   return x>=48&&x<=bounds.width-48&&y>=32&&y<=bounds.height-40;
  });
- if(!fits)frameScoutMap(mapUI,selected);
+ if(!fits)frameCommandMap(mapUI,selected);
  mapUI.scoutRouteKey=key;
 }
 function renderScouting(){
@@ -1534,7 +1538,8 @@ function renderModal() {
    const trigger=mapFocusSnapshot?.el;
    commandOrigin=trigger?.matches('.force-numbers button,.main-menu button,.lobby-nav button,.world-commands button,.opening-plan button,.world-toolbar button,.faction-navigation button,.battle-header-tools button,.battle-playback button')?mapFocusSnapshot:null;
   }
-  const mapCommand=ui.modal==='scouting'||ui.modal==='map-target'||ui.modal==='campaign-picker'&&ui.officerPick?.step==='target'&&['march','expedition','transfer'].includes(ui.officerPick.task);
+  const dispatchReview=ui.modal==='campaign-picker'&&ui.officerPick?.task==='expedition'&&ui.officerPick.step==='review';
+  const mapCommand=dispatchReview||ui.modal==='scouting'||ui.modal==='map-target'||ui.modal==='campaign-picker'&&ui.officerPick?.step==='target'&&['march','expedition','transfer'].includes(ui.officerPick.task);
   const overScout=ui.assignmentPick?.returnModal==='scouting'||ui.modal==='scout-report';
   if(ui.mapCommandView&&!mapCommand&&!overScout){renderMapUI();return;}
   modalScroll.capture(detailPanels.panelRoot);
@@ -1611,9 +1616,12 @@ function renderModal() {
   if(ui.modal==='campaign-picker'){const p=ui.officerPick,route=commandRoute(state,p),a=p.task==='expedition'?{...cityForce(state.cities.find(c=>c.id===p.city)),units:p.selected.map(id=>state.cities.find(c=>c.id===p.city).units.find(u=>u.id===id)).filter(Boolean),leader:p.leader,advisor:p.advisor,}:state.armies.find(a=>a.id===p.armyId);p.mapUI||={strategicMapView:ui.strategicMapView&&Math.min(ui.strategicMapView.width,ui.strategicMapView.height)<=360?{...ui.strategicMapView}:centeredMapView(mapNode(state,p.city),360,360)};
    p.mapUI.city=p.destination||p.city;
    p.mapUI.commandRoute=route&&['march','expedition'].includes(p.task)?[route.from,...route.route]:null;
-   p.mapUI.army=p.armyId;p.mapUI.strategyTab=!p.destination&&p.task==='march'?'army':'city';const projected=a&&p.task==='march'?commandMarchPreview(state,a,p):a;const preview=projected&&route?{...projected,location:projected.travel?projected.location:route.from,travel:projected.travel||null,route:projected.travel?[projected.travel.to,...route.route]:route.route,roadPolicy:p.policy}:projected;const screen=mapCommand?commandScreen(p.mapUI,preview):null;
+   p.mapUI.army=p.armyId;p.mapUI.strategyTab=!p.destination&&p.task==='march'?'army':'city';const projected=a&&p.task==='march'?commandMarchPreview(state,a,p):a;const preview=projected&&route?{...projected,location:projected.travel?projected.location:route.from,travel:projected.travel||null,route:projected.travel?[projected.travel.to,...route.route]:route.route,roadPolicy:p.policy}:projected;const screen=mapCommand?commandScreen(dispatchReview?{...p.mapUI}:p.mapUI,preview,dispatchReview?route:null):null;
    const m=commandMarkup(state,ui,screen?.map||'');
-   if(mapCommand){screen.show('<main class="map-command-screen"><header><h1>'+m.title+'</h1>'+(m.subtitle?'<p>'+m.subtitle+'</p>':'')+'</header>'+m.body+(m.footer?'<footer class="map-command-footer">'+m.footer+'</footer>':'')+'</main>');attachCommandRouteEditor(p);mapCommandScroll.restore($('#app'),JSON.stringify([p.task,p.city,p.armyId]));restoreInteractionFocus($('#app'),mapFocusSnapshot,{fallback:false});pageGuides.schedule();return;}html=modalShell(m.title,m.subtitle,m.body,m.footer,true);}
+   if(mapCommand){screen.show('<main class="map-command-screen"><header><h1>'+m.title+'</h1>'+(m.subtitle?'<p>'+m.subtitle+'</p>':'')+'</header>'+m.body+(m.footer?'<footer class="map-command-footer">'+m.footer+'</footer>':'')+'</main>');
+    if(dispatchReview)art.decorate($('.dispatch-review>aside'));
+    else attachCommandRouteEditor(p);
+    mapCommandScroll.restore($('#app'),JSON.stringify([p.task,p.city,p.armyId,p.step]));restoreInteractionFocus($('#app'),mapFocusSnapshot,{fallback:false});pageGuides.schedule();return;}html=modalShell(m.title,m.subtitle,m.body,m.footer,true);}
   if(ui.modal==='military-flow'){const m=militaryFlowMarkup(state,ui.militaryFlow);html=modalShell(m.title,'',m.body,m.footer,true);}
   if(ui.modal==='encounter-flow'){const m=encounterFlowMarkup(state,ui.encounterFlow);html=modalShell(m.title,'',m.body,m.footer,true);}
   if (ui.modal === 'army') html = armyModal();
@@ -2295,7 +2303,7 @@ document.addEventListener('click', event => {
   const junction=event.target.closest('[data-junction]');
   if(junction){openMapObjectCard('node',junction.dataset.junction,junction,event);return;}
   const target=event.target.closest('[data-command-city]');
-  if(target&&ui.modal==='campaign-picker'){const p=ui.officerPick,id=target.dataset.commandCity,c=mapNode(state,id);if(p.task==='transfer'&&(id===p.city||c.owner!==playerFaction(state))){toast('请选择其它可调入的据点');return;}if(['march','expedition'].includes(p.task)){const error=selectCommandPoint(state,p,id);if(error)toast(error,'error');}else {p.destination=id;if(p.relay===id)p.relay=null;}renderModal();return;}
+  if(target&&ui.modal==='campaign-picker'){const p=ui.officerPick;if(p.step!=='target')return;const id=target.dataset.commandCity,c=mapNode(state,id);if(p.task==='transfer'&&(id===p.city||c.owner!==playerFaction(state))){toast('请选择其它可调入的据点');return;}if(['march','expedition'].includes(p.task)){const error=selectCommandPoint(state,p,id);if(error)toast(error,'error');}else {p.destination=id;if(p.relay===id)p.relay=null;}renderModal();return;}
   const transport=event.target.closest('[data-transport-officer]');
   if(transport&&state.campaign){openMapInspection('journey',transport.dataset.transportOfficer);return;}
   const legion=event.target.closest('[data-campaign-army]');

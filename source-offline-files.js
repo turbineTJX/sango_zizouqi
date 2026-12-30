@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "16fe004356cb1d485795c6c2e2731768e5b4158ca6248390167fbad2d795b5ae",
+  "revision": "fc7de82247d976e2b7826a830f9b9d651c7de7bedf9e155779fafb655ad83b77",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -692,7 +692,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "0303cf174e8300287db5c3964fa1734d5444ee956c6919c37eee1eef0a04ec56",
+    "app.js": "ff3b957040e8ac0bd7fa76c9dc1313786343240c02bd908446f3f96e5803649b",
     "appointment-methods.mjs": "76d163055425a86e17df901426ba418c5ebcdf20c683efd6e86b477d1ed867ca",
     "aptitude-display.mjs": "e6ed562696024a010d4dcfd3e4be8ec18680e89e82e921c707d02eb669b2c750",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -1147,7 +1147,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-army-markers.mjs": "4592b626d5cb98cbf08d94a07413bdeb616fd503afa2022ca84ff1e8d87756b4",
     "strategic-campaign.mjs": "58b9d68c4b48e3f63b23b8746830d24a359db4c6a733980a2caba4378916c9d5",
     "strategic-combat-assessment.mjs": "b16c0d5f6603b01b41de1b289e263ba1a6a111a0ce9a71f7d6b81582e8aa23cc",
-    "strategic-command.mjs": "273d99761331ddda016ab766d63b9cbeaec92e427c80eed0608aee9476e6e931",
+    "strategic-command.mjs": "a33b89d247f37dc997996809e0486959224415b3421838845a181eb8eaa2d3a7",
     "strategic-concentration.mjs": "0c65c6c2fad94eeb126b04a75e3ee9c0aa9463b341827f4844635fcd6e62d2bf",
     "strategic-context.mjs": "8685cb549c9b9a783f68a6005aa1508fbf87e5e325a5c835b7d9b37eb7b22c74",
     "strategic-dom.mjs": "5d7c53c7e4bcedf3b1936f09daee02983a8d5af98048bd155a26ceb3faf057c4",
@@ -1182,7 +1182,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
     "strategic-view.mjs": "6f17bfb8f1a8b055c0e1d3d7809e885d50dbc5c4188c9ab626a9dc97683d038e",
     "strategic-vision.mjs": "e826f5589bb5b062c142963dc1895d2bd76547ad221226e48f334983cea4b32f",
-    "strategic-workspace.css": "5b2b16b086600e1418ce1b90104e529ee70430163b795ac5663b756a377405c9",
+    "strategic-workspace.css": "1c74cac180722d3cab9502966946b8a5d9904e99eb59816b6aed4f021686fe72",
     "strategic.css": "a06f083d28baa5fef93659cebecef2e233cdbc2b8205b433c13247ce9bd2a3fc",
     "styles.css": "aa3cab0eb4b875a3a45bde0e233130e6ec191b5e77f12bad043afe09e8f7714a",
     "submission-settlement.mjs": "546454c3da9d9a9d6066b65235dc317505b678b976ca87c82520646985f4e211",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 116,
+  "pending": 113,
   "missing": [],
   "items": [
     {
@@ -4789,27 +4789,9 @@
     {
       "id": "action-25",
       "name": "新增城内部队",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "army-setup-view.mjs",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4895,8 +4877,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:54:41.022Z",
-      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "reviewedAt": "2026-12-30T14:21:24.397Z",
+      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation"
@@ -4905,27 +4887,9 @@
     {
       "id": "action-26",
       "name": "调整城内部队",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "army-setup-view.mjs",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -5011,8 +4975,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:54:41.022Z",
-      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "reviewedAt": "2026-12-30T14:21:24.397Z",
+      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation"
@@ -5141,28 +5105,9 @@
     {
       "id": "action-28",
       "name": "从现有部队出征",
-      "pending": true,
-      "reasons": [
-        "步骤或截图已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "army-setup-view.mjs",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -5267,8 +5212,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:54:41.022Z",
-      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "reviewedAt": "2026-12-30T14:21:24.397Z",
+      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
       "screenshots": "recaptured",
       "captureGroups": [
         "expeditionSupply",
@@ -5283,27 +5228,9 @@
     {
       "id": "action-29",
       "name": "出征前临时编制",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "army-setup-view.mjs",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -5389,8 +5316,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:54:41.022Z",
-      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "reviewedAt": "2026-12-30T14:21:24.397Z",
+      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation",
@@ -5519,9 +5446,15 @@
     {
       "id": "action-31",
       "name": "讨伐贼寨",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征",

@@ -124,6 +124,7 @@ function guanduControls(page,out){
   assert.equal(await page.locator('.unit-commander-field [data-art-portrait="'+id+'"]').count(),1);
   assert.match(await page.locator('.command-highlights').innerText(),/剩余预备兵[\s\S]*编制金/);
   const viewport=page.viewportSize();
+  assert.equal(await page.locator('.command-highlights [data-list-detail]').count(),0);
   await shot('draft-form');
   await page.setViewportSize({width:390,height:844});
   await shot('draft-mobile');
@@ -264,6 +265,16 @@ async function verifyFlow(game,initial){
  await shot('march-map');
  await next();
  assert.match(await page.locator('.command-decree .command-highlights').innerText(),/出征兵力[\s\S]*无补给续航/);
+ const review=page.locator('.dispatch-review');
+ assert.equal(await review.locator('.map-route-editor, [data-route-handle], [data-list-detail][aria-label^="路线详情"]').count(),0);
+ const paths=review.locator('.strategy-order-path');
+ assert.ok(await paths.count()>0);
+ assert.ok(await paths.evaluateAll(lines=>lines.every(line=>{
+  const box=line.getBoundingClientRect(),map=line.closest('.command-map').getBoundingClientRect();
+  return box.width+box.height>0&&box.left>=map.left&&box.top>=map.top&&box.right<=map.right&&box.bottom<=map.bottom;
+ })));
+ await review.locator('[data-command-city="xuchang"]').first().dispatchEvent('click');
+ assert.match(await review.locator('.command-decree h3').innerText(),/许昌.*陈留/);
  await shot('dispatch');
  const desktop=page.viewportSize();
  await page.setViewportSize({width:390,height:844});

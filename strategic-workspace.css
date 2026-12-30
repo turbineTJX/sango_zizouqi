@@ -1025,3 +1025,17 @@ body:has(.strategy-map-first){overflow:hidden}
 .command-decree .decision-risk .icon{vertical-align:middle;margin-right:6px}
 .command-decree .command-highlights+.route-itinerary{font-weight:600;color:#f6d694}
 @media(max-width:700px){.command-decree .command-highlights>div:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto auto 1fr}.command-decree .command-highlights>div:last-child:nth-child(odd) .icon{grid-row:auto}}
+
+/* 出征核阅沿用选路地图，右侧独立滚动。 */
+.map-command-screen .command-target-layout.dispatch-review{grid-template-columns:minmax(0,1fr) clamp(440px,38vw,660px)}
+.map-command-screen .dispatch-review>aside{padding:0;min-width:0}
+.dispatch-review .command-decree{padding:20px;line-height:1.5;border:0}
+.dispatch-review .command-decree>h3{font:600 24px var(--serif);color:#f5d897}
+.dispatch-review .command-decree .decision-facts{gap:12px 18px}
+.dispatch-review .command-decree .command-highlights{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dispatch-review .command-map .strategy-order-path{stroke:#ffcf67;stroke-width:5;stroke-dasharray:10 4;filter:drop-shadow(0 1px 2px #422417)}
+.dispatch-review .command-map [data-command-city]{cursor:default}
+@media (prefers-reduced-motion:no-preference){
+ .dispatch-review .command-map .strategy-order-path{animation:dispatch-march 1.1s linear infinite}
+ @keyframes dispatch-march{to{stroke-dashoffset:-14}}
+}

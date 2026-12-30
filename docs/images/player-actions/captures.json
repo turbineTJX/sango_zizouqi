@@ -320,8 +320,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:45.482Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:49.492Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "troop-officer": {
     "title": "单队编制内选择主将",
@@ -332,8 +332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:46.256Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:50.378Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "troop-edit": {
     "title": "兵种兵力与装备配置",
@@ -344,8 +344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:47.493Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:51.815Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "troop-configured": {
     "title": "单队确认后返回部队列表",
@@ -356,8 +356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:48.131Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:52.520Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "troop-review": {
     "title": "城内编制最终核阅",
@@ -368,8 +368,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:48.700Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:53.139Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-select": {
     "title": "出征选队与已选移除",
@@ -380,8 +380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:53.342Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:58.613Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -392,8 +392,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-30T13:46:53.876Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:59.179Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-roles": {
     "title": "军团长与军师任命",
@@ -404,8 +404,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:54.668Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:59.982Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-route": {
     "title": "出征目标与路线预览",
@@ -416,8 +416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:55.784Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:17:01.113Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -428,8 +428,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:46:56.535Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:17:01.750Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "army-adjust": {
     "title": "调整军团编制",
@@ -1916,8 +1916,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-30T13:46:46.777Z",
-    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
+    "capturedAt": "2026-12-30T14:16:50.987Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "scout-cities": {
     "title": "侦察派出城市表",
@@ -4664,8 +4664,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:02:01.168Z",
-    "sourceHash": "5a644f6c1037839db867af615bb0c5508a5d2163702482e2183d53e707e2158d"
+    "capturedAt": "2026-12-30T14:20:19.055Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-details": {
     "title": "展开部队与属性，切到战法核对出征将领的招式",
@@ -4676,8 +4676,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:02:01.757Z",
-    "sourceHash": "5a644f6c1037839db867af615bb0c5508a5d2163702482e2183d53e707e2158d"
+    "capturedAt": "2026-12-30T14:20:19.524Z",
+    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-shortage": {
     "title": "即使能带足粮，出征时仍会继承驻地的缺粮程度",
