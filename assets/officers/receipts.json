@@ -124168,5 +124168,905 @@
         "宽颧方颌、浓眉深目及灰黑短须与站立参考一致，貂帽、金边长袍、玉扣腰带及皮袋相符。右手握卷、左手平伸发令，动作明确，双手及双靴无明显畸形。帽顶和靴底留白较窄但轮廓完整，未见越框、漏底或杂色。半身取景完整，方头像头肩清楚，小尺寸仍可辨认帽饰与须眉。"
       ]
     }
+  },
+  "s11-695": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "masterSha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5076610207442643,
+      "portraitSha256": "c56bfbd8119b76eecc52cd5b09106a22f6d5a2400b9dbb50743060484c4e87ba",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "明朝大将，曾先登陷阵、固守洪都、统率偏师北伐，后任征西将军，性格简重慎密。",
+        "bearing": "挺拔稳立，正面平视，闭口凝神，一手自然下垂，一手轻扶佩刀，沉着持重。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2924819773429454,
+          0,
+          0.35015447991761073,
+          0.2100061766522545
+        ],
+        "half": [
+          0.09783728115345006,
+          0,
+          0.800205973223481,
+          0.5997529339098209
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，五官辨识度高，年龄与将领气质合适。双手姿态自然，双靴及甲裙可见，衣甲结构和材质协调。目视轮廓独立，无场景或地面投影。盔缨顶部触及画幅上缘，靴底下方余量也过小，未达到完整留白要求，故标记quality。无专属参考图，采用独立原创造型。",
+        "方脸浓眉、宽鼻短须清晰，符合设定。双手自然，一手扶刀，双靴完整，站姿稳健。铁盔红缨、札甲与披风结构协调，轮廓干净，无明显漏底。盔缨及靴底留白虽窄但均未截断。头肩取景合适，小尺寸圆框仍可辨识盔缨与脸型。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "5980718d1a49da3ee20d950d76ebeb7c9cc3997881b34c8d3ee55533033f98ec",
+      "masterSha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "width": 971,
+      "height": 1620,
+      "transparentFraction": 0.4764135230321293,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "明朝大将，曾先登陷阵、固守洪都、统率偏师北伐，后任征西将军，性格简重慎密。",
+        "bearing": "挺拔稳立，正面平视，闭口凝神，一手自然下垂，一手轻扶佩刀，沉着持重。"
+      },
+      "referenceSha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+          "file": "assets/officers/generated/v4/s11-695/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.286302780638517,
+          0,
+          0.3748712667353244,
+          0.22469135802469137
+        ],
+        "half": [
+          0.0937178166838311,
+          0,
+          0.8022657054582905,
+          0.4740740740740741
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，五官、体型和甲胄与参考基本一致，双手握图自然，双靴可见，披风和甲裙轮廓清楚，透明背景无地面或投影。盔缨顶部及画面左侧靴底紧贴画幅边缘，未达到上下均需透明留隙的要求，故标记质量复核。",
+        "方脸、浓眉、宽鼻及短须与站姿一致，盔甲、红缨、披风和佩刀相符。低头阅图动作明确，双手握卷自然，双靴完整。盔缨和靴底虽贴近边缘，但分别保留5和2像素留白，未见截断、漏底或杂色。头肩取景完整，小尺寸仍可辨认盔缨与面部。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "c503efe692742762ea535c85aab222873335566027538a744f6a3d853d556063",
+      "masterSha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.49027797479595103,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "明朝大将，曾先登陷阵、固守洪都、统率偏师北伐，后任征西将军，性格简重慎密。",
+        "bearing": "挺拔稳立，正面平视，闭口凝神，一手自然下垂，一手轻扶佩刀，沉着持重。"
+      },
+      "referenceSha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f01ee74a5d8df01766d66bd1353a1eec218101d018fddd0a9da00bf4970fffbc",
+          "file": "assets/officers/generated/v4/s11-695/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3038105046343975,
+          0,
+          0.3470648815653965,
+          0.20815318097591107
+        ],
+        "half": [
+          0.005149330587023687,
+          0,
+          0.870236869207003,
+          0.5071031500926498
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体型及整套衣甲与参考高度一致，指挥手势明确，双手自然，双靴可见，透明轮廓清晰。盔缨顶部触及画边，前脚靴底留白极少，未完全满足上下留隙要求。",
+        "方脸、浓眉、短髭及年龄感与站立参考一致，盔缨、札甲、内袍和披风相符。伸臂指挥姿态明确，双手自然，双靴完整。盔缨顶部与前靴底部虽留白较窄，仍未截断。透明轮廓干净，头肩取景完整，三档圆头像均可辨识。"
+      ]
+    }
+  },
+  "s11-696": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "masterSha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5707621072880044,
+      "portraitSha256": "14ab368cdbd3fb76ead47595786e9dc230245e7581db813f6847b79e91f6ac30",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "曾任征南将军，镇守常州，参与北伐及沿海防御，以沉敏多智著称。",
+        "bearing": "肩背挺直，侧身稳立，一手扶带，一手自然垂下，神情沉稳谨慎。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.30175077239958803,
+          0.0018529956763434219,
+          0.388259526261586,
+          0.23285978999382334
+        ],
+        "half": [
+          0.1380020597322348,
+          0,
+          0.7044284243048403,
+          0.6151945645460161
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面部清晰，闭嘴凝视，五官具有辨识度。双手姿势自然，双靴完整，盔缨、甲裙及袍摆均入画。透明轮廓无明显杂物，靴底下方留白较窄。无专属参考，采用独立原创造型。透明通道待外部队列读取PNG核验。",
+        "宽方脸、浓眉深目、额间竖纹及黑灰短须符合设定。双手结构自然，双脚完整，站姿稳健。铜棱铁盔、暗红缨、札甲与佩刀细节协调。轮廓干净，无明显漏底、越框或文字。半身与头像取景合适，三档圆框均能辨识盔缨和面部特征。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "cfc0dc4045265d3101984d878252fececcec31c8c903b88a9330d5349489119c",
+      "masterSha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5681247849144652,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "曾任征南将军，镇守常州，参与北伐及沿海防御，以沉敏多智著称。",
+        "bearing": "肩背挺直，侧身稳立，一手扶带，一手自然垂下，神情沉稳谨慎。"
+      },
+      "referenceSha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+          "file": "assets/officers/generated/v4/s11-696/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.30690010298661174,
+          0,
+          0.40061791967044286,
+          0.24027177269919703
+        ],
+        "half": [
+          0.12770339855818744,
+          0,
+          0.7353244078269825,
+          0.4928968499073502
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、体格及服饰与参考一致，低头核图动作明确，面部无遮挡，双手与卷图交互自然。盔缨、衣摆、佩刀和双靴完整，上下留白较窄，透明轮廓目视清晰。",
+        "宽方脸、浓眉竖纹、厚鼻及黑灰短须与站姿一致。铁盔红缨、札甲绛袍和佩刀匹配。低头阅图，一手指图一手托卷，双手自然，双脚完整，动作明确。轮廓干净，无明显漏底或越框。头肩取景完整，40/36/28像素圆框均可辨认盔缨与面部特征。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "67a07b4b142754c5a0eb6ced175e3dc302e1b745f07c8b6b38fb560e34e13ae1",
+      "masterSha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5438437351507491,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "曾任征南将军，镇守常州，参与北伐及沿海防御，以沉敏多智著称。",
+        "bearing": "肩背挺直，侧身稳立，一手扶带，一手自然垂下，神情沉稳谨慎。"
+      },
+      "referenceSha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "7eada08a5c8716bd89aae5e92d9edb23b03bed57d78c99d928ed38352b71bfbf",
+          "file": "assets/officers/generated/v4/s11-696/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.364572605561277,
+          0,
+          0.40061791967044286,
+          0.24027177269919703
+        ],
+        "half": [
+          0.015447991761071062,
+          0,
+          0.9196704428424305,
+          0.4898085237801112
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部、年龄、体型及全套甲胄与参考高度一致，指挥手势明确，双手结构自然，双靴和衣摆可见，透明主体轮廓清晰。盔缨顶端触及画布上缘，前靴底部留白极少，未满足上下均有明确透明空隙的要求，判为质量待处理。",
+        "宽方脸、浓眉、额纹及灰黑短须与站立参考一致，盔缨、札甲、战袍和佩刀相符。右臂平伸发令，左手扶腰，双手结构自然，双靴及衣摆完整。盔缨顶部与前靴底部分别留有7和5像素透明间隙，虽窄但未截断。轮廓干净，无明显漏底或文字。半身手势完整，方头像头肩取景合适，三档圆头像均可辨识。"
+      ]
+    }
+  },
+  "s11-698": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "masterSha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.36008228751139437,
+      "portraitSha256": "5436a57c5386f10c3f914ebdd7dddf5f7610feb938337f4ec7b63637fa9d1944",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "ruler"
+        ],
+        "evidence": "早年以健侠知名，后拥兵入洛阳，控制朝政，自封太师。",
+        "bearing": "体态雄厚，沉肩挺立，左手搭剑，右手自然垂落，目光威严而沉稳。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2801235839340886,
+          0,
+          0.3944387229660144,
+          0.23656578134651018
+        ],
+        "half": [
+          0.01956745623069001,
+          0,
+          0.9598352214212152,
+          0.6238418777022854
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面孔清晰，五官辨识度高，闭嘴凝视，双手及双足形态自然，衣装层次清楚，透明轮廓整体清晰，无地面与投影。冠顶和画面左侧鞋底过于贴近上下边界，未达到完整留白要求，故标记质量复核。无专属参考，采用原创造型。",
+        "宽颌丰腮、浓眉阔鼻和斑白络腮胡符合董卓设定，神态威严，站姿自然。双手及双脚完整，扶剑动作合理。横簪金冠、绛缘黑袍、兽面金带与玉环清晰。冠顶和鞋底留白较窄但均未截断，透明轮廓干净，无漏底或文字。头肩取景完整，小尺寸仍可辨认冠形、眉眼和胡须。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "7fc8db4c67ad8140533bdde260270b7244d69fee60b101b8a2f2dfb8f96c01be",
+      "masterSha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.2985078709378652,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "ruler"
+        ],
+        "evidence": "早年以健侠知名，后拥兵入洛阳，控制朝政，自封太师。",
+        "bearing": "体态雄厚，沉肩挺立，左手搭剑，右手自然垂落，目光威严而沉稳。"
+      },
+      "referenceSha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+          "file": "assets/officers/generated/v4/s11-698/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2924819773429454,
+          0,
+          0.4098867147270855,
+          0.2458307597282273
+        ],
+        "half": [
+          0.005149330587023687,
+          0,
+          0.9948506694129763,
+          0.5552810376775787
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体型与整套衣装均与参考高度一致。双手握持竹简自然，五官清晰，双脚可见，轮廓透明。冠顶紧贴画面上缘，右侧衣袖及左脚下方留白不足，未满足四周均有透明空隙的要求。",
+        "宽颌丰腮、浓眉阔鼻及斑白络腮胡与站姿一致。双手自然执简，垂目阅览，姿态明确。双脚完整，冠簪、绛缘兽纹袍、金带、玉环和佩剑齐全。冠顶及鞋底留白虽窄但轮廓完整，四周均有透明间隙，无明显漏底。头肩取景完整，三档圆头像均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "9b9f3a5ff3c669b56ee92edd474e7069ad17b2dfcc3d68033d3ab4d2ce272968",
+      "masterSha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.29394058327698436,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "ruler"
+        ],
+        "evidence": "早年以健侠知名，后拥兵入洛阳，控制朝政，自封太师。",
+        "bearing": "体态雄厚，沉肩挺立，左手搭剑，右手自然垂落，目光威严而沉稳。"
+      },
+      "referenceSha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "025688c0a184488b982499976d581df93ed1b53e3bb04ba62841c47031476d89",
+          "file": "assets/officers/generated/v4/s11-698/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.27703398558187436,
+          0,
+          0.4140061791967044,
+          0.24830142063001853
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.5602223594811612
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体态和服饰与参考高度一致，压掌指挥动作明确，双手及双靴可辨，面部无遮挡。透明轮廓可见，但冠顶、两侧宽袖及前靴底部留白不足，局部贴边，未完全满足四周留隙要求。",
+        "宽颌丰腮、浓眉阔鼻与斑白络腮胡均符合站立参考，冠簪、袍纹、腰带及佩剑一致。伸掌下压指挥动作明确，另一手扶剑，双手及双靴结构自然。冠顶、宽袖和靴底虽贴近边缘，仍有透明留白，轮廓完整无截断。头像及半身取景合适，小尺寸仍可辨认冠形、浓眉与胡须。"
+      ]
+    }
+  },
+  "s11-699": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "masterSha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5334286653914732,
+      "portraitSha256": "ace1b0929921a9077db38af19c5c0695198ea8e83868dfee05e5a236a09cb1fc",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "历任大司马、太傅、宰衡、摄政王，后建立新朝称帝，推行托古改制。",
+        "bearing": "端身静立，双手叠放腹前，神情沉静严肃，兼具儒臣礼仪与君主威仪。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.286302780638517,
+          0,
+          0.3831101956745623,
+          0.2297714638665843
+        ],
+        "half": [
+          0.1400617919670443,
+          0,
+          0.6797116374871267,
+          0.5052501544163064
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视面孔清晰，闭嘴凝视，双手交叠自然，双履和衣摆完整，冠体与横簪完整，服饰纹样协调，透明轮廓清楚，无背景及地面投影。冠顶与鞋底留白较窄。无专属参考，采用独立原创造型。",
+        "宽额长脸、浓眉深目、花白鬓发与灰黑尖须符合设定，三种取景面貌一致。双手交叠自然，双脚完整，站姿端正威严。金梁冠、横玉簪、玄袍绛缘、金扣及玉璜朱绶清晰，透明边界干净。头肩取景合理，40/36/28像素圆框均可辨识，无明显畸形、越框或漏底。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "bd7fdc6f772e104c5af8ac2406f047670e5bd7b79132beb7a8012c67416e3056",
+      "masterSha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4906023921646208,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "历任大司马、太傅、宰衡、摄政王，后建立新朝称帝，推行托古改制。",
+        "bearing": "端身静立，双手叠放腹前，神情沉静严肃，兼具儒臣礼仪与君主威仪。"
+      },
+      "referenceSha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+          "file": "assets/officers/generated/v4/s11-699/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.266735324407827,
+          0,
+          0.43048403707518024,
+          0.25818406423718343
+        ],
+        "half": [
+          0.09989701338825953,
+          0,
+          0.7796086508753862,
+          0.5052501544163064
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发及整套冠服与参考一致，低头展简动作明确，面部无遮挡，双手握持自然。冠簪、宽袖、衣摆及双履完整，透明轮廓清晰，冠顶和鞋底留白较窄。",
+        "宽额浓眉、厚鼻、花白鬓发与尖须均与站姿一致，低头阅简仪态自然，动作区别明确。双手握简合理，双脚完整。金梁冠、玉簪、玄袍绛缘及腰饰一致，轮廓干净，无明显漏底或越框。半身构图完整，方头像保留冠顶及肩领，40、36、28像素圆框仍可辨认冠形与须眉。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d8644b9f3b6e8635b012374af199fd3c30c51365b00126d1ebf5438a11161935",
+      "masterSha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.45052666933409835,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "历任大司马、太傅、宰衡、摄政王，后建立新朝称帝，推行托古改制。",
+        "bearing": "端身静立，双手叠放腹前，神情沉静严肃，兼具儒臣礼仪与君主威仪。"
+      },
+      "referenceSha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f4462f7e0aa274af509df95d85fe0459aa66585bb399c51fbc2619a9a1e35565",
+          "file": "assets/officers/generated/v4/s11-699/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3027806385169928,
+          0,
+          0.3861997940267765,
+          0.23162445954292774
+        ],
+        "half": [
+          0.04737384140061792,
+          0,
+          0.8558187435633368,
+          0.5101914762198888
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。五官、年龄、须发及整套衣冠与参考高度一致。发令手势明确，双手自然，面部无遮挡，双履与衣摆完整可见。透明轮廓清晰，冠顶及鞋底留白较窄，适合保留完整画幅。",
+        "脸型、浓眉、宽鼻与花白尖须均符合站立参照，冠簪及玄袍绛缘一致。右手平伸下令，左手收于腰侧，双手自然，双脚完整。冠顶、袖缘及鞋底未越框，未见明显漏底或杂色。头肩取景完整，40/36/28像素圆框仍可辨识冠形及眉须，指挥仪态明确。"
+      ]
+    }
+  },
+  "s11-754": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "masterSha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5788032052436024,
+      "portraitSha256": "4cd3533216772f3bb596393b184e400bcd58733cc1f037c7a4e13d8d79bd8817",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "西晋积弩将军、右将军，统领宿卫兵与关中士卒，身当矢石，历经十余战并生擒齐万年。名册特技为弓将。",
+        "bearing": "站姿沉稳，正视前方，一手自然下垂，一手搭于佩刀旁，兼具领兵威仪与冷静观察的神态。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3233779608650875,
+          0,
+          0.3604531410916581,
+          0.21618282890673254
+        ],
+        "half": [
+          0.11225540679711637,
+          0,
+          0.7147270854788877,
+          0.5978999382334774
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面孔清晰，双眼专注，嘴唇闭合，双手姿态自然，双靴及衣摆完整。盔甲、披风和箭箙层次清楚，透明轮廓未见明显背景残留。盔缨顶端和前脚靴底的留白极窄，后续试裁需注意边缘。无专属参考，采用独立原创造型。",
+        "宽颧方长脸、浓眉深目、八字髭及灰黑尖颏须清晰，符合设定。双手自然，双脚完整，站姿稳健。铁盔金饰、暗红缨、甲片披风、箭箙及环首刀结构合理。透明边界干净，无明显漏底或越框。头肩取景完整，40/36/28像素圆框均能辨识盔缨和面部特征。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "26692436e4e93b8e16893015347f8a330fd938a3843fc6c2c23eac2182fc48f9",
+      "masterSha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4995544032024447,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "西晋积弩将军、右将军，统领宿卫兵与关中士卒，身当矢石，历经十余战并生擒齐万年。名册特技为弓将。",
+        "bearing": "站姿沉稳，正视前方，一手自然下垂，一手搭于佩刀旁，兼具领兵威仪与冷静观察的神态。"
+      },
+      "referenceSha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+          "file": "assets/officers/generated/v4/s11-754/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.33264675592173015,
+          0,
+          0.36972193614830073,
+          0.2217418159357628
+        ],
+        "half": [
+          0.08135942327497425,
+          0,
+          0.8249227600411947,
+          0.4928968499073502
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸部清晰无遮挡，五官、年龄、体型与参考一致。双手自然持箭，箭羽与箭镞完整，工作动作明确。盔冠、披风、甲裙、双靴均完整可见，透明轮廓清楚，顶部盔缨与底部靴尖留白较窄。",
+        "方长脸、浓眉宽鼻及八字髭与站立参考一致。双手持箭端详，握姿自然，动作区别明显。双靴完整，盔缨、札甲、披风、箭箙及环首刀均与参考相符。全身边界完整，无明显漏底或杂边。半身保留持箭动作，方头像头肩居中，小尺寸仍可辨认盔缨与眉须。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "fc1bc2b2c92391e1ec63ea426fca239e993f0f96572e135f1af25dca05681b7f",
+      "masterSha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4690311815980291,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "西晋积弩将军、右将军，统领宿卫兵与关中士卒，身当矢石，历经十余战并生擒齐万年。名册特技为弓将。",
+        "bearing": "站姿沉稳，正视前方，一手自然下垂，一手搭于佩刀旁，兼具领兵威仪与冷静观察的神态。"
+      },
+      "referenceSha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f27fd98228f5f8c87ba127945a28936f9a34a55ee22c50cc875c73e091aab8ca",
+          "file": "assets/officers/generated/v4/s11-754/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.35942327497425336,
+          0,
+          0.3635427394438723,
+          0.21803582458307597
+        ],
+        "half": [
+          0.017507723995880537,
+          0,
+          0.9001029866117405,
+          0.5003088326127239
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、眉眼、髭须、年龄及甲胄与参考一致，指挥动作明确，面部无遮挡。伸掌与握刀手形自然，双靴及甲裙完整，透明轮廓清晰，无地面或背景。盔缨顶部和前脚鞋底留白极窄。",
+        "方长脸、浓眉、八字髭和灰黑尖须与站立参考一致，盔饰、片甲、披风及刀箙相符。右臂平伸发令，左手握刀，双手自然，双靴完整，姿态区别明确。轮廓干净，无明显漏底或越框。头肩取景完整，小尺寸仍可辨认盔缨与面部特征。"
+      ]
+    }
+  },
+  "s11-755": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "masterSha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5505591746822142,
+      "portraitSha256": "b9dc023c22ebbdd8d01c93b051c1067806a5721abac8336ab9abb6e2ab6afe4d",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "东晋桓温参军，曾就北伐粮运提出谏言，参与幕府谋划，后任司徒左长史。",
+        "bearing": "稍侧身挺立，正视观者，右手持卷，左手自然垂落，神情沉静而警觉。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3110195674562307,
+          0.004941321803582459,
+          0.36560247167868176,
+          0.2192711550339716
+        ],
+        "half": [
+          0.10504634397528322,
+          0,
+          0.7445932028836252,
+          0.6399011735639284
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "原创面容清晰，闭口凝神，头冠与横簪完整。持卷手与垂落手姿势自然，双履和衣摆均可见，前脚鞋底距画布下缘很近。衣纹层次清楚，透明轮廓目视完整，无地面、背景、文字及多余人物。无专属参考，按名册独立设计。",
+        "清瘦长脸、浓眉深目、微翘细髭和尖长黑须符合设定。黑纱冠与横簪完整，青灰袍、织纹缘边、赭褐腰带及玉环清晰。握卷手与垂放手自然，双脚完整，站姿沉稳。透明边界干净，无明显漏底、越框或文字。半身与头肩取景合理，40/36/28像素圆框均保留冠形及眉须辨识特征。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "37d5808e929c43eeeb3c916fcd9edd49833e589091328197a02ae1afc3f01f77",
+      "masterSha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4779901898732164,
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "东晋桓温参军，曾就北伐粮运提出谏言，参与幕府谋划，后任司徒左长史。",
+        "bearing": "稍侧身挺立，正视观者，右手持卷，左手自然垂落，神情沉静而警觉。"
+      },
+      "referenceSha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+          "file": "assets/officers/generated/v4/s11-755/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2811534500514933,
+          0.0018529956763434219,
+          0.39855818743563337,
+          0.23903644224830142
+        ],
+        "half": [
+          0.10092687950566426,
+          0.0018529956763434219,
+          0.7888774459320288,
+          0.4990735021618283
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，五官、年龄、冠簪和整套衣装与参考基本一致。双手握卷自然，阅卷动作明确，衣袖及衣摆完整，透明轮廓目视清楚。画面左侧前脚鞋底紧贴下边界，未满足双脚均须留出空隙的要求，故标记为quality。",
+        "清瘦长脸、浓眉、细髭及尖须与站立参考一致，冠簪、袍服、腰带和玉环相符。低头展卷动作明确，双手握卷自然，双脚鞋形完整，前脚下方仍有2像素留白，未见截断。透明轮廓干净，半身与头肩取景合理，小尺寸仍可辨识冠簪和须眉。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "4b07d4520c4854e67d38f11a61824e16611b79cbe91280c8098bd9f2e651d565",
+      "masterSha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4073556231389734,
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "东晋桓温参军，曾就北伐粮运提出谏言，参与幕府谋划，后任司徒左长史。",
+        "bearing": "稍侧身挺立，正视观者，右手持卷，左手自然垂落，神情沉静而警觉。"
+      },
+      "referenceSha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "511aec25f66b201b35fb3f508db7ff6abad2239ec9d7bd6619ffec92004ee941",
+          "file": "assets/officers/generated/v4/s11-755/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2584963954685891,
+          0,
+          0.3964984552008239,
+          0.23780111179740582
+        ],
+        "half": [
+          0.046343975283213185,
+          0,
+          0.9474768280123584,
+          0.5620753551575046
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、须髭、冠簪及服饰与参考一致，面孔清晰无遮挡。持卷与平伸引导的双手自然，动作区别明确，双脚和衣摆完整。透明轮廓可见，右侧指尖及底部鞋履留白较窄。",
+        "长脸浓眉、细髭尖须与站立参考一致，纱冠素簪、青灰宽袍、赭带玉环相符。握卷与平伸指挥的双手自然，双脚完整，指挥姿态明确。轮廓干净，无明显漏底或越框。半身保留完整手势，方头像冠肩齐全，三档圆头像均可辨识。"
+      ]
+    }
   }
 }
