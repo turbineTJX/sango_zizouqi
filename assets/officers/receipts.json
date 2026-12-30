@@ -143440,5 +143440,875 @@
         "长菱脸、眉眼及八字须与站姿一致，梁冠和袍服配饰相符。右臂平伸发令，左手持简自然，双脚完整，仪态明确。透明边界干净，无明显漏底或越框。头肩取景完整，三档小头像均能辨识冠形与须貌。"
       ]
     }
+  },
+  "custom-53414e474f2026121300000000000073": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "masterSha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.524029467274875,
+      "portraitSha256": "e295208adcbd2088bac7c785cc7eb31a299d5fa99097c254fff288b535f2e627",
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "任蜀郡太守，主张倾力支援汉中前线，提拔门下书佐何祗。",
+        "bearing": "挺身肃立，持简凝视，沉静果决，具有地方郡守的务实气度。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3027806385169928,
+          0.0018529956763434219,
+          0.36251287332646753,
+          0.21741815935762818
+        ],
+        "half": [
+          0.1349124613800206,
+          0,
+          0.709577754891864,
+          0.5602223594811612
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，闭口凝神，冠体完整，持简手和自然垂落的手形态协调，双履与袍摆完整可见。透明轮廓目视清楚，无场景或地面投影。冠顶和足底留白较窄。无专属参考，采用独立原创造型。",
+        "方长脸、浓眉深目、夹灰尖须清晰，符合杨洪设定。双梁纱冠完整，青黛袍与暗红回纹、革带印囊长绶一致。右手握竹简自然，左手垂放，双脚完整，站姿端正。轮廓干净，无明显漏底或越框。半身与头肩取景合适，三档小头像仍可辨识冠形及眉须。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "e5f6a706bd8e541e6d0c7fcf8d38c4e8d6798ad297d49a8c74d23b0524a0c147",
+      "masterSha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4466845499090677,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "任蜀郡太守，主张倾力支援汉中前线，提拔门下书佐何祗。",
+        "bearing": "挺身肃立，持简凝视，沉静果决，具有地方郡守的务实气度。"
+      },
+      "referenceSha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000073/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2955715756951596,
+          0,
+          0.3800205973223481,
+          0.2279184681902409
+        ],
+        "half": [
+          0.082389289392379,
+          0,
+          0.835221421215242,
+          0.541692402717727
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸部清晰，年龄与五官特征延续参考，双手握持竹简自然，展简动作明确。冠、双袖、衣摆及双履完整可见，冠顶与鞋底留白较窄。透明轮廓整体清楚，无背景、地面及文字。",
+        "方长脸、浓眉深目、短髭与夹灰尖须均与站立参考一致。双手持展开竹简，低头阅卷，动作明确自然。双脚完整，冠梁、袍缘、革带、印囊及长绶一致。全身边界完整，无明显漏底或杂色。半身构图合理，方头像冠顶留白较小但未截断，三档圆框均能辨识冠形与面部特征。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "090b6f686463f7d149b158351e7764c00961609f28d491ec430c514c7ca14ee9",
+      "masterSha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.46405678194509203,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "任蜀郡太守，主张倾力支援汉中前线，提拔门下书佐何祗。",
+        "bearing": "挺身肃立，持简凝视，沉静果决，具有地方郡守的务实气度。"
+      },
+      "referenceSha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "d983dad86489287070821ebaf6bcca45d06a5da275fca38c2dea925845c87082",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000073/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.26776519052523173,
+          0,
+          0.37384140061791965,
+          0.22421247683755405
+        ],
+        "half": [
+          0.09474768280123584,
+          0,
+          0.8795056642636457,
+          0.5250154416306362
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面貌、年龄和服饰与参考一致，眼神专注，闭嘴，脸部无遮挡。持简与引导手势清楚，双手自然，双脚、冠顶及衣摆完整，冠顶和鞋底留白较窄。透明轮廓清晰，无可见背景、地面或文字。",
+        "方长脸、浓眉深目、短髭与夹灰尖须符合站立参考。双梁冠完整，青黛袍、暗红回纹、革带印囊及竹简一致。右手持简、左手平伸发令，手指自然，双脚完整，仪态沉稳，动作区别明显。透明边缘干净，无明显漏底或越框。头像头肩完整，半身保留指挥手势，40/36/28像素圆框均可辨冠形与眉须。"
+      ]
+    }
+  },
+  "custom-53414e474f2026121300000000000075": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "masterSha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5842184308504379,
+      "portraitSha256": "a40d6c108d87368008da56bd743ee23568fa98756ca8f2c7b073dd9236d4f100",
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "历任盐府属官、郡县长官及尚书令，以简明治政著称，曾负责征集兵员。",
+        "bearing": "身姿挺直，神情沉静，单手持简，另一手自然下垂，体现清简干练的行政官员仪态。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.29866117404737386,
+          0.0012353304508956147,
+          0.37384140061791965,
+          0.22421247683755405
+        ],
+        "half": [
+          0.14521112255406798,
+          0,
+          0.6601441812564367,
+          0.609017912291538
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面孔清晰，闭嘴凝视，冠形完整，双手自然，竹简位于画面右侧。衣装层次及透明轮廓清楚，双履可辨，衣摆完整。无专属原图，按名册独立设计。画面左侧鞋底几乎贴住下边界，冠顶留白也偏少，未严格达到上下均有充足空隙的要求，故标记quality。",
+        "窄长脸、高颧、八字髭及灰尖颏须清晰，神情沉稳。黑纱冠完整，灰青宽袍、革带、印囊及绶带层次自然。双手结构正常，右侧持简，双履完整可辨。冠顶和鞋底留白虽窄但均未截断，透明轮廓干净。头肩取景合理，小尺寸仍可辨识冠形与须貌。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "cff82406796ce65f0c4f2e1eb5b72fa6554284353b571330e411421ba4869157",
+      "masterSha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5468264666050485,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "历任盐府属官、郡县长官及尚书令，以简明治政著称，曾负责征集兵员。",
+        "bearing": "身姿挺直，神情沉静，单手持简，另一手自然下垂，体现清简干练的行政官员仪态。"
+      },
+      "referenceSha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000075/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.28527291452111225,
+          0.0012353304508956147,
+          0.38516992790937177,
+          0.23100679431747992
+        ],
+        "half": [
+          0.14521112255406798,
+          0,
+          0.7003089598352215,
+          0.5101914762198888
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发及整套衣冠与参考基本一致，俯首阅简的动作区别明显。面部无遮挡，双手与竹简接触自然，冠顶、衣摆及双脚完整，透明轮廓清楚，无场景及文字。冠顶和鞋底留白较窄。",
+        "窄长脸、高颧、八字髭与尖颏须均与站立参考一致。低头展读竹简，双手指读与持握自然，双脚完整。高冠垂缨、灰青宽袍、铜扣腰带及印囊一致。轮廓干净，无明显漏底或越框。半身动作完整，方头像冠顶与头肩留量合适，三个小尺寸均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d0e64d0a5f096795bc732f1dd30463271387d08f78cd89cdc6cb3f1258aa82f9",
+      "masterSha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5044715527314988,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "历任盐府属官、郡县长官及尚书令，以简明治政著称，曾负责征集兵员。",
+        "bearing": "身姿挺直，神情沉静，单手持简，另一手自然下垂，体现清简干练的行政官员仪态。"
+      },
+      "referenceSha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "195161f2f6f3c067136e9540efeabf5ed0f346fed4bd1ff727719c1e00496914",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000075/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.35118434603501547,
+          0,
+          0.34809474768280124,
+          0.20877084620135886
+        ],
+        "half": [
+          0.05458290422245108,
+          0,
+          0.811534500514933,
+          0.544780728844966
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发与参考一致，冠服及腰间配饰完整，右手引导动作明确，左手握简自然，双足及衣摆完整。透明轮廓清晰，冠顶与足底留白较窄，局部边缘可见少量彩色杂点。",
+        "脸型、眉眼及尖颏须与站立参考一致，头冠垂缨、灰青宽袍、腰带印囊均相符。右手平伸发令，左手握简，双脚完整，姿态明确。透明边界干净，全身及半身无异常截断，方头像头冠完整，小尺寸仍可辨识。"
+      ]
+    }
+  },
+  "custom-53414e474f2026121300000000000076": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "masterSha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5474657596550744,
+      "portraitSha256": "317af1905fb0fdad0b9d32413861787e7a89ca0e90414b907c511dd7cb356ca5",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "益州书佐出身，经庞统、法正推荐，为刘备传达军令。",
+        "bearing": "挺身微仰下颏，目光沉静而自负，腰前持简，保持军中文士仪态。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3223480947476828,
+          0,
+          0.32028836251287335,
+          0.19209388511426806
+        ],
+        "half": [
+          0.18537590113285274,
+          0,
+          0.619979402677652,
+          0.45213094502779494
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，闭口神态鲜明，双手动作自然，衣饰与传令谋士身份吻合，双足及衣摆可见。无专属参考，采用独立原创造型。透明轮廓局部可见细微杂色，冠顶和鞋底过于贴近画幅边缘，未满足上下留隙要求，判为质量待修。",
+        "长方瘦脸、浓眉窄目、八字须与尖颏胡清晰，昂首站姿符合设定。黑冠横簪完整，双手持简与自然垂放合理，双鞋和衣摆完整。青灰袍、赭红纹缘、铜扣及符囊一致。轮廓未见明显漏底或杂色，冠顶与鞋底虽近原图边缘但未截断。半身及头肩取景合理，小尺寸仍可辨识冠形和眉须。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "636b3093ee54f2b15e7a3d8de298dc7278cf463449b0eb99c3c61ec4d588419b",
+      "masterSha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5319821455946984,
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "益州书佐出身，经庞统、法正推荐，为刘备传达军令。",
+        "bearing": "挺身微仰下颏，目光沉静而自负，腰前持简，保持军中文士仪态。"
+      },
+      "referenceSha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000076/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.31513903192584963,
+          0,
+          0.3604531410916581,
+          0.21618282890673254
+        ],
+        "half": [
+          0.1400617919670443,
+          0,
+          0.7198764160659115,
+          0.5200741198270538
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、须发、冠簪和整套衣装与参考一致，垂目阅简的动作区别明显。双手握持与承托自然，面部无遮挡，双鞋和衣摆完整，透明轮廓清晰。冠顶及鞋底留白较窄。",
+        "长方瘦脸、浓眉窄目、八字须与尖颏胡均与站立参考一致。黑冠横簪完整，袍服纹饰、铜扣及符囊相符。双手自然展开竹简，低头阅简姿态明确，双脚完整。轮廓干净，无明显漏底或越框。半身与头肩取景合理，三档圆头像均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f017da58e2217a4f4d37618b95512f08ccb5822a0e43d89e004aba34482af129",
+      "masterSha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.42816795150787285,
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "益州书佐出身，经庞统、法正推荐，为刘备传达军令。",
+        "bearing": "挺身微仰下颏，目光沉静而自负，腰前持简，保持军中文士仪态。"
+      },
+      "referenceSha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "e424aa38927be08f5d139078c17e14c1055fbb9b71ec289e9e0f6fa10c351a9c",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000076/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3357363542739444,
+          0,
+          0.32852729145211124,
+          0.19703520691785054
+        ],
+        "half": [
+          0.03192584963954686,
+          0,
+          0.8362512873326468,
+          0.5027794935145151
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面貌、年龄、体型及服饰与参考高度一致，发令动作明确，双手和双鞋可辨，衣摆完整，透明轮廓清晰。冠顶及画面左侧鞋底紧贴画幅边缘，未达到规定的上下透明留白要求。",
+        "长方瘦脸、浓眉窄目及须形与站姿一致，黑冠横簪、袍纹腰饰及竹简相符。伸手发令明确，双手自然，双鞋与衣摆完整。冠顶及鞋底留白较窄但未截断，透明边界清晰，无明显漏底。头肩取景完整，小尺寸仍可辨认冠形与眉须。"
+      ]
+    }
+  },
+  "custom-53414e474f2026121300000000000077": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "masterSha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5398368625914333,
+      "portraitSha256": "dcffbcc1578f7b2b1e96acc83eb83821a887335d002e07ebdb242eaa8cb279e8",
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "刘备豫州时期征为从事，以善谈论交际长期随行，后位居蜀汉高官。",
+        "bearing": "略侧身端立，双手松叠于腰前，神态沉静温和，仪容端庄。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.30072090628218334,
+          0.0012353304508956147,
+          0.3748712667353244,
+          0.22483014206300186
+        ],
+        "half": [
+          0.15550978372811536,
+          0.0012353304508956147,
+          0.6632337796086509,
+          0.4898085237801112
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面部清晰，闭嘴凝视，冠梁与横簪完整，双手交叠自然，双履及衣摆均完整入画。透明轮廓主体清楚，冠顶及鞋底留白较窄。无专属参考，独立原创造型符合资深文官身份。",
+        "椭圆脸、细长眼、八字髭与灰黑尖须清晰，鬓发斑白。双手交叠自然，双脚完整露出袍下。三梁高冠、黛青宽袍、枣红金纹缘饰、玉扣与垂绶符合设定。站姿端庄，轮廓干净，无明显漏底或越框。半身保留双手，方头像头冠与肩颈完整，三档圆框均可辨识冠形和须髭。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "c223f25baf74e12e023a1d623a1c843d9a0b3676520549e0b2b89d29a7292937",
+      "masterSha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4994138223426878,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "刘备豫州时期征为从事，以善谈论交际长期随行，后位居蜀汉高官。",
+        "bearing": "略侧身端立，双手松叠于腰前，神态沉静温和，仪容端庄。"
+      },
+      "referenceSha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000077/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.282183316168898,
+          0,
+          0.411946446961895,
+          0.24706609017912293
+        ],
+        "half": [
+          0.1349124613800206,
+          0,
+          0.7301750772399588,
+          0.5262507720815318
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发及整套衣冠与参考一致，俯首审简动作明确，面部无遮挡，双手与简册接触自然。头冠、衣摆及双履完整，透明轮廓清晰，冠顶和鞋底留白较窄。",
+        "脸型、眉眼、鼻形、八字髭与灰黑尖须均与站姿一致。低头阅简，一手指简、一手托简，动作自然且区别明显。双手及双脚结构正常，三梁冠、云纹袍缘、玉扣与垂绶相符。全身边界完整，无明显漏底或文字。半身及头像取景合理，小圆框仍可辨识高冠、面容与胡须。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "1f4c9a80eeddaa8ce7ddc19a8549259f5058d230d188761b93317acb1a8dd2ed",
+      "masterSha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.471463675750565,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "刘备豫州时期征为从事，以善谈论交际长期随行，后位居蜀汉高官。",
+        "bearing": "略侧身端立，双手松叠于腰前，神态沉静温和，仪容端庄。"
+      },
+      "referenceSha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "3f664d8af6fd1c454cdfa9b01f685d0db4e8115487462f9bc7c9226ed800f82d",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000077/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3027806385169928,
+          0,
+          0.3800205973223481,
+          0.2279184681902409
+        ],
+        "half": [
+          0.04325437693099897,
+          0,
+          0.8475798146240988,
+          0.5299567634342186
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发与参考一致，头冠和服饰细节保留完整。右手摊掌引导，左手自然收拢，动作与原站姿区别明显。双脚及衣摆完整，透明轮廓清晰，冠顶和鞋底留白较窄。",
+        "脸型、眉眼、髭须与站立参照一致，三梁冠和横簪完整。黛青袍、云纹缘饰、玉扣及垂绶一致。右手伸掌发令，左手收于腰侧，双手自然，双脚可见，动作与站立明显区分。全身边界干净，头肩及半身取景合适，小尺寸仍能辨识冠形与须貌，无明显畸形、越框或漏底。"
+      ]
+    }
+  },
+  "custom-53414e474f2026121300000000000078": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "masterSha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5391244166053348,
+      "portraitSha256": "cfb03d7d0ae11e3b034e28308600115df48342df428b69a2d931fd4257744a09",
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "学于任安，曾应刘璋征辟，后任谏议大夫。",
+        "bearing": "年长儒臣，端正静立，持简凝视，沉静自持。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.30072090628218334,
+          0.0018529956763434219,
+          0.3903192584963955,
+          0.23409512044471897
+        ],
+        "half": [
+          0.14521112255406798,
+          0,
+          0.7003089598352215,
+          0.5200741198270538
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，神态沉静，冠服完整，双手姿态自然，双鞋可见，透明轮廓整体清楚。无专属参考，采用独立原创造型。画面下缘左侧鞋底几乎贴边，冠顶留白也偏小，未满足完整上下留隙要求，故标记quality。",
+        "宽额长脸、霜鬓银须清晰，神态沉静，站姿自然。右手握简、左手垂放合理，双鞋可见。黑纱冠、苍灰袍及赭色云纹完整，透明轮廓干净。冠顶和鞋底虽留白较窄，但均未截断。头肩取景合理，小尺寸仍可辨识冠形与须眉。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f3ce52e61595eea9c62e870f0c634b6509e619dd6869ebd21924c76f320451d8",
+      "masterSha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4993737472559698,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "学于任安，曾应刘璋征辟，后任谏议大夫。",
+        "bearing": "年长儒臣，端正静立，持简凝视，沉静自持。"
+      },
+      "referenceSha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000078/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.32852729145211124,
+          0.0018529956763434219,
+          0.3903192584963955,
+          0.23409512044471897
+        ],
+        "half": [
+          0.10504634397528322,
+          0,
+          0.7703398558187435,
+          0.5250154416306362
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。人物年龄、脸型、冠服与参考一致，低头展简动作明确，面部无遮挡，双手握简自然，双履及衣摆完整可见，透明轮廓清楚。脚下余量较窄，建议落盘时核验透明边距。",
+        "宽额长脸、灰白长眉、霜鬓与疏长银须均与站立参考一致。高黑纱冠、苍灰云纹宽袍、绶囊及暗红绶带齐全。低头双手展开竹简，阅简仪态自然，动作区别明显。双手握持合理，双脚完整可辨。全身边界干净，无明显漏底、文字或越框。半身与方头像构图合适，40/36/28像素圆框仍可辨识冠形、眉须及脸部轮廓。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "46c9cc3b1604e36742191b7b2189ceb90722b2abbdbe0aa471bc6509847de8d2",
+      "masterSha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.44196395913867825,
+      "role": {
+        "primary": "civil",
+        "secondary": [],
+        "evidence": "学于任安，曾应刘璋征辟，后任谏议大夫。",
+        "bearing": "年长儒臣，端正静立，持简凝视，沉静自持。"
+      },
+      "referenceSha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "14bb6b8fe606bda76c5ba161d1754cc44a7138c49f7a61bd6f240d18b04aa5fe",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000078/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.28733264675592174,
+          0.0018529956763434219,
+          0.40679711637487126,
+          0.24397776405188387
+        ],
+        "half": [
+          0.06488156539649846,
+          0,
+          0.8846549948506695,
+          0.5348980852378011
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面容清晰，年龄、脸型、冠服和随身物件与参考一致。闭嘴凝视，左掌前伸，发令动作明确。双手形态自然，冠顶、宽袖、衣摆及双履完整可见，鞋底留白较窄。透明轮廓目视清晰，无背景或文字。",
+        "宽额长脸、灰白长眉、外翘霜鬓及银须与站立参考一致。黑纱高冠、苍灰云纹宽袍、腰带绶囊及竹简一致。右手握简，左手平伸发令，动作明确，双手与双脚自然完整。轮廓干净，无明显漏底或越框。方头像冠顶完整，头肩比例合适，三档小圆框均可辨识。"
+      ]
+    }
+  },
+  "custom-53414e474f2026121300000000000079": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "masterSha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.557611117719613,
+      "portraitSha256": "fff1660bcc5d9a63050be6d221665548896c9e9be7f2ec48fc9195e278373035",
+      "role": {
+        "primary": "specialist",
+        "secondary": [],
+        "evidence": "家传天文之学，筑楼组织轮值观察云气，曾陈述汉中战局判断。",
+        "bearing": "清瘦挺立，略抬眼凝视，持简垂手，沉静专注。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3038105046343975,
+          0,
+          0.34397528321318227,
+          0.20630018529956765
+        ],
+        "half": [
+          0.13182286302780638,
+          0,
+          0.6601441812564367,
+          0.6151945645460161
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，闭嘴神态自然，双手与鞋履可辨，衣装层次完整，透明轮廓基本清楚。无专属参考，采用原创面貌。冠顶与下方鞋底紧贴画幅边缘，未达到上下留空要求，判为质量待修。",
+        "长窄脸、浓眉细眼、尖须灰鬓清晰，神态沉稳。双手自然，右侧持竹简，双鞋完整。黑帻、云纹袍、赭带及腰饰符合设定。冠顶与鞋底留白较窄但未截断，轮廓干净，无明显漏底。半身及头肩取景合理，小尺寸仍可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "73cd3f834e5d9098043e4adf6e3140fcc943a38a89cef91e80970b6ee96ded29",
+      "masterSha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5375557632109431,
+      "role": {
+        "primary": "specialist",
+        "secondary": [],
+        "evidence": "家传天文之学，筑楼组织轮值观察云气，曾陈述汉中战局判断。",
+        "bearing": "清瘦挺立，略抬眼凝视，持简垂手，沉静专注。"
+      },
+      "referenceSha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000079/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3274974253347065,
+          0.0018529956763434219,
+          0.33985581874356335,
+          0.2038295243977764
+        ],
+        "half": [
+          0.1462409886714727,
+          0,
+          0.7075180226570545,
+          0.5348980852378011
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发及整套衣装与参考一致，头冠完整，面部无遮挡。双手执笔托简自然，双脚及衣摆完整，透明轮廓清晰。实际视线朝画面右上方，观测记录动作明确。",
+        "长窄脸、高颧骨、浓眉尖须与站立参考一致，黑帻、云纹青袍、赭带及腰饰相符。仰首观测，右手执笔、左手托简，动作区别明显，双手自然，双脚完整。衣冠轮廓清晰，透明边界无明显漏底或杂色。半身与头像取景合适，三档圆框均保留面部和头冠，小尺寸仍可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "bc9bc38c4c59acabeede52ea422e4590db25732f3b9f4c63e70641eedeee3c86",
+      "masterSha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.49209598428547713,
+      "role": {
+        "primary": "specialist",
+        "secondary": [],
+        "evidence": "家传天文之学，筑楼组织轮值观察云气，曾陈述汉中战局判断。",
+        "bearing": "清瘦挺立，略抬眼凝视，持简垂手，沉静专注。"
+      },
+      "referenceSha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "3b567b24d800e7faf2fac0700babc692b5e07869ee73bf6bea9ac2fc561f71f9",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000079/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.34603501544799176,
+          0,
+          0.3367662203913491,
+          0.20197652872143299
+        ],
+        "half": [
+          0.05458290422245108,
+          0,
+          0.8496395468589083,
+          0.5342804200123533
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面貌、年龄、体型及服饰与参考一致，指引手势明确，持简自然，面部无遮挡。头冠、衣摆及双鞋完整，透明轮廓清楚，上下留白较窄。",
+        "长窄脸、浓眉、灰鬓与尖须均与站姿一致。黑帻、云纹袍、赭带及腰饰相符。右手伸指发令，左手握竹简，双脚完整，动作明确。衣袖与袍缘自然，透明边界干净。头像头冠完整，半身保留指挥手势，三档小头像均可辨识。"
+      ]
+    }
   }
 }
