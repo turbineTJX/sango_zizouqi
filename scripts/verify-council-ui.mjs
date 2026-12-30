@@ -67,6 +67,7 @@ try{
   if(await action('council-approve').count())await click(action('council-approve'));
   if(await action('council-dismiss').count())await click(action('council-dismiss'));
   assert.equal(await saved(),initial);
+  assert.equal(await action('council-begin').count(),0);
   await click(action('council-adopt'));
   await page.locator('.hall').waitFor({state:'detached'});
   const approved=JSON.parse(await saved());
@@ -82,7 +83,12 @@ try{
    await click(action('council-draft'));
    await click(action('council-convene'));
    if(await action('council-dismiss').count())await click(action('council-dismiss'));
-   await click(action('council-begin'));
+   await click(action('council-adopt'));
+   await page.locator('.hall').waitFor({state:'detached'});
+   const revised=JSON.parse(await saved());
+   assert.equal(revised.campaign.day,approved.campaign.day);
+   assert.equal(revised.campaign.phase,'planning');
+   await click(action('campaign-begin'));
    await page.waitForFunction(async()=>{
     const {readSavedGame,SAVE_KEY}=await import('/save-storage.mjs');
     const s=JSON.parse(await readSavedGame(SAVE_KEY));

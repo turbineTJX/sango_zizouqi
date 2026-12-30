@@ -1812,20 +1812,19 @@ async function hallAction(action,el){
    case 'council-convene':hall=conveneCouncil(state,hall);break;
    case 'council-dismiss':hall=answerCouncil(state,hall,'all');break;
    case 'council-approve':case 'council-reject':hall=answerCouncil(state,hall,+index,action==='council-approve');break;
-   case 'council-adopt':case 'council-begin':{
+   case 'council-adopt':{
     const current=hall;
     adoptCouncil(state,current);current.saving=true;ui.paused=true;
     const saved=await save();
     if(hall!==current||ui.modal!=='council')return;
     hall=null;ui.modal=null;render();
-    if(saved&&action==='council-begin'&&!ui.modal)handleCampaignAction('campaign-begin',el);
-    else if(saved)toast('已采纳本旬安排，可在地图微调');
+    if(saved)toast('已按方案配置，仍可调整。点“进行”开始本旬。');
     return;
    }
   }
   renderModal();
  }catch(error){
-  if(action==='council-open'||action==='council-adopt'||action==='council-begin'){
+  if(action==='council-open'||action==='council-adopt'){
    hall=openCouncil(state,{manual:true});openModal('council');
   }else renderModal();
   toast(error.message,'error');

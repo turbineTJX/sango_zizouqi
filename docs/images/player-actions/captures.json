@@ -1376,8 +1376,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T09:48:48.936Z",
-    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+    "capturedAt": "2026-12-30T13:24:14.210Z",
+    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -3896,8 +3896,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T09:48:49.901Z",
-    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+    "capturedAt": "2026-12-30T13:24:15.372Z",
+    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
   },
   "turn-idle": {
     "title": "从尚未受命的武将中找到陈群",
@@ -4248,7 +4248,7 @@
     "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
   },
   "first-turn": {
-    "title": "采纳后仍在旬初，可逐城微调或点进行",
+    "title": "批准方案后仍在旬初，可逐城调整或点“进行”",
     "file": "images/player-actions/first-turn.webp",
     "group": "council",
     "sample": "官渡剧本演示开局",
@@ -4256,8 +4256,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T09:48:52.271Z",
-    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+    "capturedAt": "2026-12-30T13:24:18.065Z",
+    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
   },
   "first-harvest": {
     "title": "下一旬展开收获栏，查看收支",
@@ -5088,7 +5088,7 @@
     "sourceHash": "6dbe56682c2569f37c5cc9f51917e876f5e96e39a4eb951036a5da1b25ce9f80"
   },
   "council-hearing": {
-    "title": "同席武将按方针提出异议",
+    "title": "裁决异议后点“批准方案”",
     "file": "images/player-actions/council-hearing.webp",
     "group": "council",
     "sample": "官渡剧本演示开局",
@@ -5096,8 +5096,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T09:48:50.307Z",
-    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+    "capturedAt": "2026-12-30T13:24:15.862Z",
+    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
   },
   "council-reports": {
     "title": "本旬与上旬的奏报及事项详情入口",
@@ -5108,7 +5108,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T09:49:01.592Z",
-    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+    "capturedAt": "2026-12-30T13:24:25.699Z",
+    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
   }
 }

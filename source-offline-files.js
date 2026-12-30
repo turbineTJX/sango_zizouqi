@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "ef1cc1e753d21608993b7aaad28836c81c366bab70a4d5bf59c11368df58d848",
+  "revision": "3934181a69ccde4569c7ff6d922896fd1c79453edbc3de2edcd0889866d9e4fc",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -692,7 +692,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "93ea76d2c6ed1d47c9dd8ed9fc9714054e40d73791ed35018c1cdb5b76d18d40",
+    "app.js": "22652ad84a61b73b9de9c6ab5b1cf5d1ea8ecef12018debf8cc3a09bfc339553",
     "appointment-methods.mjs": "76d163055425a86e17df901426ba418c5ebcdf20c683efd6e86b477d1ed867ca",
     "aptitude-display.mjs": "a0b24ce8574c73ff39c75d862f8d1165a6d360a49bd0cd888795075724aa7115",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -706,7 +706,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "army-setup-view.mjs": "29b3dd02491ec91ecfd8358600881e244a74b3fe22fe3b0cb4aee53d6562394a",
     "army-supply.mjs": "2e59176c5f33dc753e0cffbf786fa1cae7bff425fd9df9e8978c734ee069e53a",
     "army-trait-rules.mjs": "2179772de691e013a6250f0834d4a835c3815ae8e8673d9d8a3098038576a104",
-    "art-assets.mjs": "245644331944203d7cf807af6bc7f2abb19d2092817a1e2810aa8aec2644f811",
+    "art-assets.mjs": "58768951c86f920a6df38bd5df25d0b6c4e3253f6b6c196adc6d8b0c853f2e36",
     "art-battle.mjs": "8cae6533dbec17eab7a1ffeab425c43944a5f382ab4b79c5a5555858a51ef748",
     "art-model-parts.mjs": "4b626c55dac6a1970e3e532a8735666ddb1ec7a1a486d12110cefb8b1c83efb7",
     "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
@@ -844,7 +844,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
     "council-plan.mjs": "6154b31de0cd6f787f305399aae830b37f80893fde3cfd0087bfa3a8e8783b12",
     "council-policy.mjs": "bf67446fe77cbaeeae55168cdc37314f22003d64ef46a09e3eb0a56e2b93b2ae",
-    "council-view.mjs": "cd25566a0aad8ecb62ff05cdb3ba86a5a6fec1c2e97106d3f439cdf8ced3a3a4",
+    "council-view.mjs": "4fcb8a4602adda09c2a10adb8ca07ac06e14026a6285e4d976eee7cba6390434",
     "council.css": "3a541214e59deafe86561138687b96eb2d06289a585d81fcd000aa456b1a045f",
     "court-view.mjs": "6074f624c4b02a94ae823091085bef184f16c9f8c0eebac999083c0610ab067f",
     "court.css": "930adc4da0f435162394782c8f5f6cb5c8f5fff5b9e8e5d730c2a3446a380a5f",

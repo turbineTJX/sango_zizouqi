@@ -90,7 +90,7 @@ function actions(s,h){
  const undecided=h.issues.some(i=>!i.status);
  return '<span class="hall-cost">拟动用　金 '+number(h.gold)+'　粮 '+number(h.grain)+'　余闲将 '+h.idle+'</span>'+
   btn('council-manual','放弃拟案，手动安排')+(h.original?btn('council-redraft','修改方针')+
-  (undecided?'<span>请裁决异议</span>':btn('council-adopt','采纳后微调')+btn('council-begin','照案进行','class="hall-primary"')):btn('council-convene','听取异议','class="hall-primary"'));
+  (undecided?'<span>请裁决异议</span>':btn('council-adopt','批准方案','class="hall-primary"')):btn('council-convene','听取异议','class="hall-primary"'));
 }
 export function councilMarkup(s,h,ui={}){
  const reports=councilReports(s),total=reports.current.length+reports.pending.length+reports.previous.length;

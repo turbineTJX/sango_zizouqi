@@ -264,11 +264,11 @@ const groups={
   await enterCouncil(page);
   await shot('turn-overview','本旬方针、拟办事项与手动办理');
   await click('council-convene');
-  await shot('council-hearing','同席武将按方针提出异议');
   if(await a('council-dismiss').count())await click('council-dismiss');
+  await shot('council-hearing','裁决异议后点“批准方案”');
   await click('council-adopt');await page.locator('.hall').waitFor({state:'hidden'});
   assert.ok((await save()).campaign.council);
-  await shot('first-turn','采纳后仍在旬初，可逐城微调或点进行');
+  await shot('first-turn','批准方案后仍在旬初，可逐城调整或点“进行”');
   await load(campaignWithScoutReport(),'曹操派斥候探查许昌后的次旬');
   await enterCouncil(page);
   await click('council-reports');await page.locator('.hall [data-report-node]').first().waitFor();
