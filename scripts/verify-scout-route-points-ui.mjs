@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
@@ -45,7 +46,7 @@ try{
    assert.equal(await page.locator('.scout-cost').innerText(),detour?'60 金':'40 金');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   };
-  await page.locator('.world-commands [data-action="scout-open"]').click();
+  await councilCommand(page,'scout-open');
   await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',officer);
   const before=await saved();
   await shot('start');await point(target);await check(false);await shot('options');

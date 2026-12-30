@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {treasureRecord,treasureOfficerRows} from '../treasures.mjs';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ try{
   await page.goto(base+'/#strategy');await page.locator('.national-world').waitFor();
   const action=id=>page.locator(`[data-action="${id}"]`).filter({visible:true}).last();
   const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
-  const before=await saved();assert.ok(JSON.parse(before).campaign.domestic.assignments.some(a=>a.officerId===o.unit.id),'browser must load the working-officer fixture');await action('scout-open').click();await chooseAssignment(page,'#scout-city',city.id);
+  const before=await saved();assert.ok(JSON.parse(before).campaign.domestic.assignments.some(a=>a.officerId===o.unit.id),'browser must load the working-officer fixture');await councilCommand(page,'scout-open');await chooseAssignment(page,'#scout-city',city.id);
   await page.locator('#scout-officer').click();const choice=page.locator(`[data-assignment-choice="${o.unit.id}"]`);assert.ok(await choice.isEnabled());
   assert.equal(o.unit.name,'曹操');
   assert.match(await choice.locator('xpath=ancestor::tr').innerText(),/太守\s+商业负责人/);
@@ -97,7 +98,7 @@ try{
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-handoff.png`,fullPage:true});
   await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
   const after=JSON.parse(await saved());assert.ok(after.campaign.scouting.tasks.some(t=>t.officerId===o.unit.id));assert.ok(!after.campaign.domestic.assignments.some(a=>a.officerId===o.unit.id));
-  await action('close').click();for(let i=0;i<3&&await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible();i++)await page.locator('.modal-header [data-action="close"]').last().click();await action('faction-diplomacy').click();await page.locator('.diplomatic-staff>summary').click();
+  await action('close').click();for(let i=0;i<3&&await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible();i++)await page.locator('.modal-header [data-action="close"]').last().click();await councilCommand(page,'faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
   await chooseAssignment(page,'#diplomacy-city-commerce-button',city.id);await page.locator('#diplomacy-officer-commerce-button').click();
   await table.waitFor();await singleLine();
   const current=await saved(),candidate=table.locator('tr').filter({has:page.locator('input:enabled')}).first();
@@ -109,7 +110,7 @@ try{
   assert.ok(await candidate.locator('input').isChecked());
   assert.equal(await saved(),current);
   await action('assignment-picker-cancel').click();
-  await action('close').click();await action('treasure-open').click();await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const treasureBefore=await saved();await chooseAssignment(page,'#treasure-recipient',o.unit.id);assert.equal(await saved(),treasureBefore);assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),o.unit.id);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-treasure.png`,fullPage:true});await action('treasure-cancel').click();
+  await action('close').click();await councilCommand(page,'treasure-open');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const treasureBefore=await saved();await chooseAssignment(page,'#treasure-recipient',o.unit.id);assert.equal(await saved(),treasureBefore);assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),o.unit.id);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-treasure.png`,fullPage:true});await action('treasure-cancel').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
  }
  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile scouting, diplomacy and treasure tables, working officer, search/sort/detail/cancel, route and immediate handoff');

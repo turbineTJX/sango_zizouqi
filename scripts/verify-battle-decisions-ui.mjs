@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -34,7 +35,7 @@ try{
  await page.locator('[data-action="close"]').click();await page.getByRole('heading',{name:'战果与任命'}).waitFor();await page.reload();await page.getByRole('heading',{name:'战果与任命'}).waitFor();
  const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const select=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await select.isDisabled())await select.selectOption(roles[role]);}
  await page.locator('[data-action="postbattle-appointments-confirm"]').click();assert.equal(await page.locator('[data-postbattle-appointment-role]').count(),0);
- await page.setViewportSize({width:1440,height:1000});await page.locator('[data-action="campaign-battles"]').click();await page.locator('.battle-overview').waitFor();await page.locator('[data-action="campaign-replay"]').first().click();
+ await page.setViewportSize({width:1440,height:1000});await councilCommand(page,'campaign-battles');await page.locator('.battle-overview').waitFor();await page.locator('[data-action="campaign-replay"]').first().click();
  await page.locator('.replay-result > summary').click();
  await page.locator('.battle-appointments').waitFor();assert.match(await page.locator('.battle-appointments').innerText(),/军团长.*→/);
  const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));

@@ -91,8 +91,8 @@ export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,o
    // The menu and scenario list fade in. Wait for their first anchor instead
    // of skipping ahead to a control that happened to paint earlier.
    if(!['modes','scenarios'].includes(id))first=PAGE_GUIDES[id].steps.findIndex((_,step)=>visible(step));
-   if(id==='map'&&doc.querySelector('.opening-plan')){
-    const staffed=doc.querySelector('[data-action="opening-domestic"][data-ordered="true"]');
+   if(id==='map'&&doc.querySelector('[data-action=council-open][data-opening=true]')){
+    const staffed=doc.querySelector('[data-action=council-open][data-staffed=true]');
     if((staffed||active?.id==='affairs'&&active.step===1)&&visible(2))first=2;
     else if(visible(1))first=1;
    }

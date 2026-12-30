@@ -1,3 +1,4 @@
+import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {submissionAudience} from '../tests/helpers/submission.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
@@ -28,7 +29,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});browser=await chromium.launch({channel:'msedge',headless:true});const errors=[];
  const seeded=async(s,viewport={width:1440,height:1000},keepReport=false)=>{const page=await browser.newPage({viewport});page.on('pageerror',e=>errors.push(e.message));await addSaveFixture(page, ({save,guideKey}, seedSave)=>{seedSave('sango-sovereign-v2',save);localStorage.setItem(guideKey,JSON.stringify({version:1,enabled:false,seen:[]}));},{save:serializeCampaign(s),guideKey:PAGE_GUIDE_STORAGE_KEY});await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();if(!keepReport&&await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();if(!keepReport)assert.equal(await page.locator('#overlay-root .modal-backdrop').count(),0,await page.locator('#overlay-root').innerText());return page;};
- const page=await seeded(planning);await page.locator('[data-action="faction-diplomacy"]').click();await page.locator('.diplomacy-panel').waitFor();assert.equal(await page.locator('.diplomatic-direction').count(),3);
+ const page=await seeded(planning);await councilCommand(page,'faction-diplomacy');await page.locator('.diplomacy-panel').waitFor();assert.equal(await page.locator('.diplomatic-direction').count(),3);
  if(!process.argv.includes('--relations-only')){
   const visitors=newCampaign(281,'coalition-190','cao');
   // Keep the same two-gift fixture as the approval regression test.
@@ -40,7 +41,7 @@ try{
   const mid=await seeded(visitors,{width:844,height:390});
   const read=page=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
   const host=submissionAudience('force-7'),small=await seeded(host.s,{width:844,height:390});
-  await small.locator('[data-action="faction-diplomacy"]').click();
+  await councilCommand(small,'faction-diplomacy');
   const treaty=small.locator('[data-diplomatic-proposal="'+host.p.id+'"]');
   await treaty.waitFor();
   const consent=treaty.getByRole('button',{name:'确认归附并结束本局',includeHidden:true});
@@ -56,7 +57,7 @@ try{
   assert.deepEqual(refusal.cities.map(c=>c.owner),host.s.cities.map(c=>c.owner));
   await small.close();
   const beforeReview=await read(mid);
-  await mid.locator('[data-action="diplomacy-preview"]').click();
+  await councilCommand(mid,'diplomacy-preview');
   const list=mid.locator('.diplomatic-pending');
   assert.match(await list.innerText(),/190年1月11日/);
   assert.match(await list.innerText(),/向我方赠礼/);
@@ -65,7 +66,7 @@ try{
   await mid.screenshot({path:out+'/visitors-mid-turn.png'});
   await mid.locator('.modal-header [data-action="close"]').click();
   assert.deepEqual(await read(mid),beforeReview);
-  await mid.locator('.turn-seal').click();
+  await closeCouncil(mid);await mid.locator('.turn-seal').click();
   const [gift,counter]=gifts();
   const reviewGift=mid.locator(`[data-action="diplomacy-review"][data-proposal="${gift.id}"]`);
   await reviewGift.waitFor({timeout:60000});
@@ -98,7 +99,7 @@ try{
   await first.close();
   const cession=newCampaign(281,'guandu-200');fundCities(cession,9000);
   const {p:land}=proposeDiplomatic(cession,{goal:'peace',relation:0,clauses:[{kind:'city',from:'cao',to:'sunce',cityId:'atlas-zhongli'},{kind:'peace',from:'cao',to:'sunce',duration:30,after:[1]},{kind:'nonaggression',from:'cao',to:'sunce',duration:30,after:[1]},{kind:'nonaggression',from:'sunce',to:'cao',duration:30,after:[1]}]});untilDiplomatic(cession,()=>land.status==='pending'&&cession.campaign.phase==='planning');
-  const landPage=await seeded(cession);await landPage.locator('[data-action="faction-diplomacy"]').click();const landCard=landPage.locator(`[data-diplomatic-proposal="${land.id}"]`);
+  const landPage=await seeded(cession);await councilCommand(landPage,'faction-diplomacy');const landCard=landPage.locator(`[data-diplomatic-proposal="${land.id}"]`);
   assert.match(await landCard.locator('header').innerText(),/割地停战/);
   const terms=landCard.locator('.diplomatic-offer-summary [data-list-detail]').first();
   await terms.click();
@@ -140,9 +141,9 @@ try{
  await clearTarget.click();assert.equal(await clearTarget.isVisible(),false);assert.equal(await page.locator('#diplomacy-target').inputValue(),'');assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),beforeTarget);
  await chooseMapTarget(page,'[data-kind="diplomacy"][data-action="map-target-open"]',planning.cities.find(c=>c.owner==='sunce').id);await page.locator('[data-action="diplomacy-goal"]').click();
  const officer=diplomaticOfficerCandidates(planning,'cao','commerce')[0];await page.locator('.diplomatic-staff>summary').click();assert.equal(await page.locator('#diplomacy-officer-commerce-button').isDisabled(),true);await chooseAssignment(page,'#diplomacy-city-commerce-button',officer.location);await chooseAssignment(page,'#diplomacy-officer-commerce-button',officer.unit.id);assert.match(await page.locator('#diplomacy-officer-commerce-button').innerText(),new RegExp(officer.unit.name));const beforeSelection=await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await chooseAssignment(page,'#diplomacy-city-commerce-button',planning.cities.find(c=>c.owner==='cao'&&c.id!==officer.location).id);assert.equal(await page.locator('#diplomacy-officer-commerce').inputValue(),'');assert.equal(await page.locator('[data-action="diplomacy-assign"][data-direction="commerce"]').isDisabled(),true);await chooseAssignment(page,'#diplomacy-city-commerce-button',officer.location);await chooseAssignment(page,'#diplomacy-officer-commerce-button',officer.unit.id);assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),beforeSelection);await page.locator('[data-action="diplomacy-assign"][data-direction="commerce"]').click();let saved=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.ok(saved.campaign.diplomacy.assignments.some(a=>a.officerId===officer.unit.id));validateCampaign(saved);await page.screenshot({path:out+'/directions-desktop.png'});await page.close();
- const queued=structuredClone(pending);untilDiplomatic(queued,()=>queued.campaign.phase==='planning');assert.ok(requestStrategicOrder(queued,{kind:'assign',cityId:o.location,officerIds:[o.unit.id],direction:'commerce'},'after').queued);const waiting=await seeded(queued);if(await waiting.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await waiting.locator('.modal-header [data-action="close"]').click();await waiting.locator('[data-action="faction-diplomacy"]').click();await waiting.locator('[data-action="diplomacy-cancel-order"]').click();saved=await waiting.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.equal(saved.campaign.diplomacy.orders.length,0);assert.deepEqual(servingPeople(saved).get(o.unit.id).unit.mission,servingPeople(queued).get(o.unit.id).unit.mission);validateCampaign(saved);await waiting.close();
+ const queued=structuredClone(pending);untilDiplomatic(queued,()=>queued.campaign.phase==='planning');assert.ok(requestStrategicOrder(queued,{kind:'assign',cityId:o.location,officerIds:[o.unit.id],direction:'commerce'},'after').queued);const waiting=await seeded(queued);if(await waiting.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await waiting.locator('.modal-header [data-action="close"]').click();await councilCommand(waiting,'faction-diplomacy');await waiting.locator('[data-action="diplomacy-cancel-order"]').click();saved=await waiting.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.equal(saved.campaign.diplomacy.orders.length,0);assert.deepEqual(servingPeople(saved).get(o.unit.id).unit.mission,servingPeople(queued).get(o.unit.id).unit.mission);validateCampaign(saved);await waiting.close();
  const rejected=await seeded(next);
- await rejected.locator('[data-action="faction-diplomacy"]').click();
+ await councilCommand(rejected,'faction-diplomacy');
  await rejected.locator(`[data-diplomatic-proposal="${p.id}"] [data-action="diplomacy-reject"]`).click();
  const refused=await rejected.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
  assert.equal(refused.campaign.diplomacy.proposals.find(q=>q.id===p.id).status,'rejected');

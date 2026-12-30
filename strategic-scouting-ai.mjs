@@ -19,14 +19,14 @@ import {formingCommand} from './ai-policy/han-fronts.mjs';
 const adjacent=(s,id)=>cityRoads(s).flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]);
 const besieged=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 const localWorkers=(s,c)=>cityPersonnel(s,c.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.scouting&&!diplomaticAssignment(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id))).length;
-function availableScout(s,c,faction){
+function availableScout(s,c,faction,advice=false){
  const staff=localWorkers(s,c);
  if(staff<=RULES.minimumLocalWorkers)return null;
  // Leave a second clerk for local appointments at a newly formed seat.
  if(staff===RULES.minimumLocalWorkers+1&&s.campaign.revolts?.foundings?.some(r=>
   r.kind==='mandate'&&r.id===faction&&r.city===c.id&&s.campaign.day-r.day<=120))return null;
- const available=o=>!formingCommand(s,c,o.unit.id)&&!scoutNeedsGarrison(s,c,o.unit.id);
- const free=scoutCandidates(s,c.id,faction).find(available);if(free)return free;
+ const available=o=>!advice?.protectedIds?.has(o.unit.id)&&!formingCommand(s,c,o.unit.id)&&!scoutNeedsGarrison(s,c,o.unit.id);
+ const free=scoutCandidates(s,c.id,faction).find(available);if(free||advice)return free;
  const d=s.campaign.domestic,waiting=new Set(d.assignments.filter(a=>a.cityId===c.id&&!a.action&&!staffingOfficer(s,a.officerId)&&!['agriculture','commerce'].includes(a.direction)).map(a=>a.officerId));
  if(!waiting.size)return null;
  // Assess shared eligibility after releasing an unstarted optional appointment.
@@ -48,7 +48,7 @@ function priority(s,faction,target,frontier,planned){
 }
 
 // Choose at the turn boundary from the same lawful observations as the player.
-function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospectiveTargets=[],frontierValue=null}={}){
+function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospectiveTargets=[],frontierValue=null,advice=false}={}){
  if(!isAITurnStart(s))return;
  if(!visionEnabled(s)||!s.campaign.scouting)return;
  const homes=s.cities.filter(c=>c.owner===faction),frontier=new Set(homes.flatMap(c=>adjacent(s,c.id)));
@@ -58,11 +58,11 @@ function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospect
  for(const target of prospectiveTargets)planned.add(target);
  const goal=s.campaign.ai?.factions[faction]?.strategy?.goal;if(goal?.kind==='capture'&&!['complete','cancelled'].includes(goal.status))planned.add(goal.targetCity);
  const score=id=>priority(s,faction,id,frontier.has(id),planned.has(id));
- for(const t of [...scoutAssignments(s)].filter(t=>t.faction===faction)){
+ if(!advice)for(const t of [...scoutAssignments(s)].filter(t=>t.faction===faction)){
   const target=mapNode(s,t.targetCity),direct=directPointVisible(s,target,faction);
   if(mapNode(s,t.homeCity)?.owner!==faction||direct)recallScout(s,t.officerId,{faction});
  }
- for(const c of homes){
+ if(!advice)for(const c of homes){
   const tasks=scoutAssignments(s).filter(t=>t.faction===faction&&t.homeCity===c.id).sort((a,b)=>score(a.targetCity)-score(b.targetCity)||b.id.localeCompare(a.id));
   for(const t of tasks){if(localWorkers(s,c)>=RULES.minimumLocalWorkers)break;recallScout(s,t.officerId,{faction});}
  }
@@ -70,9 +70,10 @@ function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospect
  const choices=[];
  let preferred=null;
  for(const c of homes.filter(c=>!besieged(s,c.id))){
-  const officer=availableScout(s,c,faction);
+  const officer=availableScout(s,c,faction,advice);
   if(!officer)continue;
   for(const target of new Set([...adjacent(s,c.id),...planned])){
+   if(advice?.specific&&advice.specific!==target)continue;
    const value=score(target);
    const explore=frontierValue&&!planned.size&&!cityIntelligence(s,target,faction).data&&priority(s,faction,target,true,true);
    if(!value&&!explore||cityVisible(s,target,faction))continue;
@@ -98,7 +99,7 @@ function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospect
   if(tasks.length>=RULES.maxAssignments)continue;
   const trip=scoutJourney(s,x.c.id,scoutRoute(s,x.c.id,x.target));if(x.c.gold-cityGoldCommitment(s,x.c).total<trip.gold)continue;
   // Earlier assignments may have consumed this city's best officer.
-  const officer=availableScout(s,x.c,faction);if(!officer)continue;
+  const officer=availableScout(s,x.c,faction,advice);if(!officer)continue;
   if(assignmentFor(s,officer.unit.id))cancelDomestic(s,officer.unit.id,'优先取得边境侦察情报，调整尚未开始的事务');
   dispatchScout(s,x.c.id,officer.unit.id,x.target,{faction,scheduled:true});
  }

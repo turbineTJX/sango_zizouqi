@@ -16,10 +16,10 @@ import {isAIControlled} from '../player-faction.mjs';
 
 const shortageGoals=new Set(['buyGrain','sellGrain','funding','peace','prisoners','withdraw']);
 
-function rankedOpenings(s,faction,eligible,preview){
+function rankedOpenings(s,faction,eligible,preview,advisor){
  const d=s.campaign.diplomacy,rows=[],bySite=new Map(),defenses=new Map();
  const profile=factionStrategicProfile(s,faction);
- const automatic=isAIControlled(s,faction)&&d.policies[faction].goal==='auto';
+ const automatic=(advisor||isAIControlled(s,faction))&&d.policies[faction].goal==='auto';
  const priority=automatic?diplomaticPriorities(s,faction):c=>c;
  for(const direction of Object.keys(DIRECTIONS))for(const o of diplomaticOfficerCandidates(s,faction,direction)){
   const officerId=o.unit.id,current=diplomaticAssignment(s,officerId);
@@ -55,8 +55,11 @@ function rankedOpenings(s,faction,eligible,preview){
  }
  return rows.sort((a,b)=>b.score-a.score||a.officerId.localeCompare(b.officerId)||a.direction.localeCompare(b.direction));
 }
-function planOpenings(s,faction,eligible,preview=false){
- return withDiplomaticRouteQueries(s,()=>withPlanningQueries(s,()=>rankedOpenings(s,faction,eligible,preview)));
+function planOpenings(s,faction,eligible,preview=false,advisor=false){
+ return withDiplomaticRouteQueries(s,()=>withPlanningQueries(s,()=>rankedOpenings(s,faction,eligible,preview,advisor)));
+}
+export function recommendedEnvoy(s,faction,eligible,accept){
+ return planOpenings(s,faction,eligible,false,true).find(row=>row.score>=R.aiAssignmentScore&&accept(row));
 }
 export function diplomaticAIPlan(s,faction){
  return planOpenings(s,faction,()=>true,true).map(({candidate,...row})=>row);

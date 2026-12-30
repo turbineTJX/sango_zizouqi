@@ -3,7 +3,7 @@
   "workflows": 117,
   "chapters": 14,
   "screenshots": 396,
-  "referenceHash": "4e6ec8a337fc1b720d8217b8d8ccc9e1ef9fcfd5e34a1d9754cde7f766cce0e7",
+  "referenceHash": "8959238a5fa0c0a2d880611459b758bbbc31dc8f7d776e84f529a1544687e7f4",
   "items": [
     {
       "id": "action-115",
@@ -30,8 +30,9 @@
         "first-scenario",
         "first-faction",
         "guide",
-        "first-appoint",
-        "first-return",
+        "council-reports",
+        "turn-overview",
+        "council-hearing",
         "first-turn",
         "first-harvest",
         "opening-cities",
@@ -147,7 +148,7 @@
       "id": "action-1",
       "name": "打开城市命令",
       "screenshots": [
-        "map",
+        "guide",
         "city-menu",
         "city-detail"
       ]
@@ -1063,6 +1064,7 @@
       "name": "进行",
       "screenshots": [
         "turn-overview",
+        "council-hearing",
         "opening-ready",
         "turn-ready",
         "turn-proposal",
@@ -1074,6 +1076,7 @@
       "id": "action-94",
       "name": "处理奏报",
       "screenshots": [
+        "council-reports",
         "journal-reports",
         "incident-optional",
         "reports",

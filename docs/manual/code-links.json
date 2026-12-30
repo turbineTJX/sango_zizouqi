@@ -29,11 +29,22 @@
     {
       "name": "本旬安排与改派",
       "sources": [
+        "council-policy.mjs",
+        "council-plan.mjs",
+        "city-staff-status.mjs",
+        "council-view.mjs",
+        "council.css",
+        "strategic-policy.mjs",
         "turn-planning.mjs",
         "turn-plan-view.mjs",
         "turn-planning.css"
       ],
       "actions": [
+        "开始普通模式",
+        "处理奏报",
+        "查看战史与回放",
+        "授予宝物",
+        "设置外交目标",
         "查找空闲人员",
         "改任内政方向",
         "进行",
@@ -197,6 +208,7 @@
         "technology-design-validation.mjs",
         "data/design/technologies.mjs",
         "domestic-feedback.mjs",
+        "city-staff-status.mjs",
         "faction-affairs.mjs",
         "city-personnel.mjs",
         "data/design/domestic-actions.mjs",

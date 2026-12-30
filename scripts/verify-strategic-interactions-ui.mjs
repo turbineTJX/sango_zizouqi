@@ -1,3 +1,4 @@
+import {enterCouncil,closeCouncil,councilCommandNames} from './council-ui-helpers.mjs';
 import {chromium} from 'playwright';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
@@ -40,7 +41,8 @@ try{
  const close=()=>step('close','.modal-header .close-button:visible');
  {
   for(const x of ['journal','faction-domestic','faction-diplomacy','treasure-open','campaign-battles','campaign-info','settings']){
-   await step(x,'!'+x);await close();
+   if(councilCommandNames.includes(x))await enterCouncil(page,{ 'faction-domestic':'domestic','faction-diplomacy':'envoy','treasure-open':'people'}[x]);
+   await step(x,'!'+x);await close();await closeCouncil(page);
   }
  }
  {
@@ -61,7 +63,7 @@ try{
   const camera=()=>page.locator('.national-world').getAttribute('data-camera-view-box');
   const originalView=await camera();
   assert.ok(originalView);
-  await step('scout','!scout-open');
+  await enterCouncil(page,'scout');await step('scout','!scout-open');
   const source='town-8',choices={city:source,officer:scoutCandidates(s,source)[0].unit.id,target:'town-5'};
   for(const k of ['city','officer','target']){
    await step('choose-'+k,'#scout-'+k);

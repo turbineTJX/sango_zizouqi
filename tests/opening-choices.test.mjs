@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {scoutOrigins,scoutDestinations,scoutOfficers} from '../scouting-options.mjs';
 import {scoutDispatchError,dispatchScout,recallScout} from '../scouting.mjs';
-import {strategicHUD} from '../strategic-hud.mjs';
+import {openingPlan} from '../strategic-hud.mjs';
 import {scoutingMarkup} from '../scouting-view.mjs';
 import {scoutTurnSummary} from '../reward-presentation.mjs';
 import {fillFactionAppointments} from '../faction-affairs.mjs';
@@ -20,7 +20,7 @@ test('opening suggestions offer an affordable early return and an unknown city w
  const frontier=scoutDestinations(s,city).find(r=>r.unknown);
  assert.equal(frontier.target.name,'汝南');
  assert.match(choices,/本旬可达/);assert.match(choices,/探明守军/);
- assert.match(strategicHUD(s,{}),/本旬查探鄢陵/);
+ assert.match(openingPlan(s,{}),/本旬查探鄢陵/);
  assert.equal(serializeCampaign(s),before);
  frontier.target.units.length=0;frontier.target.gold=0;
  assert.equal(scoutingMarkup(s,draft),choices);
@@ -42,24 +42,24 @@ test('other scenarios choose their own eligible officers, exclude governors and 
   }
   for(const city of s.cities)if(city.owner===faction)city.gold=0;
   assert.deepEqual(scoutOrigins(s),[]);
-  assert.doesNotMatch(strategicHUD(s,{}),/data-action="opening-scout"/);
-  assert.match(strategicHUD(s,{}),/data-action="opening-domestic"/);
+  assert.doesNotMatch(openingPlan(s,{}),/data-action="opening-scout"/);
+  assert.match(openingPlan(s,{}),/data-action="opening-domestic"/);
  }
 });
 
 test('opening strip respects first planning day, folding, recall and spectator mode',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.campaign;
  const [{city,target}]=scoutOrigins(s),u=scoutOfficers(s,city)[0];
- assert.doesNotMatch(strategicHUD(s,{openingFolded:true}),/opening-scout/);
+ assert.doesNotMatch(openingPlan(s,{openingFolded:true}),/opening-scout/);
  assert.equal(dispatchScout(s,city.id,u.id,target.id),null);
- assert.match(strategicHUD(s,{}),/待出发/);
+ assert.match(openingPlan(s,{}),/待出发/);
  assert.ok(!scoutDestinations(s,city).some(o=>o.target.id===target.id));
  assert.ok(!scoutOfficers(s,city).includes(u));
  assert.equal(recallScout(s,u.id),null);
- assert.match(strategicHUD(s,{}),/本旬查探/);
- c.day=31;assert.doesNotMatch(strategicHUD(s,{}),/opening-plan/);
- c.startDay=31;assert.match(strategicHUD(s,{}),/opening-plan/);
- c.allAI=true;assert.doesNotMatch(strategicHUD(s,{}),/opening-plan/);
+ assert.match(openingPlan(s,{}),/本旬查探/);
+ c.day=31;assert.doesNotMatch(openingPlan(s,{}),/opening-plan/);
+ c.startDay=31;assert.match(openingPlan(s,{}),/opening-plan/);
+ c.allAI=true;assert.doesNotMatch(openingPlan(s,{}),/opening-plan/);
 });
 
 test('first harvest reports completed scouting only from our current receipt and keeps a live ETA for longer missions',()=>{
@@ -68,9 +68,9 @@ test('first harvest reports completed scouting only from our current receipt and
  for(const [i,r] of [near,far].entries())assert.equal(dispatchScout(s,city.id,officers[i].id,r.target.id),null);
  assert.ok(fillFactionAppointments(s).count>0);
  assert.ok(!s.campaign.domestic.assignments.some(a=>officers.slice(0,2).some(u=>u.id===a.officerId)));
- assert.match(strategicHUD(s,{}),/data-ready="true"/);
+ assert.match(openingPlan(s,{}),/data-ready="true"/);
  assert.equal(beginExecution(s),null);
- assert.doesNotMatch(strategicHUD(s,{}),/opening-plan/);
+ assert.doesNotMatch(openingPlan(s,{}),/opening-plan/);
  for(let i=0;i<10;i++)advanceCampaignDay(s);
  const harvest=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const before=serializeCampaign(s),summary=scoutTurnSummary(s,harvest);

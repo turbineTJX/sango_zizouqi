@@ -190,7 +190,7 @@ test('foreign gifts need no player appointment and prompt only for the live vers
  assert.ok(pendingActivityReports(s).some(report));
  assert.ok(!pendingDomesticAlerts(s).some(report));
  assert.deepEqual(pendingReportDecisions(s),[]);
- assert.match(strategicHUD(s,{}),/data-action="diplomacy-preview"/);
+ assert.match(strategicHUD(s,{}),/data-action="council-open"[^>]*外交提案待批/);
  const before=serializeCampaign(s),preview=diplomacyMarkup(s);
  assert.match(preview,/向我方赠礼/);
  assert.match(preview,/190年1月11日/);

@@ -145,7 +145,9 @@ import {newCampaign,setObserverFaction,serializeCampaign,isPlanning,canEditArmy,
 import {cityDomesticMarkup,campaignJournalMarkup,campaignBattleBar,snapshotMarkup,commandMap,factionAffairsMarkup,battlesPanel,replayMarkup,replayView,observedBattleMarkup,observedBattleView,campaignBattleName,campaignBattleDate,strategicView} from './strategic-view.mjs';
 import {campaignTurnControl,factionNavigation,mapPlayback} from './strategic-hud.mjs';
 import {turnPlan} from './turn-planning.mjs';
-import {turnPlanMarkup,turnPlanBadge} from './turn-plan-view.mjs';
+import {turnPlanMarkup} from './turn-plan-view.mjs';
+import {openCouncil,changePolicy,conveneCouncil,answerCouncil,adoptCouncil,canDraftCouncil} from './council-plan.mjs';
+import {councilMarkup,councilReports} from './council-view.mjs';
 import {domesticDirectionMarkup} from './domestic-direction-view.mjs';
 import {governorApprovalControl} from './domestic-governance-view.mjs';
 const treasureEditor=await createTreasureEditor({onRender:render,onMessage:message=>toast(message),onBack:()=>showLobby(ui.treasureEditorReturn||'modes'),onDecorate:root=>art.decorate(root)});
@@ -205,6 +207,7 @@ function restoreAutomaticSave(raw,restored=validateSave(JSON.parse(raw))){
  return restored;
 }
 let state, loadWarning = '';
+let hall=null;
 const campaignRunner=new CampaignRunner();
 const archiveReader=new ArchiveReader(),archiveReadOptions={inspect:(...args)=>archiveReader.inspect(...args)};
 function cancelCampaignCalculation(){const busy=campaignRunner.busy;campaignRunner.cancel();ui.campaignComputing=false;if(busy)campaignProgress();}
@@ -286,7 +289,7 @@ function syncAudioScene(){
  voiceState=state;voiceBattle=b;voiceLobby=lobby;voicePaused=ui.paused;voiceModal=ui.modal;
  if(!b){battleAudio.read(null);battleVoice.read(null);}
  syncTeamwork(!lobby&&!b);
- const reportIds=ui.modal==='journal-reports'&&!ui.textDetails&&!pageGuides.isOpen?[...document.querySelectorAll('#overlay-root [data-report-node]')].map(el=>el.dataset.reportNode):[];
+ const reportIds=['journal-reports','council'].includes(ui.modal)&&!ui.textDetails&&!pageGuides.isOpen?[...document.querySelectorAll('#overlay-root [data-report-node]')].map(el=>el.dataset.reportNode):[];
  const currentReport=audio.officerVoice.current?.line.reportId;if(currentReport&&!reportIds.includes(currentReport))audio.stopOfficerSpeech();
  for(const line of strategicVoice.read(state,{faction:playerFaction(state),audible:!lobby&&!b&&!document.hidden&&!pageGuides.isOpen,reportIds}))void audio.playOfficer(line);
  audio.setScene(musicDirector.update(state,ui,performance.now()/1000),{soft:!!ui.modal||!!ui.textDetails||pageGuides.isOpen||!!b&&ui.paused});
@@ -1522,6 +1525,7 @@ document.addEventListener('input',event=>{
  document.querySelector('.map-target-results').innerHTML=mapTargetSearchMarkup(state,p.kind,mapTargetCandidates(state,p.kind,mapTargetContext()),p.query);
 });
 function renderModal() {
+ if(!ui.modal&&!ui.rewardMapReport)hall=null;
  syncGeneratedPortraits();
   if(ui.mapCommandView&&document.querySelector('.map-command-screen'))mapCommandScroll.capture($('#app'));
   const focusSnapshot=captureInteractionFocus(detailPanels.panelRoot),mapFocusSnapshot=captureInteractionFocus($('#app'));
@@ -1574,7 +1578,7 @@ function renderModal() {
   }
   if(ui.modal==='faction-directory')html=modalShell(FACTION_DIRECTORY_TITLES[ui.factionDirectoryKind],'',factionDirectoryMarkup(state,ui.factionDirectoryKind,ui.factionDirectories[ui.factionDirectoryKind]),'',true);
   if(ui.modal==='campaign-affairs')html=modalShell(ui.affairsTab==='diplomacy'?'外交':'内政','',factionAffairsMarkup(state,ui.affairsTab||'domestic',ui.diplomacyForm||{},{actionKey:ui.domesticProposalAction||'',proposalId:ui.diplomacyReviewId,query:ui.affairsQuery}),'',true);
-  if(ui.modal==='turn-plan')html=modalShell('本旬安排','',turnPlanMarkup(state,ui),'<button class="button secondary" data-action="close">返回地图</button>',true);
+  if(ui.modal==='turn-plan')html=modalShell('本旬安排','',turnPlanMarkup(state,ui),'<button class="button secondary" data-action="close">返回'+(hall?.back==='turn-plan'?'议事厅':'地图')+'</button>',true);
   if(ui.modal==='campaign-battles')html=modalShell('战役','',battlesPanel(state,isPlanning(state)),'',true);
   if(ui.modal==='campaign-navigation'&&ui.campaignNavigation){
    const q=ui.campaignNavigation;
@@ -1674,6 +1678,7 @@ function renderModal() {
   }}
   if(ui.modal==='campaign-replay'){const r=currentReplayRecord();if(r)html=modalShell(r.standalone?currentScenario()?.name:campaignBattleName(r),'历史回放 · 只读',replayMarkup(state,r,ui.replayIndex||0,ui.replayPlaying,ui.replaySpeed||1),'',true);}
   if(ui.modal==='campaign-history'&&state.campaign){const r=battleRecord(intelligenceWorld(state),ui.campaignHistory);if(r)html=modalShell(campaignBattleName(r),'每日快照 · 只读',snapshotMarkup(state,r,ui.campaignSnapshotDay,ui.snapshotSort),'',true);}
+  if(ui.modal==='council'&&hall)html=councilMarkup(state,hall,ui);
   html=ui.textDetails?modalShell(ui.textDetails.title,'',(ui.textDetails.treasureId?'<div class="treasure-detail-art">'+treasureImageMarkup(ui.textDetails.treasureId)+'</div>':'')+detailTable(ui.textDetails,ui.textDetailsTab||0),'<button class="button secondary" data-action="close">返回</button>',true):html;
   if(ui.modal==='settings')html=html.replace('存档保存在当前浏览器。',saveLocationText()).replace('<input type="file"',audio.settingsMarkup()+'<input type="file"');
   if(ui.mode!=='lobby'&&!['scenario-journal','campaign-replay'].includes(ui.modal)&&pendingArmyAppointments(state).length){
@@ -1723,6 +1728,9 @@ function renderMusterChange(el){
 function openModal(name) { cancelCampaignCalculation();ui.mapObject=null;const mapMenu=document.querySelector('.map-object-menu');if(mapMenu){mapMenu.remove();forgetMarkup($('#app'));}if(!['unit-stats','unit-officer','tactic-detail'].includes(name))ui.commandInspect=false;ui.textDetails=null;ui.textDetailsTab=0;ui.modal = name; if (state.battle) ui.paused = true; renderModal(); if (state.battle&&ui.mode!=='lobby') updateBattle(); }
 function canContinueInspection(b){return b&&b===state.battle&&ui.mode!=='lobby'&&!b.result&&!isBattleCouncil(b)&&!battlePortrait.matches&&!ui.deploymentSelection&&!ui.areaDraft&&!detailPanels.hasSource&&!ui.militaryReturn;}
 function closeModal() {
+ if(ui.modal==='council'&&!ui.textDetails){hall=null;ui.modal=null;finishModalClose();return;}
+ if(hall?.back===ui.modal&&ui.modal&&!ui.textDetails&&!ui.affairsReturn&&!ui.snapshotReturn){returnToHall();return;}
+ if(ui.modal==='prisoners'&&ui.prisonerReturn==='council'&&hall){ui.prisonerReturn=null;returnToHall();return;}
  if(ui.modal==='court'){ui.courtConfirm=null;renderModal();return;}
  if(ui.modal==='prisoners'){openModal(ui.prisonerReturn||'faction-directory');return;}
  if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='battle-help'&&ui.battleOnboarding){battleOnboarding.skip();ui.battleOnboarding=false;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
@@ -1771,6 +1779,58 @@ function settlePlayedBattle(){
   rememberLessonVictory(guideStorage,state.testScenario?.lessonId,state.report);
 }
 function closeReport() { if (state.testScenario) return showLobby(); state.report = null; ui.modal = null; ui.city = selectedArmy()?.location || playerHome(state); save(); render(); }
+// The hearing and its simulated world live only for the current dialog.
+const hallDetails={'campaign-battles':'campaign-battles','faction-domestic':'campaign-affairs','faction-diplomacy':'campaign-affairs','diplomacy-review':'campaign-affairs','diplomacy-preview':'campaign-affairs','opening-domestic':'campaign-affairs','treasure-open':'treasures','scout-open':'scouting','opening-scout':'scouting','turn-plan':'turn-plan','faction-directory':'faction-directory',journal:'journal'};
+function returnToHall(){
+ const {section,reports,source}=hall;
+ ui.diplomacyReportReturn=null;
+ if(source!==JSON.stringify(state)){
+  hall={...openCouncil(state,{manual:true}),section,reports};
+  toast('已保留手动安排，可重新拟定其余事务');
+ }else{delete hall.source;delete hall.back;}
+ openModal('council');
+}
+async function hallAction(action,el){
+ try{
+  if(action==='council-open'){
+   const manual=!canDraftCouncil(state)||state.campaign.council?.day===state.campaign.day;
+   const reports=councilReports(state);
+   hall=openCouncil(state,{manual});
+   hall.reports=!canDraftCouncil(state)||!!reports.pending.length||reports.current.some(n=>!n.read);
+   openModal('council');return;
+  }
+  if(!hall||ui.modal!=='council'||hall.saving)return;
+  const {value,index,councilKey}=el.dataset;
+  switch(action){
+   case 'council-orders':hall.reports=false;break;
+   case 'council-reports':hall.reports=true;break;
+   case 'council-section':hall.section=value;break;
+   case 'council-field':hall=changePolicy(state,hall,councilKey,el.value);break;
+   case 'council-manual':closeModal();return;
+   case 'council-draft':hall=openCouncil(state);break;
+   case 'council-redraft':hall={...hall,issues:[],original:null};break;
+   case 'council-convene':hall=conveneCouncil(state,hall);break;
+   case 'council-dismiss':hall=answerCouncil(state,hall,'all');break;
+   case 'council-approve':case 'council-reject':hall=answerCouncil(state,hall,+index,action==='council-approve');break;
+   case 'council-adopt':case 'council-begin':{
+    const current=hall;
+    adoptCouncil(state,current);current.saving=true;ui.paused=true;
+    const saved=await save();
+    if(hall!==current||ui.modal!=='council')return;
+    hall=null;ui.modal=null;render();
+    if(saved&&action==='council-begin'&&!ui.modal)handleCampaignAction('campaign-begin',el);
+    else if(saved)toast('已采纳本旬安排，可在地图微调');
+    return;
+   }
+  }
+  renderModal();
+ }catch(error){
+  if(action==='council-open'||action==='council-adopt'||action==='council-begin'){
+   hall=openCouncil(state,{manual:true});openModal('council');
+  }else renderModal();
+  toast(error.message,'error');
+ }
+}
 async function act(action, el) {
   if(sceneLoading.busy)return;
   if(ui.archiveBusy)return;
@@ -1780,6 +1840,10 @@ async function act(action, el) {
   if(practice&&(/^(archive-|custom-)/.test(action)||['load','save','import','export','retry-scenario','rematch-scenario','reset'].includes(action)))return;
   if(mapIsRunning()&&action!=='campaign-run')return;
   cancelCampaignCalculation();
+ if(action?.startsWith('council-'))return hallAction(action,el);
+ if(ui.modal==='council'&&hall&&(Object.hasOwn(hallDetails,action)||action==='prisoner-list')){
+  hall.back=hallDetails[action];hall.source=JSON.stringify(state);
+ }
  if(action==='ending-export'){return act('export',el);}
  if(action==='ending-map'){viewCampaignMap(state);ui.endingMap=true;ui.paused=true;ui.modal=null;render();return;}
  if(action==='ending-show'){ui.endingMap=false;ui.modal=null;render();return;}
@@ -2545,6 +2609,7 @@ document.addEventListener('input',event=>{
  panel.querySelector('.personnel-table-wrap').scrollTop=0;
 });
 document.addEventListener('change', async event => {
+ if(event.target.matches?.('[data-council-key]'))return hallAction('council-field',event.target);
  if(state.campaign&&event.target.matches?.('[data-payroll-grade]')){
   const id=event.target.dataset.payrollGrade,grade=Number(event.target.value);
   event.target.value='';
@@ -2554,7 +2619,7 @@ document.addEventListener('change', async event => {
  if(event.target.matches?.('[data-city-focus]')){
   const error=setCityFocus(state,event.target.dataset.cityFocus,event.target.value);
   if(error){toast(error,'error');renderModal();return;}
-  patchElement($('.turn-plan-badge'),turnPlanBadge(state,ui));forgetMarkup($('#app'));
+  forgetMarkup($('#app'));
   await saveCurrent();return;
  }
  if(ui.modal==='national-strategies'){
@@ -2782,7 +2847,6 @@ function refreshStaffDisplays(cityId,{panel=false}={}){
   if(panel)return true; // The upcoming HUD render updates both lists.
   const directory=mapDirectoryData(world);
   patchElement(root.querySelector('.faction-navigation'),factionNavigation(world,ui,directory));
-  patchElement(root.querySelector('.turn-plan-badge'),turnPlanBadge(world,ui));
   if(ui.mapDirectoryOpen)patchElement(root.querySelector('.map-quick-directory'),mapQuickDirectory(world,ui,directory));
   forgetMarkup(root);return true;
  });
@@ -2874,7 +2938,7 @@ function handleTurnPlan(action,el){
  if(key&&!proposal){renderModal();return;}
  if(action==='turn-plan-keep'&&proposal){
   (ui.keptProposals??=new Set()).add(key);
-  patchElement($('.turn-plan-badge'),turnPlanBadge(state,ui));forgetMarkup($('#app'));renderModal();return;
+  forgetMarkup($('#app'));renderModal();return;
  }
  if(action!=='turn-plan-pick')return;
  const city=proposal?.city.id||town,task=proposal?'domestic':el.dataset.task,id=proposal?.unit.id||officer;
@@ -2918,7 +2982,7 @@ function handleCampaignAction(action,el){
   renderMapUI();return true;
  }
  if(action.startsWith('turn-plan')){handleTurnPlan(action,el);return true;}
- if(action==='opening-toggle'){ui.openingFolded=!ui.openingFolded;renderMapUI();return true;}
+ if(action==='opening-toggle'){ui.openingFolded=!ui.openingFolded;renderModal();return true;}
  if(action==='opening-scout')action='scout-open';
  if(action==='opening-domestic')action='faction-domestic';
  if(action==='campaign-navigation-confirm'){

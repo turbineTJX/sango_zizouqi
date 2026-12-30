@@ -54,7 +54,7 @@ try{
  },null,{timeout:40000});
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const before=await saved();
- await targeted('.world-commands button').first().focus();await press('ArrowDown');assert.equal(await active(),'scout-open');
+ await targeted('.world-commands button').first().focus();await press('ArrowDown');assert.equal(await active(),'council-open');
  assert.equal(await targeted('.modal').count(),0);
  await targeted('.world-toolbar [data-action=journal]').hover();await targeted('.command-caption').waitFor();await shot('map');
  const officer=targeted('[data-action=faction-directory][data-kind=officer]');

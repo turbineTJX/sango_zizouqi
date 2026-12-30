@@ -15,7 +15,6 @@ import {campaignDate} from './national-scenarios.mjs';
 import {isPlanning,activeBattles} from './strategic-campaign.mjs';
 import {FACTION_DIRECTORIES,factionDirectoryCounts,mapDirectoryData} from './faction-directory.mjs';
 import {icon} from './ui-icons.mjs';
-import {turnPlanBadge} from './turn-plan-view.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Math.round(v).toLocaleString('zh-CN');
 const button=(action,label,extra='')=>`<button data-action="${action}" ${extra}>${label}</button>`;
@@ -41,12 +40,7 @@ export function factionNavigation(s,ui={},directory=mapDirectoryData(s)){
   return button(quick?'map-quick-open':'faction-directory',kind==='city'?cityLabel:`${label}<b>${counts[kind]}</b>`,`data-kind="${kind}" ${expanded} ${cityAttrs}`);
  }).join('')}</nav>`;
 }
-function managementCommands(pendingOffers){
- const notice=pendingOffers?`<span class="pending-offers">${pendingOffers}</span>`:'';
- const attrs=pendingOffers?`title="${pendingOffers} 项外交提案待批" aria-label="外交，${pendingOffers} 项提案待批"`:'';
- return button('faction-domestic','内政')+button('scout-open','侦察')+button('faction-diplomacy','外交'+notice,attrs)+button('treasure-open','宝物');
-}
-function openingPlan(s,ui){
+export function openingPlan(s,ui){
  const c=s.campaign;
  if(!c.scenarioId||c.allAI||!isPlanning(s)||c.day!==(c.startDay??1)||c.openingScoutLesson)return '';
  const own=playerFaction(s),{total,appointed,covered}=staffingCoverage(s,own);
@@ -75,12 +69,14 @@ export function strategicHUD(s,ui,approach='balanced',directory){
  const faction=FACTIONS[playerFaction(s)],leader=OFFICER_BY_ID[factionLord(s,playerFaction(s))],battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const turn=campaignTurnControl(s,ui);
  const pendingOffers=s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).length;
- const diplomacyPreview=pendingOffers?button('diplomacy-preview','提议','title="查看外交提议" aria-label="查看外交提议"'):'';
+ const notice=pendingOffers?`<span class="pending-offers">${pendingOffers}</span>`:'';
+ const opening=isPlanning(s)&&s.campaign.day===(s.campaign.startDay??1)&&!s.campaign.openingScoutLesson;
+ const hall=button('council-open','议事厅'+notice,`aria-haspopup="dialog" data-opening="${opening}" data-staffed="${opening&&!!staffingCoverage(s,playerFaction(s)).appointed}" title="${pendingOffers?pendingOffers+' 项外交提案待批':'本旬方针、安排与奏报'}" aria-label="议事厅${pendingOffers?'，'+pendingOffers+' 项提案待批':''}"`);
  const observer=s.campaign.allAI?`<span>观战 · ${FACTION_STRATEGIES[approach].name}</span>`:'';
  return `<header class="sovereign-hud"><div class="sovereign-portrait" title="${esc(leader?.name||'等候继任')}" data-art-portrait="${esc(leader?.id||'')}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(s.campaign.court?.rulers[playerFaction(s)]&&leader?leader.name:faction.name)}${observer}</h1></div><div class="sovereign-resources"><span title="各城金钱合计">${icon('coin')}金钱 <b>${n(s.gold)}</b></span><span title="各城粮草合计">${icon('grain')}粮草 <b>${n(s.grain)}</b></span></div></header>
- <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button>${turnPlanBadge(s,ui)}</div>
+ <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button></div>
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
- <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>
+ <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角')+button('campaign-battles','战役'):hall}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>
- ${factionNavigation(s,ui,directory)}${openingPlan(s,ui)}`;
+ ${factionNavigation(s,ui,directory)}`;
 }

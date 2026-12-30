@@ -836,7 +836,16 @@ function operationColumns(s,faction,target,groups,limit,compact=true){
  }return result;
 }
 function createPlan(s,faction,defenseShortfalls){return withRouteSupplyQueries(s,()=>withOccupationSupplyQueries(s,()=>reviewPlan(s,faction,defenseShortfalls)));}
-function reviewPlan(s,faction,defenseShortfalls){
+// Score the same lawful fronts without adopting a plan, changing controllers,
+// scouting, or declaring war. The council gets value records, never AI orders.
+export function rulerFronts(state,faction,approach,protectedIds){
+ const s=structuredClone(state),ai=s.campaign.ai;
+ ai.factions[faction]={...newFactionAI(s,faction),approach};
+ ai.factions[faction].style=factionStrategicProfile(s,faction).style;
+ refreshCityIntents(s,faction);
+ return withRouteSupplyQueries(s,()=>withOccupationSupplyQueries(s,()=>reviewPlan(s,faction,undefined,{protectedIds})));
+}
+function reviewPlan(s,faction,defenseShortfalls,advice=null){
  const ai=s.campaign.ai,policy=ai.factions[faction],running=offensivePlans(s).filter(p=>p.faction===faction),existing=running[0];
  const context=strategicContext(s,faction),previous=policy.strategy,routeView=intelligenceWorld(s,faction);
  context.defenseShortfalls=defenseShortfalls;
@@ -861,8 +870,9 @@ function reviewPlan(s,faction,defenseShortfalls){
   const owner=cityObservation(s,id,faction)?.owner;
   return owner!==faction&&!diplomaticProtection(s,faction,owner)&&!diplomaticProtection(s,owner,faction);
  }).sort((a,b)=>(front(null,b)?.score||0)-(front(null,a)?.score||0)||Number(b===focus?.targetCity)-Number(a===focus?.targetCity)||(victoryAssessment.targets[b]?.score||0)-(victoryAssessment.targets[a]?.score||0)||a.localeCompare(b)).slice(0,2);
- planStrategicScouting(s,faction,{prospectiveTarget:focus?.targetCity,prospectiveTargets:observationFronts});
+ if(!advice)planStrategicScouting(s,faction,{prospectiveTarget:focus?.targetCity,prospectiveTargets:observationFronts});
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id)),pool=withPlanningQueries(s,()=>new Map(cities.map(c=>[c.id,availableUnits(s,c,{ignoreConcentration:true,militaryRank:true}).filter(recovered)]))),options=[],goals=[],admission=[];
+ if(advice)for(const [id,units] of pool)pool.set(id,units.filter(u=>!advice.protectedIds.has(u.id)));
  const tempo=assessWarTempo(context,pool),canPlan=!existing||policy.approach!=='guard'&&running.length<tempo.operationLimit&&running.every(p=>p.phase==='attack')&&!context.critical;
  const candidateTolerance=temperamentTolerance(policy.temperament,0,{feasible:true});
  // Secondary fronts have independent home depots. Shared road capacity is
@@ -1123,6 +1133,21 @@ function reviewPlan(s,faction,defenseShortfalls){
   }
  }
  });
+ if(advice){
+  const fronts=[];
+  chooseFactionStrategy(context,profile,previous,goals,{algorithms:ai.algorithms,inspect:(best,choices)=>{
+   for(const g of [best,...choices]){
+    if(fronts.some(x=>x.kind===g.kind&&x.targetCity===g.targetCity))continue;
+    const formation=options.find(o=>o.candidateId===g.candidateId);
+    const columns=formation?.columns?.map(({cityId,officerIds,days,route})=>({cityId,officerIds,days,route}));
+    const ids=g.concentration?.intendedIds||formation?.units.map(u=>u.id)||[];
+    if(ids.some(id=>advice.protectedIds.has(id)))continue;
+    fronts.push({kind:g.kind,targetCity:g.targetCity,targetFaction:g.targetFaction,staging:g.staging,ready:g.ready,
+     reason:g.reason,ids,columns,requirements:g.requirements||[],days:g.assaultDays});
+   }
+  }});
+  return fronts;
+ }
  if(!options.some(o=>o.ready)&&informationMethods.length){
   const method=informationMethods[0],before=new Set(s.campaign.scouting.tasks.map(t=>t.id));
   planStrategicScouting(s,faction,{prospectiveTarget:method.target});
@@ -1826,7 +1851,7 @@ function logistics(s,faction){
   }
  }
 }
-function policy_planStrategicPersonnel(s,faction){
+function policy_planStrategicPersonnel(s,faction,advice=null){
  if(!isAITurnStart(s))return;
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id));
  const roles=new Map(cities.map(c=>[c.id,personnelCityRole(s,c)]));
@@ -1834,6 +1859,7 @@ function policy_planStrategicPersonnel(s,faction){
  const rebuilding=c=>Object.values(c.domestic.war).some(Boolean);
  const needs=new Set(frontlineDemand(s,faction).map(c=>c.id));
  for(const c of [...cities].sort((a,b)=>Number(rebuilding(b))-Number(rebuilding(a))||Number(needs.has(b.id))-Number(needs.has(a.id))||residents(a).length-residents(b).length||a.id.localeCompare(b.id))){
+  if(advice?.destination&&advice.destination!==c.id)continue;
   const personnelArrival=o=>!o.convoyCycle&&!['gold','grain','manpower'].some(k=>o.cargo?.[k]>0);
   if(s.campaign.ai.staffing.some(p=>p.faction===faction&&p.cityId===c.id)||s.campaign.idle.some(o=>o.faction===faction&&o.destination===c.id&&personnelArrival(o))||s.campaign.domestic.orders.some(q=>q.faction===faction&&q.kind==='transfer'&&q.target===c.id&&personnelArrival(q)))continue;
   const slots=new Map(Object.keys(DIRECTIONS).map(d=>[d,domesticStaffing(s,c.id,d)]));
@@ -1853,6 +1879,7 @@ function policy_planStrategicPersonnel(s,faction){
     const fromProfile=profiles.get(from),people=residents(from).filter(o=>!formingCommand(s,from,o.unit.id)&&!o.army&&!o.unit.wounded&&o.unit.id!==from.governor);
     const ordered=orderedDomesticRules(people.map(o=>o.unit),direction,(u,score)=>personnelRoleScore(s,u,from,score,roles.get(from.id),roles.get(c.id)));
     for(const {unit:u,score}of ordered){
+     if(advice?.protectedIds.has(u.id))continue;
      if(score<=0)continue;
      if(economicStaffingError(s,from,[u.id])||staffingDepartureError(s,from,[u.id],fromProfile))continue;
      const current=assignmentFor(s,u.id);
@@ -1873,6 +1900,7 @@ function policy_planStrategicPersonnel(s,faction){
    return null;
   });
   if(!best)continue;
+  if(advice){advice.transfer(best,c);continue;}
   const result=requestFactionOrder(s,faction,{kind:'transfer',cityId:best.from.id,officerIds:[best.u.id],target:c.id,cargo:{gold:0,grain:0,manpower:0},route:best.path,safeOnly:true},'after');
   if(!result.error){s.campaign.ai.staffing.push({faction,officerId:best.u.id,cityId:c.id,direction:best.direction,createdDay:s.campaign.day,arrivedDay:null,phase:'travel'});record(s,`city-force:${best.from.id}`,'transfer',c.id,`调任${best.u.name}补充当地${DIRECTIONS[best.direction]}人手，${roles.get(c.id)==='front'?'兼顾前线军事适性与留守':'优先后方内政适性'}，实际到达后委任`);}
  }

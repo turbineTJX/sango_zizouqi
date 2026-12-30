@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -12,8 +13,8 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true,serviceWorkers:'block'}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
- await page.addInitScript(raw=>{
-  localStorage.setItem('sango-sovereign-v2',raw);
+ await addSaveFixture(page,(raw,seedSave)=>{
+  seedSave('sango-sovereign-v2',raw);
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
  },serializeCampaign(newCampaign(81,'coalition-190','cao')));
  await page.goto('http://127.0.0.1:'+port+'/#strategy');
@@ -38,7 +39,7 @@ try{
  await card.locator('[data-action="city-domestic"]').waitFor();
  await seal.click();
  // The old planning DOM still exists while the first worker calculation runs.
- await page.locator('.world-commands [data-action="faction-domestic"]').dispatchEvent('click');
+ await page.locator('.world-commands [data-action="council-open"]').dispatchEvent('click');
  assert.equal(await page.locator('.world-turn').getAttribute('aria-busy'),'true');
  await checkLocked();
  await page.waitForFunction(()=>document.querySelector('.world-turn').getAttribute('aria-busy')==='false',null,{timeout:120000});
@@ -71,7 +72,7 @@ try{
   await page.getByRole('button',{name:'确认',exact:true}).click();
  }
  assert.equal((await saved()).day,11);
- await page.locator('.world-commands [data-action="faction-domestic"]').tap();
+ await page.locator('.world-commands [data-action="council-open"]').tap();
  await page.locator('#overlay-root [role="dialog"]').waitFor();
  assert.deepEqual(errors,[]);
  console.log('Map playback passed: worker start, clock, camera, day 5 touch pause, read-only inspection, reports and day 11 planning.');
