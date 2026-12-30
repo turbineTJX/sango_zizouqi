@@ -91050,6 +91050,105 @@
           ]
         }
       }
+    },
+    "custom-53414e474f2026121300000000000128": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/custom-53414e474f2026121300000000000128/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "dce2bafcbcba641526743480c5c266029b02dae403d66f23714147c96afd3d2e",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.30690010298661174,
+            0.0030883261272390363,
+            0.34397528321318227,
+            0.20630018529956765
+          ],
+          "half": [
+            0.17507723995880536,
+            0,
+            0.6302780638516993,
+            0.625077208153181
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "portraitSha256": "1453cf8d4f79790e27b53f060b8155acf233e77462113308cc1d797dab455b6c"
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/custom-53414e474f2026121300000000000128/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "523044b31d10c5791f309fd8e868d62f492df3d6160b8df5810e025c37148eb7",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2976313079299691,
+            0,
+            0.36972193614830073,
+            0.2217418159357628
+          ],
+          "half": [
+            0.12461380020597322,
+            0,
+            0.7301750772399588,
+            0.5898702903026559
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/custom-53414e474f2026121300000000000128/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "20e8a1db301fd766e12585d73eb50f58144ddc78ec13f6c72a2e2f21d3b0b978",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3223480947476828,
+            0.0018529956763434219,
+            0.34809474768280124,
+            0.20877084620135886
+          ],
+          "half": [
+            0.005149330587023687,
+            0,
+            0.8300720906282183,
+            0.625077208153181
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
     }
   }
 }
