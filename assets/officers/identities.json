@@ -6958,5 +6958,53 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000050": {
+    "approved": true,
+    "sha256": "e02b2128ebaec7b3f15ba0d655d3a641ad9838261c085037a9d2bb3194bdf183",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000051": {
+    "approved": true,
+    "sha256": "2823c7d818afe5f958a70aa6f3b85b266edf4152d57be1e93385b06ac6d006f7",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000052": {
+    "approved": true,
+    "sha256": "975d930acac296ffd5704eea98d2b960686dff467cc88231f0f853a651aa202f",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000053": {
+    "approved": true,
+    "sha256": "4aa22ccb7d12a456d51e8637fb066efa1b92703aad28b23319f5d53c487ce338",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000055": {
+    "approved": true,
+    "sha256": "5660ddcca357b57d783c18504c07a60717038490210b182569941ce296418e50",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000056": {
+    "approved": true,
+    "sha256": "6e8e474ed79bedd27b6b2f6384187d4f31f7f62e8e35f5ca69217b8c67ac0371",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
   }
 }
