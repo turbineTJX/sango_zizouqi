@@ -1,7 +1,7 @@
 import {loyaltyLoss} from './officer-bands.mjs';
 import {columnHelp,columnHeaders} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
-import {campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
+import {battleLoss,reportName,campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
 import {integerText,playbackSpeedText} from './number-rules.mjs';
 import {planningRestriction,supplyDuration,hungerNotice} from './information-display.mjs';
 import {isRoutineMerit} from './journal-record.mjs';
@@ -236,7 +236,7 @@ function officerPanel(s,c){
  const own=isPlayerControlled(s,c.owner),local=own?campaignOfficers(s).filter(r=>r.location===c.id):campaignInfoIndex(s).officer.filter(r=>r.city===c.id&&!r.personFate).map(r=>({...r,status:r.army?'驻军':'驻城',duty:'—'})),editable=isPlanning(s)&&own;
  return `<div class="strategy-panel-body"><div class="panel-title"><span class="eyebrow">本据点 ${local.length} 人</span><h2>${esc(c.name)} · 人事</h2></div><div class="strategy-actions">${own?button('campaign-city-personnel','武将',false,`data-town="${c.id}"`):infoLink('city',c.id,'驻城武将')}</div>${own?`<div class="personnel-task-grid">${button('campaign-pick','守城编制',!editable,`data-task="draft" data-town="${c.id}"`)}${button('campaign-pick','调任',!editable,`data-task="transfer" data-town="${c.id}"`)}</div>${!s.finished&&s.campaign.phase==='executing'?'<p class="strategy-muted">执行中</p>':''}`:''}<div class="strategy-officers">${local.map(r=>`<div>${own?`<button class="personnel-name" data-action="campaign-person-detail" data-officer="${r.unit.id}">${esc(r.unit.name)} ↗</button>`:infoLink('officer',r.unit.id,r.unit.name)}<span>${r.status}<small>${esc(r.duty)}</small></span></div>`).join('')||'<p>本据点暂无武将。</p>'}</div></div>`;
 }
-export const campaignBattleName=r=>r.name.replace(/(?:之战|攻守战|港口战|关卡战|遭遇战|战)$/u,'')+'之战';
+export const campaignBattleName=r=>r.name.endsWith('贼寨讨伐战')?reportName(r.name):r.name.replace(/(?:之战|攻守战|港口战|关卡战|遭遇战|战)$/u,'')+'之战';
 export const campaignBattleDate=(s,day)=>campaignDate(s,{day});
 export function campaignBattleOutcome(r){
  const result=r.report||r,reason=result.reason||'',winner=r.report?r.battle?.sides[result.winner]?.faction:result.winner;
@@ -248,13 +248,21 @@ export function campaignBattleOutcome(r){
 export function battlesPanel(s,planning){
  s=intelligenceWorld(s);
  const records=[...s.campaign.battles].sort((a,b)=>Number(a.settled)-Number(b.settled)||b.startedDay-a.startedDay);
- const dates=r=>esc(campaignBattleDate(s,r.startedDay))+(r.settled||r.endedDay?'<small class="campaign-ended">结束：'+esc(campaignBattleDate(s,r.endedDay))+'</small>':'');
+ const name=r=>`<td><b>${esc(campaignBattleName(r))}</b><small class="campaign-ended">${esc(campaignBattleDate(s,r.startedDay))}${r.endedDay&&r.endedDay!==r.startedDay?' 至 '+esc(campaignBattleDate(s,r.endedDay)):''}</small></td>`;
  const row=r=>{
   const commandable=canCommandCampaignBattle(s,r),observing=!r.settled&&!s.campaign.allAI&&!commandable;
-  const status=r.settled?'已结束':r.awaiting||r.battle.reinforcementCouncil?'尚未开战':r.control==='manual'?'亲自指挥':commandable?'委托交战':'交战中';
-  return `<tr><td>${esc(campaignBattleName(r))}</td><td>${status}</td><td>${r.battle.sides.map(x=>esc(FACTIONS[x.faction].name)+'<br>'+fmt(x.units.reduce((n,u)=>n+u.hp,0))+' 人').join('<hr>')}</td><td>${dates(r)}</td><td>${r.settled?esc(campaignBattleOutcome(r)):'进行中'}</td><td>${button(r.settled?'campaign-replay':s.campaign.allAI?'campaign-history':'campaign-focus',observing?'观战':'进入',false,`data-battle="${r.id}"`)}</td></tr>`;
+  const status=r.settled?campaignBattleOutcome(r).split(' · ')[0]:r.awaiting||r.battle.reinforcementCouncil?'尚未开战':r.control==='manual'?'亲自指挥':commandable?'委托交战':'交战中';
+  const data=`data-battle="${esc(r.id)}"`;
+  const actions=r.settled?button('campaign-report','战报',false,data)+button('campaign-replay','回放',false,data):button(s.campaign.allAI?'campaign-history':'campaign-focus',observing?'观战':'进入',false,data);
+  const pair=fn=>'<td>'+r.battle.sides.map((team,i)=>'<div>'+fn(team,r.report?.stats?.[i])+'</div>').join('')+'</td>';
+  return `<tr>${name(r)}<td><b>${esc(status)}</b></td>
+   ${pair(team=>esc(r.banditCampId&&team.faction==='neutral'?'贼军':FACTIONS[team.faction].name))}
+   ${pair((team,st)=>fmt(st?.initial??team.units.reduce((n,u)=>n+u.initial,0)))}
+   ${pair((team,st)=>r.settled&&st?fmt(battleLoss(st)):'—')}
+   <td><div class="battle-row-actions">${actions}</div></td></tr>`;
  };
- return `<div class="strategy-panel-body"><div class="battle-table-wrap"><table class="battle-overview"><thead><tr>${columnHeaders([['战役','按战役名称和地点区分战斗。重名时可以对照参战双方和日期。'],['状态','区分仍在进行、已经结束或已归档的战役。'],['双方','参战的两方势力，方便辨认要指挥或回顾的战斗。'],['日期','开战日期及已结束战斗的结束时间。'],['战果','已结算的胜负结果。交战过程中仍可能改变战局。'],['操作','进入对应战场或查阅已有战报。回放只供查看，不改变战果。']])}</tr></thead><tbody>${records.map(row).join('')||'<tr><td colspan="6">暂无战役</td></tr>'}${(s.campaign.archive||[]).map(r=>`<tr><td>${esc(campaignBattleName(r))}</td><td>已归档</td><td>—</td><td>${dates(r)}</td><td>${esc(campaignBattleOutcome(r))}</td><td>${button('campaign-archive','进入',false,`data-battle="${r.id}"`)}</td></tr>`).join('')}</tbody></table></div></div>`;
+ const archived=(s.campaign.archive||[]).map(r=>`<tr>${name(r)}<td>${esc(campaignBattleOutcome(r))}</td><td colspan="3">已归档</td><td>${button('campaign-archive','战报',false,`data-battle="${r.id}"`)}</td></tr>`).join('');
+ return `<div class="strategy-panel-body"><div class="battle-table-wrap"><table class="battle-overview"><thead><tr>${columnHeaders([['战役','开战至结束日期'],['战况','交战状态或胜方'],['双方','参战势力'],['总兵力','编入战场的兵力，含后备'],['损失','总兵力减去余兵，含受伤、阵亡和逃散'],['操作','指挥、查看战报或回放']])}</tr></thead><tbody>${(records.map(row).join('')+archived)||'<tr><td colspan="6">暂无战役</td></tr>'}</tbody></table></div></div>`;
 }
 function battlefieldOverview(b,{observing=false,labels=b.sides.map(t=>FACTIONS[t.faction].name+'军')}={}){
  const units=b.sides.flatMap(side=>side.units).filter(u=>u.status==='active'&&(!observing||!hidden(b,u))).map(u=>{

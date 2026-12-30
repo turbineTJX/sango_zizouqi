@@ -861,6 +861,7 @@ const groups={
   await click('battle-reinforcement-continue');await click('choose-stratagem');
   await page.locator('.modal [data-command="retreat"]').click();
   const participation=page.locator('.modal .battle-report-units');
+  await page.locator('.modal .result-breakdown > summary').click({timeout:90000});
   await participation.waitFor({timeout:90000});
   assert.match(await participation.innerText(),/程昱/);
   sample='赤壁刘备追击军抵达后下达全军撤退，结算时曹军后续船队仍在途中';
@@ -1977,7 +1978,17 @@ const groups={
  },
  async postbattle(){
   const s=newCampaign(1),approaching=fieldFromCity(s,'xuchang',{target:'guandu'});approachDestination(s,approaching,.1);fieldFromCity(s,'guandu',{target:'xuchang'});beginExecution(s);for(let i=0;i<30&&!activeBattles(s).length;i++)advanceCampaignDay(s);const r=activeBattles(s)[0];chooseEncounter(s,r.id,true);lockDeployment(r.battle);for(const u of r.battle.sides.flatMap(v=>v.units)){u.cooldown=999;u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,999]));}const army=s.armies.find(a=>a.id===r.armyIds.find(id=>s.armies.find(a=>a.id===id)?.faction==='cao')),leader=r.battle.sides[0].units.find(u=>u.id===army.leader);Object.assign(leader,{x:0,y:0,retreatAt:leader.hp});advanceCampaignStep(s);for(const u of r.battle.sides[1].units){u.battleDamage+=u.hp;u.hp=0;u.status='defeated';}advanceCampaignStep(s);assert.ok(pendingArmyAppointments(s).length);
-  await load(s,'控制伤亡以触发缺职的战后任命机制演示，非自然战果');await shot('postbattle-roles','战后军团缺职时暂停补任');await click('close');assert.ok(await a('postbattle-appointments-confirm').isVisible());const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const sel=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await sel.isDisabled())await sel.selectOption(roles[role]);}await click('postbattle-appointments-confirm');await click('campaign-battles');await shot('battle-history','战场战史与战报入口');await a('campaign-replay').first().click();await page.locator('#campaign-replay-frame').evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.ok(r.report.woundedCapture.received>0);await page.locator('.replay-result > summary').click();await page.locator('.battle-wounded-capture').waitFor();await page.locator('.battle-wounded-capture').scrollIntoViewIfNeeded();await shot('battle-report','展开战后战报与部队详情，查看伤亡和接收的伤兵');
+  await load(s,'控制伤亡以触发缺职的战后任命机制演示，非自然战果');await shot('postbattle-roles','战后军团缺职时暂停补任');await click('close');assert.ok(await a('postbattle-appointments-confirm').isVisible());const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const sel=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await sel.isDisabled())await sel.selectOption(roles[role]);}await click('postbattle-appointments-confirm');await click('campaign-battles');await shot('battle-history','战役记录中的兵力、损失与胜负');
+  await a('campaign-report').first().click();
+  assert.ok(r.report.woundedCapture.received>0);
+  await page.locator('.battle-wounded-capture').waitFor();
+  await shot('battle-report','战利品与双方损失');
+  await page.locator('.result-breakdown > summary').click();
+  await page.locator('.battle-report-units').waitFor();
+  await a('campaign-replay').first().click();
+  await page.locator('#campaign-replay-frame').waitFor();
+  await click('close');await page.locator('.report-spoils').waitFor();
+  await click('close');await page.locator('.battle-overview').waitFor();
  },
  async court(){
   const capture=(s,id,at)=>{

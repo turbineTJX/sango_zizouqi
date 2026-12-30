@@ -44,11 +44,11 @@ import {battleDay,battleDays,battleTimeText,battleSteps} from './player-time.mjs
 import {customArmyColumns,arrivalLabel,battleArrivalLabel,hasArrivedAtBattle,removeCustomReinforcement} from './reinforcement-arrival.mjs';
 import {BATTLE_EVENTS,battleEventSummary} from './battle-events.mjs';
 import {campaignLesson,lessonInstruction,nextCampaignLesson,completedLessons,rememberLessonVictory} from './campaign-lessons.mjs';
-import {battleReportMarkup} from './battle-report-view.mjs';
+import {battleReportMarkup,campaignReportMarkup} from './battle-report-view.mjs';
 import {offersScoutLesson,scoutLessonStage,scoutLessonReport} from './opening-scout-lesson.mjs';
 import {battleJournalMarkup,battleLogFilters,updateBattleJournal} from './report-presentation.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from './scenario-deployment.mjs';
-import {activityReportMarkup,outcomeReportData} from './reward-presentation.mjs';
+import {activityReportMarkup} from './reward-presentation.mjs';
 import {reportSceneMarkup,reportBuildingView} from './report-scene.mjs';
 import {pendingReportDecisions,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
 import {recentActivityReports} from './activity-nodes.mjs';
@@ -945,7 +945,30 @@ function showDomesticReview(modal){
  ui.paused=true;ui.modal=modal;
  if(modal==='domestic-proposals'&&!visibleDomesticProposals(state,{actionKey:ui.domesticProposalAction}).length)ui.domesticProposalAction='';
 }
+// Keep notifications outside saves. Loading a settled campaign starts with an empty queue.
+const battleNotices=new WeakMap();
+function presentBattleReport(){
+ if(!state.campaign||state.campaign.allAI||ui.mode==='lobby')return false;
+ const settled=state.campaign.battles.filter(r=>r.settled&&r.report);
+ let notices=battleNotices.get(state);
+ if(!notices){
+  battleNotices.set(state,{seen:new Set(settled.map(r=>r.id)),queue:[]});
+  return false;
+ }
+ for(const r of settled){
+  if(notices.seen.has(r.id))continue;
+  notices.seen.add(r.id);
+  if(state.campaign.activity.nodes.some(n=>n.category==='battle'&&n.phase==='settled'&&n.faction===playerFaction(state)&&n.result?.battleId===r.id))notices.queue.push(r.id);
+ }
+ if(!notices.queue.length)return false;
+ const appointments=pendingArmyAppointments(state);
+ if(appointments.length)notices.queue=notices.queue.filter(id=>!appointments.some(p=>p.battleId===id));
+ if(!notices.queue.length||appointments.length||pendingCourt(state)||ui.modal||ui.textDetails||ui.rewardMapReport)return false;
+ ui.campaignHistory=notices.queue.shift();ui.reportReturn=null;ui.paused=true;ui.modal='campaign-report';
+ return true;
+}
 function presentDomesticAlerts(){
+ if(presentBattleReport())return true;
  if(!state.campaign||state.finished||state.campaign.allAI||ui.mode==='lobby'||ui.modal||ui.rewardMapReport)return false;
  const events=ui.domesticAlertDeferred?[]:pendingReportDecisions(state);
  if(events.length){ui.domesticAlertIds=events.map(e=>e.id);showDomesticReview('domestic-alerts');return true;}
@@ -1037,7 +1060,7 @@ function restoreStrategicScreen(){
  $('#app').replaceChildren(parkedWorld);parkedWorld=null;
  return true;
 }
-function render(keepMap=false,daySource=null,settledBattleId=null) {
+function render(keepMap=false,daySource=null) {
   syncGeneratedPortraits();
   const observedWorld=ui.observedBattleId&&state.campaign&&!state.battle&&!state.finished&&!isPlanning(state)?intelligenceWorld(state):null;
   const observed=observedWorld&&activeBattles(observedWorld).find(r=>r.id===ui.observedBattleId);
@@ -1051,8 +1074,6 @@ function render(keepMap=false,daySource=null,settledBattleId=null) {
     render();
     let artLayer;
     do{artLayer=battleArt;await artLayer?.whenReady(report);await waitForSceneImages($('#app'),report);}while(artLayer!==battleArt);
-   }).then(()=>{
-    if(settledBattleId&&scene==='map'&&current())showBattleOutcome(settledBattleId);
    }).catch(error=>toast(error.message,'error')).finally(()=>{if(continueNavigation&&current())resumeCampaignNavigation(scene);});
    return;
   }
@@ -1680,6 +1701,11 @@ function renderModal() {
     html = modalShell('合并军团', '', `<p class="modal-intro">并入 ${esc(army.name)} · 全部部队及携粮</p><div class="settings-actions">${others.map(a => `<button data-merge="${a.id}">${esc(a.name)}<span>${a.units.length} 名武将 · ${fmt(armyTroops(a))} 人 → 合并</span></button>`).join('') || '<p class="muted">同城暂无可合并的军团。</p>'}</div>`, '<button class="button secondary" data-action="army">返回编制</button>');
   }
   if(ui.modal==='campaign-encounters'&&state.campaign)html=modalShell('战斗准备','',activeBattles(state).filter(r=>r.awaiting||r.battle.reinforcementCouncil==='pending').map(r=>`<article class="strategy-battle-card"><h3>${r.battle.reinforcementCouncil?'援军抵达 · ':''}${esc(r.name)}</h3>${r.battle.reinforcementCouncil?reinforcementArrivalMarkup(r.battle,state.armies):''}${siegeDefenseOptionsMarkup(state,r)}<button class="button primary" data-action="${!r.battle.reinforcementCouncil?'campaign-prepare':r.id===state.campaign.focusId?'battle-reinforcement-council':'campaign-focus'}" data-battle="${r.id}">${r.battle.reinforcementCouncil?'援军军议':'战前准备'}</button>${r.battle.reinforcementCouncil?`<button class="button secondary" data-action="reinforcement-continue" data-battle="${r.id}">继续作战</button>`:''}</article>`).join(''));
+  if(ui.modal==='campaign-report'&&state.campaign){
+   const r=battleRecord(intelligenceWorld(state),ui.campaignHistory);
+   if(r?.report)html=modalShell('战报',campaignBattleDate(state,r.endedDay),campaignReportMarkup(state,r),
+    `<button class="button secondary" data-action="campaign-replay" data-battle="${esc(r.id)}">战场回放</button><button class="button primary" data-action="close">${ui.reportReturn?'返回':'确定'}</button>`);
+  }
   if(ui.modal==='campaign-archive'&&state.campaign){const r=intelligenceWorld(state).campaign.archive.find(r=>r.id===ui.campaignHistory);if(r){
    const title=r.winner?FACTIONS[r.winner].name+'获胜':'双方收兵';
    const dates=campaignBattleDate(state,r.startedDay)+' 至 '+campaignBattleDate(state,r.endedDay);
@@ -1737,6 +1763,12 @@ function renderMusterChange(el){
 function openModal(name) { cancelCampaignCalculation();ui.mapObject=null;const mapMenu=document.querySelector('.map-object-menu');if(mapMenu){mapMenu.remove();forgetMarkup($('#app'));}if(!['unit-stats','unit-officer','tactic-detail'].includes(name))ui.commandInspect=false;ui.textDetails=null;ui.textDetailsTab=0;ui.modal = name; if (state.battle) ui.paused = true; renderModal(); if (state.battle&&ui.mode!=='lobby') updateBattle(); }
 function canContinueInspection(b){return b&&b===state.battle&&ui.mode!=='lobby'&&!b.result&&!isBattleCouncil(b)&&!battlePortrait.matches&&!ui.deploymentSelection&&!ui.areaDraft&&!detailPanels.hasSource&&!ui.militaryReturn;}
 function closeModal() {
+ if(ui.modal==='campaign-report'&&!ui.textDetails){
+  const target=ui.reportReturn;ui.reportReturn=null;ui.modal=null;
+  if(target)openModal(target);
+  else {presentDomesticAlerts();finishModalClose();}
+  return;
+ }
  if(ui.modal==='council'&&!ui.textDetails){hall=null;ui.modal=null;finishModalClose();return;}
  if(hall?.back===ui.modal&&ui.modal&&!ui.textDetails&&!ui.affairsReturn&&!ui.snapshotReturn){returnToHall();return;}
  if(ui.modal==='prisoners'&&ui.prisonerReturn==='council'&&hall){ui.prisonerReturn=null;returnToHall();return;}
@@ -2904,13 +2936,6 @@ function restoreCampaignConfirmation(){
 function campaignPlaybackBlocked(){
  return !!(state.finished||isPlanning(state)||ui.modal||ui.textDetails||pageGuides.isOpen||document.hidden||(state.battle||ui.observedBattleId)&&battlePortrait.matches||pendingCourt(state)||pendingArmyAppointments(state).length||activeBattles(state).some(r=>r.awaiting||r.battle.reinforcementCouncil||r.control==='manual'&&!r.battle.deploymentLocked));
 }
-function showBattleOutcome(id){
- // Use the same faction receipt as the journal, even when allied armies fought together.
- const event=recentActivityReports(state).find(n=>n.category==='battle'&&n.phase==='settled'&&n.result.battleId===id);
- if(!event)return;
- const name=battleRecord(state,id)?.name||'战斗';
- toast(`${name}结束，${outcomeReportData(state,event).title}，余兵${fmt(event.result.stats.remaining)}人。`);
-}
 function resumeCampaignNavigation(scene){
  if(renderedScene!==scene||!state.campaign)return;
  ui.paused=campaignPlaybackBlocked()||pendingDomesticProposals(state).length>0;ui.lastTime=performance.now();
@@ -3393,6 +3418,11 @@ function handleCampaignAction(action,el){
    save();renderModal();return true;
   }
   if(action==='campaign-archive'){ui.snapshotReturn=ui.modal;ui.campaignHistory=el.dataset.battle;openModal('campaign-archive');return true;}
+  if(action==='campaign-report'){
+   const r=battleRecord(intelligenceWorld(state),el.dataset.battle);
+   if(!r?.settled||!r.report)return true;
+   ui.reportReturn=ui.modal;ui.campaignHistory=r.id;ui.paused=true;openModal('campaign-report');return true;
+  }
   if(action==='campaign-replay'){const r=battleRecord(intelligenceWorld(state),el.dataset.battle);if(!r?.settled){toast('战斗结束后才能回放');return true;}ui.snapshotReturn=ui.modal;ui.campaignHistory=el.dataset.battle;ui.replayIndex=0;ui.replayPlaying=false;ui.paused=true;detailPanels.clear();ui.modal=null;renderModal();openModal('campaign-replay');return true;}
 
   if(action==='campaign-history'){ui.snapshotReturn=ui.modal;ui.campaignHistory=el.dataset.battle;ui.campaignSnapshotDay=null;ui.paused=true;openModal('campaign-history');return true;}
@@ -3470,7 +3500,7 @@ function runCampaignClock(){
    // A turn boundary can also clear the focus without ending the battle.
    const settledBattleId=previous?.result&&!state.battle?focusId:null;
    if(settledBattleId&&!ui.paused)ui.navigationContinue='map';
-   render(false,null,settledBattleId);
+   render();
   }
   else updateBattle();
   if(result.court||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment||previous!==state.battle)save();
@@ -3524,6 +3554,7 @@ async function calculateCampaign(operation){
   }
   strategicVoice.continueWithState(state,computed.state);
   teamwork.continueWithState(state,computed.state);
+  if(battleNotices.has(source))battleNotices.set(computed.state,battleNotices.get(source));
   state=computed.state;restoreHouses(state.campaign);const result=computed.result||{};
   // The running clock already started this interval when dispatching the day.
   // Don't add worker time to every step, or catch up after a long calculation.
