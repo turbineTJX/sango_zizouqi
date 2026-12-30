@@ -836,8 +836,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:24:09.548Z",
-    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+    "capturedAt": "2026-12-30T03:46:28.054Z",
+    "sourceHash": "663ccad9024beb16212110bea9560d9f4f2703931e663997a0df77b9656b33d1"
   },
   "bandit-expedition": {
     "title": "讨伐沿用出征选队流程",
@@ -848,8 +848,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T07:05:08.469Z",
-    "sourceHash": "3f41d58d3759039c25ca4dd49ed038ce04ecf08a1f7c196906b9a3ed19872ec5"
+    "capturedAt": "2026-12-30T03:46:28.527Z",
+    "sourceHash": "663ccad9024beb16212110bea9560d9f4f2703931e663997a0df77b9656b33d1"
   },
   "lobby": {
     "title": "游戏主菜单",
@@ -4136,8 +4136,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:51:45.447Z",
-    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+    "capturedAt": "2026-12-30T03:46:29.948Z",
+    "sourceHash": "663ccad9024beb16212110bea9560d9f4f2703931e663997a0df77b9656b33d1"
   },
   "journal-capture": {
     "title": "曹操军攻占邺后，日志只列一次交接",
@@ -4724,8 +4724,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:51:44.631Z",
-    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+    "capturedAt": "2026-12-30T03:46:29.179Z",
+    "sourceHash": "663ccad9024beb16212110bea9560d9f4f2703931e663997a0df77b9656b33d1"
   },
   "bandit-review": {
     "title": "下令前核对尉氏贼寨与出兵所需的钱粮",
@@ -4736,8 +4736,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:51:46.089Z",
-    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+    "capturedAt": "2026-12-30T03:46:30.568Z",
+    "sourceHash": "663ccad9024beb16212110bea9560d9f4f2703931e663997a0df77b9656b33d1"
   },
   "first-hold": {
     "title": "战场上方显示守城天数",

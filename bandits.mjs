@@ -1,5 +1,4 @@
-import {BANDIT_RULES as R} from './data/design/bandits.mjs';
-import {banditCamps,banditCamp,banditRandom} from './bandit-state.mjs';
+import {banditCamps,banditCamp,banditRandom,banditTalentChance} from './bandit-state.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
@@ -12,6 +11,7 @@ export function banditDefender(s,nodeId){
  const camp=banditCamps(s).find(c=>c.nodeId===nodeId&&c.clearedDay===null&&!c.battleId);
  if(!camp||!camp.units.some(u=>u.troops>0))return null;
  const units=structuredClone(camp.units),a={id:`a${s.nextId++}`,name:camp.name,faction:'neutral',location:nodeId,homeCity:nodeId,route:[],target:null,travel:null,task:'守寨',morale:70,tactic:'defensive',leader:units[0].id,advisor:[...units].sort((a,b)=>b.intellect-a.intellect)[0].id,units,supply:camp.grain,supplyCapacity:Math.max(camp.grain,armySupplyCapacity(units)),hunger:0,supplyIn:0,supplyLine:null,cooldownDay:0,stationary:true,detached:false,banditCampId:camp.id};
+ camp.engaged=true;
  s.armies.push(a);return a;
 }
 export function settleBanditBattle(s,r){
@@ -31,7 +31,7 @@ export function settleBanditBattle(s,r){
   const homes=s.cities.filter(c=>c.owner===camp.winner).map(c=>({c,route:findCampaignRoute(s,camp.nodeId,c.id,camp.winner)})).filter(x=>x.route).sort((a,b)=>a.route.length-b.route.length||a.c.id.localeCompare(b.c.id));
   const home=homes.find(x=>x.c.id===carrier.a.homeCity)||homes[0];
   if(home){
-   if(camp.talentRoll<R.talentChance){const nearby=s.cities.filter(c=>s.roads.some(([a,b])=>a===camp.nodeId&&b===c.id||b===camp.nodeId&&a===c.id));const free=s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&nearby.some(c=>c.id===p.cityId));const chosen=free[Math.floor(banditRandom(s)*free.length)];if(chosen&&welcomeBanditTalent(s,chosen.id,camp.winner,home.c.id,camp.name))receipt.talentId=chosen.id;}
+   if(camp.talentRoll<banditTalentChance(camp)){const nearby=s.cities.filter(c=>s.roads.some(([a,b])=>a===camp.nodeId&&b===c.id||b===camp.nodeId&&a===c.id));const free=s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&nearby.some(c=>c.id===p.cityId));const chosen=free[Math.floor(banditRandom(s)*free.length)];if(chosen&&welcomeBanditTalent(s,chosen.id,camp.winner,home.c.id,camp.name))receipt.talentId=chosen.id;}
    for(const a of new Set(survivors.map(x=>x.a))){const route=findCampaignRoute(s,a.location,home.c.id,a.faction);if(route){a.route=route;a.target=route.length?home.c.id:null;a.task='携获返城';}}
   }
   appendActivityNode(s,{sourceId:'bandit-loot:'+r.id,category:'battle',phase:'bandit-loot',faction:camp.winner,officerId:carrier.u.id,cityId:camp.nodeId,text:`攻破${camp.name}，缴获${receipt.gold}金、${receipt.grain}粮，随军带回城内。`,result:{banditLoot:receipt}});

@@ -35,7 +35,7 @@ const mapping=`
 从现有部队出征|expedition-select naval-expedition expedition-roles expedition-route expedition-review expedition-details expedition-shortage expedition-long-route expedition-landscape expedition-intelligence expedition-intelligence-mobile office-leader||有部队携船时，选队表会显示“舰船”和“舰船适性”。长坂余波开局，周瑜和吕蒙已配走舸，可直接选队。甘宁同为 S 档，走水路前需先配船。夺取主城后的90天内，领军者留在当地并掌握足够兵力，可能自立。从薪册点“请领军”再点“筹划出征”，选入请命者并任命为军团长。本人须带兵，全军至少3000人，在外行军、驻防或交战累计10天才算兑现。核对拟携粮、每日耗粮、无补给续航、预计行程、可用守军和剩余预备兵。展开“部队与属性”可切换查看战法、特性和连携。远征时查看去程与原路往返的粮需。图中张辽从陈留到汝南去程需 1,060 粮，原路往返需 2,120 粮，均预计可供。攻城前看“战前军情”。图中去合肥要23天，刘表的停战还剩21天，最后2天侧翼可能受袭。寿春方向的兵数取自已知军情，估算路程不代表已派援军。再看看谁能接手出征将领的差事。换将、增兵或改道后请重看预计结果。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
 出征前临时编制|expedition-select troop-list troop-edit expedition-guards||例如把曹操的 2,000 人减到 1,000，给夏侯惇补到 2,500。只勾选夏侯惇，曹操仍带 1,000 人留守。要放弃本次编制调整，取消整道军令。
 移除已选部队|expedition-select expedition-landscape|已选部队条 → 点目标队的“×”|只取消本次选择，不解散部队。
-讨伐贼寨|bandit bandit-expedition bandit-roles bandit-target bandit-review|点已发现的贼寨 → 查看守军 → 选择派出城 → 选队与任命 → 核对路线和终点 → 下令|贼寨与府同地时，可沿贼寨标记的引线核对位置。右侧列出出发城和目标贼寨。
+讨伐贼寨|bandit bandit-expedition bandit-roles bandit-target bandit-review|点已发现的贼寨 → 核对情报日期、守军和寨库 → 选择派出城 → 选队与任命 → 核对路线和终点 → 下令|前六旬贼寨兵力和钱粮保持不变，此后逐旬增兵积粮，陆续招募贼将，最多八将，其中两队后备。首次交战后停止扩编。旧报只记录当时的情况，可再派斥候查探。胜后由幸存部队把剩余钱粮带回城。贼寨与府同地时，可沿贼寨标记的引线核对位置。右侧列出出发城和目标贼寨。
 增援与护路|expedition-select expedition-route march-route|选来源城或军团 → 出征或调动 → 选战场或道路节点 → 确认军令|部队抵达后才参加增援或驻守。
 下达调动或改令|army-card march-route march-review||若目标是其他势力的城，核对页还会列出战前军情，对照停战余期和行程后再下令。
 返城或驻守节点|march-route march-review

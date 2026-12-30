@@ -3,7 +3,7 @@ import {validateSavedOfficer,validateSaveHeader} from './save-validation.mjs';
 import {runFactionPlanning} from './ai-policy/action-runtime.mjs';
 import {pendingArmyAppointments} from './postbattle-appointments.mjs';
 import {planArrivalAppointmentsAI,appointBattleRoles} from './battle-appointments.mjs';
-import {initializeBandits,validateBandits,banditCamp} from './bandit-state.mjs';
+import {initializeBandits,advanceBanditCamps,validateBandits,banditCamp} from './bandit-state.mjs';
 import {banditDefender} from './bandits.mjs';
 import {validScoutLesson} from './opening-scout-lesson.mjs';
 import {initializeScouting,advanceScouting,validateScouting,reconcileScouting} from './scouting.mjs';
@@ -588,6 +588,7 @@ function finishPreparedDay(s){
   recordOfficerActivities(s);updateVision(s);c.day++;activateScheduledScenarioPeople(s);settleCourt(s);syncResources(s);updateCityBudgetAlerts(s);recordOfficerActivities(s);
   for(const r of c.battles.filter(r=>!r.settled||r.endedDay===c.day-1))captureDay(s,r);
   archiveCampaignBattles(s);
+  if(boundary)advanceBanditCamps(s);
   updateVision(s);
   const focused=battleRecord(s,c.focusId);if(focused&&!battleVisible(s,focused)){delegateCurrent(s);c.resumeId=null;}
   if(s.campaign.allAI){const winner=s.cities[0]?.owner;if(winner&&winner!=='neutral'&&s.cities.every(c=>c.owner===winner))s.finished='victory';}
