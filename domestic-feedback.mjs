@@ -1,18 +1,14 @@
-import {watchOfficers} from './war-recovery.mjs';
-import {scoutAssignment} from './scouting-state.mjs';
+import {cityStaffStatus} from './city-staff-status.mjs';
 import {icon} from './ui-icons.mjs';
 import {outcomeReportMarkup} from './reward-presentation.mjs';
 import {METRIC_ICONS} from './map-metrics.mjs';
-import {cityPersonnel} from './city-personnel.mjs';
 import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
 import {buildingDurability,buildingUnitHp} from './building-durability.mjs';
 import {constructionSiteAvailable,projectSiteId} from './metropolitan-areas.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {remainingDaysText} from './number-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {plannedOfficer} from './strategic-intent.mjs';
 import {importantActivityNode,pendingActivityReports,acknowledgeActivityReports} from './activity-nodes.mjs';
-import {diplomaticAssignment} from './diplomacy-relations.mjs';
 import {canReviewDiplomaticReport} from './diplomatic-labels.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function constructionProjectStatus(s,c){
@@ -43,15 +39,7 @@ export function constructionProjectStatus(s,c){
  else if(status.paused&&work)status.next='恢复施工条件后由原负责人接续，无需再付费';
  return status;
 }
-export function cityStaffStatus(s,c){
- const people=cityPersonnel(s,c.id).filter(o=>o.faction===c.owner&&!o.unit.mission),ids=new Set(people.map(o=>o.unit.id));
- const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&ids.has(a.officerId));
- const assigned=new Set(assignments.map(a=>a.officerId)),directions=new Set(assignments.map(a=>a.direction));
- const watch=new Set(c.owner===playerFaction(s)?watchOfficers(c,s).map(u=>u.id):[]);
- const idle=people.filter(o=>!watch.has(o.unit.id)&&!o.unit.scouting&&!assigned.has(o.unit.id)&&!diplomaticAssignment(s,o.unit.id)&&o.unit.id!==c.governor&&!o.army&&!plannedOfficer(s,o.unit.id)
-  &&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id))&&!s.campaign.diplomacy.orders.some(q=>q.officerIds.includes(o.unit.id)));
- return {filled:directions.size,total:Object.keys(DIRECTIONS).length,missing:Object.keys(DIRECTIONS).filter(k=>!directions.has(k)).map(k=>DIRECTIONS[k]),idle,governor:people.find(o=>o.unit.id===c.governor)?.unit,working:assignments.filter(a=>a.action&&!a.action.paused).length+people.filter(o=>{const t=scoutAssignment(s,o.unit.id);return t&&!t.paused;}).length};
-}
+export {cityStaffStatus};
 export function cityStaffBadge(s,c){
  if(c.owner!==playerFaction(s))return '';
  const x=cityStaffStatus(s,c),label=`内政分工 ${x.filled}/${x.total}，空闲武将 ${x.idle.length} 人`;
