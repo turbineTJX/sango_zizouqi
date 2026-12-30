@@ -92,10 +92,11 @@ export const PAGE_GUIDES={
   ['查看人物','点击头像或姓名查看能力、特性、羁绊、军略和行动记录。'],
   ['安排任务','委任、调任、运输与出征分别核对资格；改令影响当前事务时选择执行时机。']
  ],['人才名册的“任职”栏下方可查意愿、举荐和进度。整旬在城无事可办的人才负责人会自动访贤。','调任、赴访和返城都需要时间。','选人时留意任职、在办事务及待执行命令。']),
- officer:guide('武将详情','经营与人事','查看能力、任职和动向，选择适合的职责。',[
-  ['看能力与特性','比较统率、武力、智力、政治、魅力，并阅读适用特性的效果与条件。'],
-  ['看羁绊与军略','上场部队决定羁绊效果。军团长和军师提供各自持有的军略。'],
-  ['看当前动态','查看位置、任职、行军、参战和休整情况。']
+ officer:guide('武将详情','经营与人事','在“基本”看武将本人，点“所属”查看他所在的城池、部队或承办的事务。',[
+  ['点所属','点城名查看据点，点部队或军团名查看驻地和兵力。点内政事务查看进度、经费与督办。点“返回武将”回来。'],
+  ['看忠诚和能力','头像旁列出所属势力、身份和当前忠诚。用五维图和数值表比较能力，下面列出进取、尊汉和重情。'],
+  ['查技能与交情','在“技能”查兵种适性、特性、战法和军略。“交情”列出与其他已知武将的关系，可按姓名、势力或关系查找，也能切到家谱和羁绊。'],
+  ['读列传和动态','在“列传”查看生平，在“动态”查看近期经历。']
  ],['查看记录不会改变任职。','等级和功绩影响成长，固定战法与军略名单不会随升级随机重抽。']),
  governor:guide('任命太守','经营与人事','筹划阶段从己方城市“人事”→“太守”进入，从驻城武将中选人。',[
   ['选择人选','点施政倾向看偏好，点最高加成看各项事务。暂无在办事务时列六个例子。政治影响每旬常规增收。'],
@@ -295,7 +296,7 @@ export function pageGuideId(ui,state){
    if(['特性','羁绊'].includes(ui.infoView.page))return 'abilities';
    if(type==='city'&&ui.infoView.page==='武将与内政')return 'domestic';
    if(type==='army'&&ui.infoView.page==='指挥与军略')return 'commanders';
-   return {city:'city',army:'armies',officer:'officer',unit:'unit'}[type]||'intelligence';
+   return {city:'city',army:'armies',officer:'officer',unit:'unit',work:'domestic',order:'domestic',journey:'transport',envoy:'diplomacy',scout:'scouting',stipend:'personnel',treasures:'treasures',custody:'personnel'}[type]||'intelligence';
   }
   return 'intelligence';
  }

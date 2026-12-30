@@ -108,14 +108,16 @@ try{
  await han.locator('[data-action="faction-object"]').click();
  assert.deepEqual(await page.locator('[data-aptitude-family] b').allTextContents(),['S','S','B','A','B','B']);
  await page.screenshot({path:join(out,'han-aptitudes.png')});
- await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();
+ await page.locator('[data-action="campaign-info-page"][data-page="列传"]').click();
  await page.getByText('约前228',{exact:true}).first().waitFor();
  assert.match(await page.locator('.info-dossier .s11-role').innerText(),/持重统军.*枪兵、戟兵或弓弩.*井陉背水/);
  await page.screenshot({path:join(out,'han-profile.png')});
+ await page.locator('[data-action="campaign-info-page"][data-page="技能"]').click();
  await page.locator('[data-action="campaign-info-page"][data-page="战法"]').click();
- assert.deepEqual(await page.locator('.info-dossier [data-kind="tactic"]').allTextContents(),['背水一战','列阵','奋进','识破','突刺']);
+ assert.deepEqual(await page.locator('.info-dossier .officer-row [data-kind="tactic"]').allTextContents(),['背水一战','列阵','奋进','识破','突刺']);
  await page.locator('[data-action="campaign-info-page"][data-page="军略"]').click();
  assert.deepEqual(await page.locator('.info-dossier [data-kind="stratagem"]').allTextContents(),['奇兵突入']);
+ await page.locator('[data-action="campaign-info-page"][data-page="交情"]').click();
  await page.locator('[data-action="campaign-info-page"][data-page="羁绊"]').click();
  await page.locator('.info-dossier [data-formations]').click();
  const overview=page.locator('.text-detail-view');

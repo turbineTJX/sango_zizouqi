@@ -49,8 +49,12 @@ export function domesticGovernanceMarkup(s,{cityId=null,query=''}={}){
  ]),'太守',['审批委托','委托后由太守处理本城内政提案。收回后由你裁决，太守的增收和督办仍然有效。'],['收支','打开该城预算，核对未来一旬的支出、预留和结余，再决定内政重心。']])}</tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}" ${matches(c)?'':'hidden'}><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty ${cities.some(matches)?'hidden':''}>没有符合条件的城市</p></section>`;
 }
 export function domesticWorkLink(s,c,a,label){
+ const detail=domesticWorkDetails(s,c,a);
+ return detail?detailLink(detail.title,[{name:detail.title,rows:detail.rows}],label||detail.title):'—';
+}
+export function domesticWorkDetails(s,c,a){
  const x=a.action,p=a.proposal,pick=x||p?.pick;
- if(!pick)return '—';
+ if(!pick)return null;
  const title=actionName(c,pick.key),target=TECHS[pick.targetId]?.name||OFFICER_BY_ID[pick.targetId]?.name;
  const rows=[
   ['办理人','',OFFICER_BY_ID[a.officerId]?.name],
@@ -80,7 +84,7 @@ export function domesticWorkLink(s,c,a,label){
   for(const r of x?.recipients||[])rows.push(['拟补部队','',OFFICER_BY_ID[r.id].name+' '+fmt(r.amount)+' 人']);
  }
  rows.push(['状态','',x?x.paused?'暂停':'办理中':'待裁决']);
- return detailLink(title,[{name:title,rows}],label||title);
+ return {title,rows};
 }
 export function domesticWorkMarkup(s,{cityId=null}={}){
  const cities=s.cities.filter(c=>c.owner===playerFaction(s)&&(!cityId||c.id===cityId)&&!governorApprover(s,c));

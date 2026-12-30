@@ -53,7 +53,7 @@ try{
  assert.equal(await page.locator('#detail-source-root').isVisible(),false);
  assert.equal(await page.locator('#modal-panel-root [role="dialog"]').getAttribute('aria-modal'),'true');
  const detail=await page.locator('.modal').boundingBox();assert.ok(detail.width>900);assert.ok(Math.abs(detail.x-(1280-detail.width)/2)<2);
- assert.equal(await page.locator('[data-action="campaign-info-page"][data-page="能力"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('[data-action="campaign-info-page"][data-page="基本"]').getAttribute('aria-pressed'),'true');
  await page.screenshot({path:out+'/detail-desktop.png',animations:'disabled'});
  await page.locator('[data-action="directory-back"]').click();assert.equal(await tab('abilities').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#faction-directory-query').inputValue(),'曹操');assert.equal(await roster().locator('tbody tr').count(),1);

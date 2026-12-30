@@ -4,7 +4,15 @@ import {remainingDaysText,attributeText} from './number-rules.mjs';
 import {administrationKnown,cityInformation} from './information-display.mjs';
 import {cityFinanceMarkup,factionFinanceMarkup} from './finance-view.mjs';
 import {cityBudget} from './city-budget.mjs';
-import {officerPayrollMarkup} from './payroll-view.mjs';
+import {gradeLabel,officerPayrollMarkup} from './payroll-view.mjs';
+import {officerGrade,gradeSalary} from './officer-salaries.mjs';
+import {equippedTreasureIds} from './treasure-equipment.mjs';
+import {domesticWorkDetails} from './domestic-governance-view.mjs';
+import {scoutAssignment} from './scouting-state.mjs';
+import {diplomaticAssignment} from './diplomacy-relations.mjs';
+import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
+import {isTransport} from './personnel-journey.mjs';
+import {missionStatus} from './officer-missions.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {treasureUnitMarkup} from './treasure-view.mjs';
 import {equipmentNames} from './troop-equipment.mjs';
@@ -27,7 +35,9 @@ import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
 import {familyRows} from './officer-kinship.mjs';
 import {factionLord} from './faction-lord.mjs';
-import {relationshipScore} from './relationships.mjs';
+import {relationshipInfo,RELATIONSHIP_TIERS} from './relationships.mjs';
+import {meritNeeded} from './progression.mjs';
+import {icon} from './ui-icons.mjs';
 import {ransomCost} from './officer-fates.mjs';
 import {campaignCurrentStatus,factionBattles,armyDestinationLabel,personnelPosition} from './campaign-info-status.mjs';
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
@@ -36,12 +46,12 @@ import {FACTIONS,TROOPS} from './engine.mjs';
 import {OFFICER_BY_ID,officerTemplate,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
 import {officerYear} from './officer-library-data.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
-import {unitTactics} from './tactics.mjs';
+import {personalTactic,unitTactics} from './tactics.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
-import {troopAptitude} from './tactic-learning.mjs';
+import {LEARNING_TROOPS,troopAptitude} from './tactic-learning.mjs';
 import {STRATAGEMS,officerStratagems} from './stratagems.mjs';
 import {currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
-import {DIRECTIONS,cityMilitary} from './domestic.mjs';
+import {DIRECTIONS,cityMilitary,assignmentFor,actionName} from './domestic.mjs';
 import {besieged} from './domestic-state.mjs';
 import {CITY_FOCUS,cityFocus,domesticWaitingStatus} from './domestic-staffing.mjs';
 import {armyBattle,dailyConsumption,isPlanning} from './strategic-campaign.mjs';
@@ -82,7 +92,154 @@ function indexWorld(s){
  const index={city:s.cities,army:armies,unit:officer.filter(r=>r.prepared),officer,faction:[...factions].filter(Boolean).map(id=>({id,name:FACTIONS[id]?.name||id}))};
  return {index,people,strength};
 }
-const fields=items=>`<dl class="info-fields">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
+const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
+const facts=items=>fields(items,'officer-facts');
+const ratingTrack=value=>`<span class="rating-track" aria-hidden="true"><i style="width:${Number.isFinite(value)?Math.min(100,Math.max(0,value)):0}%"></i></span>`;
+function officerTitle(s,r){
+ const {unit:u,personFate:p,army}=r;
+ if(p)return p.status==='DEAD'?'已故':'俘虏';
+ if(factionLord(s,r.faction)===u.id)return '君主';
+ if(s.cities.some(c=>c.governor===u.id))return '太守';
+ if(army?.leader===u.id)return '军团长';
+ if(army?.advisor===u.id)return '军师';
+ return '武将';
+}
+// One live affiliation row. A commander can hold a civilian post while the
+// unit stays in garrison. Each link targets its own record, never a snapshot.
+function officerAffiliation(s,r){
+ const {unit:u,army,city,idle,personFate:p}=r,id=u.id;
+ const name=key=>mapNode(s,key)?.name;
+ const items=[];
+ const link=(kind,key,label,page)=>items.push(infoLink(kind,key,label,page));
+ const known=administrationKnown(s,r.faction);
+ const job=known&&assignmentFor(s,id),scout=known&&scoutAssignment(s,id),envoy=known&&diplomaticAssignment(s,id);
+ if(p){
+  const place=name(p.cityId);
+  if(p.status==='CAPTIVE')link('custody',id,p.custody?'押送途中':(place||'异地')+' · 被俘');
+  else items.push(esc(place||'—'));
+ }else{
+  if(u.mission&&known)link('journey',id,missionStatus(u.mission));
+  else if(idle?.destination||idle?.retreating||r.returning){
+   const label=idle?.retreating?'撤离队':isTransport(idle)?'运输队':idle?.returningHome||r.returning?'返城途中':idle?.movementReason||'调任途中';
+   if(known)link('journey',id,label);
+   else items.push('在途');
+  }else if(army)link('army',army.id,army.name);
+  else if(city&&name(city)&&!isJunction(s,city))link('city',city,name(city));
+  if(scout)link('scout',id,'侦察');
+  if(envoy&&!u.mission)link('envoy',id,DIPLOMACY_DIRECTIONS[envoy.direction].name+'使臣');
+  if(job){
+   const c=s.cities.find(c=>c.id===job.cityId),pick=job.action||job.proposal?.pick;
+   if(c)link('work',id,'内政 · '+(pick?actionName(c,pick.key):DIRECTIONS[job.direction]));
+  }
+  if(r.prepared)link('unit',id,u.name+'队');
+  if(known&&s.campaign.domestic.orders.some(q=>q.officerIds.includes(id)))link('order',id,'待执行命令');
+ }
+ return `<span class="affiliation-label">${icon('pennant')}所属</span><div class="affiliation-links">${items.join('')||esc(name(city)||'—')}</div>`;
+}
+// Resolve the destination again against the same intelligence-filtered index
+// as the roster. Read-only details share ordinary history and back navigation.
+function officerObject(s,data,{type,id}){
+ const r=data.people.get(id),missing={title:'详情',body:'<p class="muted">当前无可查记录</p>'};
+ if(!r)return missing;
+ const {unit:u,personFate:p}=r,own=r.faction===playerFaction(s);
+ const record=(title,html)=>({title,body:`<div class="officer-object" data-info-kind="${type}">${html}</div>`});
+ const table=rows=>`<table class="posting-table"><tbody>${rows.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
+ const person=infoLink('officer',id,u.name);
+ if(type==='custody'&&p?.status==='CAPTIVE'){
+  const detail=infoSections(s,data,'officer',id);
+  return record('俘虏 · '+u.name,campaignInfoSections(detail,{sections:['status','custody']}));
+ }
+ if(p)return missing;
+ if(type==='treasures')return record(u.name+' · 宝物',treasureUnitMarkup(u,{manage:own&&isPlanning(s)}));
+ if(type==='stipend'&&own)return record(u.name+' · 官阶与月俸',officerPayrollMarkup(s,id));
+ if(!administrationKnown(s,r.faction))return missing;
+ const assignment=assignmentFor(s,id);
+ if(type==='work'&&assignment){
+  const c=s.cities.find(c=>c.id===assignment.cityId);
+  if(!c)return missing;
+  const detail=domesticWorkDetails(s,c,assignment);
+  const heading='内政 · '+(detail?.title||DIRECTIONS[assignment.direction]);
+  const rows=[['任职',infoLink('city',c.id,c.name+' · '+DIRECTIONS[assignment.direction],'武将与内政')]];
+  if(detail){
+   for(const [key,,value] of detail.rows)rows.push([key,key==='办理人'?person:esc(value??'—')]);
+  }else rows.push(['负责人',person],['状态',esc(domesticWaitingStatus(assignment.waiting))]);
+  return record(heading,table(rows));
+ }
+ if(type==='order'){
+  const q=s.campaign.domestic.orders.find(o=>o.officerIds.includes(id));
+  if(q){
+   const conditions=[];
+   if(q.waits?.length)conditions.push('等候事务完成');
+   if(q.notBeforeDay>s.campaign.day)conditions.push('第'+n(q.notBeforeDay)+'日出发');
+   return record('待执行命令',table([['武将',person],['命令',esc(strategicOrderLabel(s,q))],['执行条件',conditions.join('，')||'等待执行']]));
+  }
+ }
+ if(type==='envoy'){
+  const d=diplomaticAssignment(s,id);
+  if(d)return record('外交任职',table([['使臣',person],['方向',esc(DIPLOMACY_DIRECTIONS[d.direction].name)],['状态',esc(d.waiting||'待命')]]));
+ }
+ const scout=type==='scout'&&scoutAssignment(s,id);
+ if(scout||type==='journey'&&(u.mission||r.idle?.destination||r.idle?.retreating||r.returning)){
+  const title=scout?'侦察':u.mission?u.mission.type==='diplomacy'?'出使':'赴访':r.idle.retreating?'撤离队':isTransport(r.idle)?'运输队':'调任与返城';
+  const rows=[[scout?'负责人':'武将',person]];
+  for(const [key,value] of campaignCurrentStatus(s,'officer',r,data.index))rows.push([key,esc(value)]);
+  if(r.prepared&&!scout&&!u.mission)rows.push(['部队',infoLink('unit',id,u.name+'队')]);
+  return record(title,`<section data-info-section="status">${table(rows)}</section>`);
+ }
+ return missing;
+}
+function officerRatings(s,r,own){
+ const u=r.unit,profile=OFFICER_BY_ID[u.id],{initiative,han,attachment}=strategyTraits(profile);
+ const signs=['flag','sword','scroll','home','people'];
+ const scores=OFFICER_STATS.map(([key,label],i)=>({label,value:u[key]??profile?.[key],sign:signs[i]}));
+ const point=(i,scale)=>{
+  const angle=2*Math.PI*i/5-Math.PI/2;
+  return [100+Math.cos(angle)*scale,100+Math.sin(angle)*scale].map(Math.round).join(',');
+ };
+ const ring=scale=>scores.map((_,i)=>point(i,scale)).join(' ');
+ const values=scores.map(({value},i)=>point(i,Math.max(0,Math.min(1,(value||0)/100))*70)).join(' ');
+ const radar=`<svg class="officer-radar" viewBox="0 0 200 192" aria-hidden="true">
+  <g fill="none" stroke="currentColor">${[17.5,35,52.5,70].map(size=>`<polygon points="${ring(size)}"/>`).join('')}${scores.map((_,i)=>`<path d="M100,100L${point(i,70)}"/>`).join('')}</g>
+  <polygon class="rating-polygon" points="${values}"/>
+  ${scores.map(({label},i)=>{const [x,y]=point(i,89).split(',');return `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle">${label}</text>`}).join('')}
+ </svg>`;
+ const table=`<table class="officer-ratings" aria-label="武将能力"><tbody>${scores.map(({label,value,sign})=>`<tr><th scope="row">${icon(sign)}${label}</th><td>${ratingTrack(value)}</td><td>${n(value)}</td></tr>`).join('')}</tbody></table>`;
+ const merit=u.merit,cost=meritNeeded(u.level);
+ const personal=facts([['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],['野心',n(officerAmbition(u.id))],['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],['字',esc(u.courtesy||profile?.courtesy||'—')]]);
+ const links=[];
+ if(own&&!r.personFate){
+  const grade=officerGrade(s,u.id);
+  links.push(infoLink('stipend',u.id,gradeLabel(grade)+' · 月俸 '+n(gradeSalary(grade))+' 金'));
+ }
+ const count=equippedTreasureIds(u).length;
+ if(!r.personFate&&(count||own&&isPlanning(s)))links.push(infoLink('treasures',u.id,count?'宝物 '+count:'宝物'));
+ return `<div class="rating-grid">${radar}${table}</div>${personal}${links.length?`<div class="personal-links">${links.join('')}</div>`:''}`;
+}
+function officerRelationships(s,id,others,{query='',sort,direction}){
+ const columns=[['name','姓名','查看对方的武将详情。'],['faction','势力','对方目前所属的势力。'],['label','关系','这两名武将当前的关系。'],['score','交情','两人的当前交情，数值越高越亲近。']];
+ const search=query.trim(),rows=[];
+ let total=0;
+ for(const {unit,faction} of others){
+  if(unit.id===id)continue;
+  total++;
+  const {label,score}=relationshipInfo(id,unit.id,s.relationshipScores,s.relationshipTypes);
+  const owner=FACTIONS[faction]?.name||faction||'—';
+  if(search&&![unit.name,owner,label].some(text=>text.includes(search)))continue;
+  rows.push({id:unit.id,name:unit.name,faction:owner,label,score});
+ }
+ // A ruler's full name also matches their faction. Keep the person easy to find.
+ const {base,min,max}=RELATIONSHIP_TIERS.ordinary;
+ const byCloseness=(a,b)=>Number(b.name===search)-Number(a.name===search)||
+  Math.abs(b.score-base)-Math.abs(a.score-base)||b.score-a.score;
+ const ordered=columns.some(([key])=>key===sort)?sortRows(rows,sort,direction,(r,key)=>r[key]):rows.sort(byCloseness);
+ const body=ordered.map(r=>{
+  const tone=r.score>max?'friendly':r.score<min?'distant':'';
+  return `<tr><td>${infoLink('officer',r.id,r.name)}</td><td>${esc(r.faction)}</td><td>${esc(r.label)}</td><td class="numeric"><span class="relation-score ${tone}">${ratingTrack(r.score)}${n(r.score)}</span></td></tr>`;
+ }).join('');
+ return `<div class="relationship-tools"><label>${icon('bond')}<input type="search" aria-label="查找交情" id="officer-relationship-query" placeholder="姓名 / 势力 / 关系" value="${esc(query)}"></label><span>${rows.length} / ${total} 人</span></div>
+  <div class="personnel-table-wrap relationship-list" tabindex="0" aria-label="已知武将"><table class="personnel-table" aria-label="武将交情"><thead><tr>${columns.map(([key,label,help])=>sortHeader('info',key,label,sort,direction,help)).join('')}</tr></thead>
+  <tbody>${body||`<tr><td colspan="4">${search?'没有匹配的武将':'暂无其他已知武将'}</td></tr>`}</tbody></table></div>`;
+}
 const cityGrainFields=c=>[['存粮',n(c.grain)],...(c.pendingArmyGrain?[['待入仓军粮',n(c.pendingArmyGrain)]]:[])];
 function cityEconomy(s,c){
  const b=cityBudget(s,c);
@@ -112,6 +269,15 @@ function armyOverviewStatus(s,army){
  return army.travel&&army.route.length?'行军中':army.task||'驻扎';
 }
 const links=(rows,fn)=>rows.map(fn).join(' ')||'<p class="muted">暂无记录</p>';
+function officerTactics(u){
+ const skill=t=>abilityButton('tactic',t.id,t.name);
+ const rows=LEARNING_TROOPS.map(type=>{
+  const learned=u.tacticLearning?.byTroop?.[type]?.order||[];
+  return `<tr><th scope="row">${esc(TROOPS[type].name)}</th><td>${aptitudeGrade(troopAptitude(u,type))}</td><td>${learned.map(id=>skill(personalTactic(u,id))).join(' ')||'—'}</td></tr>`;
+ }).join('');
+ return `<div class="officer-sheet"><div class="officer-row"><b>携带</b><div>${links(unitTactics(u),skill)}</div></div>
+  <table class="officer-tactics" aria-label="各兵种战法"><thead><tr><th scope="col">兵种</th><th scope="col">适性</th><th scope="col">战法</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function metropolisMarkup(s,c){
  const center=metropolitanCenter(s,c),members=metropolitanMembers(s,c),counts=metropolitanMemberCounts(s,c);
  return fields([['府',n(counts.prefecture)],['港口',n(counts.port)],['关卡',n(counts.gate)]]).replace('class="info-fields"','class="info-fields metropolitan-counts"')+`<table class="personnel-table metropolitan-table"><thead><tr><th>名称</th><th>类型</th></tr></thead><tbody>${members.map(node=>`<tr data-metropolitan-member="${esc(node.id)}"><td>${esc(node.name)}</td><td>${metropolitanSiteName(node,center)}</td></tr>`).join('')}</tbody></table>`;
@@ -145,7 +311,9 @@ export function campaignInfoDetail(s,type,id,options={}){
   return {title:detail.title,sections:selected.map(({id,title,html})=>({id,title,html})).filter(row=>row.id!=='payroll'||row.html)};
  }));
 }
-function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,finance=true}={},dossier=false){
+function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=false){
+ const {activityBefore=null,finance=true}=options;
+ const officerPage=dossier&&type==='officer';
  const entry=ix[type]?.find(x=>(x.unit?.id||x.id)===id);
  if(!entry)return {title:'已离开名册',sections:[]};
  let statusRows;
@@ -153,7 +321,7 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
  const person=id=>id?infoLink('officer',id,people.get(id)?.unit.name||OFFICER_BY_ID[id]?.name||id):'未任命';
  const town=id=>mapNode(s,id)?.name||'—',faction=id=>infoLink('faction',id,FACTIONS[id]?.name||id),city=(id,label=town(id))=>id?(isJunction(s,id)?esc(label):infoLink('city',id,label)):'途中';
  const units=(rows,{withWounded=false}={})=>rows.length?`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>部队</th><th>兵种</th><th>${withWounded?'现役兵':'兵力'}</th>${withWounded?'<th>伤兵</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${infoLink('unit',r.unit.id,r.unit.name)}</td><td>${esc(TROOPS[r.unit.type]?.name)}</td><td class="numeric">${n(r.unit.troops)}</td>${withWounded?`<td class="numeric">${n(r.unit.wounded)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">暂无部队</p>';
- const title=entry.name||entry.unit?.name,sections=[];
+ const title=dossier&&type==='unit'?entry.unit.name+'队':entry.name||entry.unit?.name,sections=[];
  const add=(id,title,render)=>sections.push(section(id,title,render));
  if(type==='city'&&!cityVisible(s,id)){
   const c=entry,i=cityInformation(s,id);
@@ -173,10 +341,8 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
   // locations in the overview. Keep distinct locations during siege or custody.
   const show=([label])=>{
    if(!dossier)return true;
-   if(label==='行军目的地'&&type==='army')return false;
-   if(label==='部队驻地')return false;
-   if(label!=='位置')return true;
-   if(entry.returning||entry.personFate)return true;
+   if(label==='行军目的地'&&type==='army'||label==='部队驻地')return false;
+   if(label!=='位置'||entry.personFate||entry.returning)return true;
    const army=type==='army'?entry:entry.army;
    return army&&armyBattle(s,army.id)?.kind==='siege';
   };
@@ -185,7 +351,7 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
   return fields(rows);
  };
  const statusFirst=!ownCity||besieged(s,id);
- if(statusFirst)add('status','状态',showStatus);
+ if(statusFirst&&!officerPage)add('status','状态',showStatus);
  if(type==='city'){
   const c=entry,local=()=>ix.officer.filter(r=>r.city===id&&!r.personFate);
   const absentTroops=c.units.filter(u=>u.mission).reduce((sum,u)=>sum+u.troops,0);
@@ -229,45 +395,48 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
   const r=entry,u=r.unit,isUnit=type==='unit';
   const own=r.faction===playerFaction(s),ledger=s.campaign.domestic.loyalty;
   const known=own||r.personFate?.fate.captor===playerFaction(s)||Object.hasOwn(ledger,id);
-  const loyalty=known?[['忠诚',n(ledger[id]??u.loyalty??85)]]:[];
+  const loyalty=known&&r.personFate?.status!=='DEAD'?[['忠诚',n(ledger[id]??u.loyalty??85)]]:[];
   if(isUnit)add('visual','部队能力',()=>unitVisualSummary(u));
   add('overview','归属',()=>{
-   const lord=!isUnit&&own&&!r.personFate?factionLord(s,r.faction):null;
+   if(officerPage)return facts([['势力',faction(r.faction)],['身份',esc(officerTitle(s,r))],...loyalty]);
    const stationed=isUnit&&u.mission&&r.stationedCity;
    const position=stationed?city(r.stationedCity):u.mission?`${city(u.mission.location)}${u.mission.route.length?' → '+city(u.mission.route[0]):''}`:r.army?.travel?`${city(r.army.travel.from)} → ${city(r.army.travel.to)}`:r.idle?.destination?personnelPosition(r.idle,id=>city(id)):city(r.city);
+   const place=stationed?'部队驻地':'所在';
+   const identity=[['势力',faction(r.faction)],[place,position],...(!isUnit?loyalty:[])];
    const army=r.army?infoLink('army',r.army.id,r.army.name):r.idle?.returningHome?'未编入军团':r.prepared?(r.idle?.retreating?'撤离队':r.idle?.destination?'运输队随行部队':u.mission?'城内独立部队 · 主将外出':'城内独立部队'):'未编制';
-   return fields([['势力',faction(r.faction)],
-    ...(!isUnit&&r.personFate?.status!=='DEAD'?loyalty:[]),
-    [stationed?'部队驻地':'所在',position],
-    ...(lord&&lord!==id?[['与主君交情',n(relationshipScore(id,lord,s.relationshipScores,s.relationshipTypes))]]:[]),
+   return fields([...identity,
     ['军团',army],
     ...(isUnit?[['主将',person(id)]]:r.prepared?[['所领部队',infoLink('unit',id,u.name+'部队')]]:army==='未编制'?[]:[['所领部队','未编制']])]);
   });
-  add('attributes','能力',()=>{
+  if(officerPage){
+   add('status','所属',()=>officerAffiliation(s,r));
+   add('ratings','能力概览',()=>officerRatings(s,r,own));
+   add('relationships','交情',()=>officerRelationships(s,id,ix.officer,options));
+  }
+  if(!officerPage)add('attributes','能力',()=>{
    const {initiative,han,attachment}=strategyTraits(OFFICER_BY_ID[id]);
    return fields([...OFFICER_STATS.map(([k,label])=>[label,n(u[k]??OFFICER_BY_ID[id]?.[k])]),['等级',n(u.level)],['功绩',n(u.merit)],['野心',n(officerAmbition(id))],['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],...loyalty]);
   });
   add('aptitudes','兵种适性',()=>aptitudesMarkup(u));
   add('traits','特性',()=>traitChips(u));
   add('bonds','羁绊',()=>personalBondsMarkup(u));
-  if(isUnit||r.prepared)add('troops','兵力与兵种',()=>fields([['兵种',esc(TROOPS[u.type]?.name)],['携带装备',esc(equipmentNames(u))],['适性',aptitudeGrade(troopAptitude(u,u.type))],['现役',n(u.troops)],['伤兵',n(u.wounded)],['兵力上限',n(troopCapacity(u))]]));
+  if(!officerPage&&(isUnit||r.prepared))add('troops','兵力与兵种',()=>fields([
+   ['兵种',esc(TROOPS[u.type]?.name)],['适性',aptitudeGrade(troopAptitude(u,u.type))],['现役',n(u.troops)],['伤兵',n(u.wounded)],['兵力上限',n(troopCapacity(u))],['携带装备',esc(equipmentNames(u))]
+  ]));
   if(isUnit)add('combat','部队属性',()=>{
    const stats=unitAttributes(u);
    return fields(Object.entries(ATTRIBUTE_LABELS).map(([key,label])=>[label,attributeText(key,stats[key])]));
   });
-  add('tactics','战法',()=>links(unitTactics(u),t=>abilityButton('tactic',t.id,t.name)));
+  add('tactics','战法',()=>officerPage&&own?officerTactics(u):links(unitTactics(u),t=>abilityButton('tactic',t.id,t.name)));
   add('stratagems','军略',()=>links(officerStratagems(id),key=>abilityButton('stratagem',key,STRATAGEMS[key].name)));
-  add('work','任职与命令',()=>{
+  if(!officerPage)add('work','任职与命令',()=>{
    const hidden=!administrationKnown(s,r.faction),work=currentDomesticWork(s,id),order=s.campaign.domestic.orders.find(o=>o.officerIds.includes(id));
-   const orderLabel=!hidden&&order?strategicOrderLabel(s,order):null;
-   const shown=(label,text)=>dossier&&!isUnit&&!hidden&&status().some(([key,value])=>key===label&&(!text||text===value));
-   const currentShown=work?shown('内政事务')||shown('当前事务',work.title):shown('当前事务');
    const governed=s.cities.filter(c=>c.governor===id);
    return fields([
     ['太守',governed.length?links(governed,c=>city(c.id)):'无'],
     ['内政任职',hidden?'未知':esc(s.campaign.domestic.assignments.filter(a=>a.officerId===id).map(a=>DIRECTIONS[a.direction]).join('、')||'无')],
-    ...(currentShown?[]:[['当前事务',hidden?'未知':work?`${esc(work.title)} · 余 ${remainingDaysText(work.remaining)} 天${work.paused?' · 暂停':''}`:'无']]),
-    ...(shown('等待命令',orderLabel)?[]:[['等待命令',hidden?'未知':order?esc(orderLabel):'无']])
+    ['当前事务',hidden?'未知':work?esc(work.title)+' · 余 '+remainingDaysText(work.remaining)+' 天'+(work.paused?' · 暂停':''):'无'],
+    ['等待命令',hidden?'未知':order?esc(strategicOrderLabel(s,order)):'无']
    ]);
   });
  }else {
@@ -283,8 +452,8 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
  }
  if(type==='city'&&entry.owner===playerFaction(s))add('finance','收支预算',()=>finance?cityFinanceMarkup(s,entry):'');
  if(type==='faction'&&id===playerFaction(s))add('finance','收支预算',()=>finance?factionFinanceMarkup(s,id):'');
- if(type==='officer'&&entry.faction===playerFaction(s)&&!entry.personFate)add('payroll','官阶与月俸',()=>officerPayrollMarkup(s,id));
- if(type==='unit'||type==='officer')add('treasure','宝物',()=>treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)}));
+ if(!officerPage&&type==='officer'&&entry.faction===playerFaction(s)&&!entry.personFate)add('payroll','官阶与月俸',()=>officerPayrollMarkup(s,id));
+ if(type==='unit'||!officerPage&&type==='officer')add('treasure','宝物',()=>treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)&&!entry.personFate}));
  if((type==='unit'||type==='officer')&&OFFICER_BY_ID[id]?.s11Dates){
   add('historicalProfile','人物资料',()=>{
    const o=OFFICER_BY_ID[id],profile=officerTemplate(id);
@@ -295,17 +464,23 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
     ['常用兵种',esc(TROOPS[o.type]?.name)],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]
    ])+'<details><summary>人物生平</summary><p class="catalog-biography">'+esc(o.biography)+'</p></details>';
   });
+ }else if(officerPage){
+  add('historicalProfile','列传',()=>{
+   const o=OFFICER_BY_ID[id]||entry.unit;
+   const data=[['字',o.courtesy],['性别',o.sex===1?'女':o.sex===0?'男':null],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]].filter(([,v])=>v&&v!=='未载');
+   return fields(data.map(([key,v])=>[key,esc(v)]))+'<p class="catalog-biography">'+esc(o.biography||'暂无生平记录')+'</p>';
+  });
  }
  if(type==='officer')add('family','血缘家谱',()=>fields(familyRows(id).map(([label,names])=>[label,esc(names)])));
  if(type==='officer'&&(!visionEnabled(s)||entry.faction===playerFaction(s)))add('activity','动态',()=>officerActivityMarkup(s,id,activityBefore));
  if(type==='city'&&(!visionEnabled(s)||entry.owner===playerFaction(s)))add('activity','动态',()=>siteActivityMarkup(s,id,activityBefore));
- if(entry.personFate?.status==='CAPTIVE'){
+ if(!officerPage&&entry.personFate?.status==='CAPTIVE'){
   const p=entry.personFate,place=p.custody?'正在押送至'+town(p.custody.destination):'关押于'+town(p.cityId);
   const terms=p.diplomaticLock?'按已签署的外交条款交接':'赎金 '+ransomCost(p);
   const canDecide=!p.custody&&!p.diplomaticLock&&!s.campaign.allAI&&isCampaignPlanning(s);
   const ransom=p.fate.originalFaction===playerFaction(s);
   const button=canDecide?`<button class="button secondary" data-action="personnel-${ransom?'ransom':'release'}" data-id="${esc(p.id)}">${ransom?'赎回':'释放'}</button>`:'';
-  add('custody','俘虏处置',()=>`<p>${esc(place)} · ${esc(terms)}</p>${button}`);
+  add('custody','俘虏处置',()=>`<p>${esc(place)+' · '}${esc(terms)}</p>${button}`);
  }
  return {title,sections};
 }
@@ -322,17 +497,40 @@ const dossierPages={
  city:[['基本',['status','overview','resources']],['都市圈',['metropolis']],['收支预算',['finance']],['驻军',['units','armies']],['武将与内政',['officers','work']],['当前动态',['activity']]],
  army:[['基本',['status','overview','supply']],['所属部队',['units','followers']],['指挥与军略',['command','strategy','bonds']]],
  unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work','historicalProfile']]],
- officer:[['基本',['status','overview','work','payroll','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']],['家谱',['family']]],
+ officer:[['基本',['overview','status','ratings']],['兵种适性',['aptitudes']],['特性',['traits']],['战法',['tactics']],['军略',['stratagems']],['交情',['relationships']],['家谱',['family']],['羁绊',['bonds']],['列传',['historicalProfile']],['当前动态',['activity']]],
  faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['battles','cities','armies']],['部队与武将',['units','officers']]]
 };
+function officerSheet(detail,ids){
+ const content=ids.filter(id=>id!=='overview').map(id=>{
+  const section=detail.sections.find(item=>item.id===id),html=section?.html;
+  if(!html)return '';
+  return `<section class="officer-row" aria-label="${section.title}" data-info-section="${id}">${html}</section>`;
+ }).join('');
+ return `<div class="officer-sheet">${content}</div>`;
+}
+function officerTabs(pages,page){
+ const groups=[['基本',['基本']],['技能',['兵种适性','特性','战法','军略']],['交情',['交情','家谱','羁绊']],['列传',['列传']],['动态',['当前动态']]];
+ const button=(label,key,active)=>`<button class="button ${active?'primary':'secondary'}" data-action="campaign-info-page" data-page="${key}" aria-pressed="${active}">${label}</button>`;
+ const choices=groups.filter(([,keys])=>pages.some(([key])=>keys.includes(key)));
+ const primary=choices.map(([label,keys])=>button(label,label==='技能'?label:keys[0],keys.includes(page))).join('');
+ const [,children]=choices.find(([,keys])=>keys.includes(page));
+ const secondary=children.length===1?'':`<div class="officer-subtabs">${children.map(key=>button(key==='交情'?'交情表':key,key,page===key)).join('')}</div>`;
+ return `<div class="officer-tabs">${primary}</div>${secondary}`;
+}
 function dossierMarkup(s,type,view,ix,detail){
  const entry=ix[type].find(r=>(r.unit?.id||r.id)===view.id);
  if(!entry)return '<p class="muted">对象已离开名册</p>';
- const pages=dossierPages[type].filter(([,ids])=>ids.some(id=>detail.sections.some(section=>section.id===id))),page=pages.some(([key])=>key===view.page)?view.page:pages[0][0];
+ const pages=dossierPages[type].filter(([,ids])=>ids.some(id=>detail.sections.some(section=>section.id===id))),chosen=type==='officer'?({'技能':'兵种适性','交情表':'交情'}[view.page]||view.page):view.page,page=pages.some(([key])=>key===chosen)?chosen:pages[0][0];
  const faction=entry.faction||entry.owner,portrait=entry.unit||(type==='army'?entry.units.find(u=>u.id===entry.leader):null);
  const siblings=view.objectOnly?[]:ix[type].filter(r=>type==='faction'||(r.faction||r.owner)===faction);
- const jump=type==='unit'?infoLink('officer',entry.unit.id,'主将'):type==='officer'&&entry.prepared?infoLink('unit',entry.unit.id,'部队'):'';
- return `<div class="info-dossier ${view.objectOnly?'info-single-object':''}" data-info-kind="${type}">${view.objectOnly?'':`<aside class="info-object-list" aria-label="${INFO_TYPES[type]}名册"><h3>${INFO_TYPES[type]}名册 <small>${siblings.length}</small></h3>${siblings.map(r=>{const id=r.unit?.id||r.id;return `<button class="info-object ${id===view.id?'selected':''}" data-action="campaign-info-peer" data-kind="${type}" data-id="${esc(id)}" aria-current="${id===view.id?'true':'false'}">${esc(r.unit?.name||r.name)}</button>`;}).join('')}</aside>`}<aside class="info-identity"${portrait?'':' hidden'}>${portrait?`<button type="button" class="info-portrait" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(portrait.id)}" aria-label="查看${esc(portrait.name)}武将详情" data-art-portrait="${esc(portrait.id)}" data-art-scene="${type==='city'?'domestic':['army','unit'].includes(type)?'command':page==='当前动态'?activityArtScene(officerActivities(s).get(portrait.id),ACTIONS[s.campaign.domestic.assignments.find(a=>a.officerId===portrait.id)?.action?.key]):'detail'}"><span>${esc(portrait.name)}</span></button>`:''}${portrait&&!['officer','unit'].includes(type)?`<p>${type==='city'?'太守':type==='army'?'军团长':'主将'} · ${esc(portrait.name)}</p>`:''}${jump}</aside><div class="info-dossier-content"><nav class="info-tabs" aria-label="详情分类">${pages.map(([key])=>`<button class="button ${page===key?'primary':'secondary'}" data-action="campaign-info-page" data-page="${key}" aria-pressed="${page===key}">${dossierPageLabels[key]||key}</button>`).join('')}</nav>${type==='unit'&&page==='所属武将'?`<div class="info-member-link">${jump}</div>`:''}${campaignInfoSections(detail,{sections:pages.find(([key])=>key===page)[1],omitTitle:page})}</div></div>`;
+ const officer=type==='officer',basic=officer&&page==='基本',ids=pages.find(([key])=>key===page)[1];
+ const jump=type==='unit'?infoLink('officer',entry.unit.id,'主将'):basic?`<div data-info-section="overview">${detail.sections.find(r=>r.id==='overview').html}</div>`:'';
+ const content=basic?officerSheet(detail,ids):campaignInfoSections(detail,{sections:ids,omitTitle:page});
+ const tabs=officer?officerTabs(pages,page):pages.map(([key])=>{
+  const label=dossierPageLabels[key]||key;
+  return `<button class="button ${page===key?'primary':'secondary'}" data-action="campaign-info-page" data-page="${key}" aria-pressed="${page===key}">${label}</button>`;
+ }).join('');
+ return `<div class="info-dossier ${view.objectOnly?'info-single-object':''}" data-info-kind="${type}" data-info-page="${page}">${view.objectOnly?'':`<aside class="info-object-list" aria-label="${INFO_TYPES[type]}名册"><h3>${INFO_TYPES[type]}名册 <small>${siblings.length}</small></h3>${siblings.map(r=>{const id=r.unit?.id||r.id;return `<button class="info-object ${id===view.id?'selected':''}" data-action="campaign-info-peer" data-kind="${type}" data-id="${esc(id)}" aria-current="${id===view.id?'true':'false'}">${esc(r.unit?.name||r.name)}</button>`;}).join('')}</aside>`}<aside class="info-identity"${portrait?'':' hidden'}>${portrait?`<button type="button" class="info-portrait" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(portrait.id)}" aria-label="查看${esc(portrait.name)}武将详情" data-art-portrait="${esc(portrait.id)}" data-art-scene="${type==='city'?'domestic':['army','unit'].includes(type)?'command':page==='当前动态'?activityArtScene(officerActivities(s).get(portrait.id),ACTIONS[s.campaign.domestic.assignments.find(a=>a.officerId===portrait.id)?.action?.key]):'detail'}"><span>${esc(portrait.name)}</span></button>`:''}${portrait&&!['officer','unit'].includes(type)?`<p>${type==='city'?'太守':type==='army'?'军团长':'主将'} · ${esc(portrait.name)}</p>`:''}${jump}</aside><div class="info-dossier-content"><nav class="info-tabs" aria-label="详情分类">${tabs}</nav>${type==='unit'&&page==='所属武将'?`<div class="info-member-link">${jump}</div>`:''}${content}</div></div>`;
 }
 // Keep each list's filters in UI memory, independently of object details and saves.
 export function rememberInfoDirectory(ui){
@@ -351,6 +549,7 @@ export function campaignInfoMarkup(s,view={}){
 function renderInfo(s,view){
  const type=INFO_TYPES[view.type]?view.type:'city',data=indexWorld(s),{index:ix,strength}=data;
  if(view.id){
+  if(['journey','work','envoy','scout','stipend','treasures','custody','order'].includes(view.type))return officerObject(s,data,view);
   const detail=infoSections(s,data,type,view.id,view,true);
   return {title:detail.title,body:dossierMarkup(s,type,view,ix,detail)};
  }

@@ -218,7 +218,12 @@ test('Guandu records only real Blue Steel grants, including a later grant back t
 });
 test('officer and troop dossiers expose the common treasure manager without revealing hidden items',()=>{
  const s=newCampaign(7),id=s.cities.find(c=>c.id==='xuchang').units[0].id;
- for(const type of ['unit','officer']){const detail=campaignInfoDetail(s,type,id);assert.ok(detail.sections.some(x=>x.id==='treasure'&&x.html.includes('treasure-open')));assert.match(campaignInfoMarkup(s,{type,id,objectOnly:true}).body,/treasure-open/);}
+ const view=type=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body;
+ for(const type of ['unit','officer'])assert.ok(campaignInfoDetail(s,type,id).sections.some(x=>x.id==='treasure'&&x.html.includes('treasure-open')));
+ assert.match(view('unit'),/treasure-open/);
+ assert.match(view('officer'),/data-kind="treasures"/);
+ assert.doesNotMatch(view('officer'),/treasure-open|treasure-slots/);
+ assert.match(view('treasures'),/treasure-open/);
  assert.doesNotMatch(treasuresMarkup(s),/青龙偃月刀/);
 });
 test('cross-city grants take effect immediately without moving people or resources',()=>{

@@ -29,9 +29,13 @@ try{
  await page.setViewportSize({width:390,height:844});await page.locator('.growth-report').screenshot({path:out+'/battle-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.reload();await page.locator('.growth-report').waitFor();assert.equal(await page.locator('.growth-report').innerText(),growthText);
  await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/?merit-campaign=1#strategy');await page.locator('[data-city="xuchang"][role="button"]').first().click();
- await page.locator('[data-action="city-domestic"][data-town="xuchang"]').click();await page.locator('.modal-body [data-action="campaign-pick"][data-task="domestic"][data-direction="commerce"]').click();
+ await page.locator('[data-action="city-domestic"][data-town="xuchang"]').click();
+ await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();
+ await page.locator('.domestic-slots .empty:enabled').first().click();
  const id=await page.locator('[data-personnel-choice]:not(:disabled)').first().getAttribute('data-personnel-choice');await page.locator(`[data-action="campaign-person-detail"][data-officer="${id}"]`).click();
- await page.locator('.personnel-learning').waitFor();assert.match(await page.locator('.modal-body').innerText(),/满级.*功绩余额 777/);
+ const ratings=await page.locator('[data-info-section="ratings"]').innerText();
+ assert.match(ratings,/等级\s*10/);assert.match(ratings,/功绩\s*777/);
+ assert.match(ratings,/距升级\s*已满级/);
  await page.locator('.modal-body').screenshot({path:out+'/max-level-desktop.png'});
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.locator('.modal-body').screenshot({path:out+'/max-level-mobile.png'});
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,downgrade:{id:decreased.id,before:decreased.before,after:decreased.after,gained:decreased.gained},maxLevelBalance:777,errors},null,2));

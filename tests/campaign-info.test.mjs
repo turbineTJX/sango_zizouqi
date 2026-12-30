@@ -1,6 +1,7 @@
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {dispatchScout,scoutCandidates,scoutTargets} from '../scouting.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,launchExpedition,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,transferOfficer} from './helpers/auto-domestic-campaign.mjs';
@@ -28,7 +29,7 @@ test('dossier pages do not evaluate hidden stats and keep standalone status snap
  const status=campaignInfoDetail(s,'officer',id,{sections:['status']});
  assert.deepEqual(status.sections.map(row=>row.id),['status']);
  assert.equal(reads,0);
- assert.match(page('能力'),/<dt>功绩<\/dt>/);
+ assert.match(page('基本'),/<dt>功绩<\/dt>/);
  assert.equal(reads,1);
  assert.match(status.sections[0].html,/许昌/);
  home.name='新城名';
@@ -38,11 +39,17 @@ test('dossier pages do not evaluate hidden stats and keep standalone status snap
 
 test('combined dossiers show the linked location and each embedded heading once',()=>{
  const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),id=home.units[1].id;
- const basic=(type,id)=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body.split('</nav>').at(-1);
+ const basic=(type,id)=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body;
  assert.equal(basic('city',home.id).split(home.province).length,2);
  for(const type of ['unit','officer']){
   const html=basic(type,id);
   assert.match(html,/data-kind="city" data-id="xuchang">许昌/);
+  if(type==='officer'){
+   assert.match(html,/所属<\/span><div class="affiliation-links">/);
+   for(const kind of ['unit','treasures'])assert.ok(html.includes('data-kind="'+kind+'" data-id="'+id+'"'));
+   assert.doesNotMatch(html,/treasure-open|<dt>所在<\/dt>|data-info-section="troops"/);
+   continue;
+  }
   assert.equal((html.match(/<dt>(位置|所在)<\/dt>/g)||[]).length,1);
   assert.equal((html.match(/<h[34]>宝物<\/h[34]>/g)||[]).length,1);
   assert.match(html,/data-action="treasure-open"/);
@@ -111,6 +118,16 @@ test('expedition information follows real city-unit departure without duplicatio
 });
 
 const status=(s,type,id)=>campaignInfoDetail(s,type,id).sections.find(x=>x.id==='status').html;
+test('驻城侦察从所属进入斥候详情，查看期间不改动侦察任务',()=>{
+ const s=newCampaign(203,'guandu-200'),city='xuchang',id=scoutCandidates(s,city)[0].unit.id;
+ const target=scoutTargets(s,city)[0];
+ assert.equal(dispatchScout(s,city,id,target.id),null);
+ const before=JSON.stringify(s),view=type=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body;
+ assert.match(view('officer'),/data-kind="city" data-id="xuchang"[^]*data-kind="scout"/);
+ assert.doesNotMatch(view('officer'),/侦察终点|斥候位置/);
+ assert.match(view('scout'),new RegExp('侦察终点[^]*'+target.name+'[^]*斥候位置'));
+ assert.equal(JSON.stringify(s),before);
+});
 test('current status follows actual marching and transfer progress',()=>{
  const s=newCampaign(203),c=s.cities.find(c=>c.id==='xuchang'),ids=c.units.filter(u=>u.id!==c.governor).slice(0,2).map(u=>u.id);
  assert.match(status(s,'unit',ids[0]),/驻城备战/);
@@ -153,6 +170,13 @@ test('prepared troops show active domestic work and deferred orders separately',
  }
  assert.match(status(s,'unit',id),/办理内政事务/);assert.match(status(s,'officer',id),/事务剩余/);assert.equal(JSON.stringify(s),before);
  requestStrategicOrder(s,{kind:'assign',cityId:'xuchang',officerIds:[id],direction:'commerce'},'after');const html=status(s,'unit',id);assert.match(html,/办理内政事务/);assert.match(html,/等待命令/);assert.match(html,/事务完成后/);
+ const sheet=campaignInfoMarkup(s,{type:'officer',id,objectOnly:true}).body;
+ assert.doesNotMatch(sheet,/事务剩余|<dt>内政任职|已付费用|<dt>等待命令|兵力上限|<dt>伤兵/);
+ for(const kind of ['work','order','unit'])assert.ok(sheet.includes('data-kind="'+kind+'" data-id="'+id+'"'));
+ const detail=type=>campaignInfoMarkup(s,{type,id,objectOnly:true}).body;
+ assert.match(detail('work'),/办理人[^]*剩余时间[^]*天[^]*已付费用/);
+ assert.match(detail('order'),/执行条件/);
+ assert.match(detail('unit'),/现役[^]*伤兵/);
 });
 
 test('object details reuse dossier format without opening a faction directory',()=>{
@@ -268,8 +292,10 @@ test('a city unit stays listed at home while its commander travels on a personal
   assert.match(dossier,new RegExp('主将位置[^]*?'+destination.name));
   assert.equal((dossier.match(/<dt>部队驻地<\/dt>/g)||[]).length,1);
   const commander=campaignInfoMarkup(s,{type:'officer',id:u.id,objectOnly:true}).body;
-  assert.equal((commander.match(/<dt>当前事务<\/dt>/g)||[]).length,1);
-  assert.doesNotMatch(commander,/<dt>当前事务<\/dt><dd>无/);
+  for(const kind of ['journey','unit'])assert.ok(commander.includes('data-kind="'+kind+'" data-id="'+u.id+'"'));
+  assert.doesNotMatch(commander,/当前事务|部队驻地|主将位置/);
+  const journey=campaignInfoMarkup(s,{type:'journey',id:u.id,objectOnly:true}).body;
+  assert.match(journey,new RegExp(destination.name));
   assert.ok(officer.sections.find(x=>x.id==='overview').html.includes('data-id="'+destination.id+'"'));
   assert.equal(JSON.stringify(s),before);
  }

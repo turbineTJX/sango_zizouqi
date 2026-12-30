@@ -152,6 +152,15 @@ async function verifyFlow(game,initial){
  await person(merchant).check();
  await officerButton(merchant).click();
  assert.equal(await page.locator('[data-info-section="status"]').count(),1);
+ assert.equal(await page.locator('.officer-ratings th').count(),5);
+ assert.match(await page.locator('[data-info-section="overview"]').innerText(),/忠诚\s*\d+/);
+ await shot('officer-detail');
+ await page.locator('.info-tabs [data-page="交情"]').click();
+ await page.locator('.relationship-list .personnel-name').first().waitFor();
+ await page.locator('.info-tabs [data-page="技能"]').click();
+ await page.locator('.info-tabs [data-page="战法"]').click();
+ await page.locator('.officer-tactics tbody .ability-link').first().waitFor();
+ await shot('officer-tactics');
  await action('campaign-person-back').click();
  assert.ok(await person(merchant).isChecked());
  await unchanged(start,'Inspecting the candidate submitted a job');
@@ -184,6 +193,17 @@ async function verifyFlow(game,initial){
  assert.equal(moved.campaign.idle.find(o=>o.unit.id===transfer).destination,'chenliu');
 
  const beforeDraft=await saved(),men=1500;
+ await order('draft');
+ const rosterUnit=page.locator('.unit-muster-name').first();
+ const commander=await rosterUnit.getAttribute('data-id');
+ await rosterUnit.click();
+ await page.locator('.modal [data-action="unit-officer"]').click();
+ assert.equal(await page.locator('.affiliation-links [data-kind="unit"]').getAttribute('data-id'),commander);
+ await action('campaign-person-back').click();
+ assert.equal(await page.locator('#inspect-unit').inputValue(),commander);
+ await page.locator('.modal .close-button').click();
+ await action('campaign-command-cancel').click();
+ await unchanged(beforeDraft,'Viewing a commander changed the unit');
  await draft(recruit,men);
  await unchanged(beforeDraft,'Draft review spent resources');
  await action('campaign-command-cancel').click();

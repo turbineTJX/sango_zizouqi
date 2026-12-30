@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:08.166Z",
-    "sourceHash": "2b7b8504dbe2ed76b3f376404161eb5d2e9cbe2686b9496d13f74c693986bdb7"
+    "capturedAt": "2026-12-30T04:28:25.102Z",
+    "sourceHash": "076287567454a508ce5b10c28e5ffbfa9774ca1ccf69d89d8eaa9898f03f1314"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -1124,8 +1124,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T10:04:58.975Z",
-    "sourceHash": "f44de3ec93e837690a08726fbf1ad6b6211562600fb633519e4454adafccc2a9"
+    "capturedAt": "2026-12-30T04:28:50.754Z",
+    "sourceHash": "133559559bccff859562d30c64f8cbff11c3ed21770a61f22cb347c4bad8c24e"
   },
   "ransom-confirm": {
     "title": "确认赎金与返城后果",
@@ -1148,8 +1148,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T10:05:02.191Z",
-    "sourceHash": "f44de3ec93e837690a08726fbf1ad6b6211562600fb633519e4454adafccc2a9"
+    "capturedAt": "2026-12-30T04:28:52.545Z",
+    "sourceHash": "133559559bccff859562d30c64f8cbff11c3ed21770a61f22cb347c4bad8c24e"
   },
   "timing": {
     "title": "冲突事务的立即或完成后执行",
@@ -1328,8 +1328,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T10:05:04.907Z",
-    "sourceHash": "f44de3ec93e837690a08726fbf1ad6b6211562600fb633519e4454adafccc2a9"
+    "capturedAt": "2026-12-30T04:28:54.228Z",
+    "sourceHash": "133559559bccff859562d30c64f8cbff11c3ed21770a61f22cb347c4bad8c24e"
   },
   "release-confirm": {
     "title": "释放俘虏前确认对象与后果",
@@ -2144,8 +2144,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T04:02:22.749Z",
-    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
+    "capturedAt": "2026-12-30T04:28:00.397Z",
+    "sourceHash": "133559559bccff859562d30c64f8cbff11c3ed21770a61f22cb347c4bad8c24e"
   },
   "transport-detail-landscape": {
     "title": "手机横屏滚动查看随行物资与兵力",
@@ -2156,8 +2156,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T04:02:23.441Z",
-    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
+    "capturedAt": "2026-12-30T04:28:01.112Z",
+    "sourceHash": "133559559bccff859562d30c64f8cbff11c3ed21770a61f22cb347c4bad8c24e"
   },
   "light-transfer-person": {
     "title": "选择真正空身的调任武将",
@@ -2312,8 +2312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:33.203Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-30T04:28:16.353Z",
+    "sourceHash": "eb7a95e15505d48f07ce92e7ce9579ed88a26be879014336ade5e1b3f6de1219"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -2588,8 +2588,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-29T12:46:28.929Z",
-    "sourceHash": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e"
+    "capturedAt": "2026-12-30T04:28:43.305Z",
+    "sourceHash": "4cbe7c18ba6a7d922a76a13ecdb6c12a27eaf05bebb8667f069e8e51e0e9bb61"
   },
   "captive-current-loyalty": {
     "title": "我方关押的俘虏可查看当前能力与忠诚",
@@ -2600,8 +2600,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-29T12:46:29.033Z",
-    "sourceHash": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e"
+    "capturedAt": "2026-12-30T04:28:43.404Z",
+    "sourceHash": "4cbe7c18ba6a7d922a76a13ecdb6c12a27eaf05bebb8667f069e8e51e0e9bb61"
   },
   "officer-lost-sight": {
     "title": "失去视野后人物详情退出当前名册",
@@ -2612,8 +2612,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-29T12:46:29.124Z",
-    "sourceHash": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e"
+    "capturedAt": "2026-12-30T04:28:43.485Z",
+    "sourceHash": "4cbe7c18ba6a7d922a76a13ecdb6c12a27eaf05bebb8667f069e8e51e0e9bb61"
   },
   "stratagem-combination": {
     "title": "励军固阵选区、每队实际战意消耗与保护效果",
@@ -4800,7 +4800,7 @@
     "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
   },
   "revolt-ambition": {
-    "title": "在武将的能力页对照进取、尊汉、重情和当前忠诚",
+    "title": "在基本页对照进取、尊汉、重情、野心与忠诚",
     "file": "images/player-actions/revolt-ambition.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
@@ -4808,8 +4808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T06:54:00.119Z",
-    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
+    "capturedAt": "2026-12-30T04:27:37.523Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
   },
   "lord-ransom": {
     "title": "己方君主被俘，立即决定是否支付赎金",
@@ -4880,8 +4880,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T10:15:46.016Z",
-    "sourceHash": "937d40f76c492053165d9ec171e8cfbc649e602694c8af3e29db58406284f373"
+    "capturedAt": "2026-12-30T04:28:33.007Z",
+    "sourceHash": "388325c2685972bd944861d8c60f2796866977ca536811cefd16cf8df99bb0f4"
   },
   "s11-pursuits": {
     "title": "血色衣冠 · 在羁绊一览中查求贤搭档",
@@ -4896,16 +4896,16 @@
     "sourceHash": "9d777539eecfb52cae05b9b7fcb1f2115ad720718a4e954ea0c08c087961c619"
   },
   "officer-loyalty": {
-    "title": "在武将基本页直接查看当前忠诚和与主君的交情",
+    "title": "在武将基本页对照所属、当前忠诚、五维和性格",
     "file": "images/player-actions/officer-loyalty.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
     "viewport": {
-      "width": 1440,
-      "height": 1080
+      "width": 1366,
+      "height": 768
     },
-    "capturedAt": "2026-12-29T12:46:46.778Z",
-    "sourceHash": "8fc97a29386cb75b066a8906c4319c6af499787e5677d9b1e6ac9c58f5b04a91"
+    "capturedAt": "2026-12-30T04:27:33.264Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
   },
   "submission-goal": {
     "title": "选择势力劝降，确认交涉方向与预计安置费",
@@ -4988,8 +4988,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-29T12:46:47.655Z",
-    "sourceHash": "8fc97a29386cb75b066a8906c4319c6af499787e5677d9b1e6ac9c58f5b04a91"
+    "capturedAt": "2026-12-30T04:27:34.424Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
   },
   "battle-journal-attack": {
     "title": "从战斗日志筛选本场的攻击记录",
@@ -5002,5 +5002,89 @@
     },
     "capturedAt": "2026-12-29T11:48:21.903Z",
     "sourceHash": "79f81a5004df534d5dc649f8b6dcf19cf721c2e0189d7f204ed7d79e530216d0"
+  },
+  "officer-loyalty-landscape": {
+    "title": "横屏查看所属、忠诚和五维",
+    "file": "images/player-actions/officer-loyalty-landscape.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-30T04:27:35.001Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
+  },
+  "officer-relations": {
+    "title": "查阅曹操与各人的关系和当前交情",
+    "file": "images/player-actions/officer-relations.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T04:27:36.997Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
+  },
+  "officer-relations-mobile": {
+    "title": "手机上查阅与已知武将的交情",
+    "file": "images/player-actions/officer-relations-mobile.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "capturedAt": "2026-12-30T04:27:35.600Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
+  },
+  "officer-ruler": {
+    "title": "从交情页点姓名查看对方的武将资料",
+    "file": "images/player-actions/officer-ruler.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T04:27:36.583Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
+  },
+  "officer-unit": {
+    "title": "点所属的部队名，查看现役兵与伤兵",
+    "file": "images/player-actions/officer-unit.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "capturedAt": "2026-12-30T04:27:33.695Z",
+    "sourceHash": "ec2e73d669b9091c3c40ff17985a8751166caec98939c8d9749ec009f8d65135"
+  },
+  "officer-duty": {
+    "title": "所属列出当前城池、承办的内政和所领部队",
+    "file": "images/player-actions/officer-duty.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T04:27:10.193Z",
+    "sourceHash": "6dbe56682c2569f37c5cc9f51917e876f5e96e39a4eb951036a5da1b25ce9f80"
+  },
+  "officer-work": {
+    "title": "点所属的内政事务，查看进度、费用与督办",
+    "file": "images/player-actions/officer-work.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T04:27:10.616Z",
+    "sourceHash": "6dbe56682c2569f37c5cc9f51917e876f5e96e39a4eb951036a5da1b25ce9f80"
   }
 }

@@ -32,9 +32,11 @@ try{
    await detail.click();
    const overview=await page.locator('[data-info-section="overview"]').innerText();
    assert.match(overview,/忠诚\s+99/);assert.doesNotMatch(overview,/与主君交情/);
-   await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();assert.match(await page.locator('[data-info-section="attributes"]').innerText(),/忠诚\s+99/);
-   for(const label of ['兵种适性','特性','羁绊','战法','军略'])assert.ok(await page.locator(`[data-action="campaign-info-page"][data-page="${label}"]`).count());
-   if(kind==='captive'){await page.locator('[data-action="campaign-info-page"][data-page="基本"]').click();assert.match(await page.locator('[data-info-section="custody"]').innerText(),/释放/);await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();}
+   const tab=label=>page.locator('[data-action="campaign-info-page"][data-page="'+label+'"]');
+   assert.equal(await page.locator('.officer-ratings th').count(),5);
+   await tab('技能').click();for(const label of ['兵种适性','特性','战法','军略'])assert.ok(await tab(label).count());
+   await tab('交情').click();assert.ok(await tab('羁绊').count());await tab('基本').click();
+   if(kind==='captive'){await page.locator('.affiliation-links [data-kind="custody"]').click();assert.match(await page.locator('.officer-object [data-info-section="custody"]').innerText(),/释放/);await page.locator('[data-action="campaign-info-back"]').click();}
   }
   await page.screenshot({path:`${out}/${kind}-desktop.png`,fullPage:false});await page.setViewportSize({width:390,height:844});await page.screenshot({path:`${out}/${kind}-mobile.png`,fullPage:false});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.equal(await stored(),before,'viewing must not change the save');

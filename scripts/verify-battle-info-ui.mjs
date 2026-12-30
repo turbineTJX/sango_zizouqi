@@ -10,16 +10,27 @@ const state=createScenario('custom-battle',73000009,20,null,{seed:73000009,terra
 lockDeployment(state.battle);for(let i=0;i<45&&!state.battle.result;i++)stepBattle(state.battle);
 const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],out='outputs/battle-info-ui';await mkdir(out,{recursive:true});page.on('pageerror',e=>errors.push(e.message));
 try{
- await addSaveFixture(page, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
- await page.goto('http://127.0.0.1:4173/#historical-battle');await page.locator('[data-action="unit-stats"]').first().click();
- const current=page.locator('[data-battle-info="current"]');assert.equal(await current.count(),1);assert.match(await current.textContent(),/战场位置/);
+ await addSaveFixture(page,(data,seedSave)=>{
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  seedSave('sango-historical-battle-v1',JSON.stringify(data));
+ },state);
+ await page.goto('http://127.0.0.1:4173/#historical-battle');
+ await page.locator('.battle-unit.side-0 .map-portrait-row').first().click({timeout:9000});
+ const current=page.locator('.battle-unit-brief');
+ assert.equal(await current.getAttribute('data-side'),'0');assert.match(await current.textContent(),/兵力/);
  await page.screenshot({path:out+'/unit-desktop.png',animations:'disabled'});
- await page.locator('#inspect-unit').selectOption('jin');assert.match(await current.textContent(),/敌军/);
- await page.locator('.modal [data-action="unit-officer"]').click();assert.equal(await current.count(),1);
+ await page.locator('#inspect-unit').selectOption('jin');assert.equal(await current.getAttribute('data-side'),'1');
+ await page.locator('.modal [data-action="unit-officer"]').click();
+ assert.match(await page.locator('[data-battle-info="current"]').textContent(),/敌军[\s\S]*位置/);
+ assert.equal(await page.locator('.affiliation-links').count(),0);
  await page.locator('.modal [data-action="unit-stats"]').click();
- await page.locator('.modal .tactic-chip').first().click();assert.equal(await page.locator('[data-battle-info="tactic"]').count(),1);assert.match(await page.locator('[data-battle-info="tactic"]').textContent(),/施放条件/);
+ await page.locator('.modal .battle-brief-tactic').first().click();
+ assert.match(await page.locator('.text-detail-view').innerText(),/施放次数[\s\S]*施放情况/);
  await page.screenshot({path:out+'/tactic-desktop.png',animations:'disabled'});
  await page.setViewportSize({width:844,height:390});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:out+'/tactic-mobile.png',animations:'disabled'});
- await page.locator('[data-action="inspection-back"]').click();assert.equal(await current.count(),1);assert.equal(await page.locator('#inspect-unit').inputValue(),'jin');await page.screenshot({path:out+'/unit-mobile.png',animations:'disabled'});
+ await page.locator('.modal-footer [data-action="close"]').click();
+ assert.equal(await current.count(),1);assert.equal(await page.locator('#inspect-unit').inputValue(),'jin');
+ await page.screenshot({path:out+'/unit-mobile.png',animations:'disabled'});
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,errors},null,2));console.log('Battle info UI passed: both sides, unit/officer/tactic navigation, desktop and mobile.');
 }finally{await browser.close();}

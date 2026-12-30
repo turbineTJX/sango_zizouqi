@@ -21,7 +21,7 @@ export const PAGE_GUIDE_TARGETS={
  affairs:['[data-action="faction-appoint"]:enabled',together('.modal-header .close-button','.staffing-summary [role="status"]'),['[data-city-focus]','.faction-priorities'],['.domestic-work-overview','.faction-affairs'],'.domestic-governance'],
  budget:['.finance-actual',['.budget-payroll','.finance-spending'],['.finance-spending','.finance-budget'],['.city-budget table','.finance-budget table'],['.city-budget-settings','.finance-cities']],
  personnel:[['[data-tab="payroll"]','.personnel-table'],['.payroll-warning','.payroll-table','[data-tab="payroll"]'],['.personnel-table','.info-fields'],['.personnel-table','.info-fields'],['[data-personnel-filter]','#faction-directory-query','.field-sort-bar'],['.personnel-name','.officer-entry','.info-dossier'],['.personnel-task-grid','.personnel-table','.info-fields']],
- officer:[['.attribute-grid','.officer-stats','.info-fields'],['.officer-strategies','.repertoire-skills','[data-page="军略"]'],['[data-page="行动记录"]','.officer-activity-ledger']],
+ officer:[['.affiliation-links','[data-page="基本"]'],['.officer-ratings','[data-info-section="overview"]','[data-page="基本"]'],['[data-page="交情"]','[data-page="技能"]'],['[data-page="当前动态"]','.officer-activity-ledger','[data-page="列传"]']],
  governor:['.task-candidate-list',actions('campaign-pick-confirm','campaign-command-next'),['.domestic-governance','.governor-slot [data-action="domestic-governor-approval"]']],
  scouting:['#scout-city','#scout-officer','#scout-target','.map-route-editor','.scout-missions'],
  scoutReport:['.info-fields',['.modal-body>p','.modal-body p'],action('scout-open')],

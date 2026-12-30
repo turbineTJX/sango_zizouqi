@@ -4,7 +4,7 @@ import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validate
 import {ACTIONS,assignDomestic,assignmentFor,actionCandidates} from '../domestic.mjs';
 import {disaffectionCandidates,disaffectionAvailable,isLord,servingPeople} from '../talent-core.mjs';
 import {cityVisible,updateVision,intelligenceWorld} from '../strategic-vision.mjs';
-import {campaignInfoIndex,campaignInfoDetail} from '../campaign-info.mjs';
+import {campaignInfoIndex,campaignInfoDetail,campaignInfoMarkup} from '../campaign-info.mjs';
 import {resolveOfficerLoss,fateRoll,officerLossResult,releaseCaptive} from '../officer-fates.mjs';
 import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
@@ -16,8 +16,11 @@ import {cityPersonnel} from '../city-personnel.mjs';
 
 for(const faction of ['cao','yuan'])test(`${faction} current city sight reveals officer details and loyalty without a personnel report`,()=>{
  const f=fixture(faction),{s,city,target}=f,id=target.unit.id;
+ const showsPeer=()=>campaignInfoMarkup(intelligenceWorld(s,faction),{type:'officer',id:f.home.governor,objectOnly:true,page:'交情'}).body.includes('data-kind="officer" data-id="'+id+'"');
+ assert.equal(showsPeer(),false);
  assert.ok(!campaignInfoIndex(intelligenceWorld(s,faction)).officer.some(r=>r.unit.id===id));
  observeFixtureCity(s,city.id,faction);const before=serializeCampaign(s),view=intelligenceWorld(s,faction);
+ assert.equal(showsPeer(),true);
  assert.equal(view.campaign.domestic.loyalty[id],99);assert.ok(campaignInfoIndex(view).officer.some(r=>r.unit.id===id));
  let detail=campaignInfoDetail(view,'officer',id);assert.match(detail.sections.find(x=>x.id==='attributes').html,/忠诚/);assert.match(detail.sections.find(x=>x.id==='attributes').html,/>99</);
  assert.ok(['attributes','aptitudes','traits','bonds','tactics','stratagems'].every(id=>detail.sections.some(x=>x.id===id)));
@@ -29,6 +32,7 @@ for(const faction of ['cao','yuan'])test(`${faction} current city sight reveals 
  assert.doesNotMatch(overview,/与主君交情/);
  assert.equal(JSON.stringify(s.campaign.vision.factions[faction].cities[city.id]),report);
  s.campaign.vision.factions[faction].scouted=[];updateVision(s);assert.ok(!cityVisible(s,city.id,faction));
+ assert.equal(showsPeer(),false);
  assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[id],undefined);
  assert.ok(!campaignInfoIndex(intelligenceWorld(s,faction)).officer.some(r=>r.unit.id===id));
  assert.deepEqual(campaignInfoDetail(intelligenceWorld(s,faction),'officer',id).sections,[]);
@@ -84,6 +88,12 @@ for(const faction of ['cao','yuan'])test(`${faction} custody reveals current cap
  assert.match(campaignInfoDetail(intelligenceWorld(s,faction),'officer',id).sections.find(x=>x.id==='overview').html,/<dt>忠诚<\/dt><dd>81<\/dd>/);
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(intelligenceWorld(copy,faction).campaign.domestic.loyalty[id],81);
  const detained=copy.campaign.domestic.people.find(p=>p.id===id);
+ const sheet=campaignInfoMarkup(intelligenceWorld(copy,faction),{type:'officer',id,objectOnly:true}).body;
+ assert.match(sheet,/data-kind="custody"/);
+ assert.doesNotMatch(sheet,/data-info-section="custody"/);
+ assert.match(campaignInfoMarkup(intelligenceWorld(copy,faction),{type:'custody',id,objectOnly:true}).body,/data-info-section="custody"/);
+ assert.doesNotMatch(sheet,/data-payroll-grade|data-action="treasure-open"|data-info-section="work"/);
+ if(!detained.custody)assert.doesNotMatch(sheet,/<dt>位置<\/dt>|关押于/);
  detained.diplomaticLock='signed-prisoner-exchange';
  const sections=campaignInfoDetail(intelligenceWorld(copy,faction),'officer',id).sections;
  assert.match(sections.find(x=>x.id==='status').html,/等待外交交接/);

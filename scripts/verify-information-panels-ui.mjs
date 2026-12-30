@@ -43,9 +43,23 @@ try{
   assert.ok(geometry.sourceRight<=geometry.detailLeft,JSON.stringify(geometry));
   assert.ok(await page.locator('.modal [data-info-section="status"]').evaluate(el=>el.getBoundingClientRect().top<document.querySelector('.modal-footer').getBoundingClientRect().top-30),'current status is visible without scrolling past the portrait');
   await page.screenshot({path:`${out}/detail-${width}.png`});
+  await page.locator('.modal [data-page="交情"]').click();
+  const search=page.locator('#officer-relationship-query'),list=page.locator('.modal .relationship-list');
+  await search.fill('不在名册');
+  await list.getByText('没有匹配的武将').waitFor({timeout:4500});
+  assert.ok(await search.evaluate(el=>document.activeElement===el));
+  assert.equal(await page.locator('#detail-source-root #campaign-info-query').inputValue(),'');
+  await search.fill('');
+  await list.locator('tbody [data-kind="officer"]').first().waitFor({timeout:4500});
+  await page.screenshot({path:`${out}/relations-${width}.png`});
+  assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'relationship list fits the inspection panel');
+  const sortName=list.locator('[data-sort-key="name"]');
+  await sortName.click();
+  assert.ok(await sortName.evaluate(el=>document.activeElement===el));
+  assert.equal(await sortName.getAttribute('data-sort-current'),'asc');
   await action('campaign-info-back').click();assert.equal(await page.locator('#detail-source-root').innerText(),'');assert.equal(await wrap.evaluate(el=>el.scrollTop),top);
  }
- checks.push('detail and source do not overlap; explicit Back restores source scroll');
+ checks.push('officer details and relationships fit beside the roster, keep search and sort focus, and return to the previous scroll position');
  await tab('city').click();await page.locator('.info-directory [data-action="campaign-info-detail"]').first().click();
  assert.equal(await page.locator('.modal .info-identity[hidden]').isVisible(),false,'city details do not acquire an empty portrait block');
  await action('campaign-info-back').click();
