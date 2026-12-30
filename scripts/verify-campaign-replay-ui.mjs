@@ -98,14 +98,16 @@ async function verifyReportReturn(title){
 async function appointmentReturn(){
  const launch=await playLesson('guandu',{width:640,height:320});
  const original=await saved('sango-historical-battle-v1');
- const leader=page.locator('[data-postbattle-appointment-role="leader"]:enabled');
- await leader.selectOption({index:2});
+ // The actual casualty can leave either role vacant.
+ const vacancies=page.locator('[data-postbattle-appointment-role]:enabled');
+ assert.ok(await vacancies.count()>0);
+ for(const role of await vacancies.all())await role.selectOption({index:1});
  const context=await verifyReportReturn('战果与任命');
  assert.equal(await saved('sango-historical-battle-v1'),original);
  await page.locator('[data-action="postbattle-appointments-confirm"]').click();
  await launch.waitFor();
  assert.equal(await page.locator('#modal-title').innerText(),'战报');
- assert.equal(await leader.count(),0);
+ assert.equal(await vacancies.count(),0);
  return context;
 }
 async function standaloneReplay(){
