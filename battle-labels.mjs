@@ -33,7 +33,7 @@ export class BattleLabels{
   // The reserve bench can move the centered board without changing its size.
   this.resize.observe(this.root);
   if(this.header)this.resize.observe(this.header);
-  this.cues=this.arena?.querySelector('#ability-cues');
+  this.cues=this.arena?.querySelector('.ability-cues');
   if(this.cues){
    this.cueChange=new MutationObserver(()=>this.layoutCues(this.board.getBoundingClientRect()));
    this.cueChange.observe(this.cues,{childList:true});

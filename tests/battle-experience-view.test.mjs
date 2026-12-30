@@ -97,10 +97,16 @@ test('battle strength separates pending reinforcements and saved results disting
 test('standalone playback seeks actual entries and exits after a save; the report retains every unit total',()=>{
  const state=generateBattle(historicalBattleDraft('xiapi')),b=state.battle;
  lockDeployment(b);recordScenarioFrame(state);
+ const presentation=b=>JSON.parse(JSON.stringify({
+  effects:b.effects,gate:b.siege?.gate?.hp,orders:[b.lastCommand,b.enemyCommand?.lastCommand],
+  units:b.sides.flatMap(t=>t.units.map(u=>[u.id,u.type,u.formType,u.x,u.y,u.status,u.statuses,u.action,u.hp,u.battleDamage,u.healed,u.withdrawing,u.field?.ambush]))
+ }));
+ const trace=[presentation(b)];
  let resumed,firstExit;
  while(!b.result){
   const before=new Map(b.sides.flatMap(t=>t.units.map(u=>[u.id,u.status])));
   stepBattle(b,{pauseForReinforcements:false});recordScenarioFrame(state);
+  trace.push(presentation(b));
   if(!firstExit){
    const unit=b.sides.flatMap(t=>t.units).find(u=>before.get(u.id)==='active'&&u.status==='defeated');
    if(unit)firstExit={tick:b.tick,id:unit.id,name:unit.name};
@@ -111,6 +117,12 @@ test('standalone playback seeks actual entries and exits after a save; the repor
  assert.deepEqual(resumed.testScenario.replay,state.testScenario.replay);
  settleBattle(state);const saved=JSON.stringify(state),loaded=validateSave(JSON.parse(saved));
  const record=scenarioReplayRecord(loaded),{tick,id,name}=firstExit;
+ assert.ok(trace.some(t=>t.effects.some(e=>e.damage>0)));
+ assert.ok(trace.some(t=>t.effects.some(e=>e.skill)));
+ for(let i=trace.length-1;i>=0;i--)assert.deepEqual(presentation(replayFrame(record,i).battle),trace[i],'presentation tick '+i);
+ const final=replayFrame(record,record.replay.frames.length-1).battle;
+ for(const u of b.sides.flatMap(t=>t.units))assert.equal(final.sides[u.side].units.find(v=>v.id===u.id).type,u.type);
+ assert.deepEqual(final.effects,JSON.parse(JSON.stringify(b.effects)));
  const statusAt=i=>replayFrame(record,i).battle.sides.flatMap(t=>t.units).find(u=>u.id===id).status;
  assert.equal(statusAt(tick),'defeated');assert.equal(statusAt(tick-1),'active');
  assert.ok(replayLineupAt(record,tick).entries.some(e=>e.name===name&&e.action==='溃败'));

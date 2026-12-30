@@ -17,9 +17,11 @@ let browser,page;const errors=[];
 const saved=(slot='sango-sovereign-v2')=>page.evaluate(async key=>await(await import('/save-storage.mjs')).readSavedGame(key),slot);
 const layouts=[];
 async function checkReplayLayout(mode){
+ await page.locator('.replay-art[data-model-status="ready"] canvas.art-models').waitFor({timeout:15000});
+ await page.locator('.replay-art .battle-unit.has-unit-art .unit-map-caption').first().waitFor({state:'attached'});
  const layout=await page.locator('.campaign-replay').evaluate(root=>{
   const dialog=root.closest('[role="dialog"]'),body=root.closest('.modal-body');
-  const bounds=body.getBoundingClientRect(),svg=root.querySelector('.replay-field>svg');
+  const bounds=body.getBoundingClientRect(),svg=root.querySelector('.replay-art>.hex-grid');
   // The SVG can fill a tall, narrow slot but only paint a tiny letterboxed map.
   const area=svg.getBoundingClientRect(),view=svg.viewBox.baseVal;
   const scale=Math.min(area.width/view.width,area.height/view.height);
@@ -40,7 +42,7 @@ async function checkReplayLayout(mode){
 }
 async function playLesson(lesson,viewport){
  page=await browser.newPage({viewport,serviceWorkers:'block'});
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
  await page.goto(origin);
  await page.locator('[data-action="campaign-lobby"]').click();
  await page.locator(`[data-action="begin-lesson"][data-lesson="${lesson}"]`).click();
@@ -64,7 +66,7 @@ async function verifyReportReturn(title){
   appointments:[...el.querySelectorAll('[data-postbattle-appointment-role]')].map(s=>s.value)
  }));
  const details=dialog.locator('details').first();
- if(!await details.evaluate(el=>el.open))await details.locator('summary').click();
+ if(!await details.evaluate(el=>el.open))await details.locator(':scope > summary').click();
  await dialog.evaluate(el=>{
   el.querySelector('.modal-body').scrollTop=260;
   el.querySelector('.battle-report-units').scrollLeft=45;
@@ -110,7 +112,7 @@ async function standaloneReplay(){
  const launch=await playLesson('hefei',{width:1366,height:768});
  const report=page.locator('.modal-body');
  const disclosure=report.locator('details').first();
- if(await disclosure.count()&&!await disclosure.evaluate(el=>el.open))await disclosure.locator('summary').click();
+ if(await disclosure.count()&&!await disclosure.evaluate(el=>el.open))await disclosure.locator(':scope > summary').click();
  const top=await report.evaluate(el=>{el.scrollTop=140;return el.scrollTop;});
  const original=await saved('sango-historical-battle-v1');
  assert.ok(JSON.parse(original).report);
@@ -159,12 +161,12 @@ async function standaloneReplay(){
  assert.ok(context.left>0);
  assert.equal(await saved('sango-historical-battle-v1'),original);
  await page.locator('.modal-footer [data-action="retry-scenario"]').click();
- await page.locator('.battle-board').waitFor();
+ await page.locator('#app .battle-board').waitFor();
  return {speed:{slow,fast},context};
 }
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
- browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
+ browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
  await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},raw);
  await page.goto(origin+'/#strategy');await page.locator('dialog.scene-loading[open]').waitFor({state:'detached'});
  await councilCommand(page,'campaign-battles');
