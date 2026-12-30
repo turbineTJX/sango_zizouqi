@@ -172,6 +172,7 @@ export function executePendingOrder(s,id,stop=null){
    interruptDomesticWork(next,a,'接到立即停办的命令');
    q.waits=q.waits.filter(entry=>entry!==w);
   }
+  delete q.adviceCode;
   changed=true;
  }
  if(stop&&!changed)return {error:'该事务已结束或武将已在返程'};
@@ -261,6 +262,7 @@ export function requestFactionOrder(s,faction,command,choice='after',scheduled=t
  const timed=q.notBeforeDay>s.campaign.day;
  const ids=affected(s,q),work=ids.map(id=>currentDomesticWork(s,id)).filter(Boolean),replacing=s.campaign.domestic.orders.filter(old=>old.officerIds.some(id=>q.officerIds.includes(id)));
  if(choice===null&&(work.length||replacing.length))return {confirmation:{command:q.adviceCode?{...q,adviceKey:command.adviceKey}:q,work,replacing}};
+ if(choice==='now'&&work.length)delete q.adviceCode;
  cancelOrdersFor(s,q.officerIds,'收到新的安排');
  const travelers=q.officerIds.map(id=>missionOfficer(s,id)).filter(Boolean);if(choice==='now')for(const o of travelers)recallOfficerMission(s,o.unit);
  if(!timed&&!travelers.length&&(choice!=='after'||!work.length)){const error=apply(s,q,scheduled);return error?{error}:{applied:true};}

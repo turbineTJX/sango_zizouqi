@@ -12,7 +12,7 @@ import {turnPlanBadge,turnPlanDirectionMarkup,turnPlanMarkup} from '../turn-plan
 import {orderRisks,orderWarning,interruptionMarkup} from '../strategic-order-view.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
 import {assignDomestic,assignmentFor,dismissDomestic} from '../domestic.mjs';
-import {cancelPlayerOrder,requestStrategicOrder} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,executePendingOrder,requestStrategicOrder} from '../strategic-orders.mjs';
 import {domesticStaffing} from '../domestic-staffing.mjs';
 import {setCityFocus,prepareCityAppointments,factionAppointmentChanges,fillFactionAppointments} from '../faction-affairs.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
@@ -143,8 +143,24 @@ test('proposed changes respect work, later orders and the wait choice, preservin
  assert.equal(confirmation.work[0].cost,work.cost);
  assert.ok(interruptionMarkup(s,confirmation).includes(String(work.cost)));
  assert.equal(serializeCampaign(s),before);
+ const immediate=reload(s);
+ assert.ok(requestStrategicOrder(immediate,confirmation.command,'now').applied);
+ assert.equal(assignmentFor(immediate,id).direction,p.direction);
+ assert.equal(assignmentFor(reload(immediate),id).adviceCode,undefined);
  assert.ok(requestStrategicOrder(s,confirmation.command,'after').queued);
  assert.equal(reload(s).campaign.domestic.orders.find(q=>q.officerIds.includes(id)).adviceCode,code);
+ const waited=reload(s);
+ assert.equal(beginExecution(waited),null);
+ for(let day=0;day<60&&assignmentFor(waited,id).direction!==p.direction;day++){
+  if(waited.campaign.phase==='planning')assert.equal(beginExecution(waited),null);
+  advanceCampaignDay(waited);
+ }
+ assert.equal(assignmentFor(waited,id).direction,p.direction);
+ assert.equal(assignmentFor(waited,id).adviceCode,code);
+ const rushed=reload(s),order=rushed.campaign.domestic.orders.find(q=>q.officerIds.includes(id));
+ assert.ok(executePendingOrder(rushed,order.id).applied);
+ assert.equal(assignmentFor(rushed,id).direction,p.direction);
+ assert.equal(assignmentFor(reload(rushed),id).adviceCode,undefined);
  assert.deepEqual(assignmentFor(s,id).action,work);
  const copy=reload(s);assert.ok(!idleIds(copy).includes(id));assert.ok(!turnPlan(copy).proposals.some(x=>x.unit.id===id));
  const replacement={...command,direction:'commerce'};

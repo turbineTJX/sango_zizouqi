@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "58a0b63199391764e53c9eeaba3a95a13679bfa9e40704f58ff4cdfd75baf37d",
+  "revision": "8b6d497cf3f02a4cd062ad7651df9013da3e5ef8c05b9281bd03252ab88a7b9a",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -1150,7 +1150,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-movement.mjs": "a8e5df0d74269faaafb246feb11438f5a3ae6a78514ed06f6cbaf4aae6dbb7ff",
     "strategic-opposition.mjs": "c1f056e3af69791580a0b86707b4ac19d15349ce6f097b02dfd68d15bb8a78c8",
     "strategic-order-view.mjs": "cbc40da57a88046b350bbca581a2c88be60248665fef7a7c90e6e51af01f57b2",
-    "strategic-orders.mjs": "52479928c3899003be0433b9293065c8272fb4469e30d777981363bfe8ea0e04",
+    "strategic-orders.mjs": "4436183477ea27a4ecaf09406698575e4e921b3ea2d94a234cb1077ffdcbac9c",
     "strategic-page.mjs": "9de0605feaa7ac467a35d5b0c4d25c99fd577fc41d4e9788eda26b1b70396dea",
     "strategic-personnel.mjs": "ada7665bbbb281797e920acc564bb8de7c0d3c268d3d8638d90a4c4690f594b6",
     "strategic-planner.mjs": "772cf396dbd3da2979400cce282d9a02c1183dde1b6ae8aedafc922bd2bf44ea",
