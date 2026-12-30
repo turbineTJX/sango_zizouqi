@@ -1,3 +1,4 @@
+import {windowsArtVolumes} from './windows-art-volumes.mjs';
 import {mkdir,readFile,writeFile,copyFile,cp,readdir,access,symlink} from 'node:fs/promises';
 import {resolve,join,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -46,14 +47,15 @@ async function windows(){
  await writeFile(join(appDir,'package.json'),JSON.stringify({name:'sango-sovereign-desktop',version:packageInfo.version,private:true,
   description:'三国 · 君临离线试玩版',author:'Sango',main:'main.cjs'},null,2));
  const filename='sango-'+packageInfo.version+'-windows-setup.exe';
+ const offline=withArt?await windowsArtVolumes({art,release,stage,version:packageInfo.version,run}):null;
  await buildElectron({targets:Platform.WINDOWS.createTarget(['nsis'],Arch.x64),config:{appId:'com.sango.sovereign',productName:'三国 · 君临',
   electronVersion:packageInfo.devDependencies.electron,electronDist:join(ROOT,'node_modules/electron/dist'),directories:{app:appDir,output:release},asar:true,
   files:['main.cjs','main.cjs.LEGAL.txt','preload.cjs','package.json','icon.png','code/**/*'],
-  extraResources:withArt?[{from:join(release,'art'),to:'art'}]:[],
   win:{icon:join(stage,'icon.ico'),executableName:'SangoSovereign'},
-  nsis:{artifactName:filename,oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,deleteAppDataOnUninstall:false,createDesktopShortcut:true,createStartMenuShortcut:true},
+  nsis:{...(offline?{include:offline.include}:{}),artifactName:filename,oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,deleteAppDataOnUninstall:false,createDesktopShortcut:true,createStartMenuShortcut:true},
   npmRebuild:false,compression:'normal',forceCodeSigning:false}});
- const bytes=await readFile(join(release,filename));artifacts.windowsInstaller={file:filename,bytes:bytes.length,sha256:sha256(bytes),arch:'x64',signed:false,manual};
+ if(offline)await cp(join(release,'art'),join(release,'win-unpacked/resources/art'),{recursive:true});
+ const bytes=await readFile(join(release,filename));artifacts.windowsInstaller={file:filename,bytes:bytes.length,sha256:sha256(bytes),arch:'x64',signed:false,manual,volumes:offline?.volumes||[]};
 }
 
 async function androidTools(){
@@ -148,8 +150,9 @@ if(target==='android'||target==='all'||target==='prepare-android')await android(
 await writeFile(join(release,'native-release.json'),JSON.stringify({formatVersion:1,gameVersion:manifest.gameVersion,rulesVersion:manifest.rulesVersion,
  revision:manifest.revision,codeOnly:!withArt,...(art?{art}:{}),artifacts},null,2)+'\n');
 const notes=['三国 · 君临 '+manifest.gameVersion];
+if(artifacts.windowsInstaller?.volumes.length)notes.push('请将以下资源包与安装程序放在同一目录，无须手动解压。',...artifacts.windowsInstaller.volumes.map(v=>v.file));
 if(artifacts.windowsInstaller)notes.push('Windows：双击 '+artifacts.windowsInstaller.file+' 安装，可选择安装目录并创建快捷方式。无需安装 Node.js，F11 切换全屏。此试玩版未做 Windows 发布者签名。覆盖安装和卸载均保留本机存档。操作手册可从“设置”或“全部指引”打开。');
 if(artifacts.android)notes.push('Android：安装 APK 后从桌面图标启动；支持 Android 8.0 以上，需要系统 WebView 120 或更新版本。使用相同签名覆盖安装会保留应用数据，卸载应用会删除本机存档。APK 已完成编译及签名校验，设备上的运行情况须另行实测。');
-notes.push('首次启动和游玩均无需联网。存档保存在本机应用中，可在设置导出与导入 JSON。规则变化导致存档不兼容时须重新开始。',withArt?'本包包含公开清单内的原创图像、音乐、语音，以及保留来源记录的试玩头像、动画和模型；人物图片自动显示，缺图时自动使用基础图形，不提供美术模式切换。不含美术生产工作目录。':'此包用于代码验证，使用姓名与内置地图图形，不含独立美术目录或生产记录。');
+notes.push('首次启动和游玩均无需联网。存档保存在本机应用中，可在设置导出与导入 JSON。规则变化导致存档不兼容时须重新开始。',withArt?'本包仅包含公开清单内的游戏素材。人物图片自动显示，缺图时自动使用基础图形，不提供美术模式切换。不含美术生产工作目录。':'此包用于代码验证，使用姓名与内置地图图形，不含独立美术目录或生产记录。');
 await writeFile(join(release,'试玩说明.txt'),notes.join('\n')+'\n');
 console.log('Native release: '+release);

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "snapshots": {
-    "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06": {
+    "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "8bffd61cc11fd9b8ec07bd57897bf9bea8608a9f5debcae18020ab1824417aa3",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -69,7 +69,7 @@
       "army-setup-view.mjs": "29b3dd02491ec91ecfd8358600881e244a74b3fe22fe3b0cb4aee53d6562394a",
       "army-supply.mjs": "2e59176c5f33dc753e0cffbf786fa1cae7bff425fd9df9e8978c734ee069e53a",
       "army-trait-rules.mjs": "2179772de691e013a6250f0834d4a835c3815ae8e8673d9d8a3098038576a104",
-      "art-assets.mjs": "245644331944203d7cf807af6bc7f2abb19d2092817a1e2810aa8aec2644f811",
+      "art-assets.mjs": "58768951c86f920a6df38bd5df25d0b6c4e3253f6b6c196adc6d8b0c853f2e36",
       "art-battle.mjs": "8cae6533dbec17eab7a1ffeab425c43944a5f382ab4b79c5a5555858a51ef748",
       "art-model-parts.mjs": "4b626c55dac6a1970e3e532a8735666ddb1ec7a1a486d12110cefb8b1c83efb7",
       "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
@@ -453,7 +453,7 @@
       "officer-voice-roster.mjs": "37ff2f64c8afc40e3d2fd8ae26d13fbb920c6f5eaec50b3614d24c4b66a2014b",
       "opening-guide.mjs": "1f7dc0b49544c8a73dff62eb601a920593ea173dc6873f1a222ff5aa6bf7657e",
       "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
-      "packaging/desktop.mjs": "0f1fbd510f0d5b498a3838206ffae78961085f147db3a6260aaf4c6a650dd4bc",
+      "packaging/desktop.mjs": "c9ab6c449a04fb637b730cdb63119c2ae38c71ed9712423535bf9ff92d9340a8",
       "packaging/preload.cjs": "0c01f1a0e5f8a0d5c7436081818b8cd0cd6a43939e0811f06df73baa962bbb29",
       "page-guide-targets.mjs": "7152a05105b83427836fac46e1d82046031eeb1ff4ebfd564c9cf9086b34a1fa",
       "page-guide-view.mjs": "eb0481fc4a2ded0e4d0a17aee4e919048b142b0f587250923a8c80df98202eb2",
@@ -519,7 +519,7 @@
       "scouting-view.mjs": "19227c64ccb44d1168d79188a88ada677602f24809e1c3a2e1c9a5e9a736ce91",
       "scouting.mjs": "fb3f997828522894178b7a8744e6772659417d3e6a1229714d0825a7487d7c53",
       "scripts/build-desktop-manual.mjs": "2d8a10e220abb1901ed03da3cff8e6f71c56c80bfaa95db8e098cda721e35b49",
-      "scripts/build-native.mjs": "9b32f85e15a6c3a5e88c00abe84fdf6533d54ba94dd54b9727af946ae1acf1ed",
+      "scripts/build-native.mjs": "167161880fe6c034af1debbd9301803ee242e2caeb23fd434edfdd1ed794a541",
       "serving-people.mjs": "5b66fdb63a4754ee7cb3925f2c7a6d03aacc3f942ad49a2a7ed39dcd84ddb306",
       "siege-defense.mjs": "91cd491641d63aea6d429ddf45ff47c4bcbe0b5c3d07d71080800d7fde736be5",
       "status-display.mjs": "f1000cb35683a0e36188c360be90d20b34e82a9de56c071ac8edf72d26ae5255",
@@ -665,940 +665,940 @@
   },
   "actions": {
     "action-85": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ba949a8b67e0ce2295d3db7b481ccf0ebdeaffc31175df10ec015aa915903ea2",
-      "reviewedAt": "2026-12-30T10:34:20.141Z",
-      "note": "逐步核对普通模式开局。沿用新版议事厅实拍，重要奏报、方针与廷议各有对应步骤。核对最后两步能打开进行与收获栏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-86": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "213ffbf1232fde72fe72c204f7d8b162114676768a71e9936a714771012ac717",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "f2db3638bce97c7c30c7d310f2bae43790001294d8cf2a2aadef51858b0acc42",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-88": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ee3d87ba8898e0021a3d06bf0d92c0b91a168469a64550312a4197e6e8b36d21",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-89": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6bc695dbeda6ff4762dfec8c06e5478114ba2ea2a4809a3879349e35dad4d99d",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-90": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6886a08f5415ddb632e741d6355840151231993e23079f7666a846cf8e3eca81",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-91": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "68fa13d267ef8cb18f0c7762afe095280df92d0647c0bc942886ed0673dfddc1",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-92": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "77cb1444812121e901f183eaea1acef5c30e5ac1324959d1ff10fbb076069c00",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-1": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "20f29bde8bd87c9ddc3e22cde43d24b81b352227b4a93323d8dc3be468ee9976",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e9793bc538598e2e9af5ab4051d06362c23a2a97f054f7a36f1081975af0744d",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-3": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "7aa4144e034ebae921a1b696bac5533ed386fc91b53be5f20c68d25aba45cef6",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-4": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "60d9a637cddbfd7580fc3750f4aaf06add56efbe6abefcfd6704cee37323f515",
-      "reviewedAt": "2026-12-30T10:29:04.191Z",
-      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c6ea3df0878ece9eb93f587f7ef31675124acc615f01dcfc4b13d16280dfc8b1",
-      "reviewedAt": "2026-12-30T10:29:04.191Z",
-      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "0f6e265d2fcba931ffb399f2b1c6b70458996087b5dd2a7eb5762fcdc632b795",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "609b7540b4e6b9a7ab5bb53f02041379f6af813af075182a2ece6a73c6c08d51",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b7730eb217860fb8ddceba770604773ea029ac5ef411153ac2d54d4fd1865c8a",
-      "reviewedAt": "2026-12-30T10:29:08.343Z",
-      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ba12ee2f058c0b6224c82fc451aed0be18b7f593fda5d178ebd58dec28f4e1b6",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-10": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "77941e06b754787f150339be39accf64cdb8b34ff3e947ee4c5ce700fb384a6e",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-11": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b5d1ea2fcb115a96a3d2ab58172566df69791d2b06656cb748f4e5ddd1a31e2f",
-      "reviewedAt": "2026-12-30T10:29:12.454Z",
-      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-12": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "1dc07ac4394ac9573b44b45d9abc9ba6945a3a118f44eeaa796e6cd7ab93f7da",
-      "reviewedAt": "2026-12-30T10:29:12.454Z",
-      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "570abc2383437a17d3114ea62448c844b4c98de61cd39caa3ebb885372b1d546",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "a60b631d3489ac65ae3f6683f7998eee7acdc859b3a66cadf9a1c8c12a0a5540",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c2023565f023398622b330ad7f0f6644a5e6c9b954fbc11ca93918c3b86d31e6",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-16": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "413553c921f080b845c54cc035b177098250570449cbcb997d346f49a300bd54",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-17": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "283fa36cb56e3695b24105946625882f0d44b5f4c6f1cb765bca831b62e69bdf",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-18": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "efd83fb3e103446f8f82f0c82b3bec5a7ee40fd1c2abd82430298b5df03e8bf9",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e5e8a3ab879780cbd9fa6c170f8993bab417a9817b3a90739350285966872776",
-      "reviewedAt": "2026-12-30T10:29:16.611Z",
-      "note": "预算页保留金粮、欠薪金额与操作入口不变。劝降目标仍从外交表与地图选定。已核实配图只涉及预算和势力关系，更新两处人事判定说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "8120635eeecea0ebd034001cb36d5aa6b029c970a20409c168022b2adec0a29f",
-      "reviewedAt": "2026-12-30T10:29:12.454Z",
-      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "de8dd98105fbdf3e8d0660d60343511300c24f63409307a28a1b60f89fea6e3f",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "fdc152bfbe1631948ada57206e34d29fe797fe50e1b1ae8588c09fcd6cb2dd2d",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "61d5e179c2805cbc5ea067984af24fa419c4c615737f0223dfe2a432bff219ba",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "5ec5357478d9e8717c4b15ba3072b33e795a1bdaf98e40f168dc55e6a302ad16",
-      "reviewedAt": "2026-12-30T10:29:25.084Z",
-      "note": "复查议事厅统一委任与审批、侦察改令、城市和军团详情。更新时间与路径，命令内的图示及名册字段无变化。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-25": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "35abff3847cbad752fb18593652e6afc5d1484a5583f46a2180579ece50571a5",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-26": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "0b19838ffe4eb83c05a422e313583cff0a6945e1b5b4fac22f6e7e88d54d6298",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "39dd3433bc572b9ac5275886870eb0f619a320b29c9ef7013bd265eac7f14027",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "9270f63fcfea07bc1551291e9a4fb02fcf5bc16cd151461cab7f71f883cca318",
-      "reviewedAt": "2026-12-30T10:29:12.454Z",
-      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "dd27cac6d0b71061049a81d7a870850a52f0b751dbe8185f6d48a665e388b764",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-30": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "7262ea31047e5fccb80e6d951ba589cd27a39cdfe0984c64af67b97194886448",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-31": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "55a207e3876fc4533780bcc5c7713c7229b029292d9a3c407c3a6bd03f668eeb",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-32": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "31ff7513ea85da673e911fc4a9875ab57494f27e47b8aa4e337730be68f15d3b",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b0194fc5c929820eb0ef937283d9aa3a5bcd7afd58a77f6192776e0434e2f1e2",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-34": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "4dffc8a766807ac3e892565ac93dfca753c3c80db1d210e8c2125b3b4b4cd793",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-35": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "3c663637963de661abecf6ce1985b4cafbfe0893ebb5ac89ab4dfe64cafe2dee",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-36": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "960f24effeb81c9ab2651a9cdb268ece27f1b667b96ca30c448f6ac83ff97713",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-37": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ad91bbcb2cc44a2a1286348b714e1e955fda9b89edf1a7dadec0313831158d52",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-38": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b26d9c83cf02321ebe9d55b85e998a5290fdae9031e50021f91f4bf90442f16e",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-39": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "51ed72c7f90bb3dd6bcd4c9df19631f41010a5bd942382c9105367fbf8dba1f6",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-40": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "78de33c09efeb75238274dfd40c071ce5cc586731e9c5be9007bc4ee9ce94103",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ec9a40c746c517c2771f31ca74c67585d4a37b2388fd1a3f0b8060ff041da198",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-42": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e25272c56a209d68e36289b7d38ad1eac390923afbb43f6dcdde880ab1ec630b",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-43": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6f53e5769253c3d5f38ec483d29ad1ab2f00cf872f44316ef12d232ed756921e",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-44": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6f7480297167df37005bab4e4bb29ab190247839443e1f3b92939dd62df6486f",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "3110b33e4ae81c9679db5d5ec65cb59f38beead8cd82ff9ff91986bc9bbc077f",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c026e51b8e74f787319833540e801af420ce2e1dd3bbe82bcefbe867521f404d",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b4cfbfe39ef664ffe15a58e46a4775a4d5c50d065b3e13aeb0bfaddb8b5520f2",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6c384fd976955ff9d8909365b1a68a07f5c2822731de4d1898f207870d1e282a",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-49": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b363b260bd2bc6252d3e246accc1e2ad413be1cf035c1fd5a83a4c2a36b761a0",
-      "reviewedAt": "2026-12-30T10:29:16.611Z",
-      "note": "预算页保留金粮、欠薪金额与操作入口不变。劝降目标仍从外交表与地图选定。已核实配图只涉及预算和势力关系，更新两处人事判定说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-50": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e462c66ffc00fd7e3b60a7371f04b19ce369960fba0d9f40020c387bac579a9c",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6466292e3ffa7b2727ece9176930774f6bde90dcdc3c14610f82d5ad104649d6",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-52": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b0e4119bd363230700f6a9f3131eeb47f25b2d9151a76fcedc74e1a1121a68bb",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-53": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "0ed031e6904c7d199421f15a036bfb7fdddd1374928be11447d4e556849b5772",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "0c657ba3f062f4b66e6256cbfed9f3dff4aad59ee1323218cba4e4504c1f1b64",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-55": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ea91e9f4e18f1c62aef2fbd1515e0f3dce0f51a2d4a262545b73767e26f9141c",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-56": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "123bc98a8cff7fb0fed9803b947c1e4d7bed239b1746ffc856f7ba898b51e64d",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-57": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "9fc2febab617c9e64901c75e38004f6052ddafe35db78aabbeeb09b432fe1097",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-58": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "2d42e6ebd945ac33d0eeb81120c477cc36347fc3b7e504dd2fde2e133fe7df8c",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-59": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "749a5f022e43431479808ace06f0d592acd592f9db8037b30989d04a535a339b",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e5773631c87c35909a42857fefd83159318be083af19d4b60f35deb7d2dfca1d",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "7110b853ceb5f0651aa09f648f462a512fe1faa123b135cd192da871475b91ba",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "a2d026121708bd912ac719105b0dbd380245cdf4fa8a5a4eb5e3e91538bd9ffa",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-63": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "7f7018f6fe69e060257ffa858bbbf18a66869d1fbda78a5796f508bdab6e80cc",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-64": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "5dc6a42a78e3033cc483903382b42ac73b35dffac0c5de578fb0e4c53cfc0917",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-65": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "3ac03b943f25aadf5f55c6f0df41d42d0ad626d29402435fa91b14a4e295c392",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-66": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "3a90f97d5214d511276f497d5a3e15b0861c092559bed31217535976b0b08fca",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-67": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c603ddb3d6e40f3e6be27a2cf418a703bb33715037d2003c2fd67ba74ecbe419",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-68": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "8502cd9bb5a765e78a6b9f0f21848b88bd3daecc613a8884daef5507b04e031b",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-69": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "cba6d4b651a394b60515ab8944e386d472098da8a94c29a6f0a7eb5e22180323",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-70": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ee12f282e8bc2645c49ee67768d899f3e5007971fa2c59df4e55bace723e685d",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-71": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "f13a36b605d5c40af37fb8467fd303de776e9acf28d31ae4a7eaf83a921aa950",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-72": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6d4cafdac57bf02646d716c2400a3c16e0dfc0979335843010abd1802f328957",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-73": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "14e85a2f5ae19462f8f5308d384b4f52226816f15b20f3d6496a5c521aa8d6df",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-74": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "6a47700916d5640cdc83bc4012ab7e5016adbd5c5b70163d00f37c48a8027cdb",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-75": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "9c3d2da4ff8b04fc1bbb18f79d15bf20695250ed42eb2c7a03895f067d81d9ec",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-76": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "5d015636de6056f7bc4e7a56d7823c1877f05148586670d760ca4492097180df",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-77": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "1be3eebf7d023c5c98e77aa778d969ff5f43418d0262b8fb9e659367caf60065",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-78": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e8713a7b055a05bb650e9e06427fe7ea44dc9a9032a6860b98c46bc133ee9e24",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-79": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e0b44d5d33402c240bb22290485b5c923d421e3184492ca36c0e2c56e43a6def",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-80": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "18b981a6348c97c83f6c833413e5cce91236e8a79077fd5718daf9cfe45678da",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-81": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b06595ab249ef9096a99869c0ad1d22d82f90a189c2d668f25df7892df6c4326",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-82": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "68ed1fc2039096678bbfc87831968539c1fac42d48abef8a1f930d780d032fd1",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-83": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "458da040d381540ef1b658e04ab73d7d0d5d9d95c0d5dde6387ab9eec9a8958c",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-84": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "01b36ae03887383499506eb35e97f6c61640ca80280b377b1b3a83892ceba222",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-93": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "3844d2429483c74cbc60fea3da8a96da453e2a09f203d2fd4bccc0a3118cce13",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-94": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "55f801785abcaf54f162cc7b1070fc452400d2b14af0f4c21db8070c241b8718",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-95": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "2bca662c13569923401119f8633d9a0702939fb511f989e5dcda155cb492b580",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-96": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "9592b174739fbfddcb336985a9473228892d8fe1a11ad5872ca9c2c480f2ccb1",
-      "reviewedAt": "2026-12-30T10:29:04.191Z",
-      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-97": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "072db9a0973afaaeabad459aededb27fdba4b82abb24c68b47662a301d772f9d",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-98": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "a30ecf16dadd490ff25a97f4e5c75ed175f0b1f7c4263a35f332f9545cb34733",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-99": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "ff80dc05fc20e12106187ed2e0c2b4320c2885625a0f61549923771c233fc388",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-100": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "f278a43da1c01a41d608802566e372afb49adf9f8091d70287aef7a1db451c4b",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-101": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "d35d7c750c06df9dbdc57568528fc949dc6e6851d9b4a4d7de72b78ce84bddb4",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-102": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "b6251b89751b6f23905600e04639919ebc2b9d4c49a63b0917daabb07c4b1ce9",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-103": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "dafff8b685fb821c6fdf71514a55c3c3ccf9221d2a35bb18094fd95788de8f02",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-104": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c2b5e8e5e4fb1c1b3e1001f55a27f7ef35c2e26f8ba0e3042b0bc8268b0aaaf7",
-      "reviewedAt": "2026-12-30T10:29:41.518Z",
-      "note": "复查议事厅战略下的战役记录、结局、存读档与声音。档案仍使用已有的版本提示，步骤中未展示人物点数。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-105": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "06d5b1f7c99a145f55a4ae15e47bbf1e7da0ce56ee88be993a8bec27edec3797",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-106": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "de612568b4e2aa8a31d13b01e86caac3fe1d0b14d5d49d59b0e4e602c15af98d",
-      "reviewedAt": "2026-12-30T10:28:55.516Z",
-      "note": "核对主线新版议事厅、统一委任、侦察、旬初建议、当旬及上旬奏报实拍。廷议使用武将性情选择异议，奏报与收获的交情仍按文字分档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-107": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "7f27cb59715a4940b2963a83ec24a781bb5e21551cd16cc994172be4e0d5c839",
-      "reviewedAt": "2026-12-30T10:29:37.452Z",
-      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-110": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "fbcc0bea04ad943c749c35c73a88e76235c6ea1fb9533812ae676e291a0e28ce",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-108": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "c1a0c17471bc82377b55d9c83c4aeb680534a8ae38840cc01b8f98246a6bc2e9",
-      "reviewedAt": "2026-12-30T10:29:00.081Z",
-      "note": "复查武将编辑的三项选择、恢复自动和横屏，普通剧本按忠诚档位设置并核对开局存档。已换用两处编辑器的实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "f76bff11f692236404a57e27ef2e1e8e30005711f6a0008e2fc730389b78fd15",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "d8fc4fff6427d189681be3d18829e8b168dc4466bab7cd884e668701e1545a78",
-      "reviewedAt": "2026-12-30T10:29:00.081Z",
-      "note": "复查武将编辑的三项选择、恢复自动和横屏，普通剧本按忠诚档位设置并核对开局存档。已换用两处编辑器的实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-112": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "14e9abcd4a2b15b32a7e8645a19eb89ebc87b20ffe56bb19b7932302eb35884e",
-      "reviewedAt": "2026-12-30T10:29:29.246Z",
-      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-114": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "aa2c88081a780dbf1c8de473b30dbbb72e6c22000db303c022094e3b0d2c2558",
-      "reviewedAt": "2026-12-30T10:29:08.343Z",
-      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     },
     "action-115": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "8343a10cd25013128fe43b73f2ab16a63be888872c459c61e6cae982e82a8b16",
-      "reviewedAt": "2026-12-30T10:29:20.963Z",
-      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-116": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "e3d38da261f990037a88491a504e32aad36317ae0c3a4cb3d072d9eb945dfcc8",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-117": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "caf264c12b8b50496ef8196499ed3668ad9a2e68ad446d539e17c31a401b3635",
-      "reviewedAt": "2026-12-30T10:29:33.345Z",
-      "note": "复查议事厅的外交详情、协议审批、俘虏交换以及人事下的宝物赏赐。入口步骤已更新，外交数值为势力关系，家谱按亲属显示。",
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
       "screenshots": "unchanged"
     },
     "action-118": {
-      "revision": "6175ad3b377aed17eeca368443cf7b036bb8a78cf7d3661aaff1cd12be8c9d06",
+      "revision": "fc77883da5d16c9181691a9bbad4c973b18665f95d258932c5eec0bc77716380",
       "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
       "contentHash": "d1ef7fed6959b1a4dcd7212f26eede78dd18666ae977e44e0aef48f9c895508a",
-      "reviewedAt": "2026-12-30T10:29:12.454Z",
-      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T13:15:13.686Z",
+      "note": "按手册顺序查看396张实拍缩略图，逐项比对117项步骤、图片引用及记录。核对选将、人物详情、城务、贼寨、布阵、战斗及报告的选图路径。与原版对照公开、试玩两套清单共50258次人物场景解析结果一致。通用三姿仅在未来登记对应资源后生效。安装分卷不改变手册入口。",
+      "screenshots": "unchanged"
     }
   }
 }

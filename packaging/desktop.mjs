@@ -37,7 +37,7 @@ else{
    if(loading.splash.isDestroyed())return;
   }
   const code=join(__dirname,'code'),art=app.isPackaged?join(process.resourcesPath,'art'):projectPreview?resolve(process.env.SANGO_PREVIEW_ASSET_ROOT):join(__dirname,'art');
-  const playtest=await loadPlaytestArt(projectPreview?resolve(process.env.SANGO_PREVIEW_PLAYTEST_ROOT):join(art,'playtest'));
+  const playtest=projectPreview?await loadPlaytestArt(resolve(process.env.SANGO_PREVIEW_PLAYTEST_ROOT)):null;
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.bin':'application/octet-stream','.webmanifest':'application/manifest+json'};
   protocol.handle('sango',async request=>{
    try{

@@ -91,10 +91,11 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
  },
  resolvePortrait(id,scene='roster'){
   if(!this.active)return null;
-  const face=this.scenarioFaces?.get(id)??id;
+  const generated=this.generatedOfficers.get(id),range=generated&&GENERIC_FACE_RANGES[generated.sex];
+  const face=range?'generic-'+(range.first+generated.seed%range.count):this.scenarioFaces?.get(id)??id;
   const scenes=Object.hasOwn(this.officers,face)?this.officers[face]:{},key=scene==='roster'?'portrait':scene,source=OFFICER_ART_VIEWS[scene]?.source||scene;
   const oldFace=(scene==='roster'||scene==='portrait')&&(scenes.neutral?.derivedFrom||scenes.neutral?.portraitSha256)&&scenes.portrait;
-  const generated=this.generatedOfficers.get(id),pool=generated?this.pack.generatedPortraits?.[generated.sex===1?'female':'male']||[]:[];
+  const pool=generated?this.pack.generatedPortraits?.[generated.sex===1?'female':'male']||[]:[];
   let generic;for(let i=0;i<pool.length;i++){const url=pool[(generated.seed+i)%pool.length];if(!this.failed.has(url)){generic=url;break;}}
   const candidates=[...(oldFace?[['portrait',oldFace]]:[]),[source,scenes[source]],['neutral',scenes.neutral],[key,scenes[key]],['portrait',scenes.portrait],['detail',scenes.detail],['legacy',{url:this.pack.portraits[id]||generic,fit:'cover',focus:'50% 24%',width:240,height:240}]];
   const found=candidates.find(([,entry])=>assetURL(entry?.url)&&!this.failed.has(entry.url));return found?{...found[1],scene:found[0],view:officerArtView(found[1],found[0],scene)}:null;

@@ -1,3 +1,4 @@
+import {groupArtFiles} from '../scripts/windows-art-volumes.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,rm,readdir} from 'node:fs/promises';
@@ -13,7 +14,6 @@ import {readAssetArchive,validateArchiveEntries} from '../asset-archive.mjs';
 import {serveAssets} from '../asset-server.mjs';
 import {buildDesktopArt} from '../scripts/build-desktop-art.mjs';
 import {buildAndroidArt} from '../scripts/build-android-art.mjs';
-import {loadPlaytestArt,serveLocalArt} from '../local-art-server.mjs';
 
 async function directory(t){const base=resolve(tmpdir()),dir=await mkdtemp(join(base,'sango-release-'));t.after(()=>{assert.equal(dirname(resolve(dir)),base);assert.ok(basename(dir).startsWith('sango-release-'));return rm(dir,{recursive:true,force:true});});return dir;}
 test('all compiled tables retain their exact current values and a reproducible data revision',async()=>{
@@ -114,22 +114,29 @@ test('published officer manifests keep presentation fields and omit embedded pro
  assert.doesNotMatch(text,/private|productionQueue|identityReference|prompt/);
  assert.equal(manifest.officers.cao.portrait.fit,'contain');assert.equal(manifest.officers.cao.portrait.transparent,true);assert.equal(manifest.officers.cao.portrait.sha256,sha256(image));
 });
-test('desktop artwork copies declared public and playtest files, preserves sources and verifies actual bytes',async t=>{
- const dir=await directory(t),source=join(dir,'assets'),playtestRoot=join(dir,'playtest'),out=join(dir,'desktop-art');
- await mkdir(source,{recursive:true});await mkdir(join(playtestRoot,'files'),{recursive:true});
+test('native artwork includes only public files and rejects stale or altered input',async t=>{
+ const dir=await directory(t),source=join(dir,'assets'),out=join(dir,'desktop-art'),web=join(dir,'android-www');
+ await mkdir(join(source,'playtest'),{recursive:true});
  await writeFile(join(source,'manifest.json'),JSON.stringify({version:1,id:'test',revision:'1',town:{}}));
- const bytes=Buffer.from('playtest portrait'),sha=sha256(bytes),id=sha.slice(0,24)+'.jpg';
- const manifest={formatVersion:1,public:{version:1,id:'local-playtest',portraits:{cao:'/local-art/files/'+id}},files:{[id]:'files/'+id},sources:{[id]:{source:'strategy/portraits',sha256:sha,bytes:bytes.length}}};
- await writeFile(join(playtestRoot,'manifest.json'),JSON.stringify(manifest));await writeFile(join(playtestRoot,'files',id),bytes);await writeFile(join(playtestRoot,'private.png'),'not declared');
- const built=await buildDesktopArt(out,{assetRoot:source,playtestRoot});assert.equal(built.playtestFiles,1);assert.equal(Object.keys(built.files).length,3);assert.equal(built.files['playtest/files/'+id].sha256,sha);
- assert.deepEqual((await loadPlaytestArt(join(out,'playtest'))).sources,manifest.sources);
- const web=join(dir,'android-www'),mobile=await buildAndroidArt(out,web,built);
- assert.equal(mobile['local-art/files/'+id].sha256,sha);
- assert.deepEqual(JSON.parse(await readFile(join(web,'local-art/manifest.json'),'utf8')),manifest.public);
- assert.deepEqual(JSON.parse(await readFile(join(web,'local-art/sources.json'),'utf8')),manifest.sources);
- assert.deepEqual((await readdir(web)).sort(),['assets','local-art']);
+ await writeFile(join(source,'playtest','manifest.json'),'private');
+ await writeFile(join(source,'candidate.png'),'private');
+ const built=await buildDesktopArt(out,{assetRoot:source});
+ assert.equal(built.playtestFiles,0);
+ assert.deepEqual(Object.keys(built.files),['manifest.json']);
+ assert.deepEqual(await readdir(out),['manifest.json']);
+ await assert.rejects(buildDesktopArt(out,{assetRoot:source}),/must be empty/);
+ const mobile=await buildAndroidArt(out,web,built);
+ assert.deepEqual(mobile,{'assets/manifest.json':built.files['manifest.json']});
+ assert.deepEqual(await readdir(web),['assets']);
  assert.deepEqual(await readdir(join(web,'assets')),['manifest.json']);
- let status,body;await serveLocalArt('/local-art/files/'+id,{writeHead(code){status=code;},end(value){body=value;}},await loadPlaytestArt(join(out,'playtest')));assert.equal(status,200);assert.deepEqual(body,bytes);
- await writeFile(join(out,'playtest/files',id),'tampered');await assert.rejects(buildAndroidArt(out,join(dir,'bad-mobile'),built),/checksum mismatch/);
- await writeFile(join(playtestRoot,'files',id),'changed');await assert.rejects(buildDesktopArt(join(dir,'bad'),{assetRoot:source,playtestRoot}),/checksum mismatch/);
+ for(const path of ['playtest/files/a.png','local-art/manifest.json','../private.png']){
+  await assert.rejects(buildAndroidArt(out,web,{files:{[path]:{}}}),/Invalid public artwork path/);
+ }
+ await writeFile(join(out,'manifest.json'),'tampered');
+ await assert.rejects(buildAndroidArt(out,web,built),/checksum mismatch/);
+});
+
+test('offline volumes split on file boundaries and never skip an oversized entry',()=>{
+ assert.deepEqual(groupArtFiles({a:{bytes:4},b:{bytes:6},c:{bytes:1}},10),[['a','b'],['c']]);
+ assert.throws(()=>groupArtFiles({bad:{bytes:11}},10),/Oversized/);
 });

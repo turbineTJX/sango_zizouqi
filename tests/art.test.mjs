@@ -55,6 +55,21 @@ test('generated officers keep sex-matched generic faces across scenes and reload
  art.failed.add(male[0]);assert.equal(art.portraitURL(units[0].id),null);
  art.setGeneratedOfficers([]);assert.equal(art.portraitURL(units[1].id),null);
 });
+test('public generic identities use saved face ranges and the same three poses as named officers',t=>{
+ const {pack,officers,generatedOfficers,scenarioFaces,failed,enabled}=art;
+ t.after(()=>Object.assign(art,{pack,officers,generatedOfficers,scenarioFaces,failed,enabled}));
+ art.pack=sanitizePack({version:1,id:'test',generatedPortraits:{male:['/local-art/files/111111111111111111111111.png']}});
+ art.failed=new Set();art.enabled=true;
+ const poses=id=>Object.fromEntries(['neutral','work','command'].map(scene=>[scene,{url:'./assets/officers/generated/v4/generic-'+id+'/'+scene+'.png'}]));
+ art.officers={'generic-2000':poses(2000),'generic-2173':poses(2173)};
+ const unit={id:'bandit-person-1-1',sex:0,generatedOfficer:{seed:100}},custom={id:'custom-1',sex:1,randomProfile:{portrait:2173}};
+ for(let i=0;i<2;i++){
+  art.setGeneratedOfficers([structuredClone(unit)],[structuredClone(custom)]);
+  for(const [id,key] of [[unit.id,2000],[custom.id,2173]]){
+   for(const [scene,pose] of [['roster','neutral'],['domestic','work'],['battle','command']])assert.equal(art.portraitURL(id,scene),poses(key)[pose].url);
+  }
+ }
+});
 test('local file route only exposes manifest-listed assets and sends no-store',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'sango-art-')),path=join(dir,'image.png');await writeFile(path,'fixture');const id='b'.repeat(24)+'.png';
  const pack={public:{version:1,id:'local-playtest'},files:{[id]:path}};
