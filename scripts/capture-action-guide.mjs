@@ -101,6 +101,7 @@ if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.
 if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
+if(group==='armyStats')files.push('campaign-info.mjs','campaign-info-status.mjs','army-details.mjs');
 if(group==='cityStats')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-staffing.mjs','metropolitan-areas.mjs');
 if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs','city-events.mjs','data/design/events.mjs');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
@@ -1222,7 +1223,7 @@ const groups={
   const count=page.locator('[data-info-section="status"] [data-page="武将与内政"]');
   const jobs=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.action);
   assert.equal(await count.innerText(),jobs.length+' 项');
-  await shot('city-work-count','点正在办理的项数');await count.click();
+  await shot('city-work-count','点“在办”的项数');await count.click();
   const table=page.locator('[data-info-section="work"] tbody');
   await table.waitFor();assert.equal(await table.locator('tr').filter({hasText:'办理中'}).count(),jobs.length);
   await shot('city-work','逐人查看事务和剩余天数');

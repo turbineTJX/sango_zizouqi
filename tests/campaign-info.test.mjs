@@ -94,7 +94,7 @@ test('army, unit and officer directories locate columns at gates and on the obse
  const row=directory('army',own.name);
  assert.match(row,/>潼关 → 函谷关</);assert.match(row,/>驻守</);
  assert.match(overview(own),/<dt>状态<\/dt><dd>驻守<\/dd>/);
- assert.match(overview(own),/<dt>目的地<\/dt><dd>无<\/dd>/);
+ assert.doesNotMatch(overview(own),/<dt>目的地/);
  Object.assign(enemy,{location:'town-4',travel:null,route:[],target:null,task:'驻守'});
  assert.ok(!directory('army','函谷关').includes(`data-id="${enemy.id}"`));
  assert.equal(campaignInfoDetail(s,'army',enemy.id).sections.length,0);
@@ -149,7 +149,7 @@ test('siege status includes the live battlefield state of a real defending unit'
  for(let i=0;i<20&&!battle;i++){if(s.campaign.phase==='planning')beginExecution(s);for(const b of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,b.id,false);advanceCampaignDay(s);battle=activeBattles(s).find(b=>b.armies.some(a=>a.defense));}
  assert.ok(battle);const army=s.armies.find(a=>a.defense&&battle.armyIds.includes(a.id)),unit=battle.battle.sides.flatMap(side=>side.units).find(u=>u.armyId===army.id);
  const oldHp=unit.hp,damage=Math.min(200,oldHp);unit.hp-=damage;unit.battleDamage=(unit.battleDamage??unit.initial-oldHp)+damage;
- const before=JSON.stringify(s);assert.match(status(s,'city',battle.cityId),/正在遭受围攻/);const html=status(s,'unit',unit.id);assert.doesNotMatch(html,/已进行 \d+ 日|当前战斗行动|战场实时兵力/);assert.match(html,/战场兵力/);assert.ok(html.includes(String(Math.round(unit.hp))));assert.match(html,/行动/);assert.match(status(s,'faction',army.faction),/当前战事/);assert.equal(JSON.stringify(s),before);
+ const before=JSON.stringify(s);assert.match(status(s,'city',battle.cityId),/siege-mark[^]*被围[^]*战况/);const html=status(s,'unit',unit.id);assert.doesNotMatch(html,/已进行 \d+ 日|当前战斗行动|战场实时兵力/);assert.match(html,/战场兵力/);assert.ok(html.includes(String(Math.round(unit.hp))));assert.match(html,/行动/);assert.match(status(s,'faction',army.faction),/战事/);assert.equal(JSON.stringify(s),before);
  const current=battle.battle.sides.flatMap(side=>side.units).filter(u=>u.armyId===army.id&&!u.retreatDispatched),counts=armyInfoCounts(s,army),expectedWounded=army.units.reduce((n,u)=>n+u.wounded,0)+current.reduce((n,u)=>n+battleWounded(u),0),fmt=n=>n.toLocaleString('zh-CN');
  assert.equal(counts.soldiers,liveSoldiers(s,army));assert.equal(counts.wounded,expectedWounded);assert.equal(counts.unitCount,current.filter(u=>u.hp>0).length);
  const indexed=campaignInfoIndex(s).unit.find(r=>r.unit.id===unit.id);
@@ -165,7 +165,7 @@ test('prepared troops show active domestic work and deferred orders separately',
  const before=JSON.stringify(s);
  for(const type of ['unit','officer']){
   const {sections}=campaignInfoDetail(s,type,id);
-  assert.match(sections.find(x=>x.id==='work').html,/余 3 天/);
+  assert.match(sections.find(x=>x.id==='work').html,/剩余<\/dt><dd>3 天/);
   if(type==='unit')assert.match(sections.find(x=>x.id==='combat').html,/移速<\/dt><dd>\d+%.*攻速<\/dt><dd>\d+%/s);
  }
  assert.match(status(s,'unit',id),/办理内政事务/);assert.match(status(s,'officer',id),/事务剩余/);assert.equal(JSON.stringify(s),before);
@@ -316,4 +316,33 @@ test('visible enemy city explains troops left by absent commanders without expos
  assert.ok(!units.includes(`data-id="${away.id}"`));
  assert.ok(units.includes(`data-id="${home.units[1].id}"`));
  assert.equal(JSON.stringify(s),before);
+});
+
+test('平时仅显示生效城务，空驻军和已知零值各有明确含义',()=>{
+ const s=newCampaign(203,'guandu-200'),ix=campaignInfoIndex(s);
+ const sheet=(type,id,page='基本')=>campaignInfoMarkup(s,{type,id,page,objectOnly:true}).body;
+ const cities=ix.city.filter(c=>c.owner==='cao');
+ assert.ok(cities.length);
+ for(const city of cities){
+  const basic=sheet('city',city.id);
+  assert.doesNotMatch(basic,/当前局势|未被围攻|被围|在办|待执行|siege-mark/);
+  assert.match(basic,/伤兵<\/dt><dd>0<\/dd>[^]*城防耐久[^]*内政重心/);
+ }
+ assert.doesNotMatch(sheet('faction','cao'),/data-info-section="status"/);
+ assert.match(sheet('faction','cao'),/军团<\/dt><dd>0/);
+ const work=sheet('city','xuchang','武将与内政');
+ assert.match(work,/未任内政[^]*data-kind="officer"/);
+ assert.doesNotMatch(work,/<table|<h3>内政/);
+ assert.doesNotMatch(sheet('city','xuchang','驻军'),/暂无记录|驻扎军团/);
+ const unit=ix.unit.find(r=>r.faction==='cao'&&!s.cities.some(c=>c.governor===r.unit.id));
+ assert.doesNotMatch(sheet('unit',unit.unit.id,'所属武将'),/任职与命令/);
+ assert.match(sheet('unit','cao','所属武将'),/太守[^]*许昌/);
+ const army=fieldFromCity(s,'xuchang');
+ assert.doesNotMatch(sheet('army',army.id),/目的地|待整编/);
+ const garrison=sheet('city','xuchang','驻军');
+ assert.match(garrison,/驻扎军团/);assert.doesNotMatch(garrison,/暂无部队|无驻军/);
+ army.location='chenliu';
+ assert.match(sheet('city','xuchang','驻军'),/无驻军/);
+ army.units[0].troops=0;
+ assert.match(sheet('army',army.id),/待整编<\/dt><dd>1 人/);
 });

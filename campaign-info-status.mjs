@@ -79,12 +79,29 @@ export function campaignCurrentStatus(s,type,entry,index){
  if(type==='city'){
   const hiddenAdministration=!administrationKnown(s,entry.owner);
   const siege=s.campaign.battles.find(b=>!b.settled&&b.kind==='siege'&&b.cityId===entry.id);
-  const count=hiddenAdministration?0:s.campaign.domestic.assignments.filter(a=>a.cityId===entry.id&&a.action).length;
-  const result=[['位置',entry.province||'—'],['当前局势',siege?'正在遭受围攻':'未被围攻'],['正在办理',hiddenAdministration?'未知':count+' 项',count?'武将与内政':null],['待执行命令',hiddenAdministration?'未知':String(s.campaign.domestic.orders.filter(q=>q.cityId===entry.id).length)+' 项']];
-  if(siege)result.push(['战场',siege.name],['战役状态',battleLabel(siege,s)]);
+  const result=[['位置',entry.province||'—']];
+  if(siege){
+   const phase=siege.awaiting?'待指挥':isDeploying(siege.battle)?'布阵中':siege.control==='manual'?'亲自指挥':'委托';
+   result.push(['被围',siege.name],['战况',phase]);
+  }
+  if(hiddenAdministration)result.push(['城务','未知']);
+  else{
+   const jobs=s.campaign.domestic.assignments.filter(a=>a.cityId===entry.id&&a.action).length;
+   const orders=s.campaign.domestic.orders.filter(q=>q.cityId===entry.id).length;
+   if(jobs)result.push(['在办',jobs+' 项','武将与内政']);
+   if(orders)result.push(['待执行',orders+' 项']);
+  }
   return result;
  }
  const cities=index.city.filter(c=>c.owner===entry.id&&cityInformation(s,c.id).state!=='unknown'),battles=factionBattles(s,entry.id);
- const partial=!administrationKnown(s,entry.id);
- return [['当前战事',battles.length+' 场',battles.length?'城池与军团':null],['内政事务',partial?'未知':String(s.campaign.domestic.assignments.filter(a=>a.action&&cities.some(c=>c.id===a.cityId)).length)+' 项办理中'],['调任途中',partial?'未知':String(index.officer.filter(r=>r.faction===entry.id&&r.idle?.destination).length)+' 人']];
+ const result=[];
+ if(battles.length)result.push(['战事',battles.length+' 场','城池与军团']);
+ if(!administrationKnown(s,entry.id))result.push(['内政','未知'],['调任','未知']);
+ else{
+  const jobs=s.campaign.domestic.assignments.filter(a=>a.action&&cities.some(c=>c.id===a.cityId)).length;
+  const transfers=index.officer.filter(r=>r.faction===entry.id&&r.idle?.destination).length;
+  if(jobs)result.push(['在办',jobs+' 项']);
+  if(transfers)result.push(['调任',transfers+' 人']);
+ }
+ return result;
 }

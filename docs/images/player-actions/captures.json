@@ -2012,8 +2012,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T04:15:21.411Z",
-    "sourceHash": "dc03e97e477749b807949d698d1f9ec6daf9dc0c30fdb442439188d111614ce8"
+    "capturedAt": "2026-12-30T07:20:46.870Z",
+    "sourceHash": "92004af584fbba7fbfa9595e84ec026ad30b36c0e9a237771a9653054c3a565b"
   },
   "domestic-landscape": {
     "title": "手机横屏委任，向下滚动查看其余方向",
@@ -2036,8 +2036,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T11:03:59.461Z",
-    "sourceHash": "bf3cab89d39f07307106d73945aa167c3bb5b56fa7f03967332b762dcd895eed"
+    "capturedAt": "2026-12-30T07:21:17.184Z",
+    "sourceHash": "fa1085c6c72c611f488624fda56b4d3ef01517a57338d2439e549834eeabb59e"
   },
   "army-units": {
     "title": "军团各队现役兵与伤兵",
@@ -3168,7 +3168,7 @@
     "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "city-work-count": {
-    "title": "点正在办理的项数",
+    "title": "点“在办”的项数",
     "file": "images/player-actions/city-work-count.webp",
     "group": "workDetails",
     "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
@@ -3176,8 +3176,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T04:15:21.388Z",
-    "sourceHash": "91291764152b90581fb0867da91ac9c3c785e5dc2cf024bd853307b824b382e1"
+    "capturedAt": "2026-12-30T07:20:57.836Z",
+    "sourceHash": "4b4526574d23135f062e51ad43c56640fb61fea4a5c7140438457de168012ab9"
   },
   "city-work": {
     "title": "逐人查看事务和剩余天数",
@@ -3188,8 +3188,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:03.758Z",
-    "sourceHash": "9c39139f6a1552ced9eb40ae8dcde2970c1a3d509d68b3df201a28adda1b85c0"
+    "capturedAt": "2026-12-30T07:20:58.256Z",
+    "sourceHash": "4b4526574d23135f062e51ad43c56640fb61fea4a5c7140438457de168012ab9"
   },
   "domestic-jobs": {
     "title": "点事务名查看费用和计划",

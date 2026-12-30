@@ -98,6 +98,13 @@
 #overlay-root .management-window .info-fields dd .personnel-name {color:#3a4c3d;font-size:14px}
 #overlay-root .management-window .info-member-link {padding:8px 0;background:transparent;border:0}
 #overlay-root .management-window .info-section[data-info-section=bonds]>h3 {display:none}
+#overlay-root .info-state-icon .icon,#overlay-root .siege-mark {vertical-align:middle;color:var(--ui-warning);width:18px;height:18px}
+#overlay-root .siege-mark {margin-right:5px}
+#overlay-root .info-fields dt:has(.siege-mark) {color:var(--ui-danger);font-weight:var(--ui-weight-label)}
+#overlay-root .city-unassigned summary {cursor:pointer;color:var(--ui-accent);padding:10px 0;min-height:44px}
+#overlay-root .city-unassigned>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:4px}
+#overlay-root .city-unassigned .personnel-name {min-height:44px;color:var(--ui-text);border-bottom:1px solid var(--ui-line-soft)}
+#overlay-root [data-info-section=ratings]>.officer-facts>div:nth-child(7):last-child {grid-column:span 2}
 /* Keep the city summary on the existing Basic tab, in both the map and directory. */
 #overlay-root .info-dossier-content:has(.city-economy) {
  .info-section {padding:0;border:0}

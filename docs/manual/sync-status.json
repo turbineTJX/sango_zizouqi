@@ -1117,9 +1117,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T07:37:46.469Z",
+      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "cityStats",
         "opening"
@@ -1226,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:51.782Z",
+      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,9 +1331,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T07:37:46.469Z",
+      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "armyStats",
         "extras",
@@ -1451,9 +1451,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T07:37:51.782Z",
+      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "navalRoster",
         "officerInspection",
@@ -1579,9 +1579,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T07:37:51.782Z",
+      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
         "information",
@@ -1686,8 +1686,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:51.782Z",
+      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1791,8 +1791,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:51.782Z",
+      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1919,8 +1919,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2054,8 +2054,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
+      "reviewedAt": "2026-12-30T07:37:46.469Z",
+      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
       "screenshots": "recaptured",
       "captureGroups": [
         "incidentReview",
@@ -2188,8 +2188,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2318,8 +2318,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2450,8 +2450,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2584,8 +2584,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2716,8 +2716,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2856,8 +2856,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2987,8 +2987,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3115,8 +3115,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3243,8 +3243,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3371,8 +3371,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3594,9 +3594,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T07:37:56.746Z",
+      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
@@ -4909,8 +4909,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5009,8 +5009,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5109,8 +5109,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5208,8 +5208,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5307,8 +5307,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5406,8 +5406,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5505,8 +5505,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5604,8 +5604,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5703,8 +5703,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T07:38:01.799Z",
+      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"

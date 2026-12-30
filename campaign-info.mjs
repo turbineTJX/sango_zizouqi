@@ -92,7 +92,10 @@ function indexWorld(s){
  const index={city:s.cities,army:armies,unit:officer.filter(r=>r.prepared),officer,faction:[...factions].filter(Boolean).map(id=>({id,name:FACTIONS[id]?.name||id}))};
  return {index,people,strength};
 }
-const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
+const shortMovement={'驻扎待命':'待命','驻城任太守':'任太守','驻城备战':'备战','驻城待命':'待命','战后休整':'休整','沿道路行军':'行军中','办理内政事务':'办内政','内政事务暂停':'暂停','调任途中':'调任中'};
+const stateIcon=(name,label)=>`<span class="info-state-icon" role="img" title="${esc(label)}" aria-label="${esc(label)}">${icon(name)}</span>`;
+const siegeMark='<svg class="icon siege-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10h4v3h3v-3h2v3h3v-3h4v10H4ZM10 20v-3a2 2 0 0 1 4 0v3M2 2l6 5H4m4 0V3m14-1-6 5h4m-4 0V3"/></svg>';
+const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value,mark])=>`<div><dt>${mark||''}${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
 const facts=items=>fields(items,'officer-facts');
 const ratingTrack=value=>`<span class="rating-track" aria-hidden="true"><i style="width:${Number.isFinite(value)?Math.min(100,Math.max(0,value)):0}%"></i></span>`;
 function officerTitle(s,r){
@@ -205,7 +208,8 @@ function officerRatings(s,r,own){
  </svg>`;
  const table=`<table class="officer-ratings" aria-label="武将能力"><tbody>${scores.map(({label,value,sign})=>`<tr><th scope="row">${icon(sign)}${label}</th><td>${ratingTrack(value)}</td><td>${n(value)}</td></tr>`).join('')}</tbody></table>`;
  const merit=u.merit,cost=meritNeeded(u.level);
- const personal=facts([['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],['野心',n(officerAmbition(u.id))],['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],['字',esc(u.courtesy||profile?.courtesy||'—')]]);
+ const courtesy=u.courtesy||profile?.courtesy;
+ const personal=facts([['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],['野心',n(officerAmbition(u.id))],['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],...(courtesy&&courtesy!=='未载'?[['字',esc(courtesy)]]:[])]);
  const links=[];
  if(own&&!r.personFate){
   const grade=officerGrade(s,u.id);
@@ -288,13 +292,18 @@ function cityWorkTable(s,c,local,person){
  const assigned=new Map(jobs.map(a=>[a.officerId,a]));
  const residents=new Map(local.map(r=>[r.unit.id,r]));
  const ids=new Set([...jobs.filter(a=>a.action).map(a=>a.officerId),...assigned.keys(),...residents.keys()]);
- const rows=[...ids].map(id=>{
+ const rows=[],others=[];
+ for(const id of ids){
   const a=assigned.get(id),w=a?.action&&currentDomesticWork(s,id);
-  const duty=a?DIRECTIONS[a.direction]:residents.get(id)?.unit.scouting?'侦察':'—';
-  const status=w?w.paused?'暂停':'办理中':a?.proposal?'待裁决':a?domesticWaitingStatus(a.waiting):'—';
-  return `<tr><td>${person(id)}</td><td>${esc(duty)}</td><td>${w?esc(w.title):'—'}</td><td>${w?esc(remainingDaysText(w.remaining))+' 天':'—'}</td><td>${esc(status)}</td></tr>`;
- });
- return `<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>武将</th><th>任职</th><th>事务</th><th>剩余</th><th>状态</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="5">暂无武将</td></tr>'}</tbody></table></div>`;
+  if(!a&&!residents.get(id)?.unit.scouting){others.push(person(id));continue;}
+  const duty=a?DIRECTIONS[a.direction]:'侦察';
+  const waiting=a?domesticWaitingStatus(a.waiting):'';
+  const status=w?w.paused?stateIcon('pause','暂停'):'办理中':a?.proposal?'待裁决':waiting==='待命'?stateIcon('hourglass','待命'):esc(waiting);
+  rows.push(`<tr><td>${person(id)}</td><td>${esc(duty)}</td><td>${w?esc(w.title):''}</td><td>${w?esc(remainingDaysText(w.remaining))+' 天':''}</td><td>${status}</td></tr>`);
+ }
+ const table=rows.length?`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>武将</th><th>任职</th><th>事务</th><th>剩余</th><th>状态</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'';
+ const roster=others.length?`<details class="city-unassigned"><summary>未任内政　${others.length} 人</summary><div>${others.join('')}</div></details>`:'';
+ return table+roster||'<p class="muted">无武将</p>';
 }
 function factionArmyTable(s,armies){
  if(!armies.length)return '<p class="muted">无</p>';
@@ -308,7 +317,7 @@ export function campaignInfoDetail(s,type,id,options={}){
   const world=intelligenceWorld(s),detail=infoSections(world,indexWorld(world),type,id,options);
   // Public callers may retain a report after the simulation resumes.
   const selected=options.sections?detail.sections.filter(row=>options.sections.includes(row.id)):detail.sections;
-  return {title:detail.title,sections:selected.map(({id,title,html})=>({id,title,html})).filter(row=>row.id!=='payroll'||row.html)};
+  return {title:detail.title,sections:selected.map(({id,title,html})=>({id,title,html})).filter(row=>row.html)};
  }));
 }
 function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=false){
@@ -346,9 +355,13 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
    const army=type==='army'?entry:entry.army;
    return army&&armyBattle(s,army.id)?.kind==='siege';
   };
-  const rows=status().filter(show).map(([label,value,page])=>[label,page?infoLink(type,id,value,page):esc(value)]);
+  const rows=status().filter(show).map(([label,value,page])=>{
+   const mark=label==='被围'?siegeMark:'';
+   const short=dossier&&label==='动向'?shortMovement[value]:null;
+   return [label,page?infoLink(type,id,value,page):esc(short||value),mark];
+  });
   if(ownCity)rows.push(['内政重心',CITY_FOCUS[cityFocus(entry)]]);
-  return fields(rows);
+  return rows.length?fields(rows):'';
  };
  const statusFirst=!ownCity||besieged(s,id);
  if(statusFirst&&!officerPage)add('status','状态',showStatus);
@@ -365,11 +378,16 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   add('overview','据点概况',()=>fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]]));
   if(!ownCity)add('resources','城防与资源',resources);
   if(!statusFirst)add('status','城务',showStatus);
+  let stationed;
+  const garrison=()=>stationed??=ix.army.filter(a=>!a.travel&&a.location===id);
   add('units','驻城部队',()=>{
+   const troops=ix.unit.filter(r=>(r.stationedCity||r.city)===id&&!r.army);
    const note=absentTroops?`<p class="muted">主将外出留城兵 ${n(absentTroops)} · 暂不可参战</p>`:'';
-   return note+units(ix.unit.filter(r=>(r.stationedCity||r.city)===id&&!r.army));
+   if(troops.length)return note+units(troops);
+   if(note||garrison().length)return note;
+   return '<p class="muted">无驻军</p>';
   });
-  add('armies','驻扎军团',()=>links(ix.army.filter(a=>!a.travel&&a.location===id),a=>infoLink('army',a.id,a.name)));
+  add('armies','驻扎军团',()=>garrison().map(a=>infoLink('army',a.id,a.name)).join(' '));
   if(administrationKnown(s,c.owner))add('work','内政',()=>cityWorkTable(s,c,local(),person));
   else{
    add('officers','驻城武将',()=>links(local(),r=>person(r.unit.id)));
@@ -379,10 +397,10 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
  }else if(type==='army'){
   const a=entry;
   add('overview','军团概况',()=>{
-   const destination=administrationKnown(s,a.faction)?(a.target?city(a.target,armyDestinationLabel(s,a)):'无'):'未知';
+   const destination=administrationKnown(s,a.faction)?(a.target?city(a.target,armyDestinationLabel(s,a)):null):'未知';
    const task=armyOverviewStatus(s,a);
-   const duplicate=dossier&&status().some(([key,value])=>key==='动向'&&(value===task||task==='驻城'&&value==='驻扎待命'));
-   return fields([['势力',faction(a.faction)],['位置',a.travel?`${city(a.travel.from)} → ${city(a.travel.to)}`:city(a.location)],...(duplicate?[]:[['状态',esc(task)]]),['目的地',destination]]);
+   const duplicate=dossier&&status().some(([key,value])=>key==='动向'&&(value===task||shortMovement[value]===task||task==='驻城'&&value==='驻扎待命'));
+   return fields([['势力',faction(a.faction)],['位置',a.travel?`${city(a.travel.from)} → ${city(a.travel.to)}`:city(a.location)],...(duplicate?[]:[['状态',esc(task)]]),...(destination?[['目的地',destination]]:[])]);
   });
   sections.push(...armyDetailSections(a,{
    person,...strength.get(a),
@@ -432,12 +450,16 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   if(!officerPage)add('work','任职与命令',()=>{
    const hidden=!administrationKnown(s,r.faction),work=currentDomesticWork(s,id),order=s.campaign.domestic.orders.find(o=>o.officerIds.includes(id));
    const governed=s.cities.filter(c=>c.governor===id);
-   return fields([
-    ['太守',governed.length?links(governed,c=>city(c.id)):'无'],
-    ['内政任职',hidden?'未知':esc(s.campaign.domestic.assignments.filter(a=>a.officerId===id).map(a=>DIRECTIONS[a.direction]).join('、')||'无')],
-    ['当前事务',hidden?'未知':work?esc(work.title)+' · 余 '+remainingDaysText(work.remaining)+' 天'+(work.paused?' · 暂停':''):'无'],
-    ['等待命令',hidden?'未知':order?esc(strategicOrderLabel(s,order)):'无']
-   ]);
+   const rows=[];
+   if(governed.length)rows.push(['太守',links(governed,c=>city(c.id))]);
+   if(hidden)rows.push(['内政','未知'],['命令','未知']);
+   else{
+    const roles=s.campaign.domestic.assignments.filter(a=>a.officerId===id).map(a=>DIRECTIONS[a.direction]);
+    if(roles.length)rows.push(['任职',esc(roles.join('、'))]);
+    if(work)rows.push(['事务',esc(work.title)],['剩余',remainingDaysText(work.remaining)+' 天'+(work.paused?stateIcon('pause','暂停'):'')]);
+    if(order)rows.push(['待执行',esc(strategicOrderLabel(s,order))]);
+   }
+   return rows.length?fields(rows):'';
   });
  }else {
   const cities=ix.city.filter(c=>c.owner===id&&cityInformation(s,c.id).state!=='unknown'),armies=ix.army.filter(a=>a.faction===id),people=ix.officer.filter(r=>r.faction===id&&!r.personFate),troops=ix.unit.filter(r=>r.faction===id);
@@ -488,7 +510,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
 export function campaignInfoSections(detail,{sections=null,omitTitle=null}={}){
  return detail.sections.filter(s=>!sections||sections.includes(s.id)).map(({id,title,html})=>{
   if(!html)return '';
-  const heading=title===omitTitle||id==='treasure'||id==='bonds'?'':`<h3>${esc(title)}</h3>`;
+  const heading=title===omitTitle||title===dossierPageLabels[omitTitle]||(omitTitle&&title==='状态')||id==='treasure'||id==='bonds'?'':`<h3>${esc(title)}</h3>`;
   return `<section class="info-section" data-info-section="${id}">${heading}${html}</section>`;
  }).join('');
 }
