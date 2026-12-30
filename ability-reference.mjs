@@ -1,3 +1,4 @@
+import {officerUpgradeTrait,upgradeDefinition} from './trait-display.mjs';
 import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
 import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
 import {tacticGrid,personalTactic,unitTactics} from './tactics.mjs';
@@ -10,11 +11,13 @@ import {STRATAGEMS} from './stratagems.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
-import {officerUpgradeId,officerTemplate,scenarioOfficers} from './officer-catalog.mjs';
+import {officerTemplate,scenarioOfficers} from './officer-catalog.mjs';
 import {S11_AVAILABLE_TRAITS,TRAIT_DESIGNS} from './data/design/traits.mjs';
 const scenarioTrait=id=>S11_AVAILABLE_TRAITS.includes(id)&&scenarioOfficers.some(o=>officerTemplate(o.id)?.traits.includes(id));
 export function abilityReference(kind,id){
 
+ const upgrade=kind==='trait'&&upgradeDefinition(id);
+ if(upgrade)return {title:'特性说明',groups:[{name:upgrade.name,rows:[[upgrade.name,'',upgrade.summary+upgrade.details]]}]};
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
  if(kind==='trait'&&!TRAIT_IDS.includes(id)&&!scenarioTrait(id))return null;
  if(kind==='tactic'&&!TACTIC_IDS.includes(id)&&!scenarioOfficers.some(o=>officerTemplate(o.id)?.specialTactic===id))return null;
@@ -48,9 +51,9 @@ export function branchMarkup(u){
  const duty=profile?.deed?'<small class="s11-role"><b>'+esc(profile.role+' · '+profile.posting)+'</b>　'+esc(profile.deed)+'。'+esc(profile.advice)+'</small>':'';
  const special=unitTactics(u).find(t=>t.special);
  const extra=special?'<small>专属战法 '+abilityButton('tactic',special.id,special.name)+'</small>':'';
- const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[officerUpgradeId(u.id)];
+ const grid=tacticGrid(u),upgrade=officerUpgradeTrait(u.id);
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
- const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
+ const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.name+'未生效，'+(grid.some(r=>r.skill.name===upgrade.base)?'本分支未掌握':'当前兵种没有')+upgrade.base:'';
  return duty+'<div class="branch-grid">'+grid.map(({skill,known})=>{
   return known?abilityButton('tactic',skill.id,skill.name,skill.upgrade?skill.baseName+'由'+skill.upgrade+'进阶为'+skill.name:''):'<span class="muted">'+esc(skill.name)+'（未掌握）</span>';
  }).join('')+'</div>'+extra+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+shipLoadoutMarkup(u)+(reason?'<small>'+esc(reason)+'</small>':'');
@@ -76,10 +79,24 @@ export function abilityOverview(kind){
   const extra=S11_AVAILABLE_TRAITS.filter(id=>g.ids.includes(TRAIT_DESIGNS[id].domain==='movement'?'lightMarch':'recruitFill')&&scenarioTrait(id));
   return {...g,ids:[...g.ids,...extra]};
  }):[{name:'全部',ids:Object.keys(STRATAGEMS)}];
- return {overview:true,title:trait?'特性一览':'军略一览',groups:sections.map(({name,ids})=>({name,rows:ids.map(id=>{
+ const groups=sections.map(({name,ids})=>({name,rows:ids.map(id=>{
   const [label,,details]=abilityReference(kind,id).groups[0].rows[0];
   const names=scenarioOfficers.length?scenarioOfficers.filter(o=>officerTemplate(o.id)?.[trait?'traits':'stratagems'].includes(id)).map(o=>o.name):
    trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
   return [label,'',hints[id]||{s11Wuzu:'征募增兵，失败保留八成',s11Coast:'巡备护盾翻倍，延至75天',s11Raid:'轻装提速八成',s11Rush:'急行速度翻倍'}[id]||details.split(/[；。]/)[0],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
- })}))};
+ })}));
+ if(trait){
+  const entries=new Map();
+  for(const o of scenarioOfficers.length?scenarioOfficers:Object.values(OFFICER_DESIGNS)){
+   const t=officerUpgradeTrait(o.id);
+   if(!t)continue;
+   if(!entries.has(t.id))entries.set(t.id,{t,names:[]});
+   entries.get(t.id).names.push(o.name);
+  }
+  const order=Object.keys(MOVES);
+  const sorted=[...entries.values()].sort((a,b)=>order.indexOf(a.t.tactic)-order.indexOf(b.t.tactic));
+  groups.push({name:'战法进阶',rows:sorted.map(({t,names})=>
+   [t.name,'',t.summary,t.details+'\n代表人物　'+names.slice(0,4).join('、')])});
+ }
+ return {overview:true,title:trait?'特性一览':'军略一览',groups};
 }

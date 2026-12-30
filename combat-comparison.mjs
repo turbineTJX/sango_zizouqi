@@ -8,8 +8,7 @@ import {armyCommanders,armyStratagems,TROOPS} from './engine.mjs';
 import {commanderStratagems,STRATAGEMS,stratagemProfile,selectStratagemSource,stratagemEffectText} from './stratagems.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
-import {officerTraits} from './officer-traits.mjs';
-import {PASSIVES} from './passives.mjs';
+import {displayedTraits} from './trait-display.mjs';
 import {troopAptitude} from './tactic-learning.mjs';
 import {aptitudeGrade} from './aptitude-display.mjs';
 import {unitTactics} from './tactics.mjs';
@@ -80,11 +79,22 @@ export function expeditionSelectionMarkup(s,units,candidates,reasons=new Map()){
  return `<section class="expedition-selection">${lineup}${bondsMarkup(units)}${table(['选择','部队',...fleet.heads,'兵力','统率','武力','智力','任职','事务','战法','羁绊',['交情','列出已选队伍中与本将交情最高的两人及交情档位。展开连携矩阵可比较所有组合。']],rows)}<details class="decision-details"><summary>连携矩阵</summary>${relationshipMatrix(s,units,candidates)}</details></section>`;
 }
 export function combatComparison(s,units,roles=null,{prefix='本军',appointments='',only=null,relationCandidates=units,relationPicker={},showBonds=true}={}){
- const traits=[...new Set(units.flatMap(u=>officerTraits(u).filter(id=>PASSIVES[id]?.domain==='battle')))];
+ const byUnit=new Map(units.map(u=>[u,displayedTraits(u,null,true)]));
+ const traits=[...new Map([...byUnit.values()].flat().map(t=>[t.id,t])).values()];
  const fleet=fleetColumns(units);
  const overview=table(['武将','兵种','适性',...fleet.heads,'兵力',{content:columnHelp('羁绊')+' <button class="text-button" data-action="bond-overview">一览</button>'}],units.map(u=>`<tr><td>${esc(u.name)}</td><td>${TROOPS[u.type]?.name||u.type}</td><td>${aptitudeGrade(troopAptitude(u,u.type))}</td>${fleet.cells(u)}<td>${Math.round(u.hp??u.troops).toLocaleString()}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td></tr>`));
  const tactics=table(['武将','统率','武力','智力',['固定战法','该武将在当前兵种下已掌握的招式。部队会按战况自行选用，点名称查看条件和效果。']],units.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${unitTactics(u).map(t=>abilityButton('tactic',t.id,t.name)).join('')||'—'}</td></tr>`));
- const traitPages=[];for(let i=0;i<traits.length;i+=4){const ids=traits.slice(i,i+4);traitPages.push(['traits-'+i,ids.map(id=>PASSIVES[id].name).join(' / '),table(['武将',...ids.map(id=>({content:abilityButton('trait',id,PASSIVES[id].name)}))],units.map(u=>`<tr><td>${esc(u.name)}</td>${ids.map(id=>`<td>${officerTraits(u).includes(id)?abilityButton('trait',id,'●'):'—'}</td>`).join('')}</tr>`))]);}
+ const traitPages=[];
+ for(let i=0;i<traits.length;i+=4){
+  const page=traits.slice(i,i+4);
+  const cells=u=>page.map(({id})=>{
+   const t=byUnit.get(u).find(item=>item.id===id);
+   return '<td>'+(t?abilityButton('trait',id,t.active===false?'未生效':'●',t.effect):'—')+'</td>';
+  }).join('');
+  traitPages.push(['traits-'+i,page.map(t=>t.name).join(' / '),
+   table(['武将',...page.map(t=>({content:abilityButton('trait',t.id,t.name)}))],
+    units.map(u=>`<tr><td>${esc(u.name)}</td>${cells(u)}</tr>`))]);
+ }
  const relations=relationshipMatrix(s,units,relationCandidates,relationPicker);
  let strategy='<p>未任命</p>';if(roles){const army={units,...roles},commanders=roles.commanders||armyCommanders(army);strategy=table(['军略','施放者','任职','效果'],[...new Set(commanders.flatMap(commanderStratagems))].map(id=>{const p=selectStratagemSource(commanders,id);return `<tr><td>${abilityButton('stratagem',id,STRATAGEMS[id].name,stratagemEffectText(p))}</td><td>${esc(p.name)}</td><td>${p.role==='leader'?'军团长':'军师'}</td><td>${abilityButton('stratagem',id,'查看详情',stratagemEffectText(p))}</td></tr>`;}));}
  return '<section class="combat-preview">'+(showBonds?bondsMarkup(units,{army:roles||{}}):'')+pages('combat-'+prefix,[...(appointments?[['appointments','任职',appointments]]:[]),['units','部队',overview],['tactics','战法',tactics],['traits','特性',traitPages.length?pages('traits-'+prefix,traitPages):'<p>无战斗特性</p>'],['strategy','军略',strategy],['relations','连携',relations]].filter(item=>!only||only.includes(item[0])))+'</section>';

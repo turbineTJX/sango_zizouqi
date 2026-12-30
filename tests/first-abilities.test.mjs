@@ -1,3 +1,4 @@
+import {traitChips} from '../trait-display.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TRAIT_IDS,TACTIC_IDS,STRATAGEM_IDS,OFFICER_ASSIGNMENTS,FIXED_ACTIONS} from '../data/design/assignments.mjs';
@@ -95,7 +96,11 @@ test('the reference shows the six spear actions first, with no repeated bond row
  assert.equal(rows('tactic').length,29);
 
 
- assert.equal(rows('trait').length,TRAIT_IDS.length);
+ const groups=abilityOverview('trait').groups;
+ assert.equal(groups.slice(0,-1).flatMap(g=>g.rows).length,TRAIT_IDS.length);
+ assert.equal(groups.at(-1).name,'战法进阶');
+ assert.equal(groups.at(-1).rows.length,30);
+ assert.ok(groups.at(-1).rows.some(([name,,text,detail])=>name==='威震'&&text==='将「震喝」进阶为「怒喝」。'&&detail.includes('张飞')));
  assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,30);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);
 });
@@ -149,4 +154,18 @@ test('both armies can use fallback actions against a vulnerable enemy and resume
   for(const u of b.sides.flatMap(a=>a.units))for(const id of Object.keys(u.tacticCasts))assert.ok(TACTIC_IDS.includes(id));
   validateSave(structuredClone(state));
  }
+});
+
+test('战法进阶与独立特性同栏，切换兵种保留进阶并标明是否生效',()=>{
+ const u=makeOfficer('person-433',3000);
+ assert.match(officerDetailMarkup(u.id),/trait-active" aria-label="威震，生效"/);
+ assert.match(traitChips(u,null,true),/data-effect="已生效".*>威震</);
+ const inactive=traitChips({...u,type:'cavalry'});
+ assert.match(inactive,/未生效，当前部队未携带「震喝」。.*>威震</);
+ assert.doesNotMatch(inactive,/trait-active/);
+ const details=html=>abilityReference('trait',html.match(/data-id="(upgrade:[^"]+)"/)[1]).groups[0].rows[0][2];
+ assert.match(details(inactive),/^将「震喝」进阶为「怒喝」。每队改扣9战意/);
+ assert.match(details(traitChips(makeOfficer('person-425',3000))),/^将「封谋」进阶为「连环计」/);
+ assert.equal(traitChips(makeOfficer('cao',3000)).match(/data-kind="trait"/g).length,2);
+ assert.equal(traitChips(makeOfficer('person-1',3000)),'<span>无</span>');
 });

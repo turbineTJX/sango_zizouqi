@@ -72,6 +72,7 @@ const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(man
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
 if(['diplomacy','diplomacyPanels','diplomacyOverview','diplomacyReplies','diplomacyRelations','submission'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(group==='submission')files.push('diplomatic-submission.mjs','submission-settlement.mjs','campaign-ending.mjs','campaign-ending-view.mjs','diplomatic-proposals.mjs','diplomatic-labels.mjs','diplomacy.mjs','data/design/diplomacy-rules.mjs');
+if(group==='upgradeTraits')files.push('trait-display.mjs','ability-reference.mjs','campaign-info.mjs');
 if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
 if(['revolt','appointments'].includes(group))files.push('officer-bands.mjs','officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','relationships.mjs','treasure-view.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
@@ -258,6 +259,25 @@ async function showAllianceGoal(s){
   await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
 }
 const groups={
+ async upgradeTraits(){
+  const s=newCampaign(42,'guandu-200','force-2');
+  await load(s,'官渡，刘备军张飞');
+  await info('officer','person-433');
+  for(const tab of ['技能','特性'])await page.locator('[data-action="campaign-info-page"][data-page="'+tab+'"]').click();
+  const chip=page.locator('[data-info-section="traits"] .unit-trait-name').filter({hasText:'威震'});
+  await chip.click();
+  assert.match(await page.locator('.text-detail-view').innerText(),/将「震喝」进阶为「怒喝」/);
+  await shot('officer-upgrade','在张飞的特性页点威震，查看进阶效果与当前状态');
+  await load(s,'官渡，刘备军典籍');
+  await click('campaign-info');
+  await page.locator('[data-action="info-menu-scope"][data-scope="other"]').click();
+  await page.locator('[data-action="info-reference"][data-kind="trait"]').click();
+  await page.getByRole('button',{name:'战法进阶',exact:true}).click();
+  const row=page.locator('.ability-overview tr').filter({hasText:'威震'});
+  await row.locator('summary').click();
+  assert.match(await row.innerText(),/张飞/);
+  await shot('traits-upgrades','在特性一览展开威震，查看战法进阶与代表武将');
+ },
  async council(){
   await load();
   await shot('guide','地图左侧的议事厅与进行');

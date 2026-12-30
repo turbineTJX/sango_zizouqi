@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "c9f9a4fa96e75db50822e531ba4e7cb685b60e6dc91a6ab65bcbaf474967d25b",
+  "revision": "02b5bce8bc40468fdf7485aae5f16da83d1709a0c754e7958de876f6abc54d42",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -640,7 +640,7 @@ self.SANGO_SOURCE_OFFLINE = {
   ],
   "hashes": {
     "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
-    "ability-reference.mjs": "8bffd61cc11fd9b8ec07bd57897bf9bea8608a9f5debcae18020ab1824417aa3",
+    "ability-reference.mjs": "4c5b2f52ce20f97fb8d0b217133c17a22d7fa6028d40902b8beed049c01c6a44",
     "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
     "activity-nodes.mjs": "fd884a0ba36b46821c6aff702d8c8b2c9ba43106e2115624b13dd94ab0dc8500",
     "activity-query-index.mjs": "ceb4cc4d428c5967e32083c6c82010543220f8ac8d451f8bda3fc33004a4706d",
@@ -699,7 +699,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "army-appointments-view.mjs": "c644b53239edb860be200d93d131da9149ce346712c17de4ac5f885a3b03350a",
     "army-appointments.mjs": "a88a0d8b9b3ae110d1a04b6cca72b01114c399b3d666730b708fd5d2061ae6d7",
     "army-details.mjs": "ec3b1f32a7a2d9e35d1a2f65876b527c2968f69594f17f193477dbf554e6515b",
-    "army-inspection.mjs": "238e2b346abcaa01521f0bb8b8f6eceb8e9ea7348e029b3da8515e172849eb54",
+    "army-inspection.mjs": "69185c36a1afe8a5d422905c7bfc2a0817154a534777efb23269de36b21d3742",
     "army-management.mjs": "196a695800c0f6ec20853ee3896fb3f7c194aa5adcc22092e711c829e56bdf53",
     "army-muster.css": "7f4964605ca0331481cf5af1af5c0f7715b6cbe0b010961adcad01b9492c235f",
     "army-rally.mjs": "3e57e75a84a15b08bd0bcb5d36bceeb1412839f2c8856486867bb80d1d53ebab",
@@ -838,7 +838,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "city-wounded.mjs": "b44374aa54c813953ce2777d229f9bb0e12da6feb353e265cd4c5070fd907269",
     "classical.css": "45fbbd4d3a8bccc58713f5d0cd7c11bf21fcfa0ff191e5236232672c85c94909",
     "column-help.mjs": "f5762fd555aea03e9156228b1a03b54ba8c15548b88d2273ff043681ebe719cd",
-    "combat-comparison.mjs": "1bc2f4dfc9a2a15744ddbc3750608c4dc5804a176b0f52c34f67c92121c0c1fa",
+    "combat-comparison.mjs": "72699ba1428fc7d7cbffae399d938e82ca40fca473aad7ca5f6bb18659810f40",
     "combat-rules.mjs": "7dc3a630df40f7c06262d4bb55a315b36675f09af3b853f32d2597a18ed54c70",
     "command-cue.mjs": "aa364828b2d2e4bb562efed22de397e86417db28585c11b9f7220788db3808d9",
     "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
@@ -1212,7 +1212,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "town-layout.mjs": "d24fa3f4285f000af4f9e8e41ac14de15a39af0ba977166883a8b1f5c7225d55",
     "town-setting.mjs": "2b7a6fc0afe30a5cd700b6674fa30c4f1fac6d0507d1b8f6ff92cf35b62ffb5d",
     "town-workers.mjs": "b1168835578d5b03c2ae325f1452ef7da4b37f5f9defda2903f90dc7c8041360",
-    "trait-display.mjs": "48fca31296e428fe72b1ae2980f1f31a51701f03448e300c5155561ccb257e8f",
+    "trait-display.mjs": "859473aa91d327444e280a7de2f1c5fd3c6043f4b675da1a27f1c52493321b6d",
     "trait-effects.mjs": "83cdfea2cf1c1da1c522c442bc7e22cfb65edc6a3ebc5ad8ef478d359b97173c",
     "trait-mechanics.mjs": "fdb9ed08b5aca43a9bc28c96f45e87fa879a1c3d54775eb1f2f9111323750b9b",
     "treasure-appearance.mjs": "b3953c72515303fca33a2afc0b4cc503a8a9441b03834d68df504881bc6e675b",

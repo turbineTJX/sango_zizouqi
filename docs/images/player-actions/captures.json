@@ -5110,5 +5110,29 @@
     },
     "capturedAt": "2026-12-30T13:24:25.699Z",
     "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
+  },
+  "officer-upgrade": {
+    "title": "在张飞的特性页点威震，查看进阶效果与当前状态",
+    "file": "images/player-actions/officer-upgrade.webp",
+    "group": "upgradeTraits",
+    "sample": "官渡，刘备军张飞",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T14:19:37.273Z",
+    "sourceHash": "a29f81dd2b1b1af91c3073eedb276624583dc9f0416959860b74241eb9b815a9"
+  },
+  "traits-upgrades": {
+    "title": "在特性一览展开威震，查看战法进阶与代表武将",
+    "file": "images/player-actions/traits-upgrades.webp",
+    "group": "upgradeTraits",
+    "sample": "官渡，刘备军典籍",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T14:19:41.153Z",
+    "sourceHash": "a29f81dd2b1b1af91c3073eedb276624583dc9f0416959860b74241eb9b815a9"
   }
 }

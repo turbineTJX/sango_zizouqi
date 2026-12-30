@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 114,
+  "pending": 117,
   "missing": [],
   "items": [
     {
@@ -11,6 +11,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -26,6 +27,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -114,6 +116,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "battle-report-view.mjs",
@@ -130,6 +133,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -233,6 +237,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -248,6 +253,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -348,6 +354,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "battle-report-view.mjs",
@@ -364,6 +371,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -451,6 +459,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -466,6 +475,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -548,6 +558,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -563,6 +574,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -645,6 +657,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -659,6 +672,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -714,6 +728,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -730,6 +745,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -823,6 +839,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -838,6 +855,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -932,6 +950,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -946,6 +965,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1001,6 +1021,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -1016,6 +1037,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1105,6 +1127,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -1120,6 +1143,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1202,6 +1226,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -1217,6 +1242,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1299,6 +1325,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -1316,6 +1343,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1425,6 +1453,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -1442,6 +1471,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1563,6 +1593,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -1580,6 +1611,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1692,6 +1724,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
         "bond-display.mjs",
@@ -1710,6 +1743,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1828,6 +1862,7 @@
         "revolt",
         "s11-pursuits",
         "talent-subversion",
+        "upgradeTraits",
         "workDetails"
       ]
     },
@@ -1836,9 +1871,11 @@
       "name": "查询敌情",
       "pending": true,
       "reasons": [
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
         "bond-display.mjs",
@@ -1857,6 +1894,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1980,7 +2018,8 @@
         "abilityOverview",
         "information",
         "specialties",
-        "talent-subversion"
+        "talent-subversion",
+        "upgradeTraits"
       ]
     },
     {
@@ -1991,6 +2030,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2008,6 +2048,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2118,6 +2159,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2135,6 +2177,7 @@
         "strategic-view.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2244,6 +2287,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2259,6 +2303,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2403,6 +2448,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2418,6 +2464,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2559,6 +2606,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2574,6 +2622,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2718,6 +2767,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2733,6 +2783,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2867,6 +2918,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -2882,6 +2934,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3026,6 +3079,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -3041,6 +3095,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3183,6 +3238,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
         "bond-display.mjs",
@@ -3199,6 +3255,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3336,6 +3393,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
         "bond-display.mjs",
@@ -3352,6 +3410,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3504,6 +3563,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -3519,6 +3579,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3652,6 +3713,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -3667,6 +3729,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3800,6 +3863,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -3815,6 +3879,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3948,6 +4013,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -3963,6 +4029,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4096,6 +4163,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -4111,6 +4179,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4210,6 +4279,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
         "bond-display.mjs",
@@ -4226,6 +4296,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4366,6 +4437,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -4381,6 +4453,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4495,6 +4568,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -4510,6 +4584,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4610,6 +4685,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -4625,6 +4701,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4727,6 +4804,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -4742,6 +4820,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4842,6 +4921,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -4857,6 +4937,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4959,6 +5040,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -4974,6 +5056,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5077,6 +5160,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -5094,6 +5178,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5198,6 +5283,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -5213,6 +5299,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5340,6 +5427,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -5355,6 +5443,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5459,6 +5548,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -5476,6 +5566,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5578,9 +5669,12 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bandit-view.mjs",
-        "styles.css"
+        "combat-comparison.mjs",
+        "styles.css",
+        "trait-display.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5690,6 +5784,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -5707,6 +5802,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5810,7 +5906,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -5828,6 +5926,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5932,7 +6031,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -5950,6 +6051,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6054,7 +6156,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6072,6 +6176,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6175,7 +6280,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6193,6 +6300,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6296,7 +6404,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6314,6 +6424,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6417,7 +6528,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6435,6 +6548,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6544,7 +6658,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6562,6 +6678,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6665,7 +6782,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6683,6 +6802,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6786,7 +6906,9 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
+        "army-inspection.mjs",
         "army-setup-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6804,6 +6926,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6907,6 +7030,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -6923,6 +7047,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7020,6 +7145,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7036,6 +7162,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7134,6 +7261,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7150,6 +7278,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7248,6 +7377,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7264,6 +7394,7 @@
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7361,6 +7492,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7376,6 +7508,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7485,6 +7618,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7500,6 +7634,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7608,6 +7743,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7623,6 +7759,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7731,6 +7868,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7746,6 +7884,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7845,6 +7984,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -7860,6 +8000,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7994,6 +8135,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8009,6 +8151,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8132,6 +8275,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8147,6 +8291,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8273,6 +8418,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8288,6 +8434,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8411,6 +8558,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8426,6 +8574,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8550,6 +8699,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8565,6 +8715,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8688,6 +8839,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8703,6 +8855,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8826,6 +8979,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8841,6 +8995,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8964,6 +9119,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -8979,6 +9135,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9102,6 +9259,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9117,6 +9275,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9245,6 +9404,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9260,6 +9420,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9383,6 +9544,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9398,6 +9560,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9521,6 +9684,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9536,6 +9700,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9659,6 +9824,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9674,6 +9840,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9783,6 +9950,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9798,6 +9966,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9897,6 +10066,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -9912,6 +10082,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10010,6 +10181,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -10025,6 +10197,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10124,6 +10297,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10140,6 +10314,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10211,6 +10386,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10227,6 +10403,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10299,6 +10476,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10315,6 +10493,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10386,6 +10565,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10402,6 +10582,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10473,6 +10654,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10489,6 +10671,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10565,6 +10748,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10581,6 +10765,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10653,6 +10838,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10669,6 +10855,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10742,6 +10929,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10758,6 +10946,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10830,6 +11019,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10846,6 +11036,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10918,6 +11109,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -10934,6 +11126,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11005,6 +11198,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -11021,6 +11215,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11092,6 +11287,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -11108,6 +11304,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11179,6 +11376,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
         "bond-display.mjs",
@@ -11195,6 +11393,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11268,6 +11467,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11282,6 +11482,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11385,6 +11586,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11399,6 +11601,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11496,6 +11699,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11510,6 +11714,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11607,6 +11812,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11621,6 +11827,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11725,6 +11932,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11739,6 +11947,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11844,6 +12053,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11858,6 +12068,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11963,6 +12174,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -11977,6 +12189,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12076,6 +12289,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -12090,6 +12304,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12182,9 +12397,15 @@
     {
       "id": "action-83",
       "name": "核阅战果",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "ability-reference.mjs",
+        "combat-comparison.mjs",
+        "trait-display.mjs"
+      ],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "战斗与战后"
@@ -12282,9 +12503,15 @@
     {
       "id": "action-84",
       "name": "战后补任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "ability-reference.mjs",
+        "combat-comparison.mjs",
+        "trait-display.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -12381,6 +12608,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -12396,6 +12624,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12529,6 +12758,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -12544,6 +12774,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12687,6 +12918,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -12702,6 +12934,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12831,6 +13064,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -12846,6 +13080,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12964,9 +13199,15 @@
     {
       "id": "action-97",
       "name": "查看战史与回放",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "ability-reference.mjs",
+        "combat-comparison.mjs",
+        "trait-display.mjs"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13091,6 +13332,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13106,6 +13348,7 @@
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13226,6 +13469,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13240,6 +13484,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13297,6 +13542,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13311,6 +13557,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13372,6 +13619,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13386,6 +13634,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13442,6 +13691,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13456,6 +13706,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13512,6 +13763,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13526,6 +13778,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13586,6 +13839,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13600,6 +13854,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13656,6 +13911,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13670,6 +13926,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13738,6 +13995,7 @@
         "关联代码已修改"
       ],
       "changes": [
+        "ability-reference.mjs",
         "app.js",
         "bond-display.mjs",
         "bond-reference.mjs",
@@ -13752,6 +14010,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "styles.css",
+        "trait-display.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
