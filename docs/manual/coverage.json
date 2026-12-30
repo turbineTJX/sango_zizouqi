@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 396,
-  "referenceHash": "e83f3f6afa6934968750e5815ab85e6b6c14ef2a77dcde3c6d8d06d513e74c97",
+  "screenshots": 398,
+  "referenceHash": "355bff37c9b345ba9044e91a42b90f3c8534b0c87503c7ed166b3b5926c6148a",
   "items": [
     {
       "id": "action-115",
@@ -190,6 +190,7 @@
         "personnel-tactics",
         "personnel-stratagems",
         "officer",
+        "officer-upgrade",
         "officer-loyalty",
         "officer-loyalty-mobile",
         "officer-loyalty-landscape",
@@ -217,7 +218,8 @@
         "scout-report",
         "ability-overview",
         "ability-overview-bonds",
-        "traits-guide"
+        "traits-guide",
+        "traits-upgrades"
       ]
     },
     {

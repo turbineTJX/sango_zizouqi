@@ -1009,3 +1009,71 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 .historical-force h4 .army-strength,.historical-force .army-arrival{font-size:var(--ui-text-sm)}
 .historical-force h5{font-size:var(--ui-text-sm);color:var(--ui-accent)}
 .historical-relief{border-top:1px solid var(--ui-line-soft)}
+
+/* Desktop reading scale. Keep map geometry, portrait initials and unit decals independent. */
+@media (min-width: 1001px) {
+  #app .mode-lobby .main-menu > .button,
+  #app .strategy-map-first :is(.turn-seal,.sovereign-identity h1),
+  #app .campaign-lobby .lobby-brand,
+  #app .campaign-lobby .lobby-brand span {
+    font-size: var(--ui-text-title);
+  }
+
+  #app .strategy-map-first .world-commands button[data-action],
+  #app .arena-page .arena-strength b,
+  #app .campaign-lobby :is(h3,.army-flag),
+  #app .national-lobby .scenario-ribbon strong,
+  .page-guide-speech .page-guide-current h3,
+  #overlay-root .modal :is(h3,h4),
+  #overlay-root .hall .hall-intent b {
+    font-size: var(--ui-text-section);
+  }
+
+  #app .strategy-map-first :is(.sovereign-identity small,.faction-navigation button),
+  #app .arena-page .button,
+  #app .campaign-lobby :is(p,label,summary),
+  #overlay-root .modal :is(p,summary,label,td,th,.command-selection-status,.unit-muster-name b),
+  #overlay-root .management-window :is(.personnel-table .field-sort,.directory-toolbar .strategy-field,.talent-panel>summary),
+  .page-guide-speech :is(.page-guide-current,.page-guide-steps) :is(p,h4),
+  #overlay-root .hall :is(p,.hall-direct button),
+  :is(#app,#overlay-root) .text-button,
+  #toast {
+    font-size: var(--ui-text-base);
+  }
+
+  #app .arena-page .arena-strength :is(small,.strength-breakdown),
+  #app .arena-page .battle-bonds .bond-points,
+  #app .arena-page .reserve-bench-heading,
+  #app .arena-page .reserve-bench-heading small,
+  #app .campaign-lobby :is(small,.army-strength span,.event-kind,.custom-arrival-target),
+  .page-guide-speech :is(.page-guide-eyebrow,.page-guide-catalogue-link,summary,li,button:not(.page-guide-x)),
+  #page-guide-root .page-guide-footer button,
+  #app .battle-map-preview > div > span,
+  .page-guide-highlight > span,
+  #overlay-root .management-window .directory-toolbar .personnel-count,
+  #overlay-root .modal :is(.eyebrow,.column-help,.muster-order,small,.field-sort span,.audio-track-picker span,.bond-heading span,.bond-progress),
+  #overlay-root .hall .hall-issues p,
+  :is(#app,#overlay-root) .map-region {
+    font-size: var(--ui-text-sm);
+    line-height: 1.3;
+  }
+}
+
+/* Keep the controls together on shorter laptop displays. */
+@media (min-width: 1001px) and (max-height: 800px) {
+  #overlay-root .unit-muster { margin-block: var(--ui-space-1); }
+  #overlay-root .unit-muster-heading,
+  #overlay-root .unit-muster-columns,
+  #overlay-root .unit-muster-row { padding-block: var(--ui-space-1); }
+  #overlay-root .unit-muster-type { gap: var(--ui-space-1); }
+  #overlay-root .unit-muster-list { max-height: 62vh; }
+}
+
+/* Scale dialog controls and text together on large unscaled desktops. */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  #overlay-root .modal:is(.management-window,:has(.storage-actions,.unit-muster,.review-army)) {
+    zoom: 1.25;
+    max-width: 76vw;
+    max-height: 76vh;
+  }
+}

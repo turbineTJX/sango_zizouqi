@@ -155,3 +155,9 @@
 @media (pointer: coarse) {
   :root { --ui-control-height: var(--ui-touch-height); --ui-icon-size: var(--ui-touch-height); --ui-row-height: var(--ui-touch-height); }
 }
+@media (min-width: 1001px) {
+  :root {
+    --ui-text-xs: var(--ui-text-sm);
+    --ui-text-title-compact: var(--ui-text-section);
+  }
+}

@@ -24,7 +24,8 @@ test('SP11 named tactics and four stronger traits are accessible only in a match
  withOfficerLibrary(main.officerLibrary,()=>{
   const tactics=abilityOverview('tactic').groups.flatMap(g=>g.rows);
   assert.equal(tactics.length,29+44);
-  assert.equal(abilityOverview('trait').groups.flatMap(g=>g.rows).length,18+4+6);
+  assert.equal(abilityOverview('trait').groups.filter(g=>g.name!=='战法进阶').flatMap(g=>g.rows).length,18+4+6);
+  assert.ok(abilityOverview('trait').groups.find(g=>g.name==='战法进阶').rows.some(r=>r[2].includes('奋进')));
   assert.match(branchMarkup(makeOfficer(han.id,2500)),/背水一战/);
   assert.match(abilityReference('tactic',special).groups[0].rows[0][2],/兵力不高于上限六成/);
   const work=(id,def)=>workProfile(taskTraits({id},def),def);
@@ -41,7 +42,7 @@ test('SP11 named tactics and four stronger traits are accessible only in a match
   }
  });
  assert.equal(abilityReference('trait','s11Wuzu'),null);
- assert.equal(abilityOverview('trait').groups.flatMap(g=>g.rows).length,18);
+ assert.equal(abilityOverview('trait').groups.filter(g=>g.name!=='战法进阶').flatMap(g=>g.rows).length,18);
  assert.equal(abilityReference('tactic',special),null);
 });
 
