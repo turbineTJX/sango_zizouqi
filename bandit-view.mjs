@@ -7,7 +7,6 @@ import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {roadCost} from './road-metrics.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function banditLootMarkup(loot){return loot?`<p class="bandit-loot-receipt">缴获 ${loot.gold} 金、${loot.grain} 粮 · 随军返城入库${loot.talentId?' · 当地人才投效':''}</p>`:'';}
 export function banditMapMarkup(s){return knownBanditCamps(s).filter(c=>c.clearedDay===null).map(c=>{
  const n=mapNode(s,c.nodeId);
  return `<g class="bandit-map-marker" data-action="bandit-open" data-bandit-node="${esc(c.nodeId)}" data-camp="${esc(c.id)}" data-x="${n.x}" data-y="${n.y}" tabindex="0" role="button" aria-label="${esc(c.name)}，查看贼寨" transform="translate(${n.x} ${n.y})"><line data-bandit-location stroke="#73503b" stroke-width=".8" pointer-events="none"/><g data-map-glyph><rect x="-15" y="-25" width="36" height="38" fill="transparent"/><path d="M-10 7V-5L0-11 10-5V7Z" fill="#73503b" stroke="#ead8b0"/><path d="M-12-4L0-13 12-4M-4 7V0H4V7" fill="none" stroke="#ead8b0"/><path d="M8-8V-22L17-19 8-16" stroke="#692a26" fill="#a84431"/><text y="20" text-anchor="middle" fill="#f5e8c9" stroke="#463526" paint-order="stroke" stroke-width="2" font-size="10" pointer-events="none">${esc(c.name)}</text><title>${esc(c.name)} · ${c.units.length}将 · ${c.units.reduce((n,u)=>n+u.troops,0)}人</title></g></g>`;

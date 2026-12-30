@@ -95,6 +95,9 @@ test('bandit spoils conserve real stock, follow the survivors and credit a city 
  const events=s.campaign.activity.nodes.filter(n=>n.faction==='cao'&&(n.result.banditLoot?.battleId===r.id||n.phase==='settled'&&n.result.battleId===r.id));
  assert.equal(events.length,2);
  const markup=domesticAlertsMarkup(s,events),report=campaignReportMarkup(s,r);
+ assert.ok(report.indexOf('战利品')>0&&report.indexOf('战利品')<report.indexOf('result-strength'));
+ for(const n of [loot.gold,loot.grain])assert.ok(report.includes('+'+n.toLocaleString('zh-CN')));
+ assert.doesNotMatch(report,/随军|返城入库|仍须休养/);assert.match(report,/data-art-portrait/);
  assert.ok(markup.includes(report));assert.equal(markup.match(/aria-label="本场战果"/g).length,1);
  for(const e of events){assert.ok(activityReportMarkup(s,e).includes(report));assert.equal(reportTone(e),'notice');}
  for(const u of r.battle.sides.flatMap(t=>t.units))assert.ok(report.includes('<th scope="row">'+u.name+'</th>'));

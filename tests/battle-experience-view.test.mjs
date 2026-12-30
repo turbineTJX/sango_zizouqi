@@ -70,7 +70,7 @@ test('required appointment summary shows recorded outcomes and both sides actual
  const report={id:'battle-a',winner:0,reason:'击溃',city:'官渡',tick:100,stats:[{remaining:12345,wounded:678,killed:90},{remaining:0,wounded:456,killed:789}]};
  const pending=[{battleId:report.id},{battleId:report.id}],s={report},before=JSON.stringify(s);
  const markup=appointmentResultMarkup(s,pending);
- assert.match(markup,/此战告捷/);assert.match(markup,/12,345/);assert.match(markup,/456/);assert.equal(markup.match(/本场战果/g).length,1);
+ assert.match(markup,/胜利/);assert.match(markup,/12,345/);assert.match(markup,/456/);assert.equal(markup.match(/本场战果/g).length,1);
  assert.equal(JSON.stringify(s),before);
  assert.equal(appointmentResultMarkup({campaign:{battles:[{id:report.id,report}]}},pending),markup);
  const independent=appointmentResultMarkup(s,pending,'合肥守城');
@@ -117,7 +117,7 @@ test('standalone playback seeks actual entries and exits after a save; the repor
  assert.ok(replayLineupAt(record,0).entries.every(e=>e.action==='首发'));
  assert.ok(record.replay.frames.some((_,i)=>replayLineupAt(record,i)?.entries.some(e=>e.action==='上阵')));
  const report=battleReportMarkup(loaded.report);
- assert.equal((report.match(/<th scope="row">/g)||[]).length,4+b.sides.flatMap(t=>t.units).length);
+ assert.equal((report.match(/<th scope="row">/g)||[]).length,2+b.sides.flatMap(t=>t.units).length);
  for(const [side,team] of b.sides.entries())for(const u of team.units){
   assert.deepEqual(loaded.report.participation[side].find(row=>row.id===u.id).contribution,u.contribution);
  }

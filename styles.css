@@ -414,3 +414,22 @@ button.info-portrait{width:calc(100% + 28px);padding:0;border:0;cursor:pointer}
 .battle-report-units .report-table :is(th,td){padding:6px 9px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .battle-report-units .report-table th:first-child{position:sticky;left:0;text-align:left;background:#18262a}
 .battle-report-units small{display:block}
+
+/* Battle result and campaign history */
+.battle-report .result-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;min-height:112px;background:linear-gradient(90deg,#101e21eb, #17202440 54%, #111e21dc),var(--ui-title-paint) center 44%/cover;border-block:1px solid #b29660;color:#fff1d0;text-shadow:0 1px 3px #000}
+.battle-report .result-banner h2{font-size:clamp(26px,4vw,38px);margin:0 0 4px;color:#ffdc91;letter-spacing:.1em}
+.result-officer{display:flex;gap:10px;align-items:center;text-align:right;white-space:nowrap}
+.result-officer strong{display:block;font-size:1.15em}
+.result-officer .portrait{width:76px;height:88px;border:1px solid #ceb077;border-radius:3px;overflow:hidden}
+.result-strength>div{display:grid;grid-template-columns:1fr 2fr 1.3fr;align-items:center;padding:12px 4px;border-bottom:1px solid #d2bb8644;font-variant-numeric:tabular-nums}
+.result-strength strong{text-align:right;color:#f6ce82}
+.result-strength>div+div strong{color:#f4ab8d}
+.report-spoils{padding:10px 12px;background:linear-gradient(110deg,#a47c332d,#c998430a);border-bottom:1px solid #b2966090}
+.battle-report .report-spoils h3{display:flex;align-items:center;gap:12px;font-size:16px;color:#ffda88;margin:0 0 7px}
+.report-spoils>div{display:flex;flex-wrap:wrap;gap:8px 18px}
+.report-spoils>div>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.report-spoils strong{color:#ffdb87;font-size:20px;font-variant-numeric:tabular-nums}
+.report-spoils .treasure-art{width:40px;height:40px}
+.result-breakdown>summary{padding:10px 0;cursor:pointer}
+.battle-overview td>div:not(.battle-row-actions){line-height:1.8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.battle-overview :is(td,th):is(:nth-child(4),:nth-child(5)){text-align:right}

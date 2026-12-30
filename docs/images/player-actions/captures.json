@@ -1184,11 +1184,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:27:49.973Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T14:05:20.834Z",
+    "sourceHash": "f306141298d34f96e2611a698b8cbe638d378dc863406b58881aa014ac71322f"
   },
   "battle-history": {
-    "title": "战场战史与战报入口",
+    "title": "战役记录中的兵力、损失与胜负",
     "file": "images/player-actions/battle-history.webp",
     "group": "postbattle",
     "sample": "控制伤亡以触发缺职的战后任命机制演示，非自然战果",
@@ -1196,11 +1196,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:27:50.717Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T14:05:21.632Z",
+    "sourceHash": "f306141298d34f96e2611a698b8cbe638d378dc863406b58881aa014ac71322f"
   },
   "battle-report": {
-    "title": "展开战后战报与部队详情，查看伤亡和接收的伤兵",
+    "title": "战利品与双方损失",
     "file": "images/player-actions/battle-report.webp",
     "group": "postbattle",
     "sample": "控制伤亡以触发缺职的战后任命机制演示，非自然战果",
@@ -1208,8 +1208,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:02:07.714Z",
-    "sourceHash": "e4ecd30b775b169a11831484348f1588520dc75ca83f36f38e7b32db3c50bfcf"
+    "capturedAt": "2026-12-30T14:05:22.026Z",
+    "sourceHash": "f306141298d34f96e2611a698b8cbe638d378dc863406b58881aa014ac71322f"
   },
   "settings": {
     "title": "声音表现与存档设置",
@@ -4116,7 +4116,7 @@
     "sourceHash": "9cad2911589911381e1b744e2437ae24ca7ec58dbd64a72b9f7987ebd4342683"
   },
   "battle-return": {
-    "title": "亲自指挥结束后查看本方战果，回到地图继续行军",
+    "title": "战后弹窗查看战利品与双方损失",
     "file": "images/player-actions/battle-return.webp",
     "group": "navigation",
     "sample": "群雄讨董，李典侦察尉氏后由夏侯渊率一队讨寨。隔离演示局从最后一击前继续战斗",
@@ -4124,8 +4124,8 @@
       "width": 1424,
       "height": 921
     },
-    "capturedAt": "2026-12-27T17:45:03.602Z",
-    "sourceHash": "c4c2cb452fd290fe9f391b8068cf67d130a53b00fafa53603df8d174730e0a26"
+    "capturedAt": "2026-12-30T14:02:38.546Z",
+    "sourceHash": "675bcd333802f3ae1dca30b7626e75617dc555baa1b5e7c4c8eced68501023de"
   },
   "bandit-target": {
     "title": "核对从陈留到尉氏贼寨的路线与终点",
