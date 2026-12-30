@@ -1,4 +1,3 @@
-import {BANDIT_RULES} from './data/design/bandits.mjs';
 import {banditIntelligence,knownBanditCamps} from './bandit-state.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
@@ -19,6 +18,6 @@ export function banditMarkup(s,id){
  const units=c.units.map(u=>`<details><summary><span class="bandit-officer-heading"><span class="workbench-portrait" data-art-portrait="${esc(u.id)}"><span>${esc(u.name.slice(-1))}</span></span><span>${esc(u.name)} · ${u.level}级 · ${TROOP_DESIGNS[u.type].name} ${u.troops}人</span></span></summary><p>字${esc(u.courtesy)} · ${u.sex===1?'女':'男'}</p><dl class="info-fields">${[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']].map(([k,label])=>`<div><dt>${label}</dt><dd>${u[k]}</dd></div>`).join('')}</dl></details>`).join('');
  const sourceButton=n=>`<button class="button secondary" data-action="campaign-pick" data-task="expedition" data-town="${esc(n.id)}" data-bandit-target="${esc(c.nodeId)}"><b>${esc(n.name)}</b><small>驻城部队 ${n.units.filter(u=>u.troops>0).length} 队</small></button>`;
  const commands=c.clearedDay===null&&isPlanning(s)&&isPlayerControlled(s,own)?`<h3>选择派出城</h3><div class="command-choices">${sources.slice(0,4).map(sourceButton).join('')||'<p>没有可达的己方城市。</p>'}</div>${sources.length>4?`<details><summary>其它城市</summary><div class="command-choices">${sources.slice(4).map(sourceButton).join('')}</div></details>`:''}`:'';
- const stock=c.clearedDay===null?`<p>寨库 ${c.gold} 金、${c.grain} 粮 · 战后缴获剩余钱粮</p><p class="muted">${c.engaged?'已交战，守军与寨库不再增长。':c.growthTurns===BANDIT_RULES.growthTurns?'守军与寨库已达到上限。':`开局前${BANDIT_RULES.protectedTurns}旬休整，之后逐旬增兵积粮、招募贼将，首次交战后停止。`}${intel.day<s.campaign.day?' 这是旧报，可再派斥候查探。':''}</p>`:'';
+ const stock=c.clearedDay===null?`<p>寨库 ${c.gold} 金、${c.grain} 粮 · 战后缴获剩余钱粮</p><p class="muted">${c.engaged?'已交战，守军与寨库不再增长。':'贼众可能聚兵招将，战乱附近尤甚。首次交战后停止扩编。'}${intel.day<s.campaign.day?' 这是旧报，可再派斥候查探。':''}</p>`:'';
  return {title:c.name,body:`<p>${campaignDate(s,{day:intel.day})}情报 · ${c.clearedDay===null?`${c.units.length}将，${c.units.reduce((n,u)=>n+u.troops,0)}人${c.reserves?` · 含后备 ${c.reserves} 队`:''}`:'已平定'}</p>${stock}${units}${commands}${c.clearedDay===null&&!isPlanning(s)&&isPlayerControlled(s,own)?'<p class="muted">执行中</p>':''}`};
 }

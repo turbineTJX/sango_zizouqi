@@ -4710,9 +4710,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T06:20:25.808Z",
+      "note": "重拍尉氏贼寨详情、选队、任命、路线与确认，核对随机聚兵和战乱提示、观测日与寨库，桌面和手机出征及取消通过。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "bandits"
       ]

@@ -99,60 +99,98 @@ test('bandit views show only discovered reports and reuse the standard expeditio
 
 // A fixed planning-day fixture isolates growth from wars, appointments and AI.
 function planningDay(s,day){
- s.campaign.day=day;s.turn=Math.ceil(day/10);
- s.campaign.domestic.lastFinishedDay=s.campaign.talent.lastDay=day-1;
- advanceBanditCamps(s);
+ for(let next=Math.ceil(s.campaign.day/10)*10+1;next<=day;next+=10){
+  s.campaign.day=next;s.turn=Math.ceil(next/10);
+  s.campaign.domestic.lastFinishedDay=s.campaign.talent.lastDay=next-1;
+  advanceBanditCamps(s);
+ }
 }
-test('small opening camps grow into distinct armies with proportional stores and dated intelligence',()=>{
- const {s,camp}=fixture(),b=s.campaign.bandits,opening=structuredClone(b.camps),seed=b.seed;
- assert.deepEqual([...new Set(opening.map(c=>c.units.length))].sort(),[1,2,3]);
+test('rallies and new camps vary independently of opening size and survive reload without leaking reports',()=>{
+ const {s,camp}=fixture(),b=s.campaign.bandits,opening=structuredClone(b.camps);
  observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);
  const report=structuredClone(banditIntelligence(s,camp.id));
- planningDay(s,51);assert.deepEqual(b.camps,opening);
- planningDay(s,61);assert.ok(camp.gold>report.data.gold&&camp.grain>report.data.grain);
- assert.equal(camp.units.length,report.data.units.length);
- planningDay(s,501);
+ planningDay(s,61);
+ assert.ok(b.camps.every(c=>c.units.length<=3&&c.units.every(u=>u.troops<700)));
  const resumed=restore(s);
- for(let day=511;day<=951;day+=10)planningDay(s,day);
- planningDay(resumed,951);
+ planningDay(s,951);planningDay(resumed,951);
  assert.deepEqual(resumed.campaign.bandits,b);
- assert.equal(b.seed,seed);
+ const snapshot=structuredClone(b);
+ advanceBanditCamps(s);
+ assert.deepEqual(b,snapshot);
  assert.deepEqual(banditIntelligence(s,camp.id),report);
  assert.ok(banditMarkup(s,camp.id).body.includes(report.data.gold+' 金'));
  assert.ok(!banditMarkup(s,camp.id).body.includes(camp.gold+' 金'));
- const ids=new Set();
+ const newCamps=b.camps.slice(opening.length);
+ assert.ok(newCamps.length>0&&newCamps.some(c=>c.createdDay>501));
+ assert.equal(new Set(b.camps.map(c=>c.nodeId)).size,b.camps.length);
+ assert.ok(newCamps.every(c=>!banditIntelligence(s,c.id)&&mapNode(s,c.nodeId).kind!=='port'));
+ const solo=opening.filter(c=>c.units.length===1).map(c=>b.camps.find(x=>x.id===c.id).units.length);
+ assert.ok(Math.min(...solo)<=3&&Math.max(...solo)>6);
+ const ids=new Set(),count=x=>x.units.reduce((sum,u)=>sum+u.troops,0);
  for(const [index,c] of b.camps.entries()){
-  const start=opening[index],count=x=>x.units.reduce((sum,u)=>sum+u.troops,0);
-  assert.equal(c.units.length,[0,4,6,8][start.units.length]);
-  assert.deepEqual(c.units.slice(0,start.units.length).map(u=>u.id),start.units.map(u=>u.id));
-  assert.ok(c.units.every(u=>u.level>start.units[0].level&&u.troops>=1900&&u.troops<=2200));
+  assert.ok(c.units.length<=BANDIT_RULES.armyLimit);
   for(const u of c.units){assert.ok(!ids.has(u.id));ids.add(u.id);}
+  const start=opening[index];if(!start)continue;
+  assert.deepEqual(c.units.slice(0,start.units.length).map(u=>u.id),start.units.map(u=>u.id));
+  assert.ok(c.units.every(u=>u.level>=start.units[0].level&&u.troops<=BANDIT_RULES.maxTroops+BANDIT_RULES.maxGain));
   assert.equal(c.gold-start.gold,Math.round(count(c)*BANDIT_RULES.goldPerTroop)-Math.round(count(start)*BANDIT_RULES.goldPerTroop));
   assert.equal(c.grain-start.grain,Math.round(count(c)*BANDIT_RULES.grainPerTroop)-Math.round(count(start)*BANDIT_RULES.grainPerTroop));
-  assert.ok(banditTalentChance(c)>banditTalentChance(start));
+  assert.ok(banditTalentChance(c)>=banditTalentChance(start));
  }
- const mature=structuredClone(b.camps);
- planningDay(s,3001);assert.deepEqual(b.camps,mature);
- observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);
+ observeBanditCamps(s,'cao',p=>p.id===camp.nodeId||p.id===newCamps[0].nodeId);
  assert.equal(banditIntelligence(s,camp.id).data.gold,camp.gold);
+ assert.ok(banditIntelligence(s,newCamps[0].id));
  assert.deepEqual(restore(s).campaign.bandits,b);
- const bad=JSON.parse(serializeCampaign(s));bad.campaign.bandits.camps[0].growthTurns++;
+ const bad=JSON.parse(serializeCampaign(s));bad.campaign.bandits.camps[0].gain=BANDIT_RULES.maxGain+1;
  assert.throws(()=>validateCampaign(bad),/贼寨/);
 });
 
-test('eight bandit units use six real slots and reserves can relieve casualties after reload',()=>{
- const f=fixture(undefined,521217),{s,camp,city}=f;
+test('nearby war increases recruitment without strengthening every camp in lockstep',()=>{
+ const {s}=fixture(),war=structuredClone(s);
+ war.campaign.battles.push({cityId:'xuchang',settled:false});
+ planningDay(s,601);planningDay(war,601);
+ const local=x=>x.campaign.bandits.camps.filter(c=>c.createdDay===1&&x.roads.some(([a,b])=>a===c.nodeId&&b==='xuchang'||b===c.nodeId&&a==='xuchang'));
+ const troops=x=>local(x).flatMap(c=>c.units).reduce((sum,u)=>sum+u.troops,0);
+ assert.ok(troops(war)>troops(s));
+ assert.deepEqual(war.campaign.bandits.camps[0],s.campaign.bandits.camps[0]);
+});
+
+test('a cleared site stays quiet, then a distinct camp can appear without reusing its receipt or old reports',()=>{
+ const {s,camp,r}=contact();tick(s,()=>r.settled);
+ const receipt=structuredClone(camp.receipt),b=s.campaign.bandits;
+ assert.ok(receipt);
+ // Isolate the only free road point. All others are occupied or march targets.
+ const empty=s.junctions.filter(n=>n.kind!=='port'&&!b.camps.some(c=>c.nodeId===n.id));
+ s.armies=empty.map((n,i)=>i%2?{location:n.id,units:[]}:{target:n.id,units:[]});
+ observeBanditCamps(s,'yuan',()=>true);
+ const before=b.camps.length;
+ planningDay(s,111);assert.equal(b.camps.length,before);
+ planningDay(s,1601);
+ const fresh=b.camps.at(-1);
+ assert.equal(b.camps.length,before+1);
+ assert.equal(fresh.nodeId,camp.nodeId);assert.notEqual(fresh.id,camp.id);
+ assert.ok(fresh.createdDay>=camp.clearedDay+BANDIT_RULES.quietDays);
+ assert.equal(fresh.receipt,null);assert.deepEqual(camp.receipt,receipt);
+ assert.equal(banditIntelligence(s,fresh.id,'yuan'),null);
+ observeBanditCamps(s,'yuan',p=>p.id===camp.nodeId);
+ assert.deepEqual(knownBanditCamps(s,'yuan').filter(c=>c.nodeId===camp.nodeId&&c.clearedDay===null).map(c=>c.id),[fresh.id]);
+});
+
+test('a randomly formed bandit army uses real reserves and relieves casualties after reload',()=>{
+ const f=fixture(),{s,camp,city}=f;
  planningDay(s,951);
  observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);
- assert.equal(banditIntelligence(s,camp.id).data.reserves,2);
- assert.match(banditMarkup(s,camp.id).body,/后备 2 队/);
+ const bench=camp.units.length-6;
+ assert.ok(bench>0);
+ assert.equal(banditIntelligence(s,camp.id).data.reserves,bench);
+ assert.ok(banditMarkup(s,camp.id).body.includes('后备 '+bench+' 队'));
  // Let two experienced regular officers fight long enough to test relief.
  for(const u of city.units)u.troops=8000;
  const {gold,grain}=camp;
  const {r}=contact(f),side=1-r.attackSide,units=r.battle.sides[side].units;
  assert.equal(units.filter(u=>u.status==='active').length,6);
  const reserves=units.filter(u=>u.status==='reserve').map(u=>u.id);
- assert.equal(reserves.length,2);
+ assert.equal(reserves.length,bench);
  const resumed=restore(s),other=resumed.campaign.battles.find(x=>x.id===r.id);
  const relieved=record=>record.battle.sides[side].units.some(u=>reserves.includes(u.id)&&u.status==='active');
  tick(s,()=>relieved(r)||r.settled);

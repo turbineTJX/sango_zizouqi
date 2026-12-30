@@ -58,7 +58,36 @@ export async function payrollFixture(source,name){
   }
   for(const child of Object.values(node))refreshAssignments(child);
  }
+ // Project historical incident receipts and their matching report copies
+ // with today's rule, without replaying effects into the live relationships.
+ const {DOMESTIC_INCIDENTS}=await load('data/design/domestic-incidents');
+ const {relationshipDelta}=await load('officer-reactions');
+ const {relationshipInfo,changeRelationshipScore}=await load('relationships');
+ const {appointmentResult}=await load('activity-nodes');
+ const {domesticIncidentText}=await load('domestic-incidents');
  withOfficerLibrary(state.officerLibrary,()=>{
+  for(const event of c.domestic.incidents.events){
+   const node=c.activity.nodes.find(n=>n.phase==='incident'&&n.result.incident?.id===event.id);
+   assert.deepEqual(node.result.incident,event);
+   const {sourceOfficerId:a,otherOfficerId:b,relationship:r}=event;
+   const world={relationshipScores:{[r.key]:r.before},relationshipTypes:{[r.key]:r.beforeType}};
+   const delta=relationshipDelta(state,a,b,'incident',DOMESTIC_INCIDENTS[event.code].relationDelta,event.code+':'+event.day);
+   assert.equal(changeRelationshipScore(world,a,b,delta),null);
+   const {score,type}=relationshipInfo(a,b,world.relationshipScores,world.relationshipTypes);
+   if(score===r.after&&type===r.afterType)continue;
+   previous.push([event,{relationship:r}],[node.result,{incident:node.result.incident}],[node,{text:node.text}]);
+   event.relationship={...r,after:score,afterType:type,delta:score-r.before};
+   node.result.incident=structuredClone(event);
+   node.text=domesticIncidentText(state,event);
+  }
+  // A positive relationship gain also counts as an appointment result.
+  for(const n of c.activity.nodes)if(n.phase==='harvest'&&n.result.appointmentIds){
+   const {appointmentIds}=n.result;
+   const start=c.activity.nodes.find(x=>x.sourceId==='harvest-start:'+n.result.turn+':'+n.faction);
+   const receipts=c.activity.nodes.filter(x=>x.faction===n.faction&&x.day>=n.day-9&&x.sequence<n.sequence&&(!start||x.sequence>start.sequence)&&appointmentResult(x));
+   previous.push([n.result,{appointmentIds}]);
+   n.result.appointmentIds=receipts.map(x=>x.id);
+  }
   refreshAssignments(state);
   initializeStipends(state);
   for(const p of Object.values(c.talent.projects)){
@@ -73,11 +102,22 @@ export async function payrollFixture(source,name){
  for(const town of state.cities)Object.assign(town.domestic,{war:newWarDamage(),watch:[]});
  for(const battle of c.battles)battle.cityWatch=0;
  state.rulesVersion=RULES_VERSION;c.version=CAMPAIGN.version;c.revolts=newRevolts(state.seed);
- c.court={rulers:{},losses:{}};
+ c.court={rulers:{},losses:{},accessions:{}};
+ // The v74 decision positions used static camps with no growth or observed
+ // stocks. Keep those rosters frozen and never infer inventory from hidden data.
+ const {DIPLOMACY_RULES}=await load('data/design/diplomacy-rules');
+ assert.equal(c.diplomacy.version,2);
+ c.diplomacy.version=DIPLOMACY_RULES.version;
+ const originalBandits=c.bandits;
+ const {BANDIT_RULES}=await load('data/design/bandits');
+ c.bandits={...structuredClone(originalBandits),version:BANDIT_RULES.version,lastDay:c.day};
+ for(const camp of c.bandits.camps)Object.assign(camp,{engaged:true,gain:0});
+ for(const records of Object.values(c.bandits.observations))for(const {data} of Object.values(records))
+  Object.assign(data,{engaged:true,reserves:0,gold:0,grain:0});
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
  state.rulesVersion=171;c.version=74;delete c.revolts;delete c.stipends;delete c.districts;
- delete c.court;
+ delete c.court;c.bandits=originalBandits;c.diplomacy.version=2;
  for(const view of Object.values(c.vision.factions))delete view.dispatches;
  for(const town of state.cities){delete town.domestic.war;delete town.domestic.watch;}
  for(const battle of c.battles)delete battle.cityWatch;
