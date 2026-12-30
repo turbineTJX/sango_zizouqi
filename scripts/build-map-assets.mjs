@@ -58,7 +58,10 @@ export async function buildMapAssets({root=ASSET_ROOT,check=false,force=false,on
   const raster=async(markup,width,height,view='0 0 1024 1024',style='')=>{
    for(const [url,b]of Object.entries(sources))if(markup.includes(url))markup=markup.replaceAll(url,'data:image/'+(url.endsWith('.webp')?'webp':'png')+';base64,'+b.toString('base64'));
    const data=await page.evaluate(async({markup,width,height,view,style})=>{
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${view}"><style>${style}</style>${markup}</svg>`;
+    // SVG is parsed as XML. Preserve nested CSS selectors such as "& .info"
+    // as text, including any literal markup in CSS strings.
+    const styleText=style.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${view}"><style>${styleText}</style>${markup}</svg>`;
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
     try{const image=new Image();image.src=url;await image.decode();const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d').drawImage(image,0,0);const s=c.toDataURL('image/png').split(',')[1];c.width=c.height=0;return s;}finally{URL.revokeObjectURL(url);}
    },{markup,width,height,view,style});return Buffer.from(data,'base64');
