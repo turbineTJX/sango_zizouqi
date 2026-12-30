@@ -109234,5 +109234,911 @@
         "长脸、浓眉深目、灰鬓与尖颏须均与站立参考一致。幞头、紫纹宽袍、金銙革带及束绦纸卷相符。右手平伸发令，左手握卷自然，双脚完整，动作区别明确。透明边缘干净，无明显漏底或越框。头肩取景完整，40/36/28像素圆框均可辨识。"
       ]
     }
+  },
+  "s11-595": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "masterSha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.48833846782129564,
+      "portraitSha256": "952c488dcce58dea0ff03ff3cba391ed198124b21ea93153f8c0cc696485adc9",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "历任都指挥使、宁国节度使，曾统军征讨并以火攻击败水军。",
+        "bearing": "沉稳直立，目光专注，左手搭刀，右手自然下垂。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.282183316168898,
+          0,
+          0.3717816683831102,
+          0.22297714638665844
+        ],
+        "half": [
+          0.05973223480947477,
+          0,
+          0.8496395468589083,
+          0.6151945645460161
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面孔清晰，闭嘴凝神，双手姿势自然，双靴及衣摆可辨，甲胄层次和透明侧缘良好。无专属参考，采用独立原创造型。盔缨触及画幅上缘，画面左侧靴底紧贴下缘，未满足上下透明留隙要求，标记质量未通过。",
+        "宽颧方颌、浓眉深目、左颊浅疤及灰黑尖须清晰。双手自然，一手垂放、一手扶剑，双靴完整，站姿沉稳。盔缨、札甲、双圆护胸及深青披风符合设定。上下留白虽窄，但盔缨与靴底均未截断，透明边缘干净。头肩取景居中，40/36/28像素圆框均可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "3d40f525d7affe4ec2069f340cfc9d179af7f10807bdaeb1275962b954666074",
+      "masterSha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5147428610685799,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "历任都指挥使、宁国节度使，曾统军征讨并以火攻击败水军。",
+        "bearing": "沉稳直立，目光专注，左手搭刀，右手自然下垂。"
+      },
+      "referenceSha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+          "file": "assets/officers/generated/v4/s11-595/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2893923789907312,
+          0,
+          0.388259526261586,
+          0.23285978999382334
+        ],
+        "half": [
+          0.14212152420185376,
+          0,
+          0.698249227600412,
+          0.46510191476219886
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体型和甲胄与参考一致，面部清晰，双手握纸自然，双靴及衣摆可见，透明轮廓明确。盔缨顶端贴边，前脚靴底留白不足，未满足上下均有透明空隙的要求。",
+        "宽颧方颌、浓眉、左颊浅疤及灰黑尖须与站姿一致，盔甲、披风和佩刀相符。低头双手执文书，动作自然且区别明确。双靴完整，盔缨与靴底分别留有3和5像素透明间隙，虽近边但未裁断。轮廓干净，头肩取景完整，小尺寸仍可辨认盔缨与面部特征。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "58a7a9442c6d9594f8ba2ea37d62bd124e8342a759ed4e111f5c10e54d72a624",
+      "masterSha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.45212585612789424,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "历任都指挥使、宁国节度使，曾统军征讨并以火攻击败水军。",
+        "bearing": "沉稳直立，目光专注，左手搭刀，右手自然下垂。"
+      },
+      "referenceSha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "7e0868f0bcf501e68d6e88f8add117d3eabbb0cf71071e8528f3f6bf187a82cd",
+          "file": "assets/officers/generated/v4/s11-595/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.27909371781668385,
+          0,
+          0.3820803295571576,
+          0.2291537986411365
+        ],
+        "half": [
+          0,
+          0,
+          0.8753861997940268,
+          0.5052501544163064
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面容、年龄、体型与整套服饰和参考高度一致，指挥手势清楚，双手及双靴形态自然，面部无遮挡，透明轮廓可见。盔缨顶部紧贴画幅上缘，右侧披风及伸出手指的边缘留白不足，未完全满足四周透明留隙要求。",
+        "宽颧方颌、浓眉深目、颊疤及灰黑尖须与站立参考一致，盔甲、铜饰、披风及佩刀均相符。右手平伸发令，左手扶刀，双手双靴形态自然，指挥姿态明确。盔缨、指尖、披风及靴底虽靠近边缘，仍有透明留隙，未见截断或漏底。半身与方头像取景完整，三档圆框均能辨认盔缨、眉眼及须形。"
+      ]
+    }
+  },
+  "s11-598": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "masterSha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5542352687479843,
+      "portraitSha256": "7c5f2cac27c60f25cd8788332e1da3a5b60c974003d7ab73a6339e66e841565c",
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "specialist"
+        ],
+        "evidence": "杨吴大臣，曾任淮南支计官，掌管财赋，兼司选举，原剧本特技为度支。",
+        "bearing": "挺身静立，目光沉稳，手持账簿，体现长于理财和用人的文官气度。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.27909371781668385,
+          0.0012353304508956147,
+          0.36972193614830073,
+          0.2217418159357628
+        ],
+        "half": [
+          0.09474768280123584,
+          0,
+          0.7899073120494335,
+          0.6547251389746758
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清楚，闭嘴凝神，五官协调。幞头及两侧软脚完整，双手姿态自然，画面右侧手持账簿，双靴和袍摆完整。透明轮廓目视清晰，无场景、文字或地面投影。冠顶及靴底留白较窄，均未截断。无专属参考，按名册独立设计。",
+        "中年长方脸、浓眉细眼、八字髭与尖束短须符合设定。双瓣幞头及软脚完整，绛红暗纹袍、玉銙革带和绢袋清晰。双手自然，一手持册，双靴完整，站姿端正。轮廓干净，无明显漏底、文字或越框。头肩取景合适，40/36/28像素圆头像均可辨识冠形与须髭。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "9a888447fb8500ef9cd7a9b44c570544d6f7a62813d5f2d559d0c4fad7062a0a",
+      "masterSha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "width": 971,
+      "height": 1620,
+      "transparentFraction": 0.5349232686170551,
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "specialist"
+        ],
+        "evidence": "杨吴大臣，曾任淮南支计官，掌管财赋，兼司选举，原剧本特技为度支。",
+        "bearing": "挺身静立，目光沉稳，手持账簿，体现长于理财和用人的文官气度。"
+      },
+      "referenceSha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+          "file": "assets/officers/generated/v4/s11-598/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.28321318228630277,
+          0,
+          0.3820803295571576,
+          0.22901234567901235
+        ],
+        "half": [
+          0.12770339855818744,
+          0,
+          0.6920700308959835,
+          0.5388888888888889
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面容、年龄、体型及服饰与参考基本一致，低头核账动作明确，面部无遮挡，执笔与托簿双手自然，衣摆和双靴可见。透明区域目视可见，但幞头顶端与画面左侧靴底紧贴画布边缘，未满足上下留空要求，故标记质量待复核。",
+        "长方脸、浓眉细眼、八字髭及尖须与站姿一致，幞头、绛红暗纹袍和腰饰相符。低头执笔核账，双手握笔托簿自然，双靴完整。冠顶与靴底留白虽窄但未截断，透明边界干净。半身动作清晰，方头像头肩完整，三档圆框均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "2a8320c0eaea7b9be3e4942c143de24f76b0b24e26378aff14a82dd15baee3b0",
+      "masterSha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5072068364281266,
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "specialist"
+        ],
+        "evidence": "杨吴大臣，曾任淮南支计官，掌管财赋，兼司选举，原剧本特技为度支。",
+        "bearing": "挺身静立，目光沉稳，手持账簿，体现长于理财和用人的文官气度。"
+      },
+      "referenceSha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "29ff652a0f83942421aa31d78589bc1c9bbf07603a2e9ed8c02660b928cfcfb6",
+          "file": "assets/officers/generated/v4/s11-598/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.30690010298661174,
+          0,
+          0.3903192584963955,
+          0.23409512044471897
+        ],
+        "half": [
+          0.016477857878475798,
+          0,
+          0.8650875386199794,
+          0.5311920938851142
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须髭和整套服饰与参考一致，正面闭嘴凝视，右手平伸引导，左手持簿，动作区别明确。双手结构自然，幞头、衣摆及双靴完整，透明轮廓整体清晰，幞头软脚附近有少量细微杂色边缘。",
+        "脸型、眉眼及灰黑髭须与站立参考一致，幞头软脚、绛红暗纹袍、玉带及账簿相符。右臂平伸发令，左手持簿，双手与双脚自然完整，仪态明确。轮廓干净，无明显漏底或越框。头肩取景完整，三档圆头像均可辨识。"
+      ]
+    }
+  },
+  "s11-599": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "masterSha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5454581886442471,
+      "portraitSha256": "c0e8bcc50c9fec73e4fa5d215c20cad94196928407af0be0e2d12f5f654e76dd",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil",
+          "strategist"
+        ],
+        "evidence": "南唐开国君主，曾执掌淮南政事，为政宽仁勤俭，广纳贤才、息兵养民，名册特技为深谋。",
+        "bearing": "端正肃立，目光沉稳，闭口凝神，一手轻搭玉带，一手自然垂落，仪态温厚而威严。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2955715756951596,
+          0.0018529956763434219,
+          0.36251287332646753,
+          0.21741815935762818
+        ],
+        "half": [
+          0.12255406797116375,
+          0,
+          0.7044284243048403,
+          0.6102532427424336
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。原创五官清晰，年龄感自然，面部无遮挡。幞头双脚完整，双手姿态自然，左右手位置与提示词相反，符合放松站姿要求。双靴、袍摆及宽袖均完整，冠顶和靴底留白较窄。透明轮廓整体清楚，局部边缘可见少量暖色细点，无地面、投影、文字或其他人物。无专属参考图，按独立原创造型审核。实际 PNG 的透明通道由外部队列复核。",
+        "宽额长脸、浓眉长眼、八字髭与尖束颏须清晰，符合人物设定。双瓣幞头及软脚完整，赭黄团纹袍、玉带、朱穗玉佩与皂靴准确。双手自然，一手扶带一手垂落，双脚完整，站姿沉稳。轮廓干净，无明显漏底、文字或越框。半身与头肩取景合适，三档圆头像均可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "6cdedbce527162090db61c7cc26a33d812558ee64b82818cf68b8664af9e3650",
+      "masterSha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "width": 971,
+      "height": 1620,
+      "transparentFraction": 0.5262704860713786,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil",
+          "strategist"
+        ],
+        "evidence": "南唐开国君主，曾执掌淮南政事，为政宽仁勤俭，广纳贤才、息兵养民，名册特技为深谋。",
+        "bearing": "端正肃立，目光沉稳，闭口凝神，一手轻搭玉带，一手自然垂落，仪态温厚而威严。"
+      },
+      "referenceSha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+          "file": "assets/officers/generated/v4/s11-599/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.29145211122554066,
+          0.0030864197530864196,
+          0.3800205973223481,
+          0.22777777777777777
+        ],
+        "half": [
+          0.11534500514933059,
+          0.001851851851851852,
+          0.7054582904222451,
+          0.5111111111111111
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。五官、年龄、体型和服饰与参考一致，低头审阅奏文的动作明确，面部无遮挡，双手持纸自然。幞头、软脚、宽袖、衣摆和双靴完整，透明轮廓清楚，靴底留白较窄。未见背景景物或文字。",
+        "脸型、浓眉长眼及八字髭尖须与站立参考一致。低头阅卷，双手持纸自然，双脚皂靴完整，动作区别明显。幞头双瓣与垂脚完整，袍纹、玉带及朱穗玉佩一致。透明边界干净，无明显漏底或文字。头肩取景完整，40、36、28像素圆头像均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "6a4f16d206f13aca5a422944f220225321fcf4befb6c4bd3322ed845be01f392",
+      "masterSha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4347618935542086,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "civil",
+          "strategist"
+        ],
+        "evidence": "南唐开国君主，曾执掌淮南政事，为政宽仁勤俭，广纳贤才、息兵养民，名册特技为深谋。",
+        "bearing": "端正肃立，目光沉稳，闭口凝神，一手轻搭玉带，一手自然垂落，仪态温厚而威严。"
+      },
+      "referenceSha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f705455e21782076a1bfb274e65c343f1c8df225d2e0fdd528c99a586b9a1d7e",
+          "file": "assets/officers/generated/v4/s11-599/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3192584963954686,
+          0.0006176652254478073,
+          0.3604531410916581,
+          0.21618282890673254
+        ],
+        "half": [
+          0.005149330587023687,
+          0,
+          0.8846549948506695,
+          0.5701050030883261
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须髯及整套服饰与参考一致，发令动作区别明显，面部无遮挡，双手姿势自然，头冠、衣摆及双靴完整。透明轮廓可见，局部边缘有少量红色杂边，画面左侧靴底留白较窄。",
+        "面型、浓眉长眼及髭须与站立参考一致，幞头、袍服、玉带和佩饰相符。右臂平伸发令，左手扶带，动作明确，双手及双靴完整自然。透明轮廓干净，未见漏底或越框。头肩取景完整，三档圆头像均可辨识。"
+      ]
+    }
+  },
+  "s11-600": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "masterSha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5038914181428187,
+      "portraitSha256": "09f34931e645f6a45fbd21b9cfefea4368adc42ef8e77f1fea7078d070b0ccec",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "孙吴镇军大将军，镇守荆州，平定西陵叛乱并击退晋军，长期统兵防御。",
+        "bearing": "挺拔沉稳，略侧身正视前方，右手自然下垂，左手轻握佩剑，神情克制而坚定。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2924819773429454,
+          0.0018529956763434219,
+          0.3388259526261586,
+          0.2032118591723286
+        ],
+        "half": [
+          0.12461380020597322,
+          0,
+          0.7198764160659115,
+          0.5960469425571341
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面部清晰，双眼专注，嘴唇闭合，冠簪完整。双手姿势自然，握剑关系合理，双靴及衣摆可见，靴底留白极窄。甲片层次和披风轮廓清楚，透明区域未见明显背景或投影。无专属参考，按名册独立设计。",
+        "清瘦长方脸、分明眉峰、短髭尖须及微白鬓发符合设定。武冠横簪完整，札甲、交领袍、披风与佩剑协调。双手自然，一手扶剑，双脚完整，站姿沉稳。轮廓干净，无明显漏底或杂字。头肩取景合适，三档小头像均可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "410faf849805c14f95a377a220404b01226798960f2cdaccba28decc5ac9c061",
+      "masterSha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "width": 971,
+      "height": 1620,
+      "transparentFraction": 0.4633927095650405,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "孙吴镇军大将军，镇守荆州，平定西陵叛乱并击退晋军，长期统兵防御。",
+        "bearing": "挺拔沉稳，略侧身正视前方，右手自然下垂，左手轻握佩剑，神情克制而坚定。"
+      },
+      "referenceSha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+          "file": "assets/officers/generated/v4/s11-600/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2924819773429454,
+          0,
+          0.3666323377960865,
+          0.21975308641975308
+        ],
+        "half": [
+          0.1349124613800206,
+          0,
+          0.709577754891864,
+          0.45493827160493827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰，五官、年龄和整套服饰与参考基本一致。双手持图自然，双靴及披风轮廓可辨，背景目视透明。冠顶和画面左侧靴底紧贴画布边缘，未达到上下均有透明余隙的要求，判为quality。",
+        "长方脸、眉峰、短髭、尖颏须及灰鬓与站立参考一致，冠簪、札甲、交领袍、披风和佩剑相符。低头阅图仪态自然，双手持卷合理，双靴完整。冠顶和靴底虽近边缘，仍有4及2像素透明余隙，未见截断、漏底或杂字。半身及方头像取景合适，三档圆头像均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "4302bdc15e5a0621f684dc5e4c5b6a9562baf983d4a1e058aac8e6de85d9e9dd",
+      "masterSha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4309006907545503,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "孙吴镇军大将军，镇守荆州，平定西陵叛乱并击退晋军，长期统兵防御。",
+        "bearing": "挺拔沉稳，略侧身正视前方，右手自然下垂，左手轻握佩剑，神情克制而坚定。"
+      },
+      "referenceSha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "d1b707b5a174be4a5ff27986a4be75e0c57e82373af757237cf10e6b3a4ee670",
+          "file": "assets/officers/generated/v4/s11-600/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.33264675592173015,
+          0.0012353304508956147,
+          0.33779608650875387,
+          0.2025941939468808
+        ],
+        "half": [
+          0,
+          0,
+          0.8599382080329557,
+          0.4947498455836936
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、眉眼、须发及整套甲服与参考一致，右手压掌指挥动作明确，左手握剑自然，面部无遮挡。武冠横簪、披风、剑鞘及双靴完整，靴底留白较窄。透明轮廓目视清楚，无明显多余物件。",
+        "脸型、眉眼、短髭尖须与站立参考一致，武冠横簪、札甲、披风及佩剑相符。伸臂发令动作明确，双手自然，双脚完整，衣甲与透明边界干净。头肩及半身取景合适，三档圆框均能辨识人物。"
+      ]
+    }
+  },
+  "s11-601": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "masterSha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5400283324501972,
+      "portraitSha256": "7cafd983054c62e78455c2ec5b3c32bbc1c9452234fc37fde54400d5ece88b1c",
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "南唐宰相，曾任徐知诰幕僚，常参秘策，谏言延揽儒士、务农训兵、宽敛于民。",
+        "bearing": "略侧身挺立，正视前方，右手持笏，左手自然垂落，沉静而有审度。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2945417095777549,
+          0,
+          0.3604531410916581,
+          0.21618282890673254
+        ],
+        "half": [
+          0.1400617919670443,
+          0,
+          0.7198764160659115,
+          0.6300185299567634
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。五官清晰，闭嘴凝神，幞头及软脚完整，握笏与垂手自然，衣纹和腰饰协调，袍摆及双靴可见。透明外轮廓清楚，无明显背景残留。冠顶及画面右侧靴底留白较窄。无专属参考图，采用独立原创造型。",
+        "清瘦长脸、浓眉深目、银鬓尖须符合设定。幞头及软脚完整，持笏手与垂手自然，双脚齐全。暗紫团纹袍、玉带和金鱼袋清晰，站姿端正。透明边界干净，无明显漏底或越框。头像头肩完整，三档小圆框均可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "67ce22123968eeafe9b1886c54ce945fbb4da87eebd11f2364f941edf5fec642",
+      "masterSha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5071960225158376,
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "南唐宰相，曾任徐知诰幕僚，常参秘策，谏言延揽儒士、务农训兵、宽敛于民。",
+        "bearing": "略侧身挺立，正视前方，右手持笏，左手自然垂落，沉静而有审度。"
+      },
+      "referenceSha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+          "file": "assets/officers/generated/v4/s11-601/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2811534500514933,
+          0.0037059913526868438,
+          0.3831101956745623,
+          0.2297714638665843
+        ],
+        "half": [
+          0.09165808444902163,
+          0.0037059913526868438,
+          0.7816683831101957,
+          0.541692402717727
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄及整套衣饰与参考基本一致，低头阅卷动作明确，面容无遮挡，双手持卷自然，头冠、衣摆及双靴完整。透明轮廓整体清晰，卷轴左上缘有少量疑似彩色杂边，右靴底部留白较窄。",
+        "长方瘦脸、浓眉深目、银鬓与尖束颏须均与站姿一致。幞头、紫袍、玉带、金鱼袋及黑靴相符。低头双手展卷，履职动作明确，手指自然，双脚完整。透明边缘干净，无明显漏底、文字或越框。半身构图完整，方头像头肩比例合适，三档圆框均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d0bbf8668f9b5dae506904fdf7ec701673c1bbb1d7cd73282315f475d21bbc48",
+      "masterSha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "width": 972,
+      "height": 1619,
+      "transparentFraction": 0.4733482538883678,
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "南唐宰相，曾任徐知诰幕僚，常参秘策，谏言延揽儒士、务农训兵、宽敛于民。",
+        "bearing": "略侧身挺立，正视前方，右手持笏，左手自然垂落，沉静而有审度。"
+      },
+      "referenceSha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "9c84755eca6d0e8d9cb6e8679c7fdeeed9e34220367291ca463eb37d6a73a801",
+          "file": "assets/officers/generated/v4/s11-601/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.26337448559670784,
+          0,
+          0.360082304526749,
+          0.21618282890673254
+        ],
+        "half": [
+          0.07510288065843622,
+          0,
+          0.9104938271604939,
+          0.5497220506485485
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发和整套衣装与参考一致，神态沉稳，发令手势明确，持笏手与伸掌手自然，面孔无遮挡。幞头、双靴和袍摆完整，冠顶与靴底留白较窄。透明轮廓整体清晰，无地面、投影或文字。",
+        "清瘦长脸、浓眉深目、银鬓尖须与站立参考一致。幞头、紫袍、玉带及金鱼袋相符。一手持笏，一手平伸发令，动作明确，双手及双脚形态自然。全身轮廓完整，透明边界干净。半身保留指挥手势，方头像头冠与肩颈完整，40/36/28像素圆框均可辨识。"
+      ]
+    }
+  },
+  "s11-602": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "masterSha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5433354812731664,
+      "portraitSha256": "5847774b172e5ee097f0528c1051b3e040cc18231d74a42781dad0c3195203ea",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist",
+          "civil"
+        ],
+        "evidence": "孙吴大都督，统军决胜夷陵，历任荆州牧、上大将军及丞相，兼具谋略与治政才能。",
+        "bearing": "挺身静立，目光沉稳，左手轻搭剑柄，右手自然垂落，兼具士族儒雅与统军威仪。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.29866117404737386,
+          0,
+          0.3388259526261586,
+          0.2032118591723286
+        ],
+        "half": [
+          0.14521112255406798,
+          0,
+          0.690010298661174,
+          0.5898702903026559
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。原创面孔清晰独立，闭嘴神态沉静，双手姿势自然，双靴、冠簪、衣摆及剑鞘完整可见。衣甲层次清楚，透明轮廓整体干净，无背景、地面或文字。冠顶与靴底留白较窄，均未见截断。无专属参考图，按名册独立设计。",
+        "长卵脸、清晰眉峰、短髭与尖颏须符合设定，神态沉稳。双手自然，一手扶剑，双脚完整，站姿端正。黑冠玉簪、深青袍、暗朱织锦、札甲及玉环朱绶清晰，边缘干净，无明显漏底或越框。头肩取景完整，40/36/28像素下冠形与面部仍可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "3436339aece88fe99a89cc81b62279a530c07b49efd311f6cc99e257166398ac",
+      "masterSha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4756283042068027,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist",
+          "civil"
+        ],
+        "evidence": "孙吴大都督，统军决胜夷陵，历任荆州牧、上大将军及丞相，兼具谋略与治政才能。",
+        "bearing": "挺身静立，目光沉稳，左手轻搭剑柄，右手自然垂落，兼具士族儒雅与统军威仪。"
+      },
+      "referenceSha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+          "file": "assets/officers/generated/v4/s11-602/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.29866117404737386,
+          0,
+          0.3553038105046344,
+          0.21309450277949352
+        ],
+        "half": [
+          0.10607621009268794,
+          0,
+          0.741503604531411,
+          0.4768375540457072
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面貌、年龄与整套衣甲和参考基本一致，双手持简自然，面部无遮挡，双靴与衣摆可见，透明轮廓整体清晰。冠顶和画面右侧靴底紧贴画布边缘，未满足上下透明留隙要求，故标记为质量待修。",
+        "脸型、眉眼、短髭及尖颏须与站立参考一致，黑冠玉簪、衣甲、玉环及佩剑相符。双手持简自然，低头阅简姿态明确，双靴完整。冠顶与右靴底留白较窄但未截断，轮廓清晰，无明显漏底。半身及头肩取景合理，小尺寸圆框仍可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "43b4b8226d1806fa3c211d8db21f0510ae7f509a73eb070afaa2effb69e52c50",
+      "masterSha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4903733916690892,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist",
+          "civil"
+        ],
+        "evidence": "孙吴大都督，统军决胜夷陵，历任荆州牧、上大将军及丞相，兼具谋略与治政才能。",
+        "bearing": "挺身静立，目光沉稳，左手轻搭剑柄，右手自然垂落，兼具士族儒雅与统军威仪。"
+      },
+      "referenceSha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "f10bb49401c311399682cfcec5a5cfa59b405fd0ad37cddfab186b36ac6873d5",
+          "file": "assets/officers/generated/v4/s11-602/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.32028836251287335,
+          0,
+          0.3305870236869207,
+          0.19827053736874614
+        ],
+        "half": [
+          0.005149330587023687,
+          0,
+          0.819773429454171,
+          0.5052501544163064
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发和冠饰与参考一致，甲袍配色及主要佩饰保留完整。右手平伸发令，左手握剑，动作明确，面部无遮挡，双靴、衣摆和剑鞘完整。透明轮廓目视清晰，冠顶与靴底留白较窄。",
+        "长卵脸、眉眼、短髭及尖颏须与站立参考一致。黑冠玉簪、深青袍、朱纹札甲及腰饰佩剑一致。右臂平伸发令，左手握剑，双手双脚形态自然，仪态沉稳。全身完整，透明边界干净，无明显漏底或越框。半身动作完整，方头像头冠与肩部取景合理，三档圆头像均可辨识。"
+      ]
+    }
   }
 }
