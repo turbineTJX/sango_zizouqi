@@ -67,7 +67,7 @@ const chronology=BUILTIN_SCENARIOS.filter(s=>!s.series&&s.kind==='historical');
 const groups=[
  ['三国编年 · 历史改编',chronology],
  ['架空集结',BUILTIN_SCENARIOS.filter(s=>!s.series&&s.kind==='fictional')],
- ['历代 · 血色衣冠',BUILTIN_SCENARIOS.filter(s=>s.series)]
+ ...Array.from(new Set(BUILTIN_SCENARIOS.map(s=>s.series).filter(Boolean)),series=>['历代 · '+series,BUILTIN_SCENARIOS.filter(s=>s.series===series)])
 ];
 
 export function nationalLobby(resume,draft={},customDocuments=[]){

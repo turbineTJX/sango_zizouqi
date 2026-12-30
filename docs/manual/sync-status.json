@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 117,
+  "pending": 113,
   "missing": [],
   "items": [
     {
@@ -8,20 +8,26 @@
       "name": "桃园初战",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -55,6 +61,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -115,21 +122,27 @@
       "name": "开始普通模式",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "battle-report-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -172,6 +185,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -238,20 +252,26 @@
       "name": "全 AI 观察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -296,6 +316,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -357,21 +378,27 @@
       "name": "开始历史战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "battle-report-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -407,6 +434,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -464,20 +492,26 @@
       "name": "编辑自定义战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -510,6 +544,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -565,20 +600,26 @@
       "name": "编辑单支战役军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -611,6 +652,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -666,11 +708,13 @@
       "name": "新建或修改地图",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -739,21 +783,28 @@
       "name": "编辑武将",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-editor.mjs",
+        "officer-library-data.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -788,6 +839,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -852,20 +904,26 @@
       "name": "编辑宝物配置",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -900,6 +958,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -965,11 +1024,13 @@
       "name": "管理地图包",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -1038,20 +1099,26 @@
       "name": "编辑普通剧本",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1085,6 +1152,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1146,20 +1214,26 @@
       "name": "交换与管理剧本",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1192,6 +1266,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1247,20 +1322,26 @@
       "name": "重试战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1293,6 +1374,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1348,11 +1430,13 @@
       "name": "打开城市命令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -1478,11 +1562,13 @@
       "name": "查找空闲人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -1619,12 +1705,14 @@
       "name": "查找军团或战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -1752,6 +1840,7 @@
       "name": "查阅人物与部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -1759,6 +1848,7 @@
         "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -1905,6 +1995,7 @@
       "name": "查询敌情",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -1912,6 +2003,7 @@
         "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2063,11 +2155,13 @@
       "name": "查看城内与建筑",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2193,12 +2287,14 @@
       "name": "地图选点",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2324,11 +2420,13 @@
       "name": "委任内政负责人",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2487,11 +2585,13 @@
       "name": "查看内政事务",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2647,11 +2747,13 @@
       "name": "改任内政方向",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2810,11 +2912,13 @@
       "name": "解除内政",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -2963,11 +3067,13 @@
       "name": "任命或更换太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3126,11 +3232,13 @@
       "name": "解除太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3287,12 +3395,14 @@
       "name": "调整全势力内政优先级",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3444,12 +3554,14 @@
       "name": "补齐全势力委任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3616,11 +3728,13 @@
       "name": "同意一项内政提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3768,11 +3882,13 @@
       "name": "暂缓提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -3920,11 +4036,13 @@
       "name": "同意本页提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4072,11 +4190,13 @@
       "name": "委托太守审批",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4224,11 +4344,13 @@
       "name": "修改城市保留预算",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4342,12 +4464,14 @@
       "name": "安排人才工作",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "aptitude-display.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4502,11 +4626,13 @@
       "name": "派遣侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4635,11 +4761,13 @@
       "name": "调整侦察路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4754,11 +4882,13 @@
       "name": "查看报告",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4875,11 +5005,13 @@
       "name": "停止侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -4992,17 +5124,9 @@
     {
       "id": "action-25",
       "name": "新增城内部队",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "combat-comparison.mjs",
-        "trait-display.mjs",
-        "ui-theme.css",
-        "ui-tokens.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -5088,8 +5212,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T14:26:56.473Z",
-      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
+      "reviewedAt": "2026-12-30T14:43:10.928Z",
+      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation"
@@ -5098,17 +5222,9 @@
     {
       "id": "action-26",
       "name": "调整城内部队",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "combat-comparison.mjs",
-        "trait-display.mjs",
-        "ui-theme.css",
-        "ui-tokens.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -5194,8 +5310,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T14:26:56.473Z",
-      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
+      "reviewedAt": "2026-12-30T14:43:10.928Z",
+      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation"
@@ -5206,6 +5322,7 @@
       "name": "解散城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5213,6 +5330,7 @@
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -5329,17 +5447,9 @@
     {
       "id": "action-28",
       "name": "从现有部队出征",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "combat-comparison.mjs",
-        "trait-display.mjs",
-        "ui-theme.css",
-        "ui-tokens.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -5444,8 +5554,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T14:26:56.473Z",
-      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
+      "reviewedAt": "2026-12-30T14:43:10.928Z",
+      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
       "screenshots": "recaptured",
       "captureGroups": [
         "expeditionSupply",
@@ -5460,17 +5570,9 @@
     {
       "id": "action-29",
       "name": "出征前临时编制",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "combat-comparison.mjs",
-        "trait-display.mjs",
-        "ui-theme.css",
-        "ui-tokens.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -5556,8 +5658,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T14:26:56.473Z",
-      "note": "核对单队与城中列表，费用区不再重复列队。出征核对实拍显示行军道路，留守与部队属性在右栏展开，修改路线可返回选路。",
+      "reviewedAt": "2026-12-30T14:43:10.928Z",
+      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formation",
@@ -5569,6 +5671,7 @@
       "name": "移除已选部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5576,6 +5679,7 @@
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -5693,13 +5797,16 @@
       "name": "讨伐贼寨",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "bandit-view.mjs",
+        "battle-labels.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
         "styles.css",
@@ -5811,6 +5918,7 @@
       "name": "增援与护路",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5818,6 +5926,7 @@
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -5936,6 +6045,7 @@
       "name": "下达调动或改令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5943,6 +6053,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6063,6 +6174,7 @@
       "name": "就地驻守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6070,6 +6182,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6190,6 +6303,7 @@
       "name": "返城或驻守节点",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6197,6 +6311,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6316,6 +6431,7 @@
       "name": "重置行军路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6323,6 +6439,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6442,6 +6559,7 @@
       "name": "切换行军方式",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6449,6 +6567,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6568,6 +6687,7 @@
       "name": "调整军团编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6575,6 +6695,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6700,6 +6821,7 @@
       "name": "拆分军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6707,6 +6829,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6826,6 +6949,7 @@
       "name": "合并军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6833,6 +6957,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -6952,6 +7077,7 @@
       "name": "征募整补",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6959,6 +7085,7 @@
         "app.js",
         "army-inspection.mjs",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7078,11 +7205,13 @@
       "name": "纯人员调任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7195,11 +7324,13 @@
       "name": "携兵或携物资运输",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7313,11 +7444,13 @@
       "name": "接力运输",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7431,11 +7564,13 @@
       "name": "分批运粮",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7548,11 +7683,13 @@
       "name": "立即执行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7676,11 +7813,13 @@
       "name": "完成后执行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7803,11 +7942,13 @@
       "name": "返回修改",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -7930,11 +8071,13 @@
       "name": "取消等待命令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8048,11 +8191,13 @@
       "name": "设置外交目标",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8201,11 +8346,13 @@
       "name": "设置外交底线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8343,11 +8490,13 @@
       "name": "委任使臣",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8488,11 +8637,13 @@
       "name": "解除使臣或取消待任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8630,11 +8781,13 @@
       "name": "批准外交方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8773,11 +8926,13 @@
       "name": "交涉或否决方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -8915,11 +9070,13 @@
       "name": "查看履约",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9057,11 +9214,13 @@
       "name": "查看武将家谱",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9199,11 +9358,13 @@
       "name": "决定君主赎回与继位",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9341,11 +9502,13 @@
       "name": "在人才事务处置俘虏",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9488,11 +9651,13 @@
       "name": "释放本方所俘人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9630,11 +9795,13 @@
       "name": "赎回己方被俘人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9772,11 +9939,13 @@
       "name": "通过外交交换俘虏",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -9914,11 +10083,13 @@
       "name": "授予宝物",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10042,11 +10213,13 @@
       "name": "收回国库",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10160,11 +10333,13 @@
       "name": "查看三类装备",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10277,11 +10452,13 @@
       "name": "查看效果与锁定",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10395,12 +10572,14 @@
       "name": "处理新战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10486,12 +10665,14 @@
       "name": "临时守城编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10578,12 +10759,14 @@
       "name": "自动编制守城",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10669,12 +10852,14 @@
       "name": "放弃无兵守城",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10760,12 +10945,14 @@
       "name": "任命参战指挥",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10856,12 +11043,14 @@
       "name": "排列出阵顺序",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -10948,12 +11137,14 @@
       "name": "调整首发站位",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11041,12 +11232,14 @@
       "name": "设置后备入场位置",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11133,12 +11326,14 @@
       "name": "布置攻门与护门部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11225,12 +11420,14 @@
       "name": "设置自动撤离人数",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11316,12 +11513,14 @@
       "name": "设置撤离目的地",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11407,12 +11606,14 @@
       "name": "重置阵型",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11498,12 +11699,14 @@
       "name": "开始战斗",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
         "army-setup-view.mjs",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -11590,14 +11793,18 @@
       "name": "查看战场与部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -11712,13 +11919,17 @@
       "name": "查看战场指引",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -11827,13 +12038,17 @@
       "name": "暂停与变速",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -11942,13 +12157,17 @@
       "name": "施放全军型军略",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12064,13 +12283,17 @@
       "name": "施放范围军略",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12187,13 +12410,17 @@
       "name": "全军撤退",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12310,13 +12537,17 @@
       "name": "援军抵达军议",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12427,13 +12658,17 @@
       "name": "查看或接管其他战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12542,12 +12777,17 @@
       "name": "核阅战果",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
+        "campaign-recording.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "trait-display.mjs",
         "ui-theme.css",
         "ui-tokens.css"
@@ -12651,12 +12891,17 @@
       "name": "战后补任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
+        "battle-presentation.css",
+        "campaign-recording.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "trait-display.mjs",
         "ui-theme.css",
         "ui-tokens.css"
@@ -12754,13 +12999,16 @@
       "name": "进行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -12906,13 +13154,16 @@
       "name": "处理奏报",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -13068,13 +13319,16 @@
       "name": "查看旬收获",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -13216,13 +13470,16 @@
       "name": "查看当前动态与日志",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -13361,13 +13618,8 @@
         "关联代码已修改"
       ],
       "changes": [
-        "ability-reference.mjs",
         "app.js",
-        "combat-comparison.mjs",
-        "strategic-workspace.css",
-        "trait-display.mjs",
-        "ui-theme.css",
-        "ui-tokens.css"
+        "strategic-workspace.css"
       ],
       "groups": [
         "本旬安排与改派",
@@ -13477,8 +13729,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T14:18:59.173Z",
-      "note": "实测亲指、委托讨寨后战利品与损失弹窗、补任、战役列表重看和回放返回，更新四张实拍。",
+      "reviewedAt": "2026-12-30T14:39:17.492Z",
+      "note": "核对战役列表的战报与回放入口、伤亡详情及战报返回。重拍官渡回放，验证兵模、攻防演出、变速和拖动时间条不修改存档。",
       "screenshots": "recaptured",
       "captureGroups": [
         "postbattle",
@@ -13490,13 +13742,16 @@
       "name": "查看整局结果",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-recording.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
@@ -13629,11 +13884,13 @@
       "name": "新建手动存档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -13704,11 +13961,13 @@
       "name": "读取存档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -13783,11 +14042,13 @@
       "name": "覆盖或删除手动档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -13857,11 +14118,13 @@
       "name": "导出当前进度",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -13931,11 +14194,13 @@
       "name": "导入文件",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -14009,11 +14274,13 @@
       "name": "调整声音与表现",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -14083,11 +14350,13 @@
       "name": "查阅指引",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -14100,6 +14369,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "scripts/build-desktop-manual.mjs",
         "styles.css",
         "trait-display.mjs",
         "ui-theme.css",
@@ -14169,11 +14439,13 @@
       "name": "设置指引偏好",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",

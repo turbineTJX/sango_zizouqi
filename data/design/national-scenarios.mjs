@@ -1,7 +1,7 @@
 // Authoritative strategic scenarios. Historical territory is an adaptation of
 // the reference project's cities and households, not an imported historical save.
 // Additional standalone openings carry their own personnel and have no reference-era filters.
-export {SP11_OPENINGS} from './s11-openings.mjs';
+export {SP11_OPENINGS} from './local-series.mjs';
 import {regionalOfficerId} from './han-regional.mjs';
 export const EXTRA_FACTION_DESIGNS = {
  yuanshang:{name:'袁尚',leaderName:'袁尚',short:'袁',color:'#a55451'},

@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {ASSET_ROOT,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {buildDesktopManual} from './build-desktop-manual.mjs';
-import {buildCodeRelease} from './release-lib.mjs';
+import {buildLocalPreview} from './release-lib.mjs';
 import {buildMapAssets} from './build-map-assets.mjs';
 
 export async function buildPreviewContent(stage,report){
@@ -16,9 +16,9 @@ export async function buildPreviewContent(stage,report){
   report({percent:8+Math.floor(64*fraction),label,done,total});
  }});
  report({percent:73,label:'准备游戏程序与规则'});
- const {manifest}=await buildCodeRelease(join(stage,'code'));
+ const {manifest}=await buildLocalPreview(join(stage,'code'));
  report({percent:90,label:'载入操作手册'});
- await buildDesktopManual(PROJECT_ROOT,join(stage,'code/manual'));
+ await buildDesktopManual(PROJECT_ROOT,join(stage,'code/manual'),{localPreview:true});
  return manifest;
 }
 

@@ -25,7 +25,7 @@ import {replayFrames,replayFrame,replayLineupAt} from './campaign-replay.mjs';
 import {battleMapArtwork} from './battle-map-view.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
-import {hexCenter} from './hex-grid.mjs';
+import {hexCenter,HEX_ASPECT} from './hex-grid.mjs';
 import {battleDay,battleDays} from './player-time.mjs';
 import {campaignTurnControl,strategicHUD} from './strategic-hud.mjs';
 import {marchModes} from './strategic-traits.mjs';
@@ -269,9 +269,11 @@ function battlefieldOverview(b,{observing=false,labels=b.sides.map(t=>FACTIONS[t
   const p=hexCenter(u.x,u.y),color=FACTIONS[b.sides[u.side].faction].color;
   return `<g transform="translate(${p.x*ENVIRONMENT_WIDTH} ${p.y*ENVIRONMENT_HEIGHT})" style="--replay-faction:${color}" data-replay-unit="${esc(u.id)}"><rect class="replay-unit-card" x="-35" y="-20" width="70" height="38" rx="2"/><text class="replay-unit-name" y="-3" text-anchor="middle">${esc(u.name)}</text><rect class="replay-unit-track" x="-29" y="5" width="58" height="6"/><rect class="replay-unit-health" x="-29" y="5" width="${58*u.hp/Math.max(1,u.maxHp)}" height="6"/><title>${esc(u.name)} · ${fmt(u.hp)}人 · 战意${Math.floor(u.intent)}</title></g>`;
  }).join('');
+ return {units,summary:battlefieldSummary(b,labels)};
+}
+function battlefieldSummary(b,labels){
  const gate=b.siege?.gate;
- const summary=b.sides.map((side,i)=>`${esc(labels[i])} ${fmt(side.units.reduce((n,u)=>n+u.hp,0))}人`).join(' · ')+(gate?` · 城门 ${fmt(gate.hp)} / ${fmt(gate.maxHp)}`:'');
- return {units,summary};
+ return b.sides.map((side,i)=>`${esc(labels[i])} ${fmt(side.units.reduce((n,u)=>n+u.hp,0))}人`).join(' · ')+(gate?` · 城门 ${fmt(gate.hp)} / ${fmt(gate.maxHp)}`:'');
 }
 export function observedBattleView(r){
  return battlefieldOverview(r.battle,{observing:true});
@@ -287,16 +289,16 @@ export function replayView(s,r,index){
  const date=r.standalone?'交战第 '+(frame.final?Math.max(1,battleDays(frame.tick)):battleDay(frame.tick))+' 天':campaignDate(s,{day:frame.day});
  const position=`回放：${date}${r.standalone?'':hour}${frame.final?' · 最终战果':frame.tick===undefined?' · 日初快照':''}`;
  const labels=r.standalone?['我军','敌军']:b.sides.map(t=>FACTIONS[t.faction].name+'军');
- const {units,summary}=battlefieldOverview(b,{labels});
+ const summary=battlefieldSummary(b,labels);
  const change=replayLineupAt(r,index);
  const lineup=change?listDetail('阵容变化',['阵营','武将','变动'],change.entries.map(e=>[labels[e.side],e.name,e.action]),'项','阵容变化 '+change.entries.length+' 项'):'';
  const highlights=frame.tick===undefined?'':officerHighlights(r.report?.moments??r.battle.moments,labels,frame.tick);
- return {frame,position,units,lineup,summary:summary+(frame.final&&b.result?` · ${esc(r.standalone?r.report.reason:campaignBattleOutcome(r))}`:'')+highlights};
+ return {frame,position,lineup,summary:summary+(frame.final&&b.result?` · ${esc(r.standalone?r.report.reason:campaignBattleOutcome(r))}`:'')+highlights};
 }
 export function replayMarkup(s,r,index,playing,speed=1){
  if(!r.settled)return '<p>交战中</p>';
  const frames=replayFrames(r),view=replayView(s,r,index);if(!view)return '<p>暂无回放记录。</p>';
- return `<section class="campaign-replay"><p data-replay-position>${view.position}</p><div class="replay-controls">${button('replay-prev','上一段',index<=0)}${button('replay-toggle',playing?'暂停回放':'播放回放',index>=frames.length-1)}${button('replay-next','下一段',index>=frames.length-1)}${button('replay-reset','重播')}<label>回放速度 <select id="campaign-replay-speed">${[.5,1,2,4].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${playbackSpeedText(v)}</option>`).join('')}</select></label><label class="replay-timeline">回放进度 <input id="campaign-replay-frame" aria-label="回放时间条" type="range" min="0" max="${frames.length-1}" value="${index}"></label></div><div class="replay-field"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="已结束战场的历史画面">${battleMapArtwork(view.frame.battle,{prefix:'replay-terrain'})}<g data-replay-units>${view.units}</g></svg></div><p data-replay-summary>${view.summary}</p><p data-replay-lineup>${view.lineup}</p>${r.standalone?'':`<details class="replay-result"><summary>战后战报与部队详情</summary>${campaignReportMarkup(s,r)}</details>`}</section>`;
+ return `<section class="campaign-replay"><p data-replay-position>${view.position}</p><div class="replay-controls">${button('replay-prev','上一段',index<=0)}${button('replay-toggle',playing?'暂停回放':'播放回放',index>=frames.length-1)}${button('replay-next','下一段',index>=frames.length-1)}${button('replay-reset','重播')}<label>回放速度 <select id="campaign-replay-speed">${[.5,1,2,4].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${playbackSpeedText(v)}</option>`).join('')}</select></label><label class="replay-timeline">回放进度 <input id="campaign-replay-frame" aria-label="回放时间条" type="range" min="0" max="${frames.length-1}" value="${index}"></label></div><div class="replay-field" style="--hex-aspect:${HEX_ASPECT}" role="img" aria-label="已结束战场的历史画面"><div class="arena-page" inert><div class="ability-cues"></div><div class="battle-layout"><div class="arena-stage"><div class="battle-board replay-art"><div class="replay-buildings"></div><div class="replay-troops"></div><div class="replay-zones"></div><canvas class="replay-effects"></canvas></div></div></div></div><div class="replay-feed" hidden></div></div><p data-replay-summary>${view.summary}</p><p data-replay-lineup>${view.lineup}</p>${r.standalone?'':`<details class="replay-result"><summary>战后战报与部队详情</summary>${campaignReportMarkup(s,r)}</details>`}</section>`;
 }
 export function snapshotMarkup(s,r,requestedDay,sorting={},replayBattle=null){
   const day=r.snapshots.some(x=>x.day===Number(requestedDay))?Number(requestedDay):r.snapshots.at(-1).day,b=replayBattle||readDailySnapshot(r,day);

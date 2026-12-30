@@ -398,7 +398,7 @@ if(ui.mode !== 'lobby')ui.modal=state.report?'report':state.pending?'encounter':
 try { ui.effectMode = localStorage.getItem('sango-effects-mode') === 'clear' ? 'clear' : 'full'; } catch { ui.effectMode='full'; }
 let toastTimer, modalOpener;
 let battleFx = null;
-let battleArt = null;
+let battleArt = null,replayScene = null;
 const sceneLoading=new SceneLoading();
 const lobbyEditors={maps:mapEditor,officers:officerEditor,'scenario-editor':scenarioEditor,'treasure-editor':treasureEditor};
 let unmountPage,renderedScene=null;
@@ -788,6 +788,49 @@ function updateArena(b) {
   $('#gate-summary').textContent=g?`${g.side?'敌方':'我方'}城门 ${fmt(g.hp)} / ${fmt(g.maxHp)}`:'';
 }
 
+function updateFieldUnits(unitLayer,b,{paused,deploying=false,preview=null,affected=new Set(),inspect=null}){
+  // Keep a visible casualty's identity until its recorded killing blow lands.
+  const markers=new Map();
+  for(const el of [...unitLayer.children]){
+    if(el.dataset.unit)markers.set(el.dataset.unit,el);
+    else if(el.classList.contains('decoy-marker'))el.remove();
+  }
+  const live = b.sides.flatMap(s => s.units).filter(u => (u.status === 'active'||!paused&&u.status==='defeated'&&markers.has(u.id)&&b.effects.some(e=>e.to===u.id))&&(deploying||u.side===0||!hidden(b,u)));
+  const activeIds=new Set(live.map(u=>u.id));
+  for(const d of [0,1].flatMap(side=>decoyTargets(b,side))){const el=document.createElement('div');el.className='decoy-marker side-'+d.side;el.style.cssText=hexCellStyle(d.x,d.y);el.textContent=detected(b,d,0)?'已识破':'疑兵';el.title=d.name+' · 耐久 '+d.hp+' · 无攻击力';unitLayer.append(el);}
+  for(const [id,el] of markers)if(!activeIds.has(id))el.remove();
+  for(const u of live){
+    let el=markers.get(u.id);
+    if(!el){el=document.createElement('button');el.dataset.unit=u.id;unitLayer.append(el);}
+    const weapon=siegeAppearance(u,b);
+    el.className = `battle-unit side-${u.side} ${weapon||combatType(u)}${weapon?' equipment-deployed':''}${hasStatus(b,u,'decoy')?' has-illusion':''}${deploying && ui.deploymentSelection === u.id ? ' deploy-selected' : ''}`;
+    el.dataset.combatType=weapon||combatType(u);
+    el.classList.toggle('stratagem-affected',affected.has(u.id));
+    el.classList.toggle('stratagem-muted',!!preview&&!!ui.areaDraft.point&&!affected.has(u.id));
+    el.classList.toggle('status-stealth',hasStatus(b,u,'stealth'));
+    el.classList.toggle('buff-attack',b.sides[u.side].assaultUntil > b.tick);
+    el.classList.toggle('inspected',inspect===u.id&&!!ui.modal);
+    el.classList.toggle('buff-defense',b.sides[u.side].fortifyUntil > b.tick);
+    el.classList.toggle('debuffed',b.sides[u.side].disruptUntil > b.tick);
+    for(const key of ['scorch','confuse','seal','ward','phalanx','shield','burn','haste','valor'])el.classList.toggle(`status-${key}`,hasStatus(b,u,key));
+    el.draggable = deploying && u.side === 0;
+    el.style.cssText = hexCellStyle(u.x,u.y);
+    patchMarkup(el,battleUnitMarkup(u,b)); el.title = `${u.name} · ${TROOPS[combatType(u)].name} · ${fmt(u.hp)} 人 · 战意 ${u.intent || 0} · ${u.action}`;
+    el.setAttribute('aria-label', `${u.side ? '敌军' : '我军'}${u.name}，${TROOPS[combatType(u)].name}${weapon?'，施用'+TROOPS[weapon].name:''}，兵力${u.hp}${visibleStatuses(b,u).map(s=>'，'+s.name+' '+s.time).join('')}，点击查看部队属性`);
+  }
+  return live;
+}
+function presentField(b,board,fx,labels,layer,sounds,voices,{paused,speed,deploying=false,audible}){
+  fx.update(b, { paused,speed, mode: ui.effectMode });
+  for(const cue of sounds.read(b,{audible}))fx.queueAudio(cue,sound=>audio.play(sound.key,sound));
+  for(const cue of voices.read(b,{audible}))fx.queueAudio(cue,()=>{void audio.playOfficer(cue);});
+  layer??=new BattleArt(board,fx);
+  labels.modelRises=layer.captionRises;layer.onCaptionChange=()=>labels?.layout();
+  layer?.update(b,{paused:paused||deploying,speed});
+  fx.unitPosition=id=>{const u=layer?.units.get(id);return u?layer.position(u):null;};
+  fx.bodyAnchors=id=>layer?.bodies.get(id);
+  return layer;
+}
 function updateBattle() {
   if(battlePortrait.matches)ui.paused=true;
   if(ui.deploymentBattleId&&ui.deploymentBattleId!==state.battle?.id){ui.deploymentSelection=null;ui.deploymentDraft=null;ui.deploymentBattleId=null;}
@@ -862,35 +905,7 @@ function updateBattle() {
    $('#deployment-preview').insertAdjacentHTML('beforeend',`<div class="deployment-preview" role="status"><b>${esc(chosen?.name||'本方部队')}</b><span>${p?p.kind==='entry'?(p.x===null?'自动入场':'入场位置 '+(p.x+1)+'列 '+(p.y+1)+'行'):p.kind==='reserve'?'调整后备顺序 → '+esc(b.sides[0].units.find(u=>u.id===p.toId)?.name||'队末'):`第${p.x+1}列、第${p.y+1}行${swapped?' · 与'+esc(swapped.name)+'交换':''}`:'选择落点或本方部队'}</span><button class="button secondary toolbar-icon-button" data-action="deployment-cancel" title="取消调整" aria-label="取消调整">${icon('close')}</button><button class="button primary toolbar-icon-button" data-action="deployment-confirm" title="确认调整" aria-label="确认调整" ${p?'':'disabled'}>${icon('check')}</button></div>`);
   }
   updatePlacementCells(b);
-  // Keep a visible casualty's identity until its recorded killing blow lands.
-  const unitLayer=$('#battle-units'),markers=new Map();
-  for(const el of [...unitLayer.children]){
-    if(el.dataset.unit)markers.set(el.dataset.unit,el);
-    else if(el.classList.contains('decoy-marker'))el.remove();
-  }
-  const live = b.sides.flatMap(s => s.units).filter(u => (u.status === 'active'||!ui.paused&&u.status==='defeated'&&markers.has(u.id)&&b.effects.some(e=>e.to===u.id))&&(deploying||u.side===0||!hidden(b,u)));
-  const activeIds=new Set(live.map(u=>u.id));
-  for(const d of [0,1].flatMap(side=>decoyTargets(b,side))){const el=document.createElement('div');el.className='decoy-marker side-'+d.side;el.style.cssText=hexCellStyle(d.x,d.y);el.textContent=detected(b,d,0)?'已识破':'疑兵';el.title=d.name+' · 耐久 '+d.hp+' · 无攻击力';unitLayer.append(el);}
-  for(const [id,el] of markers)if(!activeIds.has(id))el.remove();
-  for(const u of live){
-    let el=markers.get(u.id);
-    if(!el){el=document.createElement('button');el.dataset.unit=u.id;unitLayer.append(el);}
-    const weapon=siegeAppearance(u,b);
-    el.className = `battle-unit side-${u.side} ${weapon||combatType(u)}${weapon?' equipment-deployed':''}${hasStatus(b,u,'decoy')?' has-illusion':''}${deploying && ui.deploymentSelection === u.id ? ' deploy-selected' : ''}`;
-    el.dataset.combatType=weapon||combatType(u);
-    el.classList.toggle('stratagem-affected',affected.has(u.id));
-    el.classList.toggle('stratagem-muted',!!preview&&!!ui.areaDraft.point&&!affected.has(u.id));
-    el.classList.toggle('status-stealth',hasStatus(b,u,'stealth'));
-    el.classList.toggle('buff-attack',b.sides[u.side].assaultUntil > b.tick);
-    el.classList.toggle('inspected',ui.inspectUnit===u.id&&!!ui.modal);
-    el.classList.toggle('buff-defense',b.sides[u.side].fortifyUntil > b.tick);
-    el.classList.toggle('debuffed',b.sides[u.side].disruptUntil > b.tick);
-    for(const key of ['scorch','confuse','seal','ward','phalanx','shield','burn','haste','valor'])el.classList.toggle(`status-${key}`,hasStatus(b,u,key));
-    el.draggable = deploying && u.side === 0;
-    el.style.cssText = hexCellStyle(u.x,u.y);
-    patchMarkup(el,battleUnitMarkup(u,b)); el.title = `${u.name} · ${TROOPS[combatType(u)].name} · ${fmt(u.hp)} 人 · 战意 ${u.intent || 0} · ${u.action}`;
-    el.setAttribute('aria-label', `${u.side ? '敌军' : '我军'}${u.name}，${TROOPS[combatType(u)].name}${weapon?'，施用'+TROOPS[weapon].name:''}，兵力${u.hp}${visibleStatuses(b,u).map(s=>'，'+s.name+' '+s.time).join('')}，点击查看部队属性`);
-  }
+  const live=updateFieldUnits($('#battle-units'),b,{paused:ui.paused,deploying,preview,affected,inspect:ui.inspectUnit});
   if(!battleLabels)battleLabels=new BattleLabels($('#battle-board'));
   battleLabels.onHighlight=id=>{if(battleFx){battleFx.focusedUnit=ui.areaDraft?null:id;battleFx.invalidate();}};
   battleLabels.update(live);
@@ -905,15 +920,10 @@ function updateBattle() {
   };
   battleFx.focusedUnit=ui.areaDraft?null:battleLabels.highlighted;
   battleFx.captionPositions=battleLabels.positions;
-  battleFx.update(b, { paused: ui.paused || !!ui.modal, speed: ui.speed, mode: ui.effectMode });
-  for(const cue of battleAudio.read(b,{audible:ui.mode!=='lobby'&&!document.hidden}))battleFx.queueAudio(cue,sound=>audio.play(sound.key,sound));
-  for(const cue of battleVoice.read(b,{audible:ui.mode!=='lobby'&&!document.hidden}))battleFx.queueAudio(cue,()=>{void audio.playOfficer(cue);});
+  battleArt=presentField(b,$('#battle-board'),battleFx,battleLabels,battleArt,battleAudio,battleVoice,{
+   paused:ui.paused||!!ui.modal,speed:ui.speed,deploying,audible:ui.mode!=='lobby'&&!document.hidden
+  });
   syncAudioScene();
-  if(!battleArt)battleArt=new BattleArt($('#battle-board'),battleFx);
-  battleLabels.modelRises=battleArt.captionRises;battleArt.onCaptionChange=()=>battleLabels?.layout();
-  battleArt?.update(b,{paused:ui.paused||!!ui.modal||deploying,speed:ui.speed});
-  battleFx.unitPosition=id=>{const u=battleArt?.units.get(id);return u?battleArt.position(u):null;};
-  battleFx.bodyAnchors=id=>battleArt?.bodies.get(id);
   art.decorate($('#app'));
   bondHover.refresh();
   const feedback = $('#stratagem-feedback');
@@ -1551,6 +1561,7 @@ document.addEventListener('input',event=>{
  document.querySelector('.map-target-results').innerHTML=mapTargetSearchMarkup(state,p.kind,mapTargetCandidates(state,p.kind,mapTargetContext()),p.query);
 });
 function renderModal() {
+ destroyReplayScene();
  if(!ui.modal&&!ui.rewardMapReport)hall=null;
  syncGeneratedPortraits();
   if(ui.mapCommandView&&document.querySelector('.map-command-screen'))mapCommandScroll.capture($('#app'));
@@ -1727,6 +1738,7 @@ function renderModal() {
    html=modalShell(m.title,m.subtitle,m.body,m.footer,pending.kind==='succession');
   }
   const overlay=detailPanels.render(html,detailContext());
+  if(ui.modal==='campaign-replay')updateCampaignReplay();
   for(const input of document.querySelectorAll('[data-city-budget-key]')){const draft=ui.cityBudgetDrafts?.[input.dataset.cityBudgetId];if(draft&&Object.hasOwn(draft,input.dataset.cityBudgetKey))input.value=draft[input.dataset.cityBudgetKey];const status=document.querySelector(`[data-budget-draft-status="${input.dataset.cityBudgetId}"]`);if(status)status.textContent=draft?'未保存':'';}
   if(ui.modal==='campaign-affairs'&&ui.affairsTab==='diplomacy'){
    for(const [id,value] of Object.entries(ui.diplomacyForm||{})){const el=document.getElementById(id);if(el)el.value=value;}
@@ -2762,7 +2774,7 @@ document.addEventListener('change', async event => {
   if(state.campaign&&el.dataset.cityBudgetKey){return;}
   if(state.campaign&&el.id==='campaign-governor'){const error=appointGovernor(state,el.dataset.town,el.value);if(error)toast(error,'error');else saveStaffChange(el.dataset.town);return;}
   if(ui.modal==='campaign-replay'&&el.id==='campaign-replay-frame'){ui.replayIndex=Number(el.value);ui.replayPlaying=false;updateCampaignReplay();return;}
-  if(ui.modal==='campaign-replay'&&el.id==='campaign-replay-speed'){ui.replaySpeed=Number(el.value);return;}
+  if(ui.modal==='campaign-replay'&&el.id==='campaign-replay-speed'){ui.replaySpeed=Number(el.value);updateCampaignReplay();return;}
   if(state.campaign&&el.id==='campaign-snapshot-day'){ui.campaignSnapshotDay=Number(el.value);renderModal();return;}
   if(state.campaign&&el.id==='relationship-type'&&activeBattles(state).length){toast('交战期间人物关系锁定');renderModal();return;}
   if(state.campaign&&el.id==='battle-terrain'){toast('战略战场地形由交战位置决定');updateBattle();return;}
@@ -2841,23 +2853,67 @@ if (event.key === 'Escape') { if(ui.mode==='lobby'&&ui.lobbyPage==='tutorial'&&!
     if (!event.shiftKey && document.activeElement === nodes.at(-1)) { event.preventDefault(); nodes[0].focus(); }
   }
 });
+function destroyReplayScene(){
+ if(!replayScene)return;
+ replayScene.layer?.destroy();replayScene.labels.destroy();replayScene.fx?.destroy();
+ replayScene=null;
+}
+function presentReplay(root,frame,index){
+ const board=root.querySelector('.replay-art'),paused=!ui.replayPlaying,speed=ui.replaySpeed||1;
+ const seek=replayScene&&paused&&index!==replayScene.index;
+ if(!replayScene){
+  board.insertAdjacentHTML('afterbegin',hexBoard(frame.battle));
+  replayScene={labels:new BattleLabels(board),battle:{}};
+ }
+ const scene=replayScene;
+ if(seek||!scene.fx){
+  scene.started=false;
+  scene.fx?.destroy();
+  scene.fx=new BattleEffects(board.querySelector('canvas.replay-effects'),root.querySelector('.replay-feed'),null,root.querySelector('.ability-cues'));
+  scene.sounds=new BattleAudioReader();scene.voices=new BattleVoiceReader();
+  if(scene.layer){
+   scene.layer.fx=scene.fx;
+   scene.layer.units.clear();scene.layer.clock=0;scene.layer.batch=null;
+   scene.labels.positions.clear();
+  }
+ }
+ // Audio readers track the identity of a running battle between ticks.
+ const b=Object.assign(scene.battle,frame.battle,{deploymentLocked:index!==0||!paused||scene.started});
+ if(!paused)scene.started=true;
+ scene.index=index;
+ const terrain=board.querySelector('.replay-buildings');
+ patchMarkup(terrain,siegeTerrain(b));decorateBattleBuildings(terrain);
+ patchMarkup(board.querySelector('.replay-zones'),stratagemZonesMarkup(b));
+ const units=board.querySelector('.replay-troops');
+ if(seek)units.replaceChildren();
+ // Pausing a killing blow must retain the target until the impact.
+ const live=updateFieldUnits(units,b,{paused:paused&&!scene.fx.isBusy()});
+ scene.labels.update(live);
+ scene.fx.captionPositions=scene.labels.positions;
+ scene.layer=presentField(b,board,scene.fx,scene.labels,scene.layer,scene.sounds,scene.voices,{paused,speed,audible:!paused&&!document.hidden});
+ art.decorate(board);
+}
 function updateCampaignReplay(){
  const root=document.querySelector('.campaign-replay'),r=currentReplayRecord();
  if(!root||!r?.settled)return;
  const index=ui.replayIndex||0,last=replayFrames(r).length-1,view=replayView(state,r,index);if(!view)return;
+ presentReplay(root,view.frame,index);
  root.querySelector('[data-replay-position]').textContent=view.position;
  root.querySelector('[data-replay-summary]').innerHTML=view.summary;
- root.querySelector('[data-replay-units]').innerHTML=view.units;
  root.querySelector('[data-replay-lineup]').innerHTML=view.lineup;
  root.querySelector('#campaign-replay-frame').value=index;
- for(const [action,disabled]of [['replay-prev',index<=0],['replay-next',index>=last],['replay-toggle',index>=last]])root.querySelector(`[data-action="${action}"]`).disabled=disabled;
+ for(const [action,disabled]of [['replay-prev',index<=0],['replay-next',index>=last],['replay-toggle',index>=last&&!ui.replayPlaying]])root.querySelector(`[data-action="${action}"]`).disabled=disabled;
  root.querySelector('[data-action="replay-toggle"]').textContent=ui.replayPlaying?'暂停回放':'播放回放';
 }
 function runCampaignReplay(){
- if(!ui.replayPlaying||document.hidden||performance.now()-(ui.replayTime||0)<COMBAT.stepMs/(ui.replaySpeed||1))return;
+ const fx=replayScene?.fx;
+ if(!ui.replayPlaying||document.hidden||!fx||fx.isPresentationPlaying()||performance.now()-(ui.replayTime||0)<fx.stepDelay(COMBAT.stepMs))return;
  const r=currentReplayRecord();if(!r?.settled){ui.replayPlaying=false;return;}
- const last=replayFrames(r).length-1;ui.replayIndex=Math.min(last,(ui.replayIndex||0)+1);
- if(ui.replayIndex>=last)ui.replayPlaying=false;
+ const last=replayFrames(r).length-1;
+ if(ui.replayIndex>=last){
+  if(fx.isBusy())return;
+  ui.replayPlaying=false;
+ }else ui.replayIndex=(ui.replayIndex||0)+1;
  ui.replayTime=performance.now();updateCampaignReplay();
 }
 setInterval(() => {

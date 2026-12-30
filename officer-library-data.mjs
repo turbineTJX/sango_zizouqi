@@ -1,3 +1,4 @@
+import {LOCAL_SERIES} from './data/design/local-series.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {GENERIC_FACE_RANGES,RANDOM_OFFICER_TEMPLATES} from './data/design/random-officers.mjs';
@@ -94,6 +95,7 @@ function validateLocalRecords(value,snapshot){
 // The local editor still enforces the ordinary 256-person limit and 100-point scale.
 export function validateOfficerSnapshot(value){
  if(!Array.isArray(value?.officers)||!value.officers.some(o=>s11OfficerId(o?.id)))return validateLocalRecords(value,true);
+ if(!LOCAL_SERIES)fail('此剧本仅支持本地源码版，请在本地打开原存档');
  if(value.officers.length>maxRecords+850)fail('剧本武将过多');
  const local=validateOfficerLibrary({...value,officers:value.officers.filter(o=>!s11OfficerId(o?.id))});
  const rows=value.officers.filter(o=>s11OfficerId(o?.id)),ids=new Set(rows.map(o=>o.id));

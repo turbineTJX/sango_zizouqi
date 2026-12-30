@@ -32,6 +32,11 @@ test('completed real battle records its actual final result while keeping earlie
  const frames=replayFrames(r),before=serializeCampaign(s);
  assert.ok(frames.length>2);assert.ok(frames.at(-1).final);
  assert.deepEqual(replayFrame(r,frames.length-1).battle.result,r.battle.result);
+ const hit=r.replay.frames.findIndex(f=>f.effects?.some(e=>e.damage>0));assert.ok(hit>0);
+ const restored=replayFrame(r,hit).battle;
+ assert.deepEqual(restored.effects,r.replay.frames[hit].effects);
+ restored.effects[0].damage=-1;
+ assert.notEqual(replayFrame(r,hit).battle.effects[0].damage,-1);
  assert.equal(replayFrame(r,0).battle.result,null);assert.equal(serializeCampaign(s),before);
 });
 test('presentation recording does not change the common clock, RNG or combat results',()=>{

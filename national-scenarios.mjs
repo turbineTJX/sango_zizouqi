@@ -4,7 +4,7 @@ import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {ATLAS_CITY_ADDITIONS} from './data/design/atlas-cities.mjs';
 import {SP11_OPENINGS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS} from './data/design/national-scenarios.mjs';
-import {SP11_PEOPLE,SP11_EXCLUDED} from './data/design/s11-openings.mjs';
+import {LOCAL_SERIES,SP11_PEOPLE,SP11_EXCLUDED} from './data/design/local-series.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
@@ -43,7 +43,7 @@ const packaged=new Map(SP11_OPENINGS.map(row=>[row.runtimeId,row]));
 export const BUILTIN_SCENARIOS=Object.freeze([
  ...NATIONAL_SCENARIOS.filter(s=>s.kind==='historical').sort((a,b)=>a.year-b.year),
  ...NATIONAL_SCENARIOS.filter(s=>s.kind==='fictional'),
- ...SP11_OPENINGS.map(({runtimeId:id,opening:{name,year,kind,factions}})=>Object.freeze({id,name,year,kind,forceCount:factions.length,series:'血色衣冠'}))
+ ...SP11_OPENINGS.map(({runtimeId:id,opening:{name,year,kind,factions}})=>Object.freeze({id,name,year,kind,forceCount:factions.length,series:LOCAL_SERIES}))
 ]);
 function installOpening({runtimeId,opening,profiles}){
  const officers=profiles.map(p=>Array.isArray(p)?{...SP11_PEOPLE[p[0]],relations:p[1]}:SP11_PEOPLE[p]);
