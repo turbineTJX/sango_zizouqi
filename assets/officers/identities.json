@@ -6542,5 +6542,29 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "s11-701-name-79e6-8361": {
+    "approved": true,
+    "sha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-702-name-79e6-7a37": {
+    "approved": true,
+    "sha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-703": {
+    "approved": true,
+    "sha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
   }
 }

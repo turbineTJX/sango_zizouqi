@@ -132304,5 +132304,455 @@
         "方长脸、浓眉深目及外展唇髭与站立参照一致。头冠玉笄完整，玄衣金边、兽面带扣与双玉璜一致。右臂平伸下压发令，左手扶带，双手自然，双足完整，仪态威严，动作区别明确。轮廓干净，无明显漏底或越框。头像冠顶及肩领取景合适，40/36/28像素圆框均可辨识。"
       ]
     }
+  },
+  "s11-701-name-79e6-8361": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "masterSha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.506036389450965,
+      "portraitSha256": "85433a88aba8c9368a17e304c997354ffb29b3a0ea7166bb6ea505b56ba167c1",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "战国秦国国君秦武王，年仅二十三岁，名册记载天生有力、好与力士竞技，原剧本特技为猛者。",
+        "bearing": "宽肩挺胸，双脚稳立，双臂自然下垂，目光坚定，兼具年轻君王的威严与尚武气质。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3274974253347065,
+          0.0030883261272390363,
+          0.34397528321318227,
+          0.20630018529956765
+        ],
+        "half": [
+          0.11534500514933059,
+          0,
+          0.7703398558187435,
+          0.6399011735639284
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。面孔清晰且具有辨识度，神态沉静闭嘴，头冠玉簪完整，双手自然放松，双鞋及衣摆可见，鞋底下方留白很窄。衣纹与配饰协调，透明轮廓清楚，无背景、地面、文字或多余人物。无专属参考，按名册独立原创。",
+        "青年无须，宽额方颌、浓眉挺鼻，面部符合设定。双手自然垂放，双脚完整，站姿端正。玉饰冠、玄黑金纹王服、绛红蔽膝及玉璜朱穗清晰。透明边界干净，无明显漏底或越框。半身与方头像取景合理，三档小头像均能辨认眉眼及脸型。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "1d6e84afa39008375ae60bdd4e9d71862392d4027bab08a69fd7ca660d07af9b",
+      "masterSha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.47012656730165536,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "战国秦国国君秦武王，年仅二十三岁，名册记载天生有力、好与力士竞技，原剧本特技为猛者。",
+        "bearing": "宽肩挺胸，双脚稳立，双臂自然下垂，目光坚定，兼具年轻君王的威严与尚武气质。"
+      },
+      "referenceSha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+          "file": "assets/officers/generated/v4/s11-701-name-79e6-8361/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3141091658084449,
+          0,
+          0.35221421215242016,
+          0.2112415071031501
+        ],
+        "half": [
+          0.10813594232749743,
+          0,
+          0.7899073120494335,
+          0.4898085237801112
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、体格及整套服饰与站立参考一致，低头阅简动作明确，面部无遮挡，双手握持与承托竹简自然。冠簪、宽袖、衣摆及双履完整，透明轮廓清晰，无背景杂物。冠顶及鞋底留白较窄。",
+        "宽额方颌、浓眉挺鼻与站立参考一致，低头阅简仪态自然，双手持简合理，双脚完整。玉冠横簪、玄黑金纹王服、绛红蔽膝及玉佩朱穗一致。轮廓干净，无明显漏底或越框；半身动作清楚，方头像头肩完整，三档圆框均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "58d969cf89dfcbd282c5fb0eaaa6940f5507c0d8553acbb81426d6ac5abb2171",
+      "masterSha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.426380475417751,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "战国秦国国君秦武王，年仅二十三岁，名册记载天生有力、好与力士竞技，原剧本特技为猛者。",
+        "bearing": "宽肩挺胸，双脚稳立，双臂自然下垂，目光坚定，兼具年轻君王的威严与尚武气质。"
+      },
+      "referenceSha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "a3af2c5d32393e62059ab28bd4f8fa2322a6c3269e26959e88075c220ae0b0b3",
+          "file": "assets/officers/generated/v4/s11-701-name-79e6-8361/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.33985581874356335,
+          0,
+          0.3305870236869207,
+          0.19827053736874614
+        ],
+        "half": [
+          0.04531410916580844,
+          0,
+          0.870236869207003,
+          0.5299567634342186
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、五官、年龄、体格及冠服与参考一致，发令手势明确，双手指形自然，面部无遮挡。冠簪、衣摆及双履完整，顶部和足底留白较窄，透明轮廓清晰，无可见背景或投影。",
+        "方颌剑眉、鼻唇与站立参照一致，玉冠横簪、玄黑金纹王服及腰间玉饰相符。右手平伸发令，左手收于腰侧，双手结构自然，双靴完整。全身轮廓干净，无明显漏底、越框或文字。半身动作清楚，方头像冠顶与肩领完整，三档圆头像均可辨识。"
+      ]
+    }
+  },
+  "s11-702-name-79e6-7a37": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "masterSha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.48484048525205004,
+      "portraitSha256": "97f1446d79ecfcda4a8fff388454878604cd1b9c68f3a0faa9f8aafee636228b",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "战国秦昭襄王，亲执国政，施行远交近攻策略。",
+        "bearing": "挺身稳立，目光沉毅，一手扶带，一手自然垂落，具有成熟国君的威仪。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3027806385169928,
+          0.0018529956763434219,
+          0.36972193614830073,
+          0.2217418159357628
+        ],
+        "half": [
+          0.09474768280123584,
+          0,
+          0.8105046343975283,
+          0.6151945645460161
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。五官清晰，闭嘴凝视，年龄与身份相符。头冠、横笄、双手、双履及衣摆完整，手指自然，衣饰层次清楚。透明外轮廓可见，无地面及背景杂物。实际扶带手位于画面右侧，与提示词左右相反，符合自然站姿要求。无专属参考，采用原创面貌。",
+        "宽额方长脸、浓眉深目、灰白鬓发与尖须符合设定。双手自然，一手垂落、一手扶带，双脚完整。玉冠横笄、玄袍金纹及双玉佩清晰，站姿沉稳。透明边缘干净，无明显漏底或越框。头肩取景完整，三档圆头像均能辨识眉眼与须冠特征。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "ea5042eb01be58dc233a65b2e65aad39b8e090fa74955ff2498a5baaff337e01",
+      "masterSha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.45188795005753635,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "战国秦昭襄王，亲执国政，施行远交近攻策略。",
+        "bearing": "挺身稳立，目光沉毅，一手扶带，一手自然垂落，具有成熟国君的威仪。"
+      },
+      "referenceSha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+          "file": "assets/officers/generated/v4/s11-702-name-79e6-7a37/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.29660144181256437,
+          0,
+          0.3820803295571576,
+          0.2291537986411365
+        ],
+        "half": [
+          0.07518022657054584,
+          0,
+          0.8300720906282183,
+          0.5497220506485485
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发和服饰与参考一致，俯视竹简的办事动作清晰，面部无遮挡，双手握持自然，冠笄、衣摆及双脚完整，透明轮廓清晰。上下留白较窄。",
+        "宽额方长脸、剑眉、灰鬓尖须与站立参考一致。低头阅简，双手持简自然，双脚完整，仪态沉稳，动作区别明显。冠笄、玄袍金边、玉带及双佩红穗一致。透明轮廓干净，无明显漏底或越框。头肩取景完整，40、36、28像素下冠形与眉须仍可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "1ea6f114e320ebd5428cd9d2381c20416a06f1a6b4287fb15db2d5b567470b07",
+      "masterSha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.40908521299272477,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "战国秦昭襄王，亲执国政，施行远交近攻策略。",
+        "bearing": "挺身稳立，目光沉毅，一手扶带，一手自然垂落，具有成熟国君的威仪。"
+      },
+      "referenceSha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "885c69b12e73e43b1a3e5ac4671e93412394ecc993b90a6ae4f5eb3dbb03f2a2",
+          "file": "assets/officers/generated/v4/s11-702-name-79e6-7a37/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.305870236869207,
+          0,
+          0.3820803295571576,
+          0.2291537986411365
+        ],
+        "half": [
+          0.015447991761071062,
+          0,
+          0.9196704428424305,
+          0.5750463248919085
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄、须发及整套服饰与参考一致，发令动作明确，双手形态自然，面部无遮挡，头冠横笄、衣摆及双脚完整。透明轮廓清晰，底部鞋履留白较窄。",
+        "宽额方长脸、浓眉深目、灰鬓尖须与站立参考一致，冠笄、袍纹、玉带及双玉佩相符。右手平伸发令，左手扶带，姿态明确，双手及双脚自然完整。轮廓干净，无明显漏底或越框。半身与头肩取景合理，三档圆头像均可辨识冠形、眉眼和须形。"
+      ]
+    }
+  },
+  "s11-703": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "masterSha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4422654764577949,
+      "portraitSha256": "2a66740c4c28c0789c3a6b98be5db9af72ec873d3b9cc5476242650c5f88f108",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "战国宋国国君，曾率国攻齐、楚、魏，拓展疆域。",
+        "bearing": "昂首肃立，目光沉静而威严，一手搭于腰带，另一手自然垂下。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3141091658084449,
+          0,
+          0.35221421215242016,
+          0.2112415071031501
+        ],
+        "half": [
+          0.0690010298661174,
+          0,
+          0.8372811534500515,
+          0.6411365040148239
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面部清晰且辨识度高，闭嘴，双手自然，双脚可见，服饰层次和国君仪态明确，透明轮廓目视清楚。无专属参考，采用独立原创造型。冠顶及画面右侧鞋底紧贴画布边缘，未达到上下留白要求，故判定quality。",
+        "宽方脸、浓眉深目、斑白两鬓及短颏须清晰，神态威严。双手自然，双脚完整，冠饰、袍纹、玉璜和佩剑清楚。冠顶与右鞋底留白较窄但未见截断，轮廓干净，无明显漏底。头肩取景合适，三档圆头像均可辨识。无专属脸型参考可供比对。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "6c5dc6814edc1927d2a26ace3fcb8d0d782c85b118ca101d9442c03f5841e1f0",
+      "masterSha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4066857966895434,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "战国宋国国君，曾率国攻齐、楚、魏，拓展疆域。",
+        "bearing": "昂首肃立，目光沉静而威严，一手搭于腰带，另一手自然垂下。"
+      },
+      "referenceSha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+          "file": "assets/officers/generated/v4/s11-703/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.309989701338826,
+          0,
+          0.3800205973223481,
+          0.2279184681902409
+        ],
+        "half": [
+          0.05458290422245108,
+          0,
+          0.8650875386199794,
+          0.5348980852378011
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体型及服饰与参考一致，双手持简自然，面部清晰，衣摆与双履可辨，透明轮廓清楚。冠顶紧贴画面上缘，鞋底贴近下缘，未达到上下均留透明空隙的要求。",
+        "宽方脸、浓眉、斑白鬓发与颏须均与站立参考一致。双手持简自然，低头阅简的动作明确。冠簪、袍纹、玉饰及佩剑一致，双履完整。冠顶与鞋底虽贴近边缘，仍有透明留白，未见截断、漏底或杂字。头肩取景完整，三档圆头像均可辨识。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "181b0a77174499afee04057f04c70031e4a1516b00fa873df441f04d94e9a55f",
+      "masterSha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.3808971603302442,
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "战国宋国国君，曾率国攻齐、楚、魏，拓展疆域。",
+        "bearing": "昂首肃立，目光沉静而威严，一手搭于腰带，另一手自然垂下。"
+      },
+      "referenceSha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "9a4460e893c8896d9dbc0e2b9d194915c7349c3551482957fad3a6f10ec10232",
+          "file": "assets/officers/generated/v4/s11-703/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.325437693099897,
+          0,
+          0.3604531410916581,
+          0.21618282890673254
+        ],
+        "half": [
+          0,
+          0,
+          0.9495365602471678,
+          0.5497220506485485
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "目视通过。脸型、年龄感、须发及服饰与参考一致，面部清晰无遮挡，指挥手势明确，双手自然，双脚与衣摆完整。透明轮廓清楚，冠顶和鞋底留白较窄。",
+        "宽方脸、浓眉、斑白鬓发及髭须与站姿一致，冠簪、玄鸟纹袍、玉璜和佩剑相符。右臂平伸发令，左手扶腰，双手与双脚形态自然。全身轮廓完整，透明边界干净。半身动作清晰，方头像冠簪完整，头肩比例合适，三档圆框均可辨识。"
+      ]
+    }
   }
 }
