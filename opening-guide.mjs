@@ -30,10 +30,10 @@ function nextHint(doc,id,mode,progress,assigned){
  if(mode==='hefei'&&id==='deployment'&&!find('[data-action="lesson-hints"][aria-expanded="true"]')){
   return ['deploy','.battle-playback [data-action="pause"]','可直接开战'];
  }
- if(mode!=='strategy'||!find('.opening-plan'))return;
+ if(mode!=='strategy'||!find('[data-action=council-open][data-opening=true]'))return;
  if(id==='map'){
-  if(assigned||find('[data-action="opening-domestic"][data-ordered="true"]'))return ['turn','.turn-seal[data-action="campaign-begin"]:enabled','推进十天'];
-  return ['domestic','.world-commands [data-action="faction-domestic"]','先到内政安排人手'];
+  if(assigned||find('[data-action=council-open][data-staffed=true]'))return ['turn','.turn-seal[data-action="campaign-begin"]:enabled','推进十天'];
+  return ['domestic','.world-commands [data-action="council-open"]','入议事厅定方针'];
  }
  if(id==='affairs'&&!assigned&&Number(find('.staffing-summary [role="status"] b')?.textContent)===0){
   return ['appoint','.staffing-summary [data-action="faction-appoint"]:enabled','自动选派武将'];

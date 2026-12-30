@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import assert from 'node:assert/strict';
@@ -45,7 +46,7 @@ try{
  });assert.ok(composing,'IME composition does not rebuild the result list before committing');
  await page.waitForTimeout(180);assert.equal(await query.inputValue(),'曹操');assert.ok(await query.evaluate(el=>document.activeElement===el&&el.selectionStart===2));
  const filtered=await page.locator('.modal-body tbody').innerText();assert.match(filtered,/曹操/);assert.doesNotMatch(filtered,/夏侯惇/);
- await page.locator('.modal-header [data-action="close"]').click();await page.locator('[data-action="scout-open"]').click();
+ await page.locator('.modal-header [data-action="close"]').click();await councilCommand(page,'scout-open');
  await page.locator('.map-command-screen header [data-action="close"]').click();assert.equal(await page.locator('.national-world .ancient-atlas-terrain').count(),1,'return from a command page restores real terrain in one render');
  // Measure background save validation after the newly restored map has finished
  // preparing its unrelated terrain and entity resources.

@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -26,7 +27,7 @@ try{
   const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
   await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));},serializeCampaign(s));
   const action=id=>page.locator(`[data-action="${id}"]`),saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
-  await page.goto(`http://127.0.0.1:${port}/#strategy`);await action('treasure-open').first().click();await page.locator('.treasure-table').waitFor();
+  await page.goto(`http://127.0.0.1:${port}/#strategy`);await councilCommand(page,'treasure-open');await page.locator('.treasure-table').waitFor();
   await page.waitForFunction(()=>document.querySelectorAll('.treasure-table [data-art-treasure] img').length===160);
   await page.locator('.treasure-table img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));assert.equal(await page.locator('.treasure-table img').count(),160);
   assert.ok(await page.locator('.treasure-table img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth===256&&img.naturalHeight===256&&img.getBoundingClientRect().width<=64)));

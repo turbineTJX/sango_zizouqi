@@ -1,3 +1,4 @@
+import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {readMapView} from './map-camera-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
@@ -49,13 +50,13 @@ try{
   assert.deepEqual((await page.locator('[data-command-army-unit]').evaluateAll(ns=>ns.map(n=>n.dataset.commandArmyUnit))).sort(),fixture.cities.find(c=>c.id===id).units.filter(u=>!u.mission).map(u=>u.id).sort());
   await page.locator('[data-action="campaign-command-cancel"]').click();assert.equal(await saved(),before);
  }
- assert.deepEqual(await page.locator('.world-commands button').allTextContents(),['内政','侦察','外交','宝物','战役']);
+ assert.deepEqual(await page.locator('.world-commands button').allTextContents(),['议事厅']);
  await select();await command('委任').click();await page.locator('.domestic-workbench').waitFor();
  assert.equal(await page.locator('#modal-title').innerText(),'委任');
  assert.deepEqual((await page.locator('.domestic-direction [data-direction]').evaluateAll(ns=>ns.map(n=>n.dataset.direction))).sort(),Object.keys(DIRECTIONS).sort());
  assert.equal(await page.locator('.domestic-workbench .domestic-proposals,.domestic-workbench [data-city-incident]').count(),0);
  await page.locator('.domestic-direction [data-direction="agriculture"]').click();await page.locator('.domestic-slots').waitFor();await close();await page.locator('.domestic-directions').waitFor();await close();
- await page.locator('.world-commands [data-action="faction-domestic"]').click();
+ await councilCommand(page,'faction-domestic');
  const affairs=page.locator('.faction-affairs.domestic-ledger');
  await affairs.locator('.domestic-governance').waitFor();
  assert.ok(await affairs.locator('.faction-priorities').isVisible());
@@ -65,7 +66,7 @@ try{
  assert.ok(await affairs.locator('.domestic-proposals').isHidden());
  assert.equal(await affairs.locator('.domestic-proposal').count(),0);
  await close();
- await page.locator('.world-commands [data-action="faction-diplomacy"]').click();await page.locator('.diplomacy-panel').waitFor();await close();
+ await councilCommand(page,'faction-diplomacy');await page.locator('.diplomacy-panel').waitFor();await close();await closeCouncil(page);
  await select();await command('人事').click();await command('武将').click();await page.locator('.modal .personnel-summary').waitFor();await close();
  for(const id of ['xuchang','chenliu']){
   await select(id);await command('人事').click();await command('调任').click();await page.locator('.command-flow').waitFor();
@@ -73,8 +74,8 @@ try{
   await page.locator('[data-action="campaign-command-cancel"]').click();assert.equal(await saved(),before);
  }
  await select();await command('人事').click();await command('太守').click();await page.locator('.command-flow').waitFor();await page.locator('[data-action="campaign-command-cancel"]').click();
- for(const id of ['xuchang','chenliu']){await select(id);assert.equal(await menu.locator('[data-action="scout-open"]').count(),0);await page.locator('.world-commands [data-action="scout-open"]').click();await page.locator('#scout-city').waitFor();assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),'');await chooseAssignment(page,'#scout-city',id);assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),id);assert.equal(await page.locator('#scout-officer').getAttribute('data-selected'),'');assert.equal(await page.locator('#scout-officer').isDisabled(),false);assert.equal(await page.locator('#scout-target').isDisabled(),true);await close();}
- await select();await menu.getByRole('button',{name:'城市情报',exact:true}).click();await page.locator('.modal').waitFor();assert.match(await page.locator('#modal-title').innerText(),/许昌/);
+ for(const id of ['xuchang','chenliu']){await closeCouncil(page);await select(id);assert.equal(await menu.locator('[data-action="scout-open"]').count(),0);await councilCommand(page,'scout-open');await page.locator('#scout-city').waitFor();assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),'');await chooseAssignment(page,'#scout-city',id);assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),id);assert.equal(await page.locator('#scout-officer').getAttribute('data-selected'),'');assert.equal(await page.locator('#scout-officer').isDisabled(),false);assert.equal(await page.locator('#scout-target').isDisabled(),true);await close();}
+ await closeCouncil(page);await select();await menu.getByRole('button',{name:'城市情报',exact:true}).click();await page.locator('.modal').waitFor();assert.match(await page.locator('#modal-title').innerText(),/许昌/);
  await select('chenliu');await compact();assert.match(await menu.locator('h3').innerText(),/陈留/);await menu.getByRole('button',{name:'城市情报',exact:true}).click();assert.match(await page.locator('#modal-title').innerText(),/陈留/);await close();
  await select();await page.keyboard.press('Escape');await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();
  await page.locator('.national-world[data-map-detail="interior"]:not([data-map-flight])').waitFor();await page.keyboard.press('Escape');

@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -94,6 +94,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "本旬安排与改派",
         "历史战役教学、战果与首旬目标",
         "首旬筹划",
         "开始游戏与编辑"
@@ -113,7 +114,12 @@
         "campaign-lobby.mjs",
         "campaign-runner.mjs",
         "campaign-worker.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "custom-battle-rules.mjs",
         "custom-battle.mjs",
         "data/design/han-openings.mjs",
@@ -152,7 +158,11 @@
         "scenario-setup.mjs",
         "scouting-options.mjs",
         "strategic-hud.mjs",
+        "strategic-policy.mjs",
         "styles.css",
+        "turn-plan-view.mjs",
+        "turn-planning.css",
+        "turn-planning.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -167,10 +177,11 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "council",
         "quickStart",
         "selection"
       ]
@@ -263,8 +274,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -346,8 +357,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -425,8 +436,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -503,8 +514,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -554,8 +565,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -637,8 +648,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -727,8 +738,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -778,8 +789,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -856,8 +867,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -935,8 +946,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1013,8 +1024,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1117,12 +1128,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "cityStats",
-        "opening"
+        "council"
       ]
     },
     {
@@ -1147,7 +1158,12 @@
         "campaign-state.mjs",
         "city-scene.css",
         "city-scene.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -1196,6 +1212,7 @@
         "strategic-hud.mjs",
         "strategic-map-camera.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-threats.mjs",
         "strategic-view.mjs",
@@ -1226,11 +1243,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "cityDirectory",
+        "council",
         "turnPlan"
       ]
     },
@@ -1331,8 +1349,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1451,8 +1469,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navalRoster",
@@ -1579,8 +1597,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1686,8 +1704,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1791,8 +1809,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1823,6 +1841,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -1919,8 +1938,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -1958,6 +1977,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2054,8 +2074,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2089,8 +2109,13 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/domestic-actions.mjs",
         "data/design/domestic-decision-rules.mjs",
         "data/design/domestic-incidents.mjs",
@@ -2158,6 +2183,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-roster.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
@@ -2188,9 +2214,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
         "timing",
@@ -2222,6 +2248,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2318,8 +2345,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2352,6 +2379,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2450,8 +2478,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2486,6 +2514,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2584,8 +2613,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2619,6 +2648,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2716,8 +2746,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2753,8 +2783,13 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/domestic-actions.mjs",
         "data/design/domestic-decision-rules.mjs",
         "data/design/domestic-incidents.mjs",
@@ -2826,6 +2861,7 @@
         "strategic-dom.mjs",
         "strategic-hud.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-roster.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
@@ -2856,9 +2892,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
         "information",
@@ -2891,6 +2927,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -2987,8 +3024,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3019,6 +3056,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -3115,8 +3153,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3147,6 +3185,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -3243,8 +3282,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3275,6 +3314,7 @@
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "city-personnel.mjs",
+        "city-staff-status.mjs",
         "city-technology.mjs",
         "classical.css",
         "data/design/domestic-actions.mjs",
@@ -3371,8 +3411,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3465,8 +3505,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3594,8 +3634,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3628,7 +3668,12 @@
         "campaign-routes.mjs",
         "campaign-state.mjs",
         "city-opportunities.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -3675,6 +3720,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-scouting-ai.mjs",
         "strategic-vision.mjs",
@@ -3701,9 +3747,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
         "opening",
@@ -3801,8 +3847,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3897,9 +3943,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "information",
         "opening",
@@ -3995,8 +4041,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4093,8 +4139,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4191,8 +4237,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4289,8 +4335,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4401,8 +4447,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4506,8 +4552,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4605,8 +4651,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4710,8 +4756,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4808,8 +4854,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4909,8 +4955,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5009,8 +5055,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5109,8 +5155,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5208,8 +5254,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5307,8 +5353,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5406,8 +5452,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5505,8 +5551,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5604,8 +5650,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5703,8 +5749,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5796,8 +5842,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5889,8 +5935,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5983,8 +6029,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6077,8 +6123,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6105,8 +6151,13 @@
         "campaign-runner.mjs",
         "campaign-state.mjs",
         "campaign-worker.mjs",
+        "city-staff-status.mjs",
         "classical.css",
         "command-protection.mjs",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -6153,6 +6204,7 @@
         "strategic-order-view.mjs",
         "strategic-orders.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -6175,8 +6227,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6204,8 +6256,13 @@
         "campaign-runner.mjs",
         "campaign-state.mjs",
         "campaign-worker.mjs",
+        "city-staff-status.mjs",
         "classical.css",
         "command-protection.mjs",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -6252,6 +6309,7 @@
         "strategic-order-view.mjs",
         "strategic-orders.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -6274,8 +6332,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6302,8 +6360,13 @@
         "campaign-runner.mjs",
         "campaign-state.mjs",
         "campaign-worker.mjs",
+        "city-staff-status.mjs",
         "classical.css",
         "command-protection.mjs",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -6350,6 +6413,7 @@
         "strategic-order-view.mjs",
         "strategic-orders.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -6372,8 +6436,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6466,8 +6530,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:37.075Z",
+      "note": "逐项核对城市军事、人事、军团与在途命令的操作范围。议事厅调用既有命令校验，原选人、行军、运输与改令页面保持独立。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6481,6 +6545,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "本旬安排与改派",
         "战略页面与地图选路",
         "外交与俘虏"
       ],
@@ -6499,7 +6564,12 @@
         "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "court-view.mjs",
         "court.css",
         "data/design/diplomacy-rules.mjs",
@@ -6563,6 +6633,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-vision.mjs",
         "strategic-workspace.css",
@@ -6573,6 +6644,9 @@
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
+        "turn-plan-view.mjs",
+        "turn-planning.css",
+        "turn-planning.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -6586,8 +6660,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -6706,8 +6780,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -6825,8 +6899,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -6947,8 +7021,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7066,8 +7140,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -7186,8 +7260,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7305,8 +7379,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7424,8 +7498,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7543,8 +7617,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7662,8 +7736,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7781,8 +7855,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7900,8 +7974,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -8019,8 +8093,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -8033,6 +8107,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "本旬安排与改派",
         "战略页面与地图选路",
         "宝物"
       ],
@@ -8044,7 +8119,12 @@
         "bond-state.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/field-bonds.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -8089,6 +8169,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -8100,6 +8181,9 @@
         "treasure-statuses.mjs",
         "treasure-view.mjs",
         "treasures.mjs",
+        "turn-plan-view.mjs",
+        "turn-planning.css",
+        "turn-planning.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -8113,8 +8197,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8208,8 +8292,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8303,8 +8387,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -8397,8 +8481,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8465,8 +8549,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8532,8 +8616,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8600,8 +8684,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8667,8 +8751,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8738,8 +8822,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8806,8 +8890,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8874,8 +8958,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8943,8 +9027,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9011,8 +9095,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -9079,8 +9163,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9146,8 +9230,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9213,8 +9297,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9280,8 +9364,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9374,8 +9458,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9473,8 +9557,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9566,8 +9650,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9666,8 +9750,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9766,8 +9850,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders",
@@ -9867,8 +9951,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9963,8 +10047,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -10056,8 +10140,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -10153,8 +10237,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10249,8 +10333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10289,7 +10373,12 @@
         "campaign-worker.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -10345,6 +10434,7 @@
         "strategic-dom.mjs",
         "strategic-hud.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -10369,10 +10459,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "council",
         "opening",
         "reports",
         "teamwork",
@@ -10386,6 +10477,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "本旬安排与改派",
         "战略页面与地图选路",
         "人物纪事",
         "自立与反叛",
@@ -10411,7 +10503,12 @@
         "campaign-worker.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/domestic-incidents.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -10471,6 +10568,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -10479,6 +10577,9 @@
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
+        "turn-plan-view.mjs",
+        "turn-planning.css",
+        "turn-planning.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -10492,11 +10593,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
+        "council",
         "incidentReview",
         "reports",
         "revolt"
@@ -10610,9 +10712,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
         "opening",
@@ -10725,8 +10827,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:31.697Z",
+      "note": "已对照城市卡、人员详情、治所、内政审批、俘虏和纪事入口，上述独立操作和详情内容沿用原有页面。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10741,6 +10843,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "本旬安排与改派",
         "战略页面与地图选路",
         "时间与结果查阅"
       ],
@@ -10764,7 +10867,12 @@
         "campaign-worker.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
+        "city-staff-status.mjs",
         "classical.css",
+        "council-plan.mjs",
+        "council-policy.mjs",
+        "council-view.mjs",
+        "council.css",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-crossings.mjs",
@@ -10817,6 +10925,7 @@
         "strategic-context.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
+        "strategic-policy.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
@@ -10825,6 +10934,9 @@
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
+        "turn-plan-view.mjs",
+        "turn-planning.css",
+        "turn-planning.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -10838,8 +10950,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:26.404Z",
+      "note": "已核对议事厅通往统一委任、斥候、外交详情、宝物赏赐和战役记录的路径，更新入口步骤，保留相应业务页截图。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10954,8 +11066,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:42.112Z",
+      "note": "核对守城、布阵、战场操作、战斗教学、战报和局终步骤。议事厅只接入势力筹划及记录查阅，战斗和结局窗口不受影响。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "submission",
@@ -11007,8 +11119,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11064,8 +11176,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11117,8 +11229,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11169,8 +11281,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11225,8 +11337,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11277,8 +11389,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
+      "reviewedAt": "2026-12-30T09:54:47.575Z",
+      "note": "核对教程、观战、历史战役、编辑、存读档及偏好页面。新增方针随普通模式存档保存，这些流程的入口与操作步骤未改。 人员统计已拆至独立查询，取数规则与界面均未改变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11339,13 +11451,13 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "council",
         "desktop",
-        "peach",
-        "quickStart"
+        "peach"
       ]
     },
     {
@@ -11393,11 +11505,11 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T09:49:35.326Z",
-      "note": "核对人员统计函数与迁移前逐字相同，城内分工、空闲人员、旬初筹划等计算及界面入口不变。复核关联步骤和更新的资料页、城市、军团截图，操作与取景均沿用原版。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:54:21.119Z",
+      "note": "已实拍议事厅、首旬筹划、两旬奏报和手动安排，核对地图入口与城市委任、侦察、查看事项和推进的衔接。 人员统计已拆至独立查询，取数规则与界面均未改变。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "quickStart",
+        "council",
         "system"
       ]
     }

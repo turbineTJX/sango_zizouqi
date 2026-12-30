@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -20,14 +21,14 @@ try{
  },serializeCampaign(newCampaign(203,'guandu-200')));
  const url=`http://127.0.0.1:${port}/#strategy`,action=k=>page.locator(`[data-action="${k}"]`);
  const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
- await page.goto(url);await page.locator('.national-world').waitFor();await action('faction-domestic').click();
+ await page.goto(url);await page.locator('.national-world').waitFor();await councilCommand(page,'faction-domestic');
  const before=await saved(),order=domesticPriority(before),row=d=>page.locator(`[data-priority-direction="${d}"]`);
  assert.equal(await row(order[0]).locator('[data-action="faction-priority-up"]').isDisabled(),true);
  assert.equal(await row(order.at(-1)).locator('[data-action="faction-priority-down"]').isDisabled(),true);
  await row(order[0]).locator('[data-action="faction-priority-down"]').click();
  assert.deepEqual(domesticPriority(await saved()),[order[1],order[0],...order.slice(2)]);
  assert.deepEqual((await saved()).campaign.domestic.assignments,before.campaign.domestic.assignments);
- await action('close').click();await page.reload();await action('faction-domestic').click();
+ await action('close').click();await page.reload();await councilCommand(page,'faction-domestic');
  assert.equal(await page.locator('.priority-row').nth(1).getAttribute('data-priority-direction'),order[0]);
  await row(order[0]).locator('[data-action="faction-priority-up"]').click();assert.deepEqual(domesticPriority(await saved()),order);
  checks.push('priority moves in either direction, persists after reload, preserves assignments, bounds disabled');

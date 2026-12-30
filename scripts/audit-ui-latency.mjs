@@ -1,3 +1,4 @@
+import {enterCouncil,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
@@ -112,8 +113,9 @@ try{
   ['scouting','[data-action="scout-open"]'],
   ['settings','[data-action="settings"]']
  ]){
+  if(['domestic','scouting'].includes(label))await enterCouncil(map.page,label==='domestic'?'domestic':'scout');
   await measure(map,label,()=>map.page.locator(selector).first().click());
-  await measure(map,label+'-close',close);
+  await measure(map,label+'-close',close);await closeCouncil(map.page);
  }
  await measure(map,'city-directory-open',()=>map.page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click());
  const city=map.page.locator('[data-action="map-quick-select"]').nth(1);

@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
@@ -26,7 +27,7 @@ try{
  await page.evaluate(async ({key,raw})=>await(await import('/save-storage.mjs')).writeSavedGame(key,raw),{key,raw:serializeCampaign(s)});
  const action=id=>page.locator('[data-action="'+id+'"]:visible').first(),focus=id=>page.locator('[data-city-focus="'+id+'"]');
  const saved=()=>page.evaluate(async key=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame(key)),key);
- const open=async()=>{await page.locator('.national-world').waitFor();await action('faction-domestic').click();await focus('xuchang').waitFor();};
+ const open=async()=>{await page.locator('.national-world').waitFor();await councilCommand(page,'faction-domestic');await focus('xuchang').waitFor();};
  const close=()=>page.locator('.modal-header [data-action="close"]:visible').last().click();
  const shot=async name=>{await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(220);await page.screenshot({path:out+'/'+name+'.png'});};
  await page.goto('http://127.0.0.1:'+port+'/#strategy');await open();

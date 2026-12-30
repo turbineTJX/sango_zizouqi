@@ -1,3 +1,4 @@
+import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import {createRequire} from 'node:module';
@@ -111,11 +112,12 @@ try{
   await intro.locator('.ruler-strip [data-faction="cao"]').click();
   assert.equal(await intro.locator('.opening-hint').count(),0);
   await action(intro,'launch-national').click();
-  await intro.locator('.opening-plan').waitFor({timeout:60000});
+  await intro.locator('[data-action=council-open]').waitFor({timeout:60000});
   await intro.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
   await intro.waitForTimeout(2500);
   assert.equal(await intro.locator('.opening-hint').isVisible(),false,'players have time to decide');
-  await step('domestic','.world-commands [data-action="faction-domestic"]');
+  await step('domestic','.world-commands [data-action="council-open"]');
+  await councilCommand(intro,'faction-domestic');
   const appointments=intro.locator('.staffing-summary [role="status"] b');
   assert.equal(await appointments.innerText(),'0');
   assert.equal(await intro.locator('.opening-hint').isVisible(),false);
@@ -123,7 +125,7 @@ try{
   await intro.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.innerText)>0);
   assert.equal(await intro.locator('.opening-hint').count(),0,'no close-window tutorial');
   await intro.locator('#modal-panel-root .modal-header .close-button').click();
-  await step('turn','[data-action="campaign-begin"]');
+  await closeCouncil(intro);await step('turn','[data-action="campaign-begin"]');
   await intro.locator('.harvest-strip>summary').waitFor({timeout:90000});
   assert.equal(await intro.locator('.opening-hint').count(),0);
   await intro.locator('.harvest-strip>summary').click();
@@ -172,7 +174,7 @@ try{
  await action(page,'launch-national').click();await guide(page).waitFor();
  if(await page.locator('#page-guide-title').innerText()==='奏报与每日记录'){await closeGuide(page);await page.keyboard.press('Escape');}
  await expectGuide(page,'天下大地图');
- await expectSpotlight(page,'[data-action="faction-domestic"]');
+ await expectSpotlight(page,'[data-action="council-open"]');
  await page.locator('[data-guide-action="previous"]').click();
  const mapBefore=await saved(page),preferencesBefore=await saved(page,PAGE_GUIDE_STORAGE_KEY);
  assert.equal(await page.locator('.page-guide-tips').isVisible(),false,'long rules start collapsed');
@@ -181,7 +183,7 @@ try{
  await page.screenshot({path:out+'/map-spotlight-desktop.png'});
  await page.locator('[data-guide-action="next"]').click();
  assert.equal(await guide(page).getAttribute('data-guide-step'),'1');
- await expectSpotlight(page,'[data-action="faction-domestic"]');
+ await expectSpotlight(page,'[data-action="council-open"]');
  await page.keyboard.press('ArrowRight');assert.equal(await guide(page).getAttribute('data-guide-step'),'2');
  await expectSpotlight(page,'.turn-seal');
  await page.screenshot({path:out+'/map-turn-desktop.png'});
@@ -203,7 +205,7 @@ try{
  await page.setViewportSize({width:1440,height:1000});await closeGuide(page);
  checks.push('live city, commands, turn and map tool highlights track desktop/mobile layouts without covering targets or changing game state');console.log('PASS '+checks.at(-1));
  const before=await saved(page);await page.keyboard.press('F1');await expectGuide(page,'天下大地图');await closeGuide(page);assert.equal(await saved(page),before);
- await action(page,'scout-open').first().click();await expectGuide(page,'侦察');
+ await councilCommand(page,'scout-open');await expectGuide(page,'侦察');
  await expectSpotlight(page,'#scout-city');
  await page.screenshot({path:out+'/scouting-desktop.png'});await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/scouting-mobile.png'});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
@@ -212,7 +214,7 @@ try{
  await page.locator('#scout-officer').click();const firstScout=await page.locator('[data-assignment-choice]:not(:disabled)').first().getAttribute('data-assignment-choice');await page.locator('[data-assignment-choice="'+firstScout+'"]').check();await page.locator('[data-action="assignment-picker-confirm"]').click();assert.equal(await page.locator('#scout-officer').getAttribute('data-selected'),firstScout);
  if(await guide(page).isVisible())await page.keyboard.press('Escape');assert.equal(await page.locator('.scouting-screen').count(),1);
  assert.equal(await saved(page),before);await page.keyboard.press('Escape');
- await action(page,'settings').first().click();await expectGuide(page,'设置与存档');await closeGuide(page);
+ await closeCouncil(page);await action(page,'settings').first().click();await expectGuide(page,'设置与存档');await closeGuide(page);
  await page.locator('[data-guide-action="toggle"]').click();assert.equal(await page.locator('[data-guide-action="toggle"]').getAttribute('aria-pressed'),'false');
  await page.locator('[data-guide-action="catalogue"]').click();await expectGuide(page,'全部指引');
  await page.locator('[data-guide-action="topic"][data-guide-id="troops"]').click();await expectGuide(page,'部队编制');

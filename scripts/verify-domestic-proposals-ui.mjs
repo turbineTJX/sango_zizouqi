@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -58,13 +59,13 @@ try{
  for(let i=0;i<10&&next.campaign.phase!=='planning';i++)assert.ok(advanceCampaignDay(next).dayEnded);
  assert.equal(next.campaign.phase,'planning');
  acknowledgeActivityReports(next,pendingActivityReports(next).map(e=>e.id));
- await loadGame(next);await action('faction-domestic').first().click();await page.locator('.domestic-work-overview').waitFor();
+ await loadGame(next);await councilCommand(page,'faction-domestic');await page.locator('.domestic-work-overview').waitFor();
  let work=await page.locator('.domestic-work-overview').innerText();assert.ok(work.includes(officers[0].unit.name));assert.ok(work.includes(officers[1].unit.name));assert.match(work,/已付|待支用/);assert.match(work,/天/);
  await page.screenshot({path:out+'/personnel-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/personnel-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.ok(await page.locator('.modal-body').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.setViewportSize({width:1440,height:1000});
  await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();
  let state=await saved();assert.equal(state.cities.find(c=>c.id==='xuchang').domestic.approvalGovernor,'cao');assert.equal(state.cities.find(c=>c.id==='xuchang').gold,next.cities.find(c=>c.id==='xuchang').gold);assert.equal(state.campaign.domestic.assignments.filter(a=>a.proposal).length,0);
- await page.screenshot({path:out+'/governor-desktop.png',fullPage:true});await page.reload();await page.locator('.sovereign-hud').waitFor();await action('faction-domestic').first().click();
+ await page.screenshot({path:out+'/governor-desktop.png',fullPage:true});await page.reload();await page.locator('.sovereign-hud').waitFor();await councilCommand(page,'faction-domestic');
  assert.equal(await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').getAttribute('aria-checked'),'true');
  const once=(await saved()).cities.find(c=>c.id==='xuchang').gold;await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();assert.equal((await saved()).cities.find(c=>c.id==='xuchang').gold,once);
  assert.ok((await page.locator('.domestic-work-overview').innerText()).includes(officers[0].unit.name));await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/decided-mobile.png',fullPage:true});

@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -85,7 +86,7 @@ try{
  assert.ok(await sameMap(),'changing cities retains the map');
  assert.deepEqual(await badge.allTextContents(),['1/'+staff.total,String(staff.idle.length-1)]);
  await action('map-object-close').click();
- await action('faction-domestic').click();
+ await councilCommand(page,'faction-domestic');
  await measure('factionDelegate',approval);
  assert.equal(await approval.getAttribute('aria-checked'),'true');
  await close.click();
@@ -100,7 +101,7 @@ try{
  assert.equal(await approval.getAttribute('aria-checked'),'false');
  assert.ok(await scene.evaluate(node=>node.isConnected));
  assert.equal((await saved()).cities.find(c=>c.id===city.id).domestic.approvalGovernor,null);
- await action('faction-domestic').click();
+ await councilCommand(page,'faction-domestic');
  await page.locator('.modal').getByRole('switch',{name:'濮阳太守审批'}).click();
  await close.click();
  assert.equal(await approval.getAttribute('aria-checked'),'true','the panel reflects changes made from the faction window');

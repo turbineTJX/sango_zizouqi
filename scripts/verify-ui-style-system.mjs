@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 // Cross-page visual contract: readability, matching dialog chrome, viewport bounds
 // and unchanged saves. Screenshots are part of the review, not a replacement for it.
@@ -112,7 +113,7 @@ try{
  await page.locator('.talent-panel>summary').click();await expectToken('.talent-panel>summary','backgroundColor','--ui-panel-recessed');
  await page.locator('.officer-directory [data-action="faction-object"]').first().click();await inspect('11-officer');
  await a('directory-back').click();await page.setViewportSize({width:844,height:390});await inspect('12-roster-landscape');await close();
- await a('faction-domestic').click();await inspect('13-domestic-landscape');await close();
+ await councilCommand(page,'faction-domestic');await inspect('13-domestic-landscape');await close();
  await a('settings').click();await inspect('14-settings-landscape');await close();
  await page.setViewportSize({width:1440,height:900});
  await a('campaign-info').click();await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();

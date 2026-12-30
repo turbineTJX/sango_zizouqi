@@ -8,6 +8,7 @@ import {DIRECTIONS,DIRECTION_STATS} from '../domestic-designs.mjs';
 import {DOMESTIC_STAT_LABELS} from '../domestic-cooperation.mjs';
 import {officerRecommendation} from '../officer-recommendation.mjs';
 import {validateCampaign} from '../strategic-campaign.mjs';
+import {enterCouncil} from './council-ui-helpers.mjs';
 
 const out='outputs/turn-plan-direction-ui',port=process.env.TURN_PLAN_PORT||'49573';
 await mkdir(out,{recursive:true});
@@ -57,6 +58,7 @@ try{
   const back=()=>click(action('campaign-command-cancel'));
   const close=()=>click(page.locator('.modal-header [data-action="close"]:visible').last());
   const checked=async()=>page.locator('[data-personnel-choice]:checked').evaluateAll(nodes=>nodes.map(n=>n.dataset.personnelChoice));
+  await enterCouncil(page);
   await click(page.locator('.turn-plan-badge [data-tab="officers"]'));
   await query.fill(unit.name);
   await click(start(unit.id));

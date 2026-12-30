@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import assert from 'node:assert/strict';
@@ -56,7 +57,7 @@ try{
  await action('campaign-command-cancel').click();assert.equal(await saved(),before);
  checks.push('selected lineup removal, next-chip keyboard focus and no state writes');
 
- await page.setViewportSize({width:1440,height:900});await page.locator('.world-commands [data-action="scout-open"]').click();
+ await page.setViewportSize({width:1440,height:900});await councilCommand(page,'scout-open');
  const city='town-8',target='town-5',via='town-57',officer=scoutCandidates(state,city)[0].unit.id;
  await chooseAssignment(page,'#scout-city',city);await chooseAssignment(page,'#scout-officer',officer);await chooseAssignment(page,'#scout-target',target);
  const point=selector=>page.locator(selector).evaluate(el=>{const m=el.getScreenCTM();return {x:m.e,y:m.f};});

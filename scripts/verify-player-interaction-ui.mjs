@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {readMapView} from './map-camera-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
@@ -97,7 +98,7 @@ try{
  await action('campaign-command-cancel').click();assert.equal(await saved(),original);
  checks.push('detail return focus, transport cargo retained across review, independent sidebar scrolling');
 
- await page.setViewportSize({width:1440,height:900});await page.locator('.world-commands [data-action="scout-open"]').click();
+ await page.setViewportSize({width:1440,height:900});await councilCommand(page,'scout-open');
  const city='town-8',officer=scoutCandidates(initial,city)[0].unit.id,target=scoutTargets(initial,city)[0].id;
  await page.locator('#scout-city').focus();await chooseAssignment(page,'#scout-city',city);
  assert.ok(await page.locator('#scout-city').evaluate(el=>el===document.activeElement));

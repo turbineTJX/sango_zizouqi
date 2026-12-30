@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -30,7 +31,7 @@ try{
  assert.ok(s.campaign.idle.some(o=>o.location==='luoyang'));
  await load(s);
  // Geography selection and camera navigation never issue a command.
- await page.locator('[data-action="scout-open"]').first().click();const beforeScout=await saved();
+ await councilCommand(page,'scout-open');const beforeScout=await saved();
  assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),'');assert.equal(await page.locator('#scout-officer').isDisabled(),true);assert.equal(await page.locator('[data-action="scout-dispatch"]').isDisabled(),true);
  const pick=async(field,id)=>{
   await page.locator('#scout-'+field).click();
@@ -64,7 +65,7 @@ try{
  await page.locator('[data-action="campaign-command-next"]').click();assert.match(await page.locator('.modal-body').innerText(),/接力：洛阳/);assert.equal(await saved(),beforeTransport);
  await page.locator('[data-action="campaign-command-cancel"]').click();checks.push('transfer uses full map; relay excludes endpoints; cargo and selections survive round trip; review/cancel spends nothing');
  // Diplomacy keeps goal, budget and officer fields until the original confirm.
- await page.locator('[data-action="faction-diplomacy"]').first().click();await page.locator('#diplomacy-goal').selectOption('buyGrain');await page.locator('.diplomatic-budget-settings>summary').click();await page.locator('#diplomacy-feeBudget').fill('321');
+ await councilCommand(page,'faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('buyGrain');await page.locator('.diplomatic-budget-settings>summary').click();await page.locator('#diplomacy-feeBudget').fill('321');
  const beforeDiplomacy=await saved(),foreign=s.cities.find(c=>c.owner==='sunce');
  await chooseMapTarget(page,'[data-kind="diplomacy"]',foreign.id);
  assert.equal(await page.locator('#diplomacy-goal').inputValue(),'buyGrain');assert.equal(await page.locator('#diplomacy-feeBudget').inputValue(),'321');assert.equal(await page.locator('#diplomacy-target').inputValue(),'sunce');assert.equal(await saved(),beforeDiplomacy);

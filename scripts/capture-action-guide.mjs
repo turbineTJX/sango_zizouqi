@@ -125,7 +125,13 @@ const hash=createHash('sha256');for(const f of [...files,'decision-items.mjs','c
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'on'},windowsHide:true,stdio:'pipe'});
 let browser,page,context,sample='',errors=[];
 const a=id=>page.locator(`[data-action="${id}"]`);
-const click=async id=>{const modal=page.locator('#overlay-root [data-action="'+id+'"]').filter({visible:true});await (await modal.count()?modal.first():a(id).filter({visible:true}).first()).click();};
+import {enterCouncil,councilCommand,closeCouncil,councilCommandNames} from './council-ui-helpers.mjs';
+const click=async id=>{
+ if(councilCommandNames.includes(id)&&!await a(id).filter({visible:true}).count())return councilCommand(page,id);
+ if(id==='campaign-begin')await closeCouncil(page);
+ const modal=page.locator('#overlay-root [data-action="'+id+'"]').filter({visible:true});
+ await (await modal.count()?modal.first():a(id).filter({visible:true}).first()).click();
+};
 const save=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
 async function dismiss(){for(let i=0;i<4;i++){if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').last().click();else break;}}
 async function load(s=newCampaign(203,'guandu-200'),label='官渡剧本演示开局',battle=false,keepReports=false,firstBattle=false){
@@ -251,6 +257,22 @@ async function showAllianceGoal(s){
   await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
 }
 const groups={
+ async council(){
+  await load();
+  await shot('guide','地图左侧的议事厅与进行');
+  await enterCouncil(page);
+  await shot('turn-overview','本旬方针、拟办事项与手动办理');
+  await click('council-convene');
+  await shot('council-hearing','同席武将按方针提出异议');
+  if(await a('council-dismiss').count())await click('council-dismiss');
+  await click('council-adopt');await page.locator('.hall').waitFor({state:'hidden'});
+  assert.ok((await save()).campaign.council);
+  await shot('first-turn','采纳后仍在旬初，可逐城微调或点进行');
+  await load(campaignWithScoutReport(),'曹操派斥候探查许昌后的次旬');
+  await enterCouncil(page);
+  await click('council-reports');await page.locator('.hall [data-report-node]').first().waitFor();
+  await shot('council-reports','本旬与上旬的奏报及事项详情入口');
+ },
  async peach(){
   await load(null,'桃园初战，刘备在平原委任三将，率军讨伐黄巾');
   await page.getByRole('button',{name:'新手指引'}).click();
@@ -302,14 +324,14 @@ const groups={
   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
   await page.locator('.ruler-strip [data-faction="cao"]').click();await page.locator('[data-action="launch-national"]:enabled').waitFor();
   await shot('first-faction','选曹操，保留观战未勾选');
-  await click('launch-national');await page.locator('.opening-plan').waitFor({timeout:60000});
+  await click('launch-national');await a('council-open').waitFor({timeout:60000});
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
-  await guided('domestic');await shot('guide','首旬筹划，先点内政');
+  await guided('domestic');await shot('guide','首旬筹划，先入议事厅');
   await click('faction-domestic');await guided('appoint');await shot('first-appoint','保持补缺顺序，点统一委任');
   await click('faction-appoint');await page.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.textContent)>0);
   assert.ok(Number(await page.locator('.staffing-summary [role="status"] b').innerText())>0);
   await shot('first-return','核对已委任人数，关闭内政');
-  await click('close');await guided('turn');await shot('first-turn','回到地图，点进行');
+  await click('close');await closeCouncil(page);await guided('turn');await shot('first-turn','回到地图，点进行');
   await click('campaign-begin');await page.locator('.harvest-strip>summary').waitFor({timeout:90000});
   await page.locator('.teamwork-notice').waitFor({state:'hidden'});await page.locator('.harvest-strip>summary').click();await shot('first-harvest','下一旬展开收获栏，查看收支');
  },
@@ -330,8 +352,9 @@ const groups={
  },
  async turnPlan(){
   await load();
-  const badge=()=>page.locator('.turn-plan-badge'),openTab=id=>badge().locator('[data-tab="'+id+'"]').click();
-  await shot('turn-overview','进行旁的武将与据点数');
+  await enterCouncil(page);
+  const badge=()=>page.locator('.turn-plan-badge'),openTab=async id=>{await enterCouncil(page);await badge().locator('[data-tab="'+id+'"]').click();};
+  await shot('turn-overview','议事厅中的手动办理入口');
   await openTab('cities');await page.locator('.turn-city').first().waitFor();
   await shot('turn-cities','尚缺委任的据点与太守人选入口');
   await click('city-domestic');await page.locator('.domestic-workbench').waitFor();
@@ -372,6 +395,7 @@ const groups={
   for(const row of changes)assert.equal(assigned.campaign.domestic.assignments.find(a=>a.officerId===row.officerId)?.direction,row.to);
   await load(staffedCampaign(),'两城已任职并实际推进一旬，开局调低粮草以演示改派建议');
   const original=await save();
+  await enterCouncil(page);
   assert.equal(await badge().getAttribute('data-ready'),'true');
   await shot('turn-ready','本旬诸事已定，卷轴另有提议');
   await openTab('proposals');
@@ -385,6 +409,7 @@ const groups={
   assert.equal(await notes.count(),amount-1);assert.deepEqual(await save(),original);
   for(const [width,height] of [[390,844],[844,390]]){
    await click('close');await page.setViewportSize({width,height});
+   await badge().scrollIntoViewIfNeeded();
    const hit=await badge().locator('[data-tab="proposals"]').evaluate(el=>{
     const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
    });
@@ -413,23 +438,26 @@ const groups={
     }),width+' '+id+' is obscured');
     await button.tap();
    };
+   await enterCouncil(page);await a('opening-scout').scrollIntoViewIfNeeded();
    await check('map',a('opening-scout'));
    await check('officer',page.locator('.scout-option[data-field="officer"]').first());
    await check('target',page.locator('.scout-option[data-field="target"]').first());
    await check('preview',a('scout-dispatch'));
+   await enterCouncil(page,'domestic');await a('faction-domestic').scrollIntoViewIfNeeded();
    await check('sent',a('faction-domestic'));
    await check('affairs',a('faction-appoint'));
    await click('close');
    await page.locator('.opening-plan[data-ready=true]').waitFor();
-   await check('ready',a('campaign-begin'));
+   await closeCouncil(page);await check('ready',a('campaign-begin'));
   }
  },
  async opening(){
   await load(null,'官渡风云，曹操首旬在许昌选将');
   await click('strategy');await page.locator('[data-scenario="guandu-200"]').click();
   await page.locator('.ruler-strip [data-faction="cao"]').click();await click('launch-national');
-  await page.locator('.opening-plan').waitFor({timeout:60000});
+  await a('council-open').waitFor({timeout:60000});
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});await dismiss();
+  await enterCouncil(page);
   const before=await save(),home=await a('opening-scout').getAttribute('data-town');
   assert.ok(home);
   await click('opening-toggle');assert.equal(await a('opening-scout').count(),0);
@@ -464,7 +492,7 @@ const groups={
   await filter.fill('许昌');await page.locator('[data-action="affairs-city"]:visible').click();
   await page.locator('.domestic-workbench').waitFor();await click('close');
   assert.equal(await filter.inputValue(),'许昌');assert.equal(await page.locator('[data-city-focus]:visible').count(),1);
-  await click('close');await page.reload();await page.locator('.opening-plan[data-ready=true]').waitFor();
+  await click('close');await page.reload();await enterCouncil(page);await page.locator('.opening-plan[data-ready=true]').waitFor();
   assert.equal(funds(await save()),funds(appointed));await shot('opening-ready','已派斥候并安排内政，等待进行');
   await click('opening-scout');
   await page.locator('.scout-missions article').first().waitFor();

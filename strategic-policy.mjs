@@ -24,7 +24,7 @@ function longMarchAlternative(best,variants){
    &&e.consumedGrain<=base.consumedGrain*1.2&&e.advantage>base.advantage&&e.estimatedLosses<base.estimatedLosses;
  });
 }
-export function chooseFactionStrategy(context,profile,previous,candidates,{activePlan=null,force=false,algorithms=R.algorithms,admission=[],temperament=null}={}){
+export function chooseFactionStrategy(context,profile,previous,candidates,{activePlan=null,force=false,algorithms=R.algorithms,admission=[],temperament=null,inspect=null}={}){
  const {victory}=planVictoryStrategy(context,previous.victory);
  const neighbors=Object.fromEntries(context.neighbors.map(f=>{const pressure=context.enemies.filter(a=>a.faction===f).reduce((n,a)=>n+a.power,0);
   return [f,{mode:context.hostile[f]?'defend':'peace',pressure,reason:context.hostile[f]?'保留边境守备':'维持现有和平关系'}];}));
@@ -96,6 +96,7 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  }
  if(activePlan)best={id:previous.goal?.planId===activePlan.id?previous.goal.candidateId:'plan:'+activePlan.id,kind:'capture',targetFaction:context.territory.cities.find(c=>c.id===activePlan.target)?.owner||null,
   targetCity:activePlan.target,staging:activePlan.staging,ready:true,utility:previous.goal?.planId===activePlan.id?previous.goal.score:0,score:previous.goal?.planId===activePlan.id?previous.goal.score:0,reason:activePlan.reason,requirements:activePlan.requirements,forecast:previous.goal?.planId===activePlan.id?previous.goal.forecast:null,victoryValue:previous.goal?.planId===activePlan.id?previous.goal.victoryValue:null,military:activePlan.military};
+ if(inspect)inspect(best,goals);
  if(best.kind==='capture'){
   const target=context.territory.cities.find(c=>c.id===best.targetCity);
   if(target)victory.focus={province:target.province,targetCity:target.id,reason:'集中当前可行主攻，逐步占领全部城市取得胜利'};

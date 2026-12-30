@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {openJournalReports,closeJournalReports} from './journal-reports-ui.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
@@ -45,7 +46,7 @@ try{
  assert.ok(next.campaign.domestic.incidents.events.some(e=>e.id===expected[0].id));
  acknowledgeActivityReports(next,pendingActivityReports(next).map(n=>n.id));
  await importSaveFixture(page,serializeCampaign(next));await page.reload();
- await page.locator('[data-action="faction-domestic"]:visible').first().click();
+ await councilCommand(page,'faction-domestic');
  const story=page.locator('[data-city-incident="'+expected[0].id+'"]');
  await story.waitFor();assert.match(await story.innerText(),/上旬纪事.*强夺市货/s);
  const prior=await saved();
@@ -60,7 +61,7 @@ try{
  const risk=warehouseRiskFixture();
  acknowledgeActivityReports(risk,pendingActivityReports(risk).map(n=>n.id));
  await importSaveFixture(page,serializeCampaign(risk));await page.reload();
- await page.locator('[data-action="faction-domestic"]:visible').first().click();
+ await councilCommand(page,'faction-domestic');
  const banner=page.locator('[data-city-event="mold"]');await banner.waitFor();
  assert.match(await banner.innerText(),/许昌.*仓储霉变.*最多损失.+粮.*余5天/);
  const untouched=await saved();await banner.getByRole('button').click();

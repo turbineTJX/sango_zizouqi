@@ -13,7 +13,7 @@ export const PAGE_GUIDE_TARGETS={
  modes:[action('campaign-lobby'),action('strategy'),action('load')],
  scenarios:[['.scenario-ribbon[data-scenario="guandu-200"]','.scenario-ribbon'],'.scenario-counts',action('continue-national')],
  factions:['.ruler-strip','[data-action="launch-national"]:enabled','.force-numbers'],
- map:[['.strategy-city.selected [data-map-glyph]','.map-metropolis.selected [data-map-glyph]','.self-city-navigation'],actions('faction-domestic','opening-domestic'),'.turn-seal','.national-map-tools'],
+ map:[['.strategy-city.selected [data-map-glyph]','.map-metropolis.selected [data-map-glyph]','.self-city-navigation'],action('council-open'),'.turn-seal','.national-map-tools'],
  city:[['.map-object-stats','.strategy-stats','.info-fields'],['.city-command-menu [data-action="city-domestic"]','.domestic-directions'],['.city-command-menu [data-group="military"]','.city-command-menu [data-task="expedition"]','.compiled-units'],['[data-page="收支预算"]','.city-command-menu [data-action="campaign-info-detail"]'],['.governor-slot','[data-task="governor"]','[data-action="map-city-commands"][data-group="personnel"]']],
  domestic:[['.domestic-direction [data-action="domestic-direction-open"]','.domestic-slots .empty:not([disabled])'],['.domestic-slot-person','.domestic-assignee-names .personnel-name','.domestic-slots .empty:not([disabled])'],['.domestic-slot [data-action="domestic-dismiss"]','.domestic-slots','.domestic-directions'],['.domestic-slot-work','.domestic-workbench'],'.domestic-governance [data-action="domestic-governor-approval"]'],
  appoint:[action('campaign-command-direction'),'.task-candidate-list tr:has([data-personnel-choice]:not([disabled]))',actions('campaign-pick-confirm','campaign-command-next')],

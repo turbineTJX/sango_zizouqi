@@ -66,6 +66,7 @@ import {appendActivityNode} from './activity-nodes.mjs';
 import {activitySinceDay} from './activity-query-index.mjs';
 import {beginHarvestTurn,finishHarvestTurn,cityHarvestReport} from './harvest-summary.mjs';
 import {initializeDiplomacy,advanceDiplomacy,planDiplomaticAI,validateDiplomacy} from './diplomacy.mjs';
+import {validCouncilRecord} from './council-policy.mjs';
 import {factionsHostile,diplomaticPassage} from './diplomacy-relations.mjs';
 import {gateDurability,buildingWorkMode,buildingWorkQuote,beginBuildingWork,buildingDurability,restoreBuilding,campaignBattleBuildings,validateBattleBuildingSources} from './building-durability.mjs';
 import {updateCityBudgetAlerts,validateCityBudget} from './city-budget.mjs';
@@ -711,6 +712,7 @@ function validateCampaignInCatalog(value){
   fail(value.gold===value.cities.filter(c=>c.owner===playerFaction(value)).reduce((n,c)=>n+c.gold,0),'金库汇总不一致');
   fail(value.grain===Math.floor(value.cities.filter(c=>c.owner===playerFaction(value)).reduce((n,c)=>n+c.grain,0)),'粮仓汇总不一致');
   validateTreasures(value,fail);validateDomestic(value);validateStipends(value,fail);validateDiplomacy(value);validateStrategicOrders(value);validateOfficerActivities(value);validateVision(value);validateBandits(value,fail);validateScouting(value);fail(validScoutLesson(c),'首旬侦察目标无效');if(c.scenarioId)validateStrategicAI(value);
+  fail(validCouncilRecord(value),'议事厅方针无效');
   restoreReportedWounds(value);
   value.battle=c.focusId?battleRecord(value,c.focusId).battle:null;return value;
 }

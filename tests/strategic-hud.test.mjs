@@ -38,7 +38,7 @@ test('playback starts before the worker commits and pausing an executing day kee
   strategicHUD(s,ui),mapQuickDirectory(s,ui),mapObjectMenu(s,{kind:'city',id:city.id}),
   mapObjectActions(s,'city',city.id),campaignInfoDetail(s,'officer',city.units[0].id).sections.find(x=>x.id==='treasure').html
  ].join('');
- const actions=['faction-domestic','faction-diplomacy','scout-open','treasure-open','city-domestic','map-city-commands','map-quick-manage','map-object-manage'];
+ const actions=['city-domestic','map-city-commands','map-quick-manage','map-object-manage'];
  const planning=inspect();
  s.campaign.phase='executing';
  assert.deepEqual(mapPlayback(s,{...ui,paused:false}),{running:true,action:'campaign-run',label:'暂停'});
@@ -55,7 +55,7 @@ test('playback starts before the worker commits and pausing an executing day kee
 test('map sidebar exposes faction-wide commands independently of selected city',()=>{
  const s=newCampaign(203,'guandu-200'),before=JSON.stringify(s);
  const own=strategicHUD(s,{city:'xuchang'}),enemy=s.cities.find(c=>c.owner!=='cao');
- assert.match(own,/aria-label="势力命令"/);assert.match(own,/data-action="faction-domestic"[^>]*>内政<\/button>/);assert.doesNotMatch(own,/统一内政|势力事务|data-action="campaign-affairs"/);assert.match(own,/外交/);assert.match(own,/战役/);
+ assert.match(own,/aria-label="势力命令"><button data-action="council-open"/);assert.doesNotMatch(own,/data-action="(?:faction-domestic|faction-diplomacy|scout-open|treasure-open|campaign-battles|opening-domestic|turn-plan)"/);
  assert.match(own,/200年1月1日/);assert.doesNotMatch(own,/第 1 旬|200年1月上旬/);
  assert.doesNotMatch(own,/执行本旬|安排行动|时间推进中|推进一天|推进本日|campaign-day|<small>势力命令/);
  assert.doesNotMatch(own,/data-task="expedition"/);

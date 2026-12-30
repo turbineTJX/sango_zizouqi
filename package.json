@@ -323,6 +323,8 @@
     "docs:manual:watch": "node scripts/watch-player-manual.mjs",
     "docs:manual:review": "node scripts/review-player-manual.mjs",
     "test:manual": "node --test tests/player-manual-sync.test.mjs",
+    "test:council": "node --test tests/council.test.mjs tests/strategic-hud.test.mjs tests/opening-choices.test.mjs",
+    "verify:council-ui": "node scripts/verify-council-ui.mjs",
     "verify:gate-art": "node scripts/verify-gate-art-ui.mjs",
     "test:stratagem-combinations": "node --test tests/stratagem-combinations.test.mjs",
     "verify:stratagem-combinations-ui": "node scripts/verify-stratagem-combinations-ui.mjs",

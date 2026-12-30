@@ -1,3 +1,4 @@
+import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -166,7 +167,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},raw);
  await page.goto(origin+'/#strategy');await page.locator('dialog.scene-loading[open]').waitFor({state:'detached'});
- await page.locator('[data-action="campaign-battles"]').first().click();
+ await councilCommand(page,'campaign-battles');
  await page.locator(`[data-action="campaign-replay"][data-battle="${r.id}"]`).click();
  const timeline=page.locator('#campaign-replay-frame');await timeline.waitFor();const max=Number(await timeline.getAttribute('max'));
  assert.equal(max,r.battle.tick);assert.ok(max>2);const original=await saved();

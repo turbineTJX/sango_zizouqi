@@ -8,8 +8,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:35.660Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:08:55.669Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "city-menu": {
     "title": "城市现役、预备、伤兵与城防耐久",
@@ -1368,16 +1368,16 @@
     "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
   },
   "guide": {
-    "title": "首旬筹划，先点内政",
+    "title": "地图左侧的议事厅与进行",
     "file": "images/player-actions/guide.webp",
-    "group": "quickStart",
-    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "group": "council",
+    "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:49:03.886Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-30T09:48:48.936Z",
+    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -3824,8 +3824,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:36.601Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:08:56.451Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "opening-destinations": {
     "title": "比较探明邻城与就近探路",
@@ -3836,8 +3836,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:37.233Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:08:56.948Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "opening-preview": {
     "title": "核对收获、行程和费用",
@@ -3848,8 +3848,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:38.855Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:08:58.277Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "opening-staff": {
     "title": "统一委任后各方向已有负责人的城市数",
@@ -3860,8 +3860,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:45.712Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:09:03.329Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "opening-ready": {
     "title": "已派斥候并安排内政，等待进行",
@@ -3872,8 +3872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:44:51.870Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:09:07.622Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "opening-intel": {
     "title": "从旬收获查阅本旬探报",
@@ -3884,20 +3884,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:45:04.593Z",
-    "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
+    "capturedAt": "2026-12-30T09:09:15.094Z",
+    "sourceHash": "a84051d1d1efd332bc792e54f5723c64e91f67f117b1b00a21746d3579aa2b0a"
   },
   "turn-overview": {
-    "title": "进行旁的武将与据点数",
+    "title": "本旬方针、拟办事项与手动办理",
     "file": "images/player-actions/turn-overview.webp",
-    "group": "turnPlan",
+    "group": "council",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:00.939Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-30T09:48:49.901Z",
+    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
   },
   "turn-idle": {
     "title": "从尚未受命的武将中找到陈群",
@@ -3908,8 +3908,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:59:33.210Z",
-    "sourceHash": "1903af6d7d0d7cc99e51723ca1a239390ee742eccf73a303e36e6423d639dfa5"
+    "capturedAt": "2026-12-30T09:40:43.218Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "turn-cities": {
     "title": "尚缺委任的据点与太守人选入口",
@@ -3920,8 +3920,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:01.447Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-30T09:40:42.019Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "turn-ready": {
     "title": "本旬诸事已定，卷轴另有提议",
@@ -3932,8 +3932,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:24:34.927Z",
-    "sourceHash": "fe5809b007e03225c6bb37fe5d7655cfaf50ab138ed80b9b05094794aba9bcd2"
+    "capturedAt": "2026-12-30T09:40:53.175Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "turn-proposal": {
     "title": "查看武将建议改派的缘由和原任职",
@@ -3944,8 +3944,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:14.501Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-30T09:40:53.592Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "turn-switch": {
     "title": "确认改任前提示受影响的原安排",
@@ -3956,8 +3956,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:14.936Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-30T09:40:53.990Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "turn-reassign": {
     "title": "统一委任前核对原职和新任",
@@ -3968,8 +3968,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:51:13.251Z",
-    "sourceHash": "9610842ce7ac43707947044efd95bb852fda8d1f44c9f6f7b4836dfe06ee3810"
+    "capturedAt": "2026-12-30T09:40:48.813Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "report-facility": {
     "title": "从许昌全景推近到扩建的农田",
@@ -4248,16 +4248,16 @@
     "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
   },
   "first-turn": {
-    "title": "回到地图，点进行",
+    "title": "采纳后仍在旬初，可逐城微调或点进行",
     "file": "images/player-actions/first-turn.webp",
-    "group": "quickStart",
-    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "group": "council",
+    "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:49:16.752Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-30T09:48:52.271Z",
+    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
   },
   "first-harvest": {
     "title": "下一旬展开收获栏，查看收支",
@@ -4652,8 +4652,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:59:33.772Z",
-    "sourceHash": "1903af6d7d0d7cc99e51723ca1a239390ee742eccf73a303e36e6423d639dfa5"
+    "capturedAt": "2026-12-30T09:40:43.691Z",
+    "sourceHash": "e2b5be166f2e01c3d9744022d6f06cb6b0949b2bbc61c97c817cbebd9912e6af"
   },
   "expedition-guards": {
     "title": "只派夏侯惇出征，展开留守调整核对曹操的兵力",
@@ -5086,5 +5086,29 @@
     },
     "capturedAt": "2026-12-30T04:27:10.616Z",
     "sourceHash": "6dbe56682c2569f37c5cc9f51917e876f5e96e39a4eb951036a5da1b25ce9f80"
+  },
+  "council-hearing": {
+    "title": "同席武将按方针提出异议",
+    "file": "images/player-actions/council-hearing.webp",
+    "group": "council",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T09:48:50.307Z",
+    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
+  },
+  "council-reports": {
+    "title": "本旬与上旬的奏报及事项详情入口",
+    "file": "images/player-actions/council-reports.webp",
+    "group": "council",
+    "sample": "曹操派斥候探查许昌后的次旬",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T09:49:01.592Z",
+    "sourceHash": "05690d89f8c157a0b23800b01f1b2942e5a73ef53b958f718aa4f2750faa3c9b"
   }
 }
