@@ -1,3 +1,4 @@
+import {officerEdit,emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {initializeVision} from '../strategic-vision.mjs';
 import {advancePersonnel} from '../personnel-movement.mjs';
@@ -9,7 +10,7 @@ import {drawFactionTemperament} from '../strategic-temperament.mjs';
 import {approachDestination} from './helpers/field-campaign.mjs';
 import {cityForce} from '../city-units.mjs';
 import {makeOfficer} from '../engine.mjs';
-import {OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {OFFICER_BY_ID,withOfficerLibrary} from '../officer-catalog.mjs';
 import {assignDomestic,beginDomesticTurn,assignmentFor,finishDomesticDay,cancelDomestic,ACTIONS} from '../domestic.mjs';
 import {requestFactionOrder,resolveStrategicOrders,validateStrategicOrders} from '../strategic-orders.mjs';
 import {plannedOfficer,plannedGrain,domesticIntentWeight} from '../strategic-intent.mjs';
@@ -41,8 +42,10 @@ const grain=s=>s.cities.reduce((n,c)=>n+c.grain,0)+s.armies.reduce((n,a)=>n+a.su
 const assess=({s,home,target},units=home.units.slice(0,3))=>evaluateOffensive(s,{faction:'yuan',staging:home,target,groups:[{c:home,units,days:0}],assaultDays:1,siegeDays:target.units.length?2:0});
 
 test('the same marginal objective is accepted by a bold lord and declined by a cautious lord',()=>{
- for(const [personality,attack] of [[4,true],[2,false]]){
-  const {s,home,target}=scene();home.units.find(u=>u.id==='shao').personality=personality;
+ for(const [temperament,attack] of [[90,true],[10,false]]){
+  const ruler={...officerEdit(OFFICER_BY_ID.shao),strategyTraits:{temperament,initiative:79,attachment:68}};
+  withOfficerLibrary({...emptyOfficerLibrary(),officers:[ruler]},()=>{
+  const {s,home,target}=scene();
   home.gold=30000;home.manpower=30000;target.kind='port';target.commerce=0;target.grain=0;target.gold=0;target.manpower=0;
   // Real observed defense makes this a military risk margin. Physical supply
   // and actual refill funding stay affordable under either lord's policy.
@@ -52,6 +55,7 @@ test('the same marginal objective is accepted by a bold lord and declined by a c
   assert.equal(men(s),before.men);assert.equal(grain(s),before.grain);
   s.campaign.ai.cities[home.id].role='rear';
   assert.equal(domesticIntentWeight(s,home.id,'commerce')/1.2>domesticIntentWeight(s,home.id,'military'),!attack);
+  });
  }
 });
 

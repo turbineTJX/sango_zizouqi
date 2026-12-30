@@ -1,4 +1,4 @@
-import {officerAmbition} from './revolt-state.mjs';
+import {strategyRows,loyaltyText,relationText} from './officer-bands.mjs';
 import {strategyTraits} from './officer-strategy.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup} from './aptitude-display.mjs';
@@ -7,7 +7,7 @@ import {abilityButton} from './ability-reference.mjs';
 import {traitChips} from './trait-display.mjs';
 import {sortButton} from './list-sort.mjs';
 import {officerStratagems,STRATAGEMS,stratagemProfile,stratagemEffectText} from './stratagems.mjs';
-import {OFFICER_BY_ID,searchOfficers,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,searchOfficers} from './officer-catalog.mjs';
 import {relationshipInfo,RELATIONSHIP_TIERS} from './relationships.mjs';
 import {selectedTactics} from './tactic-learning.mjs';
 import {specialTacticId} from './tactic-catalog.mjs';
@@ -35,23 +35,19 @@ export function rosterMarkup({query='',sort='source',direction,kind='all',page=0
  <div class="catalog-card-actions"><button class="button secondary" data-action="${picker?'custom-person-detail':'catalog-detail'}" data-id="${u.id}">查看资料</button>${picker?`<button class="button secondary" data-action="custom-person-select" data-id="${u.id}" ${picker.used.includes(u.id)&&picker.current!==u.id?'disabled':''}>${picker.current===u.id?'当前':picker.used.includes(u.id)?'已选':'选用'}</button>`:''}</div></article>`).join('')||'<p class="catalog-empty">无匹配武将</p>'}</div>
  <nav class="catalog-pages" aria-label="武将名录分页"><button class="button secondary" data-action="catalog-page" data-page="${page-1}" ${page===0?'disabled':''}>上一页</button><span>${page+1} / ${pages}</span><button class="button secondary" data-action="catalog-page" data-page="${page+1}" ${page+1>=pages?'disabled':''}>下一页</button></nav>`;
 }
-const traitName=(names,value)=>value===null||value===undefined?'未载':value===0?'未设置':names[value]||('未知（'+value+'）');
 import {familyRows,officerKinship} from './officer-kinship.mjs';
-const relationLabels={fatherId:'父亲',motherId:'母亲',spouseIds:'配偶',swornSiblingIds:'义兄弟',likedIds:'亲爱',dislikedIds:'厌恶'};
+const relationLabels={fatherId:'父亲',motherId:'母亲',spouseIds:'配偶',swornSiblingIds:'义兄弟',likedIds:'亲密',dislikedIds:'交恶'};
 export function officerProfileMarkup(u,scores={},types={}){
  if(!u||!Object.hasOwn(OFFICER_BY_ID,u.id))return '';
- const {initiative,han,attachment}=strategyTraits(OFFICER_BY_ID[u.id]);
  const facts=[
-  ['性格',traitName(PERSONALITY_NAMES,u.personality)],
-  ['义理',traitName(RIGHTEOUSNESS_NAMES,u.righteousness)],['野心',officerAmbition(u.id)],
-  ['进取',initiative],['尊汉',han],['重情',attachment],
+  ...strategyRows(strategyTraits(OFFICER_BY_ID[u.id])),
   ['相性',u.compatibility??'未载'],['性别',u.sex===0?'男':u.sex===1?'女':'未载'],
   ['出生年',officerYear(u,'birthYear')],['死亡年',officerYear(u,'deathYear')]
  ];
  const relationName=id=>{
   const person=Object.hasOwn(OFFICER_BY_ID,id)?OFFICER_BY_ID[id]:null;
   const relation=relationshipInfo(u.id,id,scores,types);
-  return person?`<button class="profile-relation-link" data-action="catalog-detail" data-id="${esc(id)}">${esc(person.name)}<small>${person.sourceKind==='custom'?'自建 ':''}#${person.sourceId} · 当前${relation.label} ${relation.score} · 连携 ${relation.chance}%</small></button>`:`<span>未收录（${esc(id)}）</span>`;
+  return person?`<button class="profile-relation-link" data-action="catalog-detail" data-id="${esc(id)}">${esc(person.name)}<small>${person.sourceKind==='custom'?'自建 ':''}#${person.sourceId} · 交情 ${relationText(relation.score)}</small></button>`:`<span>未收录（${esc(id)}）</span>`;
  };
  return `<section class="officer-profile">
  <dl class="catalog-facts">${facts.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
@@ -69,7 +65,7 @@ export function officerDetailMarkup(id,scores={},types={},preview=null){
  ${traitMarkup(u)}
  ${officerProfileMarkup(u,scores,types)}
  <h3 class="stats-section-title">${esc(TROOP_DESIGNS[u.type].name)}战法</h3><div class="repertoire-skills">${defaultActions(u).map(t=>abilityButton('tactic',t.id,t.name)).join('')}</div>
- ${u.s11Dates?'':`<dl class="catalog-facts">${[['登场年',s.yearAvailable??'未载'],['原始忠诚',s.loyalty??'未载']].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`}
+ ${u.s11Dates?'':`<dl class="catalog-facts">${[['登场年',s.yearAvailable??'未载'],['初始忠诚',loyaltyText(s.loyalty)]].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`}
  <h3 class="stats-section-title">兵种适性</h3>${aptitudesMarkup(u)}
  <details class="profile-disclosure"><summary>人物生平</summary><p class="catalog-biography">${esc(u.biography||'暂无记录')}</p></details>
  `;
@@ -80,14 +76,13 @@ export function relationshipEditorMarkup(id,partnerId,scores={},locked=false,typ
  const others=Object.values(OFFICER_BY_ID).filter(p=>p.id!==id);
  const partner=others.find(p=>p.id===partnerId)||others.find(p=>u.relations.swornSiblingIds.includes(p.id))||others[0];
  const info=relationshipInfo(id,partner.id,scores,types);
- return `<section class="relationship-editor"><h3 class="stats-section-title">关系值与连携</h3>
+ const label=type=>({spouse:'夫妻',parent:'亲子',sworn:'结义'})[type]||relationText(RELATIONSHIP_TIERS[type].base);
+ return `<section class="relationship-editor"><h3 class="stats-section-title">人物交情</h3>
  <label>关系对象<select id="relationship-partner">${others.map(p=>`<option value="${p.id}" ${p.id===partner.id?'selected':''}>${esc(p.name)} · ${origin(p)} #${p.sourceId}</option>`).join('')}</select></label>
- <p><b>${esc(u.name)} ↔ ${esc(partner.name)}</b> · ${info.label} · 连携成功率 <b>${info.chance}%</b></p>
- <p class="muted">初始关系：${info.sourceLabel}</p>
- <label>当前关系（选择即保存）<select id="relationship-type" ${locked?'disabled':''}>${Object.entries(RELATIONSHIP_TIERS).filter(([type])=>type!=='parent'||info.sourceTypes.includes('parent')).map(([type,tier])=>`<option value="${type}" ${type===info.type?'selected':''}>${tier.label} · ${tier.min}～${tier.max}</option>`).join('')}</select></label>
- <div class="relationship-controls"><label>关系值（${info.min}～${info.max}）<input id="relationship-score" type="number" min="${info.min}" max="${info.max}" step="1" value="${info.score}" ${locked?'disabled':''}></label>
- <button class="button primary" data-action="relationship-save" ${locked?'disabled':''}>保存</button>
- <button class="button secondary" data-action="relationship-reset" ${locked?'disabled':''} title="恢复关系基准值 ${info.base}">恢复基准</button></div>
+ <p><b>${esc(u.name)} ↔ ${esc(partner.name)}</b> · 交情 <b>${relationText(info.score)}</b></p>
+ <p class="muted">初始关系 ${info.sourceTypes.map(label).join("、")}</p>
+ <label>交情或特殊关系（选择即保存）<select id="relationship-type" ${locked?'disabled':''}>${Object.entries(RELATIONSHIP_TIERS).filter(([type])=>type!=='parent'||info.sourceTypes.includes('parent')).map(([type])=>`<option value="${type}" ${type===info.type?'selected':''}>${label(type)}</option>`).join('')}</select></label>
+ <button class="button secondary" data-action="relationship-reset" ${locked?'disabled':''}>恢复初始关系</button>
  ${locked?'<p class="muted">交战中，关系锁定</p>':''}
  </section>`;
 }

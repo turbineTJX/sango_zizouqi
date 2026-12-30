@@ -1,3 +1,5 @@
+import {strategyTraits} from '../officer-strategy.mjs';
+import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {settleRevolts,revoltRisk} from '../officer-revolt.mjs';
 import {setHireGrade} from '../officer-salaries.mjs';
@@ -10,7 +12,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
-import {campaignFactions,officerAmbition} from '../revolt-state.mjs';
+import {campaignFactions} from '../revolt-state.mjs';
 import {factionLord} from '../faction-lord.mjs';
 import {payrollDirectory} from '../payroll-view.mjs';
 import {appointGovernor} from '../campaign-personnel.mjs';
@@ -83,7 +85,7 @@ test('失去最后主城的武将整理后实际投奔，抵达只产生线索',
 test('玩家麾下普通太守先告警，下一旬可安抚或撤职，任其反叛后独立决策且可确定续行',()=>{
  const s=newCampaign(417,'guandu-200','cao'),c=city(s,'town-18'),id=c.governor;
  const camp=s.campaign;
- assert.ok(officerAmbition(id)<officerAmbition(bei));
+ assert.ok(strategyTraits(OFFICER_BY_ID[id]).initiative<strategyTraits(OFFICER_BY_ID[bei]).initiative);
  camp.domestic.loyalty[id]=42;camp.revolts.seed=1972;
  const before=serializeCampaign(s);
  assert.equal(revoltRisk(s,c).kind,'governor');assert.equal(before===serializeCampaign(s),true);
@@ -176,7 +178,7 @@ test('围城、最后主城及君主在城时不能发动兵变，观战可以�
  assert.equal(s.campaign.allAI,true);
 });
 
-test('高野心太守须久任才可能凭亲兵割据，拒绝追随的驻军作为撤离队跨旬存读',()=>{
+test('志向高而情义薄的太守须久任才可能凭亲兵割据，拒绝追随的驻军作为撤离队跨旬存读',()=>{
  const s=newCampaign(417,'heroes-251','cao'),camp=s.campaign,c=city(s,'luoyang'),id=c.governor;
  const career=camp.stipends[id].career,loyal=c.units.find(u=>u.id!==id);
  assert.equal(id,'person-226');assert.equal(revoltRisk(s,c),null);

@@ -16,7 +16,7 @@ test('effective scenario character traits are formal catalogue and runtime field
  }
  assert.equal(PERSONALITY_NAMES[3],'刚胆');assert.equal(RIGHTEOUSNESS_NAMES[5],'不会背叛');
  const custom={...makeOfficer('person-1'),righteousness:0,compatibility:0,sex:1};assert.equal(custom.righteousness,0);assert.equal(custom.compatibility,0);assert.equal(custom.sex,1);
- const html=officerProfileMarkup(custom);assert.match(html,/未设置/);assert.match(html,/相性<\/dt><dd>0/);assert.match(html,/性别<\/dt><dd>女/);
+ const html=officerProfileMarkup(custom);assert.match(html,/性情<\/dt><dd>..</);assert.doesNotMatch(html,/<dt>(义理|野心|性格)<\/dt>/);assert.match(html,/相性<\/dt><dd>0/);assert.match(html,/性别<\/dt><dd>女/);
 });
 test('sworn-sibling groups resolve all peers, exclude self, and keep directional likes unchanged',()=>{
  const ids=['person-636','person-99','person-433'];

@@ -65,7 +65,7 @@ test('the concrete Xun Yu and Xiahou Dun market story loses real reserves and lo
  const base=fixture(),s=base.s;s.campaign.domestic.incidents.seed=3171201372;const before=base.c.manpower,gold=base.c.gold;advanceCampaignDay(s);
  const r=s.campaign.domestic.incidents.events[0];assert.equal(r.code,'marketAbuse');assert.equal(r.sourceOfficerId,'person-255');assert.equal(r.otherOfficerId,'dun');
  assert.equal(base.c.manpower,before-800);assert.equal(base.c.gold,gold);assert.equal(r.relationship.delta,-14);assert.equal(relationshipInfo('person-255','dun',s.relationshipScores,s.relationshipTypes).score,r.relationship.after);
- const report=pendingActivityReports(s).find(n=>n.phase==='incident');assert.match(report.text,/荀彧.+夏侯惇强夺/);assert.match(report.text,/预备兵减少800.+友好度下降14/);assert.equal(reportTone(report),'concern');
+ const report=pendingActivityReports(s).find(n=>n.phase==='incident');assert.match(report.text,/荀彧.+夏侯惇强夺/);assert.match(report.text,/预备兵减少800.+交情泛泛 → 疏远/);assert.equal(reportTone(report),'concern');
  for(const id of [r.sourceOfficerId,r.otherOfficerId])assert.ok(officerActivityDays(s,id,{beforeDay:report.day}).rows.some(d=>d.actions.some(a=>a.nodeId===report.id)));restore(s);
  acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
  days(s,11);

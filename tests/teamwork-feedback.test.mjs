@@ -21,7 +21,7 @@ test('实际获益才高亮。协作落空、仓满、未改变结果的把握�
   {...coop(),faction:'sunce'},node({opportunity:'market'}),node({supervision:{points:12,supervisors:[{officerId:'cao'}]}}),
   node({supervision:{grade:{before:'失败',after:'成功'},supervisors:[{officerId:'cao'}]},actual:0,changed:false})]),[]);
  const [r]=teamworkFacts(s,[coop(),coop()]);
- assert.equal(r.gain,'增收 40 金');assert.equal(r.rapport,'+2');
+ assert.equal(r.gain,'增收 40 金');assert.equal(r.rapport,'渐深');
  assert.match(teamworkCard(r),/夏侯惇.*郭嘉.*举办集市.*增收 40 金/s);
  const pop=teamworkCard(r,{scene:true});
  assert.equal((pop.match(/data-art-portrait=/g)||[]).length,2);
@@ -35,12 +35,12 @@ test('实际获益才高亮。协作落空、仓满、未改变结果的把握�
 test('纪事按实际承办人显示相助方向，交情按实增显示，损失不报喜',()=>{
  const s=world();
  const incident=(code,officerIds,gold,delta)=>node({incident:{code,sourceOfficerId:'jia',otherOfficerId:'dun',
-  officerIds,resources:{delta:{gold}},relationship:{delta}}},{phase:'incident'});
+  officerIds,resources:{delta:{gold}},relationship:{before:50,after:50+delta,delta}}},{phase:'incident'});
  const [help]=teamworkFacts(s,[incident('volunteers',['dun'],0,3)]);
- assert.match(teamworkCard(help),/郭嘉.*夏侯惇.*借力助工.*交情 \+3/s);
+ assert.match(teamworkCard(help),/郭嘉.*夏侯惇.*借力助工.*交情渐深（仍为泛泛）/s);
  const [story]=teamworkFacts(s,[incident('marketPeace',[],2000,6)]);
  assert.match(teamworkCard(story),/夏侯惇.*郭嘉.*市肆解纷.*金 \+2,000/s);
- assert.equal(story.rapport,'+6');
+ assert.equal(story.rapport,'渐深（仍为泛泛）');
  assert.deepEqual(teamworkFacts(s,[incident('rivalry',['jia','dun'],0,-6),incident('volunteers',['dun'],0,0)]),[]);
 });
 test('连携应答只简述当事人经手的事，城名随记录，复看不换词',()=>{
@@ -118,6 +118,6 @@ test('真实开市协作经收获及存档核对后仍能查看，结果和资�
  assert.equal(serializeCampaign(copy),before);
  const harvest=copy.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const review=teamworkReview({rows:teamworkFacts(copy,copy.campaign.activity.nodes.filter(n=>harvest.result.appointmentIds.includes(n.id)))});
- assert.match(review,/<dt>原有<\/dt><dd>550<\/dd>.*<dt>合力后<\/dt><dd>1,651<\/dd>.*<dt>交情<\/dt><dd>\+3<\/dd>/s);
+ assert.match(review,/<dt>原有<\/dt><dd>550<\/dd>.*<dt>合力后<\/dt><dd>1,651<\/dd>.*<dt>交情<\/dt><dd>渐深<\/dd>/s);
  assert.doesNotMatch(html,/·/);
 });

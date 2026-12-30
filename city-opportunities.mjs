@@ -1,3 +1,4 @@
+import {actionStyle} from './officer-strategy.mjs';
 import {TECHS} from './city-technology.mjs';
 import {cityLeadUse,linkedAmount,validLinkedUse} from './technology-opportunities.mjs';
 import {activeGovernor} from './governor-supervision.mjs';
@@ -124,7 +125,7 @@ export const scoutVisits=u=>scoutMethod(u)==='site'?(strategicTraits(u,'seekPeer
 export function freshScoutSite(s,faction,target,day){
  return !s.campaign.vision.factions[faction].scouted.some(v=>v.location===target&&!v.travel?.progress&&v.expiresDay-day>10);
 }
-export const envoyOpportunity=u=>[1,2].includes(u.personality)?'letter':'artisan';
+export const envoyOpportunity=u=>[1,2].includes(actionStyle(u))?'letter':'artisan';
 export const envoyReturns=(u,direction)=>strategicTraits(u,'dualReturn').some(t=>t.diplomacy.directions.includes(direction))?['letter','artisan']:[envoyOpportunity(u)];
 export const envoyPromise=(u,direction)=>envoyReturns(u,direction).map(kind=>rules[kind].name).join('、');
 export function envoyIntroduction(s,c,u,days,fee,rate){

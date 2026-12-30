@@ -27,11 +27,11 @@ test('薪册和官阶仅展示己方。筹划期的升降预览包含违诺扣�
  assert.match(officer(s,id),/月俸 90 金/);
  assert.doesNotMatch(officer(s,'shao'),/官阶与月俸|data-payroll-grade/);
  assert.match(payrollConfirmation(s,'payroll-grade',{id,grade:5}).consequence,/升阶不直接增加忠诚/);
- assert.match(payrollConfirmation(s,'payroll-grade',{id,grade:3}).consequence,/立即扣除 27 点/);
+ assert.match(payrollConfirmation(s,'payroll-grade',{id,grade:3}).consequence,/忠诚 忠心 → 动摇.*违诺/);
  assert.equal(serializeCampaign(s),before);
  assert.equal(changeOfficerGrade(s,id,3),null);
  assert.match(officer(s,id),/月俸 45 金/);
- assert.match(payrollConfirmation(s,'payroll-grade',{id,grade:2}).consequence,/立即扣除 12 点/);
+ assert.match(payrollConfirmation(s,'payroll-grade',{id,grade:2}).consequence,/忠诚 下降（仍为动摇）/);
  s.campaign.allAI=true;
  assert.doesNotMatch(ledger(s)+officer(s,id)+cityFinanceMarkup(s,c),/data-payroll-grade|payroll-repay/);
  assert.ok(payrollConfirmation(s,'payroll-grade',{id,grade:2}).error);

@@ -31,21 +31,22 @@ export async function exercise({source,save}){
  compare('force-30','chenliu','xuchang','town-12');
  compare('force-29','town-12','chenliu','town-10');
  // Compare one trait at a time. Two admitted fronts are identical except
- // for reach, public allegiance or a known friendship respectively.
+ // for reach, public initiative or a known friendship respectively.
  const base=strategicContext(s,'force-30');
  function choice(axis,n){
-  const a=axis==='han'?'force-29':'left',b='right';
+  const a=axis==='rival'?'force-29':'left',b='right';
   const context={...base,faction:'home',ownCities:[{id:'seat',troops:8000,shortages:{grain:0,gold:0}}],
    enemies:[],neighbors:[a,b],hostile:{[a]:axis!=='attachment',[b]:axis!=='attachment'},critical:false,
    territory:{cities:[{id:'seat',owner:'home'},{id:'west',owner:a},{id:'east',owner:b}],edges:[['seat','west'],['seat','east']]}};
-  const traits={initiative:50,han:50,attachment:50,[axis]:n};
-  const profile={...factionStrategicProfile(s,'force-30'),lordId:'unlisted',scenarioId:'yellow-184',traits,ties:{[a]:axis==='attachment'?90:50,[b]:50}};
+  const traits={initiative:axis==='rival'?100:50,temperament:50,attachment:50};
+  if(axis!=='rival')traits[axis]=n;
+  const profile={...factionStrategicProfile(s,'force-30'),lordId:'unlisted',scenarioId:'yellow-184',traits,rivals:{[a]:{initiative:axis==='rival'?n:50,attachment:50}},ties:{[a]:axis==='attachment'?90:50,[b]:50}};
   const offer=(f,targetCity,score,assaultDays)=>({kind:'capture',targetFaction:f,staging:'seat',targetCity,score,assaultDays,ready:true,reason:'前线选择'});
   return chooseFactionStrategy(context,profile,newFactionStrategy(),[
    offer(a,'west',axis==='attachment'?52:48,axis==='initiative'?30:5),offer(b,'east',50,5)
   ],{algorithms:s.campaign.ai.algorithms}).goal.targetCity;
  }
- for(const axis of ['initiative','han','attachment']){
+ for(const axis of ['initiative','rival','attachment']){
   checks[axis]=choice(axis,0)===(axis==='attachment'?'west':'east')&&choice(axis,100)===(axis==='attachment'?'east':'west');
  }
  checks.readOnly=before===serializeCampaign(s);

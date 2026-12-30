@@ -28,7 +28,7 @@ export function randomProfileMarkup(o){
  return `<section class="roll-profile">
   ${picture(o)}
   <div><strong>${roleLine(o)}</strong><p>${voice(o)} · ${places.get(o.randomProfile.cityId)}在野</p></div>
-  <div class="roll-actions">${mediaActions(o)}<small>换声线会同步改变性格</small></div>
+  <div class="roll-actions">${mediaActions(o)}<small>可试听或更换声线</small></div>
  </section>`;
 }
 function candidate(o){
@@ -55,7 +55,7 @@ export function randomRosterMarkup(editor){
   <section class="roll-review"><div><h2>候选 ${total} 人</h2><span class="ui-muted">自建名额剩余 ${editor.vacancies}</span></div>
    <button type="button" class="button primary" data-officer-edit-action="save-draw" ${!total||editor.needsRoll?'disabled':''}>收录 ${total} 人</button></section>
   ${warning?`<p class="officer-editor-error" role="alert">${text(warning)}</p>`:''}
-  <p class="roll-notice" role="status">${editor.needsRoll?'条件已变更，重新生成后可收录。':total?'更换声线会改变性格。收录后可在新局使用。':'暂无候选，请重新生成。'}</p>
+  <p class="roll-notice" role="status">${editor.needsRoll?'条件已变更，重新生成后可收录。':total?'收录后可在新局使用。':'暂无候选，请重新生成。'}</p>
   <div class="roll-cards">${candidates.map(candidate).join('')}</div>
  </main>`;
 }

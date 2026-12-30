@@ -68,12 +68,12 @@ test('使团只据己方情报拟案，稳定开局、同盟、大国和资金�
  assert.equal(read(),undefined);
 });
 
-test('进取、尊汉立场和守成性格限制玩家及 AI，继位和高分不得绕过',()=>{
+test('志向、性情和情义限制玩家及 AI，继位和高分不得绕过',()=>{
  const {s,p}=audience(g),id=p.clauses[1].lord;
  const ordinary=disputedCourt();
  const tryCourt=(traits,pattern)=>{
-  const lord={...officerEdit(OFFICER_BY_ID[id]),strategyTraits:{initiative:30,han:50,attachment:50,...traits}};
-  const patron={...officerEdit(OFFICER_BY_ID[p.clauses[1].patron]),strategyTraits:{initiative:80,han:10,attachment:50}};
+  const lord={...officerEdit(OFFICER_BY_ID[id]),strategyTraits:{initiative:30,temperament:50,attachment:50,...traits}};
+  const patron={...officerEdit(OFFICER_BY_ID[p.clauses[1].patron]),strategyTraits:{initiative:80,temperament:10,attachment:50}};
   withOfficerLibrary({...emptyOfficerLibrary(),officers:[lord,patron]},()=>{
    assert.match(probe(ordinary).error,pattern);
    assert.equal(evaluateDiplomaticProposal(s,p,g).approve,false);
@@ -83,10 +83,10 @@ test('进取、尊汉立场和守成性格限制玩家及 AI，继位和高分�
   });
  };
  tryCourt({initiative:70},/进取/);
- tryCourt({han:95},/尊汉/);
+ tryCourt({temperament:95},/多座主城/);
  tryCourt({initiative:45},/多座主城/);
  tryCourt({attachment:70},/多座主城/);
- const r=submissionRequirements(OFFICER_BY_ID.cao,{personality:3,strategyTraits:{initiative:20,attachment:20,han:50}});
+ const r=submissionRequirements(OFFICER_BY_ID.cao,{personality:3,strategyTraits:{initiative:20,attachment:20,temperament:60}});
  assert.ok(r.desperate);assert.deepEqual([r.lead,r.active,r.force],[5,2,4]);
  assert.equal(diplomaticApprovalError(s,p.id,p.version),null);
 });
@@ -146,7 +146,11 @@ test('势力劝降一次交割，安置费不返库，人员、现役、伤兵�
  cancelDomestic(s,unit.id,'出征');
  const army=fieldFromCity(s,origin.id,{ids:[unit.id],target:p.sites[g]});
  army.travel={from:army.location,to:army.route[0],road:'main',progress:.5};
- const supplies=army.supply,stock=old.map(c=>[c.gold,c.grain]);
+ // The old government returns unused recruitment funds when it cancels work.
+ const expectedRefund=c=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.action?.recruitMode==='replenish')
+  .reduce((sum,{action})=>sum+action.cost-action.baseCost,0);
+ const refunds=old.map(expectedRefund),returned=refunds.reduce((sum,n)=>sum+n,0);
+ const supplies=army.supply,stock=old.map((c,i)=>[c.gold+refunds[i],c.grain]);
  const city=old.find(c=>c.units.some(u=>!u.mission&&u.troops>10)),resident=city.units.find(u=>!u.mission&&u.troops>10);
  resident.troops-=10;resident.wounded+=10;
  const armyLocation=army.location,armyNext=army.travel.to;
@@ -164,7 +168,7 @@ test('势力劝降一次交割，安置费不返库，人员、现役、伤兵�
  assert.equal(balance(s),headcount);
  const fees=d.contracts.concat(d.proposals).reduce((n,q)=>n+(q.expenses?.[f]||0),0);
  assert.ok(fees>=p.expenses[f]&&p.expenses[f]>0);
- assert.ok(wealth-coins(s)>=p.clauses[0].amount);
+ assert.ok(wealth+returned-coins(s)>=p.clauses[0].amount);
  assert.equal(diplomaticAssetReserve(s,f,'gold',p.sites[f]),0);
  assert.equal(p.escrow[0].amount,0);
  assert.match(probe(s).error,/安置期/);

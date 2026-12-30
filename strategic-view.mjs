@@ -1,3 +1,4 @@
+import {loyaltyLoss} from './officer-bands.mjs';
 import {columnHelp,columnHeaders} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
@@ -188,7 +189,7 @@ function cityPanel(s,c,ui){
   const loss=own?governorDismissalLoss(s,c):0;
   const military=cityMilitary(s,c),opening=siegeOpening(c,s.campaign.day,s);
   return `<div class="strategy-panel-body"><div class="panel-title"><h2>${c.name}</h2>${infoLink('city',c.id,'详情')}</div><div class="strategy-stats"><span>所属<b>${esc(FACTIONS[c.owner].name)}</b></span><span>州郡<b>${esc(c.province)}</b></span><span>本城金<b>${fmt(c.gold)}</b></span><span>存粮<b>${fmt(c.grain)} / ${fmt(grainCapacity(c))}</b>${c.pendingArmyGrain?`<small>待入仓军粮 ${fmt(c.pendingArmyGrain)}</small>`:''}</span><span>预备兵<b>${fmt(c.manpower)}</b><small>已预留 ${fmt(c.domestic.reserved)}</small></span><span>城内士兵<b>${fmt(military.troops)}</b><small>${military.units}支部队</small></span><span>城内伤兵<b>${fmt(military.wounded)}</b></span><span>城门耐久<b>${fmt(gateDurability(c).hp)} / ${fmt(gateDurability(c).maxHp)}</b></span><span>守城首发战意<b>+${Math.floor(opening.intent)}</b></span><span>守城首发护盾<b>${Math.round(opening.shield*100)}%</b></span></div>${own?infoLink('city',c.id,'收支预算','收支预算'):''}
-  ${own?`<details class="city-affairs" data-city-disclosure="${c.id}:offices" ${ui.cityDisclosures?.[c.id+':offices']?'open':''}><summary>太守</summary><div class="governor-slot"><div><b>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</b>${loss?`<small>撤换忠诚 −${loss}</small>`:''}</div>${button('campaign-pick','任命',!editable,`data-task="governor" data-town="${c.id}"`)}${c.governor?button('campaign-clear-governor','解除',!editable,`data-town="${c.id}"`):''}</div>
+  ${own?`<details class="city-affairs" data-city-disclosure="${c.id}:offices" ${ui.cityDisclosures?.[c.id+':offices']?'open':''}><summary>太守</summary><div class="governor-slot"><div><b>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</b>${loss?`<small>撤换后${loyaltyLoss(s.campaign.domestic.loyalty[c.governor]??85,loss)}</small>`:''}</div>${button('campaign-pick','任命',!editable,`data-task="governor" data-town="${c.id}"`)}${c.governor?button('campaign-clear-governor','解除',!editable,`data-town="${c.id}"`):''}</div>
   ${governorApprovalControl(s,c)}${domesticReference()}${governorSkillList(s,c).map(p=>abilityButton('trait',p.id,p.name)).join('')}
 
   </details><details class="city-affairs" data-city-disclosure="${c.id}:affairs" ${ui.cityDisclosures?.[c.id+':affairs']?'open':''}><summary>内政</summary>${domesticDirections(s,c,officers,editable)}</details>

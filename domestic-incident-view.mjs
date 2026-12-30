@@ -1,3 +1,4 @@
+import {relationChange} from './officer-bands.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {DOMESTIC_INCIDENTS,incidentFor,domesticIncidentText} from './domestic-incidents.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -64,7 +65,7 @@ export function cityIncidentMarkup(s,c){
   const rows=[['当事人','',OFFICER_BY_ID[r.sourceOfficerId].name+'、'+OFFICER_BY_ID[r.otherOfficerId].name]];
   const key=e.story?.resource;
   if(key)rows.push([({gold:'金',grain:'粮',manpower:'预备兵'})[key],'',r.resources.before[key]+' → '+r.resources.after[key]]);
-  rows.push(['友好度','',r.relationship.before+' → '+r.relationship.after],['纪事','',domesticIncidentText(s,r)]);
+  rows.push(['交情','',relationChange(r.relationship)],['纪事','',domesticIncidentText(s,r)]);
   const label=detailLink('内政纪事',[{name:e.name,rows}],e.name);
   return '<p class="domestic-incident-signal '+(concern(e)?'concern':'favorable')+'" data-city-incident="'+r.id+'">'+(planning?'上旬纪事 · ':'')+label+' · '+campaignDate(s,{day:r.day})+' · 已结算</p>';
  }).join('');

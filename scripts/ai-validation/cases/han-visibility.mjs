@@ -57,16 +57,16 @@ export async function exercise({source,save}){
  const {factionStrategicProfile}=await load('strategic-ai');
  const {strategicContext}=await load('strategic-context');
  const {frontierProfile,hanFront}=await load('ai-policy/han-fronts');
- for(const han of [0,100]){
+ for(const initiative of [0,100]){
   const pack={...emptyOfficerLibrary(),officers:[{...officerEdit(OFFICER_BY_ID['person-404']),
-   strategyTraits:{initiative:88,han,attachment:76}}]};
+   strategyTraits:{initiative,temperament:41,attachment:50}}]};
   withOfficerLibrary(pack,()=>{
    const world=newCampaign(417,'yellow-184',undefined,{allAI:true});
    const ctx=strategicContext(world,'force-30');
    const profile=frontierProfile(world,ctx,factionStrategicProfile(world,'force-30'));
-   assert.equal(profile.allegiance['force-29'],han);
+   assert.equal(profile.rivals['force-29'].initiative,initiative);
    const score=hanFront(ctx,profile)(null,'atlas-jingxing')?.score??0;
-   checks['publicRuler'+han]=han===0?score>0:score<0;
+   checks['publicRuler'+initiative]=initiative===0?score<0:score>0;
   });
  }
  return checks;

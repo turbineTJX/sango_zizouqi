@@ -1,5 +1,5 @@
+import {bandIndex,loyaltyText,relationText,strategyRows,OFFICER_BANDS} from './officer-bands.mjs';
 import {strategyTraits} from './officer-strategy.mjs';
-import {officerAmbition} from './revolt-state.mjs';
 import {remainingDaysText,attributeText} from './number-rules.mjs';
 import {administrationKnown,cityInformation} from './information-display.mjs';
 import {cityFinanceMarkup,factionFinanceMarkup} from './finance-view.mjs';
@@ -35,7 +35,7 @@ import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
 import {familyRows} from './officer-kinship.mjs';
 import {factionLord} from './faction-lord.mjs';
-import {relationshipInfo,RELATIONSHIP_TIERS} from './relationships.mjs';
+import {relationshipInfo} from './relationships.mjs';
 import {meritNeeded} from './progression.mjs';
 import {icon} from './ui-icons.mjs';
 import {ransomCost} from './officer-fates.mjs';
@@ -43,7 +43,7 @@ import {campaignCurrentStatus,factionBattles,armyDestinationLabel,personnelPosit
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
 import {unitAttributes,ATTRIBUTE_LABELS} from './unit-stats.mjs';
 import {FACTIONS,TROOPS} from './engine.mjs';
-import {OFFICER_BY_ID,officerTemplate,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
 import {officerYear} from './officer-library-data.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
 import {personalTactic,unitTactics} from './tactics.mjs';
@@ -192,7 +192,7 @@ function officerObject(s,data,{type,id}){
  return missing;
 }
 function officerRatings(s,r,own){
- const u=r.unit,profile=OFFICER_BY_ID[u.id],{initiative,han,attachment}=strategyTraits(profile);
+ const u=r.unit,profile=OFFICER_BY_ID[u.id];
  const signs=['flag','sword','scroll','home','people'];
  const scores=OFFICER_STATS.map(([key,label],i)=>({label,value:u[key]??profile?.[key],sign:signs[i]}));
  const point=(i,scale)=>{
@@ -209,7 +209,7 @@ function officerRatings(s,r,own){
  const table=`<table class="officer-ratings" aria-label="武将能力"><tbody>${scores.map(({label,value,sign})=>`<tr><th scope="row">${icon(sign)}${label}</th><td>${ratingTrack(value)}</td><td>${n(value)}</td></tr>`).join('')}</tbody></table>`;
  const merit=u.merit,cost=meritNeeded(u.level);
  const courtesy=u.courtesy||profile?.courtesy;
- const personal=facts([['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],['野心',n(officerAmbition(u.id))],['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],...(courtesy&&courtesy!=='未载'?[['字',esc(courtesy)]]:[])]);
+ const personal=facts(strategyRows(strategyTraits(profile)))+facts([['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],...(courtesy&&courtesy!=='未载'?[['字',esc(courtesy)]]:[])]);
  const links=[];
  if(own&&!r.personFate){
   const grade=officerGrade(s,u.id);
@@ -220,27 +220,28 @@ function officerRatings(s,r,own){
  return `<div class="rating-grid">${radar}${table}</div>${personal}${links.length?`<div class="personal-links">${links.join('')}</div>`:''}`;
 }
 function officerRelationships(s,id,others,{query='',sort,direction}){
- const columns=[['name','姓名','查看对方的武将详情。'],['faction','势力','对方目前所属的势力。'],['label','关系','这两名武将当前的关系。'],['score','交情','两人的当前交情，数值越高越亲近。']];
+ const columns=[['name','姓名','查看对方的武将详情。'],['faction','势力','对方目前所属的势力。'],['label','关系','两人当前的亲属或结义关系。'],['score','交情','从疏到亲依次为'+OFFICER_BANDS.relationship.labels.join('、')+'。']];
  const search=query.trim(),rows=[];
  let total=0;
  for(const {unit,faction} of others){
   if(unit.id===id)continue;
   total++;
-  const {label,score}=relationshipInfo(id,unit.id,s.relationshipScores,s.relationshipTypes);
+  const {type,score}=relationshipInfo(id,unit.id,s.relationshipScores,s.relationshipTypes);
   const owner=FACTIONS[faction]?.name||faction||'—';
-  if(search&&![unit.name,owner,label].some(text=>text.includes(search)))continue;
-  rows.push({id:unit.id,name:unit.name,faction:owner,label,score});
+  const label=({spouse:'夫妻',parent:'亲子',sworn:'结义'})[type]||'—';
+  if(search&&![unit.name,owner,label,relationText(score)].some(text=>text.includes(search)))continue;
+  rows.push({id:unit.id,name:unit.name,faction:owner,label,score:bandIndex('relationship',score)});
  }
  // A ruler's full name also matches their faction. Keep the person easy to find.
- const {base,min,max}=RELATIONSHIP_TIERS.ordinary;
+ const base=bandIndex('relationship',50);
  const byCloseness=(a,b)=>Number(b.name===search)-Number(a.name===search)||
   Math.abs(b.score-base)-Math.abs(a.score-base)||b.score-a.score;
  const ordered=columns.some(([key])=>key===sort)?sortRows(rows,sort,direction,(r,key)=>r[key]):rows.sort(byCloseness);
  const body=ordered.map(r=>{
-  const tone=r.score>max?'friendly':r.score<min?'distant':'';
-  return `<tr><td>${infoLink('officer',r.id,r.name)}</td><td>${esc(r.faction)}</td><td>${esc(r.label)}</td><td class="numeric"><span class="relation-score ${tone}">${ratingTrack(r.score)}${n(r.score)}</span></td></tr>`;
+  const tone=r.score>base?'friendly':r.score<base?'distant':'';
+  return `<tr><td>${infoLink('officer',r.id,r.name)}</td><td>${esc(r.faction)}</td><td>${esc(r.label)}</td><td class="numeric"><span class="relation-score ${tone}">${OFFICER_BANDS.relationship.labels[r.score]}</span></td></tr>`;
  }).join('');
- return `<div class="relationship-tools"><label>${icon('bond')}<input type="search" aria-label="查找交情" id="officer-relationship-query" placeholder="姓名 / 势力 / 关系" value="${esc(query)}"></label><span>${rows.length} / ${total} 人</span></div>
+ return `<div class="relationship-tools"><label>${icon('bond')}<input type="search" aria-label="查找交情" id="officer-relationship-query" placeholder="姓名、势力或交情" value="${esc(query)}"></label><span>${rows.length} / ${total} 人</span></div>
   <div class="personnel-table-wrap relationship-list" tabindex="0" aria-label="已知武将"><table class="personnel-table" aria-label="武将交情"><thead><tr>${columns.map(([key,label,help])=>sortHeader('info',key,label,sort,direction,help)).join('')}</tr></thead>
   <tbody>${body||`<tr><td colspan="4">${search?'没有匹配的武将':'暂无其他已知武将'}</td></tr>`}</tbody></table></div>`;
 }
@@ -413,7 +414,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   const r=entry,u=r.unit,isUnit=type==='unit';
   const own=r.faction===playerFaction(s),ledger=s.campaign.domestic.loyalty;
   const known=own||r.personFate?.fate.captor===playerFaction(s)||Object.hasOwn(ledger,id);
-  const loyalty=known&&r.personFate?.status!=='DEAD'?[['忠诚',n(ledger[id]??u.loyalty??85)]]:[];
+  const loyalty=known&&r.personFate?.status!=='DEAD'?[['忠诚',loyaltyText(ledger[id]??u.loyalty??85)]]:[];
   if(isUnit)add('visual','部队能力',()=>unitVisualSummary(u));
   add('overview','归属',()=>{
    if(officerPage)return facts([['势力',faction(r.faction)],['身份',esc(officerTitle(s,r))],...loyalty]);
@@ -432,8 +433,8 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
    add('relationships','交情',()=>officerRelationships(s,id,ix.officer,options));
   }
   if(!officerPage)add('attributes','能力',()=>{
-   const {initiative,han,attachment}=strategyTraits(OFFICER_BY_ID[id]);
-   return fields([...OFFICER_STATS.map(([k,label])=>[label,n(u[k]??OFFICER_BY_ID[id]?.[k])]),['等级',n(u.level)],['功绩',n(u.merit)],['野心',n(officerAmbition(id))],['进取',n(initiative)],['尊汉',n(han)],['重情',n(attachment)],...loyalty]);
+   const traits=strategyTraits(OFFICER_BY_ID[id]);
+   return fields([...OFFICER_STATS.map(([k,label])=>[label,n(u[k]??OFFICER_BY_ID[id]?.[k])]),['等级',n(u.level)],['功绩',n(u.merit)],...strategyRows(traits),...loyalty]);
   });
   add('aptitudes','兵种适性',()=>aptitudesMarkup(u));
   add('traits','特性',()=>traitChips(u));
@@ -482,7 +483,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
    const advice=profile?.deed?'<p class="s11-role"><b>'+esc(profile.role+' · '+profile.posting)+'</b>　'+esc(profile.deed)+'。'+esc(profile.advice)+'</p>':'';
    return advice+fields([
     ['字',esc(o.courtesy||'未载')],['性别',o.sex===1?'女':o.sex===0?'男':'未载'],
-    ['性格',esc(PERSONALITY_NAMES[o.personality])],['义理',esc(RIGHTEOUSNESS_NAMES[o.righteousness])],['相性',esc(o.compatibility)],
+    ['相性',esc(o.compatibility)],
     ['常用兵种',esc(TROOPS[o.type]?.name)],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]
    ])+'<details><summary>人物生平</summary><p class="catalog-biography">'+esc(o.biography)+'</p></details>';
   });

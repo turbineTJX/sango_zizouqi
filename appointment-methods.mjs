@@ -1,3 +1,4 @@
+import {actionStyle} from './officer-strategy.mjs';
 import {hasStrategicTrait} from './strategic-traits.mjs';
 
 // Methods decide between feasible jobs. They never increase an officer's stats
@@ -8,7 +9,7 @@ const policies={
  3:{name:'备战',description:'偏重征训与储备',prefers:d=>['prepare','recruit','grain','heal'].includes(d.kind)||['build_granary','build_drill','build_walls','build_barracks'].includes(d.id)},
  4:{name:'速办',description:'偏重现钱与应急事务',prefers:d=>['cash','trade','disaffect'].includes(d.kind)||['urgent','rush','mobilize'].includes(d.id)}
 };
-export const administrationStyle=u=>policies[u?.personality];
+export const administrationStyle=u=>policies[actionStyle(u)];
 
 // Preview and execution use the same weights. Only execution takes a draw.
 // Every ten points double the relative weight. Subtract the largest score

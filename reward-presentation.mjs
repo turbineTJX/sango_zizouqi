@@ -1,3 +1,4 @@
+import {relationChange} from './officer-bands.mjs';
 import {gradeLabel} from './payroll-view.mjs';
 import {gradeSalary} from './officer-salaries.mjs';
 import {teamworkCard,teamworkFacts,harvestTeamwork} from './teamwork-feedback.mjs';
@@ -87,7 +88,7 @@ export function outcomeReportData(s,e){
  }else if(e.phase==='incident'&&r.incident){
   const incident=r.incident;title=DOMESTIC_INCIDENTS[incident.code]?.name||'内政纪事';
   for(const [key,label]of resources)if(incident.resources?.delta[key])add(label+'变化',`${fmt(incident.resources.before[key])} → ${fmt(incident.resources.after[key])}（${signed(incident.resources.delta[key])}）`);
-  if(incident.relationship)add('交情',`${OFFICER_BY_ID[incident.sourceOfficerId]?.name}与${OFFICER_BY_ID[incident.otherOfficerId]?.name}：${incident.relationship.before} → ${incident.relationship.after}`);
+  if(incident.relationship)add('交情',`${OFFICER_BY_ID[incident.sourceOfficerId]?.name}与${OFFICER_BY_ID[incident.otherOfficerId]?.name}：${relationChange(incident.relationship)}`);
  }else if(e.phase==='event'&&Number.isFinite(r.loss)){
   title=r.hazard?CITY_EVENTS[r.hazard].name+'结束':r.loss?'粮食受损':'灾情结束';
   number(r.hazard==='disaster'?'实际少收':'实际损失',r.loss,'粮');

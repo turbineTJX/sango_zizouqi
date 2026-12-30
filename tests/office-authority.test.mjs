@@ -1,3 +1,4 @@
+import {serviceOutlook} from '../officer-reactions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {officeScenario,districtId as xun,governorId as chen,commanderId as liao} from './helpers/office-petitions.mjs';
@@ -59,7 +60,7 @@ test('调阶不替代太守任职，卸任中断，复任后重新计三旬，�
  assert.equal(appointGovernor(s,home.id,null),null);assert.equal(loyalty(s,chen),74);days(1);assert.equal(career(s,chen).request.progress,0);
  reply(s,chen,'governor');days(30);s.campaign.day=260;
  reviewCareer(s,o,s.campaign.talent.records[chen],()=>{},new Map());
- assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),80);
+ assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),74+serviceOutlook(s,chen,o.faction,'fulfilled').delta);
 });
 test('都督将督办分给邻城。两边各取一人，原有审批和资源不被搬走，收权后恢复',()=>{
  const s=officeScenario(),home=town(s,'xuchang'),peer=town(s,'chenliu'),gold=home.gold,grain=peer.grain,before=profile(s,home.id);
@@ -97,9 +98,9 @@ test('都督任满九十个有效日后归还督办，下一旬只兑现一次�
   if(i===30){s.campaign.day++;s.turn++;s.campaign.domestic.lastFinishedDay=s.campaign.talent.lastDay=230;s=reload(s);}
  }
  assert.equal(s.campaign.districts.length,0);assert.equal(profile(s,'chenliu'),null);
- const o=servingPeople(s).get(xun);s.campaign.day=300;
+ const o=servingPeople(s).get(xun),expected=loyalty(s,xun)+serviceOutlook(s,xun,'cao','fulfilled').delta;s.campaign.day=300;
  for(let i=0;i<2;i++)reviewCareer(s,o,s.campaign.talent.records[xun],()=>{},new Map());
- assert.equal(loyalty(s,xun),88);assert.ok(career(s,xun).commissioned);assert.equal(career(s,xun).request,null);
+ assert.equal(loyalty(s,xun),expected);assert.ok(career(s,xun).commissioned);assert.equal(career(s,xun).request,null);
 });
 test('任命复核身份、阶段和原有太守。婉拒总损失封顶，不能靠重复点选扣忠诚',()=>{
  const s=officeScenario(),q=officeConfirmation(s,{id:chen,choice:'governor'});

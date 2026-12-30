@@ -1,3 +1,4 @@
+import {loyaltyText} from './officer-bands.mjs';
 import {isCampaignPlanning} from './ai-turn.mjs';
 import {isPlayerControlled,playerFaction} from './player-faction.mjs';
 import {servingPeople} from './serving-people.mjs';
@@ -44,12 +45,12 @@ export function officePanel(s,id){
   explanation='督领'+R.districtDays+'天，本城保留七成督办。邻城借八成，与当地太守择优。两城各管审批和钱粮，受围停计，失城或通路易主则解任。';
   if(d){
    add(esc(name(s,d.home))+'、'+esc(name(s,d.peer))+' · '+({active:'在任',paused:'暂停',lost:'辖区已失',removed:'太守已离任'})[districtState(s,d)],
-    '提前收权保留太守职位，最多降低'+R.recallLoss+'点忠诚。',button('recall','收回职权'));
+    '提前收权保留太守职位，会降低忠诚。',button('recall','收回职权'));
   }else{
    const peers=home?.id===q.home?districtOptions(s,home,id):[];
    if(!peers.length)add('暂无可兼督的邻城','须留任原城太守，两座主城相连、同属本方、均未被围，且未授予其他都督。');
    else{
-    explanation+=' 以下为每日督办点数，按首件在办事务或交情50的示例估算。';
+    explanation+=' 以下为每日督办点数，按首件在办事务或交情泛泛的示例估算。';
     for(const peer of peers){
      const trial={...s,campaign:{...s.campaign,districts:[...s.campaign.districts,{home:home.id,peer:peer.id,id,faction:o.faction,since:today}]}};
      add(esc(home.name)+'兼督'+esc(peer.name),supervisionExample(s,trial,home)+'<br>'+supervisionExample(s,trial,peer),button('district','委任都督',peer.id));
@@ -59,8 +60,8 @@ export function officePanel(s,id){
  }
  if(!d&&q.progress<needed){
   const answer=officeConfirmation(s,{id,choice:'decline'});
-  add('暂不授职','久候'+R.tolerance+'天可能开始扣忠诚。'+(q.loss?'已扣'+q.loss+'点。':'')+'婉拒后'+R.repeatDays+'天内不再请示。',answer.error?'':button('decline','婉拒 · 忠诚 −'+answer.data.amount));
+  add('暂不授职','久候'+R.tolerance+'天可能开始扣忠诚。'+(q.loss?'忠诚已有所下降。':'')+'婉拒后'+R.repeatDays+'天内不再请示。',answer.error?'':button('decline',answer.data.amount?'婉拒 · 忠诚下降':'婉拒'));
  }
  const title=esc(o.unit.name)+' · '+officeName[q.kind];
- return {title,body:'<section class="office-petition"><strong>已请命 '+(today-q.opened)+' 天　履职 '+q.progress+' / '+needed+' 天　忠诚 '+(s.campaign.domestic.loyalty[id]??85)+'</strong><p>'+explanation+'</p>'+rows.join('')+(readOnly?'<p>只能在本方筹划时答复。</p>':'')+'</section>'};
+ return {title,body:'<section class="office-petition"><strong>已请命 '+(today-q.opened)+' 天　履职 '+q.progress+' / '+needed+' 天　忠诚 '+loyaltyText(s.campaign.domestic.loyalty[id]??85)+'</strong><p>'+explanation+'</p>'+rows.join('')+(readOnly?'<p>只能在本方筹划时答复。</p>':'')+'</section>'};
 }

@@ -117,7 +117,7 @@ export function scenarioDocumentErrors(d){
   if(!integer(level,1,10))errors.push(name+'的等级须为1～10');
   const meritMax=level<10?MERIT_RULES.costs[level-1]-1:100000000;
   if(o.merit!==undefined&&!integer(o.merit,0,meritMax))errors.push(name+'的功绩余量超出本级范围');
-  if(o.loyalty!==undefined&&!integer(o.loyalty,0,100))errors.push(name+'的忠诚须为0～100');
+  if(o.loyalty!==undefined&&!integer(o.loyalty,0,100))errors.push(name+'的忠诚设定无效');
   if((o.troops!==undefined&&!integer(o.troops,0,100000))||(o.wounded!==undefined&&!integer(o.wounded,0,100000))||(o.troops||0)+(o.wounded||0)>troopCapacity({...u,level}))errors.push(name+'的现役及伤兵超过带兵上限');
   if(o.ship){
    const quote=openingShipQuote(d,o);

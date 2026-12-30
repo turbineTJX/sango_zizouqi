@@ -1,3 +1,4 @@
+import {loyaltyText,relationText,OFFICER_BANDS} from '../officer-bands.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs';
@@ -41,16 +42,16 @@ test('武将基本页显示五维和性格，忠诚与薪册一致，个人交�
  assert.equal(setRelationshipType(s,id,'cao','friendly',64),null);
  for(const value of [42,0,100]){
   s.campaign.domestic.loyalty[id]=value;
-  const before=JSON.stringify(s),field='<dt>忠诚</dt><dd>'+value+'</dd>';
+  const before=JSON.stringify(s),field='<dt>忠诚</dt><dd>'+loyaltyText(value)+'</dd>';
   const basic=campaignInfoMarkup(s,{type:'officer',id,objectOnly:true}).body;
   assert.ok(basic.includes(field));
   assert.equal((basic.match(/<dt>忠诚<\/dt>/g)||[]).length,1);
   assert.doesNotMatch(basic,/与主君|忠诚变化|变化概率|relationship-list|data-treasure-slot|<dd>无<\/dd>/);
   assert.match(basic,/<table class="officer-ratings"[^]*统率[^]*武力[^]*智力[^]*政治[^]*魅力/);
-  assert.match(basic,/<dt>进取<\/dt>[^]*<dt>尊汉<\/dt>[^]*<dt>重情<\/dt>/);
+  assert.match(basic,/<dt>性情<\/dt><dd>冷静<\/dd>[^]*<dt>志向<\/dt><dd>随势<\/dd>[^]*<dt>情义<\/dt><dd>平常<\/dd>/);
   assert.ok(campaignInfoMarkup(s,{type:'officer',id,page:'基本'}).body.includes(field));
   const payroll=factionDirectoryMarkup(s,'officer',{tab:'payroll',query:'钟繇'});
-  assert.equal(payroll.match(/data-field="loyalty"[^>]*>(\d+)<\/td>/)?.[1],String(value));
+  assert.equal(payroll.match(/data-field="loyalty"[^>]*>([^<]+)<\/td>/)?.[1],loyaltyText(value));
   assert.equal(JSON.stringify(s),before);
  }
  assert.doesNotMatch(campaignInfoMarkup(s,{type:'officer',id:'cao'}).body,/与主君交情/);
@@ -63,23 +64,24 @@ test('交情只在人物详情生成，完整列出其他已知人物，可查�
  assert.equal(setRelationshipType(s,id,other.id,'disliked',9),null);
  const before=JSON.stringify(s);
  const render=(params={})=>campaignInfoMarkup(s,{type:'officer',id,page:'交情',objectOnly:true,...params}).body;
- const rows=html=>[...html.matchAll(/<tr><td><button [^>]*data-kind="officer" data-id="([^"]+)">[^<]*<\/button><\/td><td>[^<]*<\/td><td>([^<]+)<\/td><td [^]*?<\/span>(\d+)<\/span><\/td><\/tr>/g)].map(([,id,label,score])=>({id,label,score:+score}));
+ const rows=html=>[...html.matchAll(/<tr><td><button [^>]*data-kind="officer" data-id="([^"]+)">[^<]*<\/button><\/td><td>[^<]*<\/td><td>([^<]+)<\/td><td [^]*?<span class="relation-score [^"]*">([^<]+)<\/span><\/td><\/tr>/g)].map(([,id,label,score])=>({id,label,score}));
  const list=rows(render());
  assert.equal(list.length,officers.length-1);
  assert.deepEqual(new Set(list.map(r=>r.id)),new Set(officers.map(r=>r.unit.id).filter(peer=>peer!==id)));
  for(const row of list){
-  const {label,score}=relationshipInfo(id,row.id,s.relationshipScores,s.relationshipTypes);
-  assert.deepEqual(row,{id:row.id,label,score});
+  const {type,score}=relationshipInfo(id,row.id,s.relationshipScores,s.relationshipTypes);
+  assert.deepEqual(row,{id:row.id,label:({spouse:'夫妻',parent:'亲子',sworn:'结义'})[type]||'—',score:relationText(score)});
  }
- assert.equal(list[0].id,other.id);
- assert.ok(list.some(r=>r.id==='cao'&&r.score===64));
- assert.ok(rows(render({query:'厌恶'})).every(r=>r.label==='厌恶'));
+ assert.equal(list[0].score,'亲密');
+ assert.ok(list.some(r=>r.id===other.id&&r.score==='交恶'));
+ assert.ok(list.some(r=>r.id==='cao'&&r.score==='友好'));
+ assert.deepEqual(rows(render({query:'交恶'})),list.filter(r=>r.score==='交恶'));
  assert.equal(rows(render({query:'曹操'})).length,officers.filter(r=>r.unit.id!==id&&r.faction==='cao').length);
  assert.equal(rows(render({query:'曹操'}))[0].id,'cao');
- assert.deepEqual(rows(render({id:other.id,query:' 钟繇 '})),[{id,label:'厌恶',score:9}]);
+ assert.deepEqual(rows(render({id:other.id,query:' 钟繇 '})),[{id,label:'—',score:'交恶'}]);
  for(const direction of ['asc','desc']){
-  const scores=rows(render({sort:'score',direction})).map(r=>r.score);
-  assert.deepEqual(scores,list.map(r=>r.score).sort((a,b)=>direction==='asc'?a-b:b-a));
+  const scores=rows(render({sort:'score',direction})).map(r=>OFFICER_BANDS.relationship.labels.indexOf(r.score));
+  assert.deepEqual(scores,list.map(r=>OFFICER_BANDS.relationship.labels.indexOf(r.score)).sort((a,b)=>direction==='asc'?a-b:b-a));
  }
  assert.match(render({query:'"><script>'}),/没有匹配的武将/);
  assert.doesNotMatch(render({query:'"><script>'}),/<script>/);
@@ -94,7 +96,7 @@ test('information categories stay separate, display live loyalty and do not inve
   const html=campaignInfoMarkup(s,{type:'officer',id:u.id,page,objectOnly:true}).body;
   assert.deepEqual([...html.matchAll(/data-info-section="([^"]+)"/g)].map(m=>m[1]),ids);
   if(page==='兵种适性')assert.deepEqual(readAptitudes(html),families.map(id=>[id,grades[troopAptitude(u,id)]]));
-  if(page==='基本')assert.match(html,/<dt>忠诚<\/dt><dd>61<\/dd>/);
+  if(page==='基本')assert.match(html,/<dt>忠诚<\/dt><dd>安分<\/dd>/);
  }
  assert.ok(!campaignInfoDetail(s,'officer',unprepared.unit.id).sections.some(x=>x.id==='troops'||x.id==='combat'));
  assert.doesNotMatch(campaignInfoMarkup(s,{type:'officer',id:unprepared.unit.id,objectOnly:true}).body,/officer-troops|data-kind="unit"/);

@@ -9,7 +9,8 @@ const maxRecords=Object.keys(OFFICER_DESIGNS).length+CUSTOM_OFFICER_LIMIT;
 export const remainingOfficerSlots=rows=>CUSTOM_OFFICER_LIMIT-rows.filter(o=>customOfficerId(o.id)).length;
 
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
-export const OFFICER_STRATEGY_FIELDS=[['initiative','进取'],['han','尊汉'],['attachment','重情']];
+import {OFFICER_STRATEGY_FIELDS} from './officer-bands.mjs';
+export {OFFICER_STRATEGY_FIELDS};
 export const OFFICER_FAMILIES=[['spear','枪兵'],['halberd','戟兵'],['cavalry','骑兵'],['archer','弓兵']];
 const shipAptitude=['ship','舰船'];
 export const OFFICER_APTITUDES=[...OFFICER_FAMILIES,shipAptitude];
@@ -66,7 +67,7 @@ function validateRecord(value,imported,legacy=false){
  if(Object.hasOwn(value,'strategyTraits')){
   const p=value.strategyTraits;
   if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==OFFICER_STRATEGY_FIELDS.length||
-     !OFFICER_STRATEGY_FIELDS.every(([key])=>Object.hasOwn(p,key)))fail('战略倾向须完整填写进取、尊汉、重情');
+     !OFFICER_STRATEGY_FIELDS.every(([key])=>Object.hasOwn(p,key)))fail('性格须完整填写性情、志向、情义，请使用新版武将资料或重新开局');
   d.strategyTraits=Object.fromEntries(OFFICER_STRATEGY_FIELDS.map(([key,label])=>[key,integer(p[key],0,100,label)]));
  }
  if(Object.hasOwn(value,'randomProfile')){

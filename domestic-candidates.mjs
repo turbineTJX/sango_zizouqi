@@ -1,3 +1,4 @@
+import {actionStyle} from './officer-strategy.mjs';
 import {recoverCityWounded,cityWoundedRecovery} from './city-wounded.mjs';
 import {grainAtRisk,isGrainRisk} from './city-events.mjs';
 import {buildingDurability,gateDurability,buildingWorkQuote,buildingWorkMode} from './building-durability.mjs';
@@ -456,8 +457,9 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   if(key==='irrigate'&&supply&&!supply.farm&&!foodShort)continue;
   const expenses=proposalExpenses({key,cost,amount,recruitMode});
   if(expenses.grain>available.grain||expenses.manpower>available.manpower)continue;
-  if(o.unit.personality===2)score+=(def.kind==='build'?10:0)-(def.risk||0)*30;
-  if(o.unit.personality===4)score+=(def.risk||0)*30+(def.kind==='cash'?8:0);
+  const style=actionStyle(o.unit);
+  if(style===2)score+=(def.kind==='build'?10:0)-(def.risk||0)*30;
+  if(style===4)score+=(def.risk||0)*30+(def.kind==='cash'?8:0);
   score+=taskTraitBonus(o.unit,def,'quantity')*30+taskTraitBonus(o.unit,def,'chance')*100+taskTraitBonus(o.unit,def,'recruitDiscount')*30;
   if(def.kind==='grain'){const rule=strategicTraits(o.unit,'farmTroops')[0]?.strategic;if(rule)score*=1+rule.bonus*Math.min(1,farmTroops(s,c,o.unit).reduce((n,v)=>n+v.troops,0)/rule.requiredTroops);}
   if(['explore','hire','persuade'].includes(def.kind)){const rule=strategicTraits(o.unit,'referral')[0]?.strategic;if(rule){const n=d.people.filter(p=>p.status==='FREE'&&!p.travel&&!s.campaign.talent.knowledge[c.owner]?.[p.id]?.locationConfirmed&&p.id!==o.unit.id&&relationshipInfo(o.unit.id,p.id,s.relationshipScores,s.relationshipTypes).score>=rule.relation).length;score+=Math.min(n,rule.count)*8;}}

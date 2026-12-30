@@ -65,7 +65,7 @@ test('架空局没有历史去向，只有同次流离且在职领俸的故交�
  assert.equal(willingness(s,p.id,'yuan').refuge,undefined);
 });
 
-test('讨董开局流离后仍看尊汉倾向，缺员和强力举荐不能替代与新主的交情',()=>{
+test('讨董开局流离后仍看情义与新主的志向，缺员和强力举荐不能替代与新主的交情',()=>{
  const id='person-636',court='force-6',adviser='person-605',dong='person-494';
  const {s,camp,t,p}=fallen('force-2',id);
  camp.day=400;p.cityId='luoyang';t.records[id].phase='SEEK';

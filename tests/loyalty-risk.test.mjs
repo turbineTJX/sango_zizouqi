@@ -20,7 +20,7 @@ test('low loyalty alone produces a factual reminder without any scheduled resign
  s.campaign.talent.seed=0;resolveTalentResignations(s,cancelDomestic);
  assert.equal(r.loyaltyWarning,true);assert.equal(Object.hasOwn(r,'leaveAtDay'),false);
  const note=s.campaign.activity.nodes.find(n=>n.phase==='loyalty-low');assert.ok(note);
- assert.match(note.text,/忠诚.*55/);assert.doesNotMatch(note.text,/预计|倒计时|将于|\d+天.*辞官|30天/);
+ assert.match(note.text,/忠诚偏低（动摇）/);assert.doesNotMatch(note.text,/预计|倒计时|将于|\d+天.*辞官|30天/);
  assert.equal(importantActivityNode(note),true);
  const before=serializeCampaign(s),markup=outcomeReportMarkup(s,note);
  assert.match(markup,/data-action="domestic-direction-open"/);assert.match(markup,/data-direction="talent"/);

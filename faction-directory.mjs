@@ -1,3 +1,4 @@
+import {bandIndex,loyaltyText} from './officer-bands.mjs';
 import {columnHeader} from './column-help.mjs';
 import {icon} from './ui-icons.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -33,10 +34,11 @@ function officerDirectoryMarkup(s,filter){
  const columns={status:[['name','姓名'],['place','所在'],['duty','任职'],['work','事务']],abilities:[['name','姓名'],...OFFICER_STATS,['level','等级'],['loyalty','忠诚']],aptitudes:[['name','姓名'],...aptitudes],traits:[['name','姓名'],['traits','特性']],bonds:[['name','姓名'],['bonds','羁绊']],tactics:[['name','姓名'],['tactics','战法']],stratagems:[['name','姓名'],['stratagems','军略']]}[tab];
  const rows=all.filter(r=>[r.unit.name,r.unit.courtesy,r.place,r.duty].some(v=>String(v||'').includes(query)));
  const sort=columns.some(([k])=>k===filter.sort)?filter.sort:'name',direction=filter.direction||'asc';
- const value=(r,k)=>aptitudes.some(([id])=>id===k)?(TROOP_DESIGNS[k].equipmentSlot&&!hasEquipmentAptitude(r.unit,k)?null:troopAptitude(r.unit,k)):k==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:k==='name'?r.unit.name:r[k]??r.unit[k];
+ const value=(r,k)=>aptitudes.some(([id])=>id===k)?(TROOP_DESIGNS[k].equipmentSlot&&!hasEquipmentAptitude(r.unit,k)?null:troopAptitude(r.unit,k)):k==='loyalty'?bandIndex('loyalty',s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85):k==='name'?r.unit.name:r[k]??r.unit[k];
  const cell=(r,k)=>{
   const u=r.unit;
   if(k==='name')return `<button class="personnel-name" data-action="faction-object" data-kind="officer" data-id="${esc(u.id)}"><span class="directory-portrait" data-art-portrait="${esc(u.id)}" data-art-scene="roster" aria-hidden="true"><span>${esc(u.name.slice(-1))}</span></span>${esc(u.name)}</button>`;
+  if(k==='loyalty')return loyaltyText(s.campaign.domestic.loyalty[u.id]??u.loyalty??85);
   if(k==='traits')return traitChips(u);
   if(k==='bonds')return personalBondsMarkup(u,null,{compact:true});
   if(tab==='aptitudes')return aptitudeGrade(value(r,k));

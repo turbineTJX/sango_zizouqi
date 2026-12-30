@@ -23,8 +23,8 @@ test('ordinary picker, formation and comparison views render without a strategic
  p.step='formation';assert.doesNotMatch(scenarioSetupMarkup(p).body,/task-personnel/);p.choosingMain=true;assert.match(scenarioSetupMarkup(p).body,/type="radio"/);p.choosingMain=false;
  p.step='formation';assert.match(scenarioSetupMarkup(p).body,/command-formation/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role|data-scenario-first|combat-page/);
  p.step='unit-review';assert.match(scenarioSetupMarkup(p).body,/unit-muster/);assert.match(scenarioSetupMarkup(p).body,/data-scenario-troops/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role|combat-page/);
- p.step='unit-select';assert.match(scenarioSetupMarkup(p).body,/友好度/);
- p.step='commanders';assert.equal((scenarioSetupMarkup(p).body.match(/class="bond-panel"/g)||[]).length,1);assert.match(scenarioSetupMarkup(p).body,/data-scenario-role/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role="deputy"|友好度|data-scenario-formation|data-scenario-first/);
+ p.step='unit-select';assert.match(scenarioSetupMarkup(p).body,/交情/);
+ p.step='commanders';assert.equal((scenarioSetupMarkup(p).body.match(/class="bond-panel"/g)||[]).length,1);assert.match(scenarioSetupMarkup(p).body,/data-scenario-role/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role="deputy"|交情|data-scenario-formation|data-scenario-first/);
 });
 test('historical setup preserves scenario resources, enemy, learning and deterministic continuation',()=>{
  const s=createScenario('history-guandu'),before=JSON.stringify(s),p=newBattleSetup(s,s.armies[0].id),id=p.selected[0];

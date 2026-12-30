@@ -1,3 +1,4 @@
+import {bandLabel} from '../officer-bands.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -18,16 +19,16 @@ try{
  const open=async()=>{await a('officer-editor').first().click();await page.locator('.officer-editor').waitFor();};
  const library=()=>page.evaluate(async()=>{const s=await(await import('/officer-library.mjs')).openOfficerLibrary();try{return await s.read();}finally{s.close();}});
  const saved=()=>page.waitForFunction(()=>document.querySelector('[data-officer-save-status]')?.textContent==='已保存');
- const trait=key=>f('strategyTraits:'+key),auto=e('auto-strategy'),manual={initiative:0,han:100,attachment:0};
- const values=()=>page.locator('.officer-strategy input').evaluateAll(inputs=>
-  Object.fromEntries(inputs.map(el=>[el.dataset.officerEditField.split(':')[1],el.valueAsNumber])));
+ const trait=key=>f('strategyTraits:'+key),auto=e('auto-strategy'),manual={temperament:90,initiative:10,attachment:10},labels={temperament:'莽撞',initiative:'淡泊',attachment:'无情'};
+ const values=()=>page.locator('.officer-strategy select').evaluateAll(inputs=>
+  Object.fromEntries(inputs.map(el=>[el.dataset.officerEditField.split(':')[1],el.value])));
  const capture=async(name,width,height)=>{
   await page.setViewportSize({width,height});
   await page.evaluate(()=>document.fonts.ready);
   await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));
   await page.locator('.officer-strategy').evaluate(el=>el.scrollIntoView({block:'center'}));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'page overflow '+name);
-  const fits=await page.locator('.officer-strategy input').evaluateAll(inputs=>{
+  const fits=await page.locator('.officer-strategy select').evaluateAll(inputs=>{
    const boxes=inputs.map(el=>el.getBoundingClientRect());
    return boxes.length===3&&boxes.every((b,i)=>b.width>=55&&b.left>=0&&b.right<=innerWidth&&
     b.top>=0&&b.bottom<=innerHeight&&(!i||boxes[i-1].right<b.left));
@@ -37,16 +38,15 @@ try{
  };
  await page.goto(base);await open();assert.equal(await e('load').count(),24);
  await page.locator('[data-officer-search]').fill('曹操');assert.equal(await e('load').count(),1);await e('load').click();
- const original=strategyTraits(OFFICER_BY_ID.cao);
+ const original=Object.fromEntries(Object.entries(strategyTraits(OFFICER_BY_ID.cao)).map(([k,v])=>[k,bandLabel(k,v)]));
  assert.deepEqual(await values(),original);assert.ok(await auto.isDisabled());
  await f('charm').fill('0');assert.equal(await f('charm').evaluate(el=>document.activeElement===el),true);
- await trait('initiative').fill('0');
- assert.deepEqual(await values(),{...original,initiative:0});assert.ok(await auto.isEnabled());
- await trait('han').fill('100');await trait('attachment').fill('0');await e('save').click();await saved();
+ await trait('initiative').selectOption('淡泊');
+ assert.deepEqual(await values(),{...original,initiative:'淡泊'});assert.ok(await auto.isEnabled());
+ await trait('temperament').selectOption('莽撞');await trait('attachment').selectOption('无情');await e('save').click();await saved();
  assert.deepEqual((await library()).officers[0].strategyTraits,manual);
- await page.reload();await open();assert.deepEqual(await values(),manual);
- await trait('han').fill('101');await e('save').click();
- await page.locator('.officer-editor-error').filter({hasText:/尊汉.*100/}).waitFor();
+ await page.reload();await open();assert.deepEqual(await values(),labels);
+ for(const key of Object.keys(manual))assert.equal(await trait(key).locator('option').count(),5);
  assert.deepEqual((await library()).officers[0].strategyTraits,manual);
  await auto.click();assert.deepEqual(await values(),original);assert.ok(await auto.isDisabled());
  await e('save').click();await saved();
@@ -56,12 +56,11 @@ try{
  await f('force').fill('101');await e('save').click();await page.locator('.officer-editor-error').filter({hasText:/0～100/}).waitFor();assert.equal((await library()).officers.length,1);
  await f('force').fill('66');await e('new').click();await page.locator('.officer-editor-confirm').waitFor();await e('cancel-confirm').click();assert.equal(await f('force').inputValue(),'66');
  await e('new').click();await e('discard-leave').click();await f('name').fill('云台将军');await f('courtesy').fill('子衡');await f('charm').fill('93');await f('force').fill('88');await f('intellect').fill('15');await f('aptitude:spear').selectOption('3');await f('aptitude:ship').selectOption('2');await f('biography').fill('自建武将资料测试。');
- await f('righteousness').selectOption('1');const low=(await values()).attachment;
- await f('righteousness').selectOption('5');assert((await values()).attachment>low);
- await trait('han').fill('100');const locked=await values();
- await f('righteousness').selectOption('1');assert.deepEqual(await values(),locked);
- await auto.click();assert.equal((await values()).attachment,low);
- for(const [key,value] of Object.entries(manual))await trait(key).fill(String(value));
+ const defaults=await values();
+ await trait('temperament').selectOption('莽撞');const locked=await values();
+ await f('leadership').fill('90');assert.deepEqual(await values(),locked);
+ await auto.click();assert.equal((await values()).temperament,defaults.temperament);
+ for(const [key,value] of Object.entries(labels))await trait(key).selectOption(value);
  await e('save').click();await saved();
  const custom=(await library()).officers.find(o=>o.name==='云台将军');assert.ok(custom);assert.equal(custom.id.length,39);assert.equal(custom.aptitudes.ship,2);
  await page.keyboard.press('F1');await page.locator('#page-guide-title').waitFor();assert.equal(await page.locator('#page-guide-title').innerText(),'武将编辑器');await page.locator('[data-guide-done]').click();
@@ -73,7 +72,7 @@ try{
  await page.setViewportSize({width:1440,height:1000});await page.reload();await open();await page.locator('[data-officer-search]').fill('云台将军');await e('load').click();assert.equal(await f('charm').inputValue(),'93');
  const invalid={...(await library()),officers:[{...custom,charm:101}]};await page.locator('[data-officer-import]').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});await page.locator('.officer-editor-error').waitFor();assert.equal((await library()).officers.find(o=>o.id===custom.id).charm,93);
  const pack={...(await library()),officers:[{...exported,charm:94}]};await page.locator('[data-officer-import]').setInputFiles({name:'officers.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});await e('confirm-import').waitFor();assert.equal((await library()).officers.find(o=>o.id===custom.id).charm,93);await e('confirm-import').click();await saved();assert.equal(await f('charm').inputValue(),'94');
- assert.deepEqual(await values(),manual);
+ assert.deepEqual(await values(),labels);
  await e('back').click();await a('campaign-lobby').click();await page.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]').click();
  // Use the ordinary commander selector to verify authored officers are selectable.
  const setup=page.locator('#overlay-root');await setup.locator('[data-action="scenario-unit-new"]').click();await setup.locator('[data-action="scenario-unit-choose"]').click();

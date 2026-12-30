@@ -153,7 +153,7 @@ async function verifyFlow(game,initial){
  await officerButton(merchant).click();
  assert.equal(await page.locator('[data-info-section="status"]').count(),1);
  assert.equal(await page.locator('.officer-ratings th').count(),5);
- assert.match(await page.locator('[data-info-section="overview"]').innerText(),/忠诚\s*\d+/);
+ assert.match(await page.locator('[data-info-section="overview"]').innerText(),/忠诚\s*(离心|动摇|安分|忠心|死忠)/);
  await shot('officer-detail');
  await page.locator('.info-tabs [data-page="交情"]').click();
  await page.locator('.relationship-list .personnel-name').first().waitFor();

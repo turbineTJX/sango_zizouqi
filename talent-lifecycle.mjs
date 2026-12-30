@@ -1,3 +1,4 @@
+import {loyaltyText} from './officer-bands.mjs';
 import {trackOfficeDay,reviewCareer,presentPetitions} from './officer-career.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {CAPTIVE_TERMS} from './data/design/succession.mjs';
@@ -173,7 +174,7 @@ export function completeTalentProject(s,a,c,factor){
  const gain=basic+extra+interest;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?20:0)+1;
  const tieGain=gain?socialGain(s,a.officerId,p.personId,'contact',1,x.id):0;
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${tieGain?'，双方交情增加'+tieGain+'点':''}${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，'+(check.refuge?.reason||'有意来投')+'多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${tieGain?'，双方交情渐深':''}${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，'+(check.refuge?.reason||'有意来投')+'多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;
@@ -420,8 +421,8 @@ export function resolveTalentResignations(s,cancel){
   if(o.faction==='neutral'||isLord(s,o.unit.id,o.faction))continue;
   const r=record(s,o.unit.id),checked=r.lastLoyaltyRiskDay===day(s);r.lastLoyaltyRiskDay=day(s);
   const loyalty=s.campaign.domestic.loyalty[o.unit.id]??85,threshold=loyaltyWarningThreshold(s,o.unit.id,o.faction);
-  if(loyalty>=threshold){if(r.loyaltyWarning){r.loyaltyWarning=false;report(s,'loyalty-restored',o.unit.id,`${o.unit.name}忠诚回升至${loyalty}，解除低忠诚提醒。`,o.faction);}continue;}
-  if(!r.loyaltyWarning){r.loyaltyWarning=true;report(s,'loyalty-low',o.unit.id,`${o.unit.name}忠诚偏低（${loyalty}），可通过本城人才事务安抚。`,o.faction);}
+  if(loyalty>=threshold){if(r.loyaltyWarning){r.loyaltyWarning=false;report(s,'loyalty-restored',o.unit.id,`${o.unit.name}忠诚回升至${loyaltyText(loyalty)}，解除低忠诚提醒。`,o.faction);}continue;}
+  if(!r.loyaltyWarning){r.loyaltyWarning=true;report(s,'loyalty-low',o.unit.id,`${o.unit.name}忠诚偏低（${loyaltyText(loyalty)}），可通过本城人才事务安抚。`,o.faction);}
   if(checked)continue;
   // Empty formations are not employment. Detach without deleting soldiers
   // or changing an ongoing battle or the other officers in the army.

@@ -59,11 +59,11 @@ test('missing, corrupt and inconsistent relationship maps are rejected',()=>{
  const inconsistent=createScenario('officer-lab',8,20,sworn);inconsistent.relationshipScores[key]=95;assert.throws(()=>validateSave(inconsistent),/不一致/);
 });
 
-test('character pages expose saved scores, probability, bounds, and combat locking',()=>{
+test('character pages show the tier without an exact score or its matching probability, and lock in combat',()=>{
  const scores={[relationshipKey(...sworn)]:93};
- const detail=officerDetailMarkup(sworn[0],scores);assert.match(detail,/当前义兄弟 93 · 连携 93%/);
- const editor=relationshipEditorMarkup(...sworn,scores);assert.match(editor,/min="80" max="100"/);assert.match(editor,/value="93"/);assert.match(editor,/93%/);
- const locked=relationshipEditorMarkup(...sworn,scores,true);assert.match(locked,/data-action="relationship-save" disabled/);
+ const detail=officerDetailMarkup(sworn[0],scores);assert.match(detail,/交情 亲密/);assert.doesNotMatch(detail,/交情 93|连携 93%/);
+ const editor=relationshipEditorMarkup(...sworn,scores);assert.match(editor,/交情 <b>亲密<\/b>/);assert.doesNotMatch(editor,/min=|max=|value="93"|93%|relationship-score/);
+ const locked=relationshipEditorMarkup(...sworn,scores,true);assert.match(locked,/data-action="relationship-reset" disabled/);
 });
 
 
@@ -105,7 +105,7 @@ test('changed relationships persist symmetrically, affect the battle snapshot an
  lockDeployment(s.battle);assert.ok(setRelationshipType(s,...sworn,'sworn'));assert.ok(changeRelationshipScore(s,...sworn,5));
  const resumed=validateSave(structuredClone(s));for(let i=0;i<40;i++){stepBattle(s.battle);stepBattle(resumed.battle);}assert.deepEqual(s.battle,resumed.battle);
  const html=relationshipEditorMarkup(...sworn,s.relationshipScores,true,s.relationshipTypes);
- assert.match(html,/value="disliked" selected/);assert.match(html,/min="0" max="20"/);assert.match(html,/初始关系：义兄弟/);assert.match(html,/id="relationship-type" disabled/);
+ assert.match(html,/value="disliked" selected/);assert.match(html,/交情 <b>交恶<\/b>/);assert.match(html,/初始关系 结义/);assert.match(html,/id="relationship-type" disabled/);
 });
 
 test('invalid relationship types and out-of-tier scores are rejected without migration',()=>{

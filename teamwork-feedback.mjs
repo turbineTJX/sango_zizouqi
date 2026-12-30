@@ -1,3 +1,4 @@
+import {relationChange} from './officer-bands.mjs';
 import {gainText,signedGainText,integerText} from './number-rules.mjs';
 import {fractionalBenefit} from './domestic-cooperation.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -65,7 +66,7 @@ export function teamworkFacts(s,nodes){
    const def=ACTIONS[r.actionKey],percent=fractionalBenefit(def);
    const amount=v=>gainText(v*(percent?100:1))+(percent||r.mode==='chance'?'%':'');
    const changes=Number.isFinite(r.before)&&Number.isFinite(r.after)?{before:amount(r.before),after:amount(r.after)}:{};
-   add(85,'合力',[r.helperId],actor,def?.name,gain,{job:def?.kind,...changes,...(r.savedGold?{extra:'节省 '+integerText(r.savedGold)+' 金'}:{}),rapport:r.relationGain>0?'+'+r.relationGain:undefined});
+   add(85,'合力',[r.helperId],actor,def?.name,gain,{job:def?.kind,...changes,...(r.savedGold?{extra:'节省 '+integerText(r.savedGold)+' 金'}:{}),rapport:r.relationGain>0?'渐深':undefined});
   }
   const g=completed&&r.supervision;
   if(g&&Array.isArray(g.supervisors)&&(g.gain>0||r.actual>0||r.changed)){
@@ -80,12 +81,12 @@ export function teamworkFacts(s,nodes){
   if(domestic&&n.phase==='incident'&&r.incident){
    const i=r.incident,delta=i.resources?.delta;
    const good=Object.entries({gold:'金',grain:'粮',manpower:'预备兵'}).find(([k])=>positive(delta?.[k]));
-   const relation=positive(i.relationship?.delta)?'交情 +'+integerText(i.relationship.delta):'';
+   const relation=positive(i.relationship?.delta)?'交情'+relationChange(i.relationship):'';
    const gain=good?good[1]+' +'+integerText(delta[good[0]]):relation;
    // For a colleague's ongoing project the reporter came to their aid.
    // Ordinary joint stories are filed under the reporter's own work.
    const owner=i.officerIds?.[0]||i.sourceOfficerId;
-   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,{incident:i.code,rapport:good&&relation?'+'+integerText(i.relationship.delta):undefined});
+   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,{incident:i.code,rapport:good&&relation?relationChange(i.relationship):undefined});
   }
  }
  return rows.sort(compare);

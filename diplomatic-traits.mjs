@@ -1,3 +1,4 @@
+import {actionStyle} from './officer-strategy.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {workTraitIds} from './work-traits.mjs';
 import {DIPLOMACY_DIRECTIONS,DIPLOMACY_RULES as R,DIPLOMACY_RELATION_ACTIONS,ENVOY_TERMS as TERMS} from './data/design/diplomacy-rules.mjs';
@@ -14,7 +15,7 @@ export const diplomaticFee=(fee,u,direction)=>Math.ceil(fee*(1-diplomaticTraitPr
 
 // Vary the proposed terms, never approval or what a signed contract pays.
 export function envoyMethod(u,direction){
- const prudent=[1,2].includes(u?.personality);
+ const prudent=[1,2].includes(actionStyle(u));
  if(direction==='negotiation'){
   const days=prudent?TERMS.longPeace:TERMS.shortPeace;
   if(diplomaticTraits(u,direction).some(t=>t.id==='mediator'))

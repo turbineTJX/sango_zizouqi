@@ -6,7 +6,7 @@ import {readQueryCache} from '../read-query-scope.mjs';
 import {cityForce} from '../city-units.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {cityFoodReserve} from '../domestic-state.mjs';
-import {strategyTraits} from '../officer-strategy.mjs';
+import {strategyTraits,actionStyle} from '../officer-strategy.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {factionLord,cityReserve} from '../talent-core.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
@@ -36,14 +36,15 @@ export function plannedCombatForce(s,c,units){
 export function factionStrategicProfile(s,faction){
  const id=factionLord(s,faction),lord=residentOfficer(s,id)?.unit||ownArmy(s,faction,id)?.units.find(u=>u.id===id)||OFFICER_BY_ID[id];
  const stat=key=>Math.max(0,Math.min(100,lord?.[key]??50));
- const disposition=[1,2].includes(lord?.personality)?'cautious':lord?.personality===4?'bold':'balanced';
+ const personality=actionStyle(OFFICER_BY_ID[id]??lord)??3;
+ const disposition=personality<=2?'cautious':personality===4?'bold':'balanced';
  const judgment=stat('leadership')*OFFENSIVE.judgmentLeadershipWeight+stat('intellect')*(1-OFFENSIVE.judgmentLeadershipWeight);
  const approach=s.campaign.ai?.factions?.[faction]?.approach??'balanced';
  const style=FACTION_STRATEGIES[approach]?.style||disposition;
  // Army and garrison records carry combat stats only. Read the ruler's
  // preferences from this campaign's active officer catalogue in every post.
  const ruler=OFFICER_BY_ID[id]??lord;
- return {lordId:id,traits:strategyTraits(ruler),manualTraits:!!ruler?.strategyTraits,scenarioId:s.campaign.scenarioId,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style,approach,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
+ return {lordId:id,traits:strategyTraits(ruler),manualTraits:!!ruler?.strategyTraits,scenarioId:s.campaign.scenarioId,name:lord?.name||'君主',personality,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style,approach,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
 }
 export function occupationRoster(s,c){
  const outgoing=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.target!==c.id&&['transfer','expedition','march'].includes(q.kind));

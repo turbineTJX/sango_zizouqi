@@ -1,3 +1,4 @@
+import {loyaltyText} from './officer-bands.mjs';
 import {FACTIONS} from './national-scenarios.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {prisonerTerms} from './captive-affairs.mjs';
@@ -44,7 +45,7 @@ export function prisonerPanel(s){
   const buttons=own?action('ransom','赎回 '+q.cost+' 金','primary'):
     action('recruit','招降 '+q.chance+'%','primary',q.reason)+action('release','释放')+action('execute','处决','court-danger');
   const hint=q.blocked||q.reason||'';
-  groups[Number(own)].push(`<li>${portrait(p.id,p.unit.name)}<div><strong>${esc(p.unit.name)}</strong> · ${esc(other?.name)}<p>${p.custody?'押往':'关押于'}${esc(place)}${own?'':'　忠诚 '+q.loyalty}${hint?' · '+esc(hint):''}</p></div><div class="prisoner-orders">${buttons}</div></li>`);
+  groups[Number(own)].push(`<li>${portrait(p.id,p.unit.name)}<div><strong>${esc(p.unit.name)}</strong> · ${esc(other?.name)}<p>${p.custody?'押往':'关押于'}${esc(place)}${own?'':'　忠诚 '+loyaltyText(q.loyalty)}${hint?' · '+esc(hint):''}</p></div><div class="prisoner-orders">${buttons}</div></li>`);
  }
  const body=groups.map((rows,i)=>rows.length?`<h3>${i?'我方被俘':'我方关押'} · ${rows.length} 人</h3><ul class="court-list">${rows.join('')}</ul>`:'').join('');
  return body?'<p>筹划时可处置已到押的俘虏。每人每旬可招降一次。暂不处置则继续关押，可通过外交交换。</p>'+body:'<p>我方暂无关押或被俘的武将。</p>';

@@ -1,3 +1,4 @@
+import {bandChange} from './officer-bands.mjs';
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {receiveResidentWounded,recoverCityWounded} from './city-wounded.mjs';
 import {withFixedArmyRoutes} from './city-logistics.mjs';
@@ -597,7 +598,8 @@ function complete(s,a,c){
    const base=Math.floor(def.value*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity);
    const {amount}=loyaltyAction(s,x.targetId,x.targetFaction,def.kind,base);
    actual=Math.abs(changeLoyalty(s,x.targetId,-amount));
-   details=OFFICER_BY_ID[x.targetId].name+(actual?'忠诚降低'+actual:'忠诚未变')+'，未改变所属势力';
+   const current=s.campaign.domestic.loyalty[x.targetId]??85;
+   details=OFFICER_BY_ID[x.targetId].name+'忠诚'+bandChange('loyalty',current+actual,current)+'，未改变所属势力';
    break;
   }
   case 'reassure':{
@@ -615,7 +617,8 @@ function complete(s,a,c){
     for(const v of targets)others+=changeLoyalty(s,v.id,Math.floor(primary*work.secondaryFraction),reassuranceCap(s,v.id));
    }
    actual=primary+others;
-   details=OFFICER_BY_ID[x.targetId].name+(primary?'忠诚提高'+primary:'忠诚未变')+(others?'，其他本城目标合计提高'+others:'');
+   const current=d.loyalty[x.targetId]??85;
+   details=OFFICER_BY_ID[x.targetId].name+'忠诚'+bandChange('loyalty',current-primary,current)+(others?'，本城其他武将也受到了安抚':'');
    break;
   }
  }

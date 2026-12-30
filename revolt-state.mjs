@@ -6,13 +6,6 @@ import {REVOLT_RULES as R} from './data/design/talent-loyalty.mjs';
 import {HAN_COMMANDS,HAN_COURT,HAN_MANDATE} from './data/design/han-commands.mjs';
 
 export const revoltKinds=Object.freeze({governor:'据城反叛',conquest:'领兵自立',frontier:'占地自立',departure:'出走起兵',mandate:'奉诏分镇'});
-export function officerAmbition(id){
- const u=OFFICER_BY_ID[id];
- if(!u)return 0;
- const authored=u.sourceKind==='common'&&R.ambition[id];
- if(authored)return authored;
- return Math.min(92,Math.round(.43*u.leadership+.22*u.charm+.13*u.intellect+4*(u.personality||2)));
-}
 export function revoltWarning(s,c,id){
  const w=s.campaign.revolts?.warnings[id];
  return !!w&&w.kind!=='mandate'&&w.parent===c.owner&&w.city===c.id;

@@ -8,7 +8,6 @@ import {fateRoll} from './event-roll.mjs';
 const center=n=>(n-50)/50;
 const bound=n=>Math.max(-1,Math.min(1,n));
 const traits=id=>strategyTraits(OFFICER_BY_ID[id]);
-const alignment=(a,b)=>center(a.han)*center(b.han);
 // Round the magnitude before applying the sign. Even a one-point encounter
 // can be worth two for a particularly responsive officer.
 function points(base,response,scale){
@@ -24,12 +23,15 @@ export function loyaltyResponse(s,id,faction,kind){
  const person=traits(id),drive=center(person.initiative),attachment=center(person.attachment);
  const tie=lord?bound((relationshipScore(id,lord,s.relationshipScores,s.relationshipTypes)-50)/r.tieSpan):0;
  const bond=bound(r.attachment*attachment+(1-r.attachment)*tie*(1+r.tieAmplifier*attachment));
- const trust=(1-r.politics)*bond+r.politics*alignment(person,traits(lord));
+ // A quick temper amplifies both good and bad news. Trust protects
+ // against setbacks and makes positive gestures more effective.
+ const trust=(1-r.temperament)*bond,reaction=r.temperament*center(person.temperament);
+ const post=r.initiativeForPost*drive,work=r.initiativeAtWork*drive;
  switch(kind){
-  case 'fulfilled':return r.initiativeForPost*drive+(1-r.initiativeForPost)*trust;
-  case 'idle':case 'waiting':return r.initiativeForPost*drive-(1-r.initiativeForPost)*trust;
-  case 'duty':case 'reassure':return (1-r.initiativeAtWork)*trust-r.initiativeAtWork*drive;
-  case 'disaffect':return r.initiativeAtWork*drive-(1-r.initiativeAtWork)*trust;
+  case 'fulfilled':return bound(reaction+post+(1-r.initiativeForPost)*trust);
+  case 'idle':case 'waiting':return bound(reaction+post-(1-r.initiativeForPost)*trust);
+  case 'duty':case 'reassure':return bound(reaction-work+(1-r.initiativeAtWork)*trust);
+  case 'disaffect':return bound(reaction+work-(1-r.initiativeAtWork)*trust);
   default:throw Error('未知忠诚事件');
  }
 }
@@ -58,12 +60,13 @@ export function settleService(s,id,faction,kind,remaining=Infinity){
  return changeLoyalty(s,id,Math.max(-remaining,delta),kind==='duty'?R.loyalty.dutyCeiling:undefined);
 }
 
-// There is one shared score per unordered pair. Shared convictions support
-// cooperation and temper arguments. Attachment intensifies either experience.
+// There is one shared score per unordered pair. A shared goal helps
+// cooperation and softens conflict. Haste and attachment intensify both.
 export function relationshipOutlook(a,b,kind,base){
  const r=R.relationship,x=traits(a),y=traits(b);
- const fit=r.initiative*center(x.initiative)*center(y.initiative)+r.politics*alignment(x,y);
- const response=r.attachment*(center(x.attachment)+center(y.attachment))/2+Math.sign(base)*fit;
+ const fit=r.initiative*center(x.initiative)*center(y.initiative);
+ const reaction=r.temperament*(center(x.temperament)+center(y.temperament))/2;
+ const response=reaction+r.attachment*(center(x.attachment)+center(y.attachment))/2+Math.sign(base)*fit;
  const chance=Math.min(r.maximumChance,Math.round(r[kind]+r.swing*response));
  return {chance,delta:points(base,response,r.amount)};
 }

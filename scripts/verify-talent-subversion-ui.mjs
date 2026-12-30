@@ -31,7 +31,7 @@ try{
   else{
    await detail.click();
    const overview=await page.locator('[data-info-section="overview"]').innerText();
-   assert.match(overview,/忠诚\s+99/);assert.doesNotMatch(overview,/与主君交情/);
+   assert.match(overview,/忠诚\s+死忠/);assert.doesNotMatch(overview,/与主君交情/);
    const tab=label=>page.locator('[data-action="campaign-info-page"][data-page="'+label+'"]');
    assert.equal(await page.locator('.officer-ratings th').count(),5);
    await tab('技能').click();for(const label of ['兵种适性','特性','战法','军略'])assert.ok(await tab(label).count());

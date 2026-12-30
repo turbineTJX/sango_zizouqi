@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {unitAttributes,disciplineDuration,TROOPS} from '../unit-stats.mjs';
+import {SHIP_MOVE_PERCENT} from '../data/design/troops.mjs';
+import {troopAptitude} from '../tactic-learning.mjs';
 import {unitTactics,setStatus,shieldLayers,shieldAmount,absorbShield,refreshShield} from '../tactics.mjs';
 function scene(type='crossbow',skill=type==='crossbow'?'repeat':type==='archer'?'fire':'thrust') {const x=currentBattle(skill,type,{requireS:true});x.ally.x=0;x.ally.y=0;x.rear.x=13;x.rear.y=7;x.u.cooldown=0;if(type!=='spear')x.target.x=6;return{state:x.state,b:x.b,a:x.u,d:x.target};}
 test('charm remains available for personnel while four stats affect separate battle attributes',()=>{
@@ -14,7 +16,11 @@ test('charm remains available for personnel while four stats affect separate bat
  for(const [key,changed] of [['leadership',['attack','defense','siege']],['force',['martialPower']],['intellect',['strategyPower','supportPower']],['politics',['discipline','supportPower']]]){
   const next=unitAttributes({...u,[key]:u[key]+10});for(const attr of Object.keys(base.breakdown))assert.equal(next[attr]>base[attr],changed.includes(attr),key+' → '+attr);
  }
- for(const [type,t] of Object.entries(TROOPS)){const x=unitAttributes({...u,type});assert.equal(x.range,t.range);assert.equal(x.move,t.move);assert.equal(x.attackInterval,t.interval);assert.equal(x.siege,x.attack*t.siegeFactor);}
+ for(const [type,t] of Object.entries(TROOPS)){
+  const unit={...u,type},x=unitAttributes(unit);
+  const speed=t.family==='ship'?t.move*(1+SHIP_MOVE_PERCENT[troopAptitude(unit)]/100):t.move;
+  assert.equal(x.range,t.range);assert.equal(x.move,speed,type);assert.equal(x.attackInterval,t.interval);assert.equal(x.siege,x.attack*t.siegeFactor);
+ }
 });
 test('valor boosts basic damage without boosting the martial tactic',()=>{
  function hit(useValor,skill){

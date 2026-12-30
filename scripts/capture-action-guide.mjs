@@ -1,3 +1,4 @@
+import {OFFICER_BANDS,loyaltyText} from '../officer-bands.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -11,7 +12,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 import {newCampaign,appointGovernor,launchExpedition,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
 import {roadDistance} from '../strategic-movement.mjs';
-import {assignDomestic,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
+import {assignDomestic,assignmentFor,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
 import {constructionProjectStatus} from '../domestic-feedback.mjs';
 import {resolveTalentResignations} from '../talent-lifecycle.mjs';
 import {scoutCandidates,scoutTargets,dispatchScout} from '../scouting.mjs';
@@ -72,7 +73,7 @@ files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-ma
 if(['diplomacy','diplomacyPanels','diplomacyOverview','diplomacyReplies','diplomacyRelations','submission'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(group==='submission')files.push('diplomatic-submission.mjs','submission-settlement.mjs','campaign-ending.mjs','campaign-ending-view.mjs','diplomatic-proposals.mjs','diplomatic-labels.mjs','diplomacy.mjs','data/design/diplomacy-rules.mjs');
 if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
-if(['revolt','appointments'].includes(group))files.push('officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
+if(['revolt','appointments'].includes(group))files.push('officer-bands.mjs','officer-reactions.mjs','officer-strategy.mjs','data/design/talent-loyalty.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','relationships.mjs','treasure-view.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
 if(group==='navalRoster')files.push('combat-comparison.mjs','data/design/battle-maps.mjs','unit-stats.mjs','data/design/troops.mjs','aptitude-display.mjs','tactic-learning.mjs','data/design/officers.mjs','data/design/han-regional.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
@@ -88,7 +89,7 @@ if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-
 if(group==='treasure-editor')files.push('treasure-editor.mjs','treasure-editor.css','treasure-catalog.mjs','data/design/treasures.mjs');
 if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','battle-report-view.mjs','battle-log.mjs','opening-scout-lesson.mjs','national-lobby.mjs','strategic-hud.mjs','scouting.mjs');
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
-if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','officer-strategy.mjs','data/design/officer-strategy.mjs','data/design/talent-loyalty.mjs','campaign-lobby.mjs');
+if(group==='officerEditor')files.push('officer-bands.mjs','officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','officer-strategy.mjs','data/design/officer-strategy.mjs','data/design/talent-loyalty.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='warRecovery')files.push('tests/helpers/war-damage.mjs','war-recovery.mjs','war-recovery-view.mjs','domestic-direction-view.mjs','strategic-view.mjs','strategic.css','domestic.mjs','data/design/domestic-actions.mjs');
 if(group==='officeCommand')files.push('office-view.mjs','office-decisions.mjs','district-governance.mjs','governor-supervision.mjs','officer-career.mjs','payroll-view.mjs','strategic.css','talent-lifecycle.mjs','data/design/talent-loyalty.mjs');
@@ -496,7 +497,7 @@ const groups={
   await page.locator('[data-action="officer-directory-tab"][data-tab="payroll"]').click();
   await shot('payroll-directory','人才名册的薪册按欠薪、月俸或忠诚排序');
   await page.locator('[data-payroll-grade="jia"]').first().selectOption('3');
-  assert.match(await page.locator('.decision-risk').innerText(),/立即扣除 12/);
+  assert.match(await page.locator('.decision-risk').innerText(),/忠诚 忠心 → 安分/);
   await shot('payroll-demotion','降阶前查看每月支出和忠诚损失');
   await click('campaign-confirm-action');
   await page.waitForFunction(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.stipends.jia.grade===3);
@@ -990,7 +991,7 @@ const groups={
   s.campaign.domestic.loyalty[id]=42;s.campaign.revolts.seed=1972;
   setDomesticAutoApprove(s,true);s.campaign.domestic.incidents.enabled=false;
   const advance=()=>{assert.equal(beginExecution(s),null);for(let i=0;i<10;i++)assert.equal(advanceCampaignDay(s).dayEnded,true);validateCampaign(JSON.parse(serializeCampaign(s)));};
-  const label='官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作';
+  const label='官渡演示，预设长安太守忠诚动摇及反叛抽签种子，按旬正常结算，仅演示操作';
   advance();assert.equal(s.campaign.revolts.warnings[id].city,c.id);
   await load(s,label,false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
@@ -1012,7 +1013,7 @@ const groups={
   const overview=page.locator('[data-info-kind="officer"] [data-info-section="overview"]');
   const loyalty=overview.locator('div').filter({has:page.getByText('忠诚',{exact:true})}).locator('dd');
   await loyalty.waitFor({state:'visible',timeout:4500});
-  assert.equal(await loyalty.innerText(),String(s.campaign.domestic.loyalty[id]));
+  assert.equal(await loyalty.innerText(),loyaltyText(s.campaign.domestic.loyalty[id]));
   assert.equal(await loyalty.innerText(),listed);
   await page.setViewportSize({width:1366,height:768});
   const fullSheet=async()=>{
@@ -1042,15 +1043,15 @@ const groups={
   await shot('officer-relations-mobile','手机上查阅与已知武将的交情');
   await page.setViewportSize(viewport);
   const query=page.locator('#officer-relationship-query');
-  await query.fill('亲爱');
+  await query.fill('亲密');
   await page.waitForFunction(()=>{
    const rows=[...document.querySelectorAll('.relationship-list tbody tr')];
-   return rows.length&&rows.every(row=>row.cells[2]?.textContent==='亲爱');
+   return rows.length&&rows.every(row=>row.cells[3]?.textContent==='亲密');
   });
   const peer=list.locator('[data-kind="officer"]').first();
   await peer.click();await loyalty.waitFor();
   await page.locator('[data-action="campaign-info-back"]').click();
-  assert.equal(await query.inputValue(),'亲爱');
+  assert.equal(await query.inputValue(),'亲密');
   await query.fill('曹操');
   await page.waitForFunction(()=>document.querySelector('.relationship-list tbody button')?.dataset.id==='cao');
   await peer.click();
@@ -1061,15 +1062,16 @@ const groups={
   const sort=list.locator('[data-sort-key="score"]');
   for(const direction of ['asc','desc']){
    await sort.click();
-   const values=(await list.locator('.relation-score').allTextContents()).map(Number);
+   const values=(await list.locator('.relation-score').allTextContents()).map(label=>OFFICER_BANDS.relationship.labels.indexOf(label));
+   assert.ok(values.every(n=>n>=0));
    assert.ok(values.length>1&&Math.min(...values)<Math.max(...values));
    assert.deepEqual(values,[...values].sort((a,b)=>direction==='asc'?a-b:b-a));
   }
   await page.locator('[data-action="campaign-info-back"]').click();
   await list.waitFor({timeout:4500});
   await page.locator('[data-action="campaign-info-page"][data-page="基本"]').click({timeout:4500});
-  await page.getByText('重情',{exact:true}).first().waitFor({timeout:4500});
-  await shot('revolt-ambition','在基本页对照进取、尊汉、重情、野心与忠诚');
+  await page.getByText('情义',{exact:true}).first().waitFor({timeout:4500});
+  await shot('revolt-ambition','在基本页对照性情、志向、情义与忠诚');
   advance();assert.notEqual(c.owner,'cao');
   await load(s,label,false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
@@ -1082,10 +1084,10 @@ const groups={
   const home=town.id,executor=cityPersonnel(s,home).map(o=>o.unit).filter(u=>u.id!==target&&u.id!==town.governor).sort((a,b)=>b.charm-a.charm)[0].id;
   s.campaign.domestic.loyalty[target]=55;s.campaign.talent.seed=0;
   resolveTalentResignations(s,cancelDomestic);recordOfficerActivities(s);
-  await load(s,'低忠诚提醒演示：张勋忠诚55，展示未离职的随机结果；不是自然局验收',false,true);
+  await load(s,'低忠诚提醒演示：张勋忠诚动摇，展示未离职的随机结果；不是自然局验收',false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
   const reminder=page.locator('.report-dispatch').filter({hasText:'张勋'});
-  await reminder.waitFor();assert.match(await reminder.innerText(),/忠诚偏低（55）/);
+  await reminder.waitFor();assert.match(await reminder.innerText(),/忠诚偏低（动摇）/);
   assert.doesNotMatch(await reminder.innerText(),/预计|将于|倒计时|30天/);
   await shot('loyalty-warning','忠诚偏低提醒及人才事务入口');
   await reminder.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
@@ -1204,7 +1206,7 @@ const groups={
   await shot('incident-review','内政页下方可查本方城池的上旬纪事','[data-city-incident]');
   await story.getByRole('button').click();
   const detail=page.locator('.modal').filter({has:page.getByRole('heading',{name:'内政纪事',exact:true})});
-  assert.match(await detail.innerText(),/预备兵减少800.+友好度下降14/);
+  assert.match(await detail.innerText(),/预备兵减少800.+交情泛泛 → 疏远/);
   await page.setViewportSize({width:1440,height:1050});
   await shot('incident-receipt','核对荀彧和夏侯惇的交情及事发时实际扣除的预备兵');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
@@ -1533,7 +1535,7 @@ const groups={
   await chance.click();
   const detail=page.locator('dialog.list-detail');
   assert.match(await detail.innerText(),/荀彧.*郭嘉.*5倍.*45%/s);
-  assert.match(await detail.innerText(),/增进.*实效.*%的机会增加.*点交情/s);
+  assert.match(await detail.innerText(),/增进.*实效.*%的机会增进交情/s);
   await shot('appointment-cooperation','点郭嘉的协作概率查看与荀彧同岗的实际条件');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
@@ -2114,19 +2116,29 @@ const groups={
   const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
  },
  async teamwork(){
-  const s=newCampaign(9,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
-  const advance=()=>{
+  const home='xuchang';
+  const s=newCampaign(9,'guandu-200'),who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
+  const advance=afterStart=>{
    assert.equal(beginExecution(s),null);
+   afterStart?.();
    for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
    validateCampaign(JSON.parse(serializeCampaign(s)));
   };
   assert.equal(dispatchScout(s,home,who('夏侯恩'),'junction:atlas-qiao:xuchang'),null);advance();
-  s.campaign.domestic.seed=4;
-  assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
+  // As in the technology regression, isolate the research job on day 11.
+  const homeCity=s.cities.find(t=>t.id===home),scholar=who('郭嘉');
+  for(const [key,d] of Object.entries(ACTIONS))if(d.direction==='technology'&&key!=='research')homeCity.domestic.cooldowns[key]=12;
+  assert.equal(assignDomestic(s,home,'technology',scholar),null);
+  advance(()=>{
+   const job=assignmentFor(s,scholar).action;
+   assert.equal(job.targetId,'taxation');
+   job.researchRoll=.55;
+  });
+  assert.ok(homeCity.domestic.techs.includes('taxation'));
   const {setDiplomaticGoal}=await import('../diplomacy.mjs');
   assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
   const envoy=who('荀攸');assert.ok(assignDiplomat(s,envoy,'friendship').applied);
-  await load(s,'官渡，许昌研成商税法，荀攸将借夏侯恩探明的商路出使');
+  await load(s,'官渡演示，指定本旬研究商税法并设定研究抽签，荀攸将借夏侯恩探明的商路出使');
   assert.equal(await page.locator('.teamwork-notice').count(),0);
   await page.evaluate(()=>document.fonts.ready);
   await click('campaign-begin');
@@ -2206,10 +2218,10 @@ const groups={
   await page.locator('.teamwork-review button').click();
   const records=page.locator('dialog.list-detail .teamwork-record');
   assert.equal(await records.count(),2);
-  assert.match(await records.first().innerText(),/原有\s*550.*合力后\s*1,651.*交情\s*\+3/s);
+  assert.match(await records.first().innerText(),/原有\s*550.*合力后\s*1,651.*交情\s*渐深/s);
   assert.doesNotMatch(await page.locator('dialog.list-detail').innerText(),/[·→]/);
   assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
-  await shot('teamwork-market','程昱相助，荀彧开市从550金增至1651金，交情增加3点');
+  await shot('teamwork-market','程昱相助，荀彧开市从550金增至1651金，交情渐深');
  },
  async localTechnology(){
   const s=newCampaign(9,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
@@ -2341,15 +2353,15 @@ const groups={
   const edit=x=>page.locator(`[data-officer-edit-action="${x}"]`),field=x=>page.locator(`[data-officer-edit-field="${x}"]`);
   await page.locator('[data-officer-search]').fill('曹操');await edit('load').click();
   assert.ok(await edit('auto-strategy').isDisabled());
-  await shot('officer-editor','查找曹操，查看自动推算的进取、尊汉和重情');
+  await shot('officer-editor','查找曹操，查看自动推算的性情、志向和情义');
   await edit('new').click();await field('name').fill('云台将军');await field('courtesy').fill('子衡');await field('force').fill('88');await field('charm').fill('93');await field('aptitude:spear').selectOption('3');
-  await field('strategyTraits:initiative').fill('85');await field('strategyTraits:han').fill('70');await field('strategyTraits:attachment').fill('90');
+  await field('strategyTraits:initiative').selectOption('雄心');await field('strategyTraits:temperament').selectOption('沉稳');await field('strategyTraits:attachment').selectOption('至情');
   await edit('save').click();await page.waitForFunction(()=>document.querySelector('[data-officer-save-status]')?.textContent==='已保存');
   await page.locator('[data-officer-filter]').selectOption('custom');await page.locator('[data-officer-search]').fill('');
   await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));
   assert.ok(await edit('auto-strategy').isEnabled());
-  await shot('officer-editor-custom','为云台将军手动设定三项战略倾向并保存');
-  await page.setViewportSize({width:844,height:390});await shot('officer-editor-landscape','横屏查看已保存的数值与“恢复自动”按钮');
+  await shot('officer-editor-custom','为云台将军手动设定三项性格并保存');
+  await page.setViewportSize({width:844,height:390});await shot('officer-editor-landscape','横屏查看已保存的档位与“恢复自动”按钮');
  },
  async observer(){
   await load(null,'官渡风云观战');await click('strategy');

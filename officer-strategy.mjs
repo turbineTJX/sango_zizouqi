@@ -1,40 +1,42 @@
-import {STRATEGY_PROFILES,HAN_LOYALISTS,HAN_REBELS} from './data/design/officer-strategy.mjs';
-import {REVOLT_RULES} from './data/design/talent-loyalty.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {STRATEGY_PROFILES} from './data/design/officer-strategy.mjs';
 
-// A draft, an officer in the catalogue and a world snapshot all give the
-// same result. Never inspect a live faction, a random roll or the editor.
+// Source disposition and righteousness supply defaults only. A manual
+// profile is complete, so editing one axis cannot move the other two.
 export function strategyTraits(u){
  if(u?.strategyTraits)return {...u.strategyTraits};
- const id=u?.id,profile=STRATEGY_PROFILES[id];
+ const profile=STRATEGY_PROFILES[u?.id];
  if(profile){
-  const [initiative,han,attachment]=profile;
-  return {initiative,han,attachment};
+  const [temperament,initiative,attachment]=profile;
+  return {temperament,initiative,attachment};
  }
- const boldness=[50,20,43,68,88][u?.personality||0];
- const ambition=REVOLT_RULES.ambition[id]??50;
- const initiative=Math.min(100,Math.round(.55*boldness+.3*ambition+.15*(u?.leadership??50)));
+ const temperament=[50,32,15,65,90][u?.personality||0];
+ const drive=[50,20,43,68,88][u?.personality||0];
+ const initiative=Math.round(.55*drive+15+.15*(u?.leadership??50));
  const attachment=[50,10,30,50,75,95][u?.righteousness||0];
- const han=HAN_LOYALISTS.has(id)?90:HAN_REBELS.has(id)?10:50;
- return {initiative,han,attachment};
+ return {temperament,initiative,attachment};
 }
 
-// A local commission can be attractive either as a chance to lead or as
-// service to the dynasty. Bad relations with the court still matter.
+// Existing administration and voice-independent AI policies use four styles.
+export function actionStyle(u){
+ if(!u)return undefined;
+ const t=strategyTraits(u.strategyTraits?u:OFFICER_BY_ID[u.id]??u).temperament;
+ return t<20?2:t<40?1:t<80?3:4;
+}
+
+// A commission appeals to officers who want responsibility or value service.
 export function acceptsCommand(traits,loyalty){
- return loyalty>=60&&.55*traits.initiative+.3*traits.han+.15*loyalty>=40;
+ return loyalty>=60&&.55*traits.initiative+.3*traits.attachment+.15*loyalty>=40;
 }
 
 export function personalTies(traits,tie){
  return Math.round((traits.attachment-50)*Math.max(-40,Math.min(40,tie-50))/200)||0;
 }
 
-export function politicalFit(person,patron){
- // A neutral attitude (50) neither confers a bonus nor blocks service.
- return Math.round((person.han-50)*(patron.han-50)/250)||0;
-}
-
-// Compare the officer with the actual person on each side. Neutral ties
-// and a neutral stance on the Han contribute nothing.
+// Shared attachment matters more to long-term service than a shared drive
+// to expand. Temperament controls reactions, not a political alignment.
 export function serviceAffinity(person,patron,tie){
- return .7*(tie-50)+personalTies(person,tie)+politicalFit(person,patron);
+ const ties=(person.attachment-50)*(patron.attachment-50)/250;
+ const goals=(person.initiative-50)*(patron.initiative-50)/1400;
+ return .7*(tie-50)+personalTies(person,tie)+Math.round(ties+goals);
 }

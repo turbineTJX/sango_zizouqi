@@ -1,3 +1,4 @@
+import {strategyTraits} from '../officer-strategy.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {roadCost} from '../strategic-movement.mjs';
 import {PERSONNEL_SPEED} from '../personnel-movement.mjs';
@@ -45,8 +46,8 @@ test('all catalogue people exist once, historical debut dates and timeless heroe
   for(const id of ['person-671','person-717','person-756'])assert.equal(s.campaign.domestic.people.find(p=>p.id===id)?.status,'EXCLUDED');
  }
 });
-test('historical righteousness maps the actual 1..5 range and treats unspecified values as neutral',()=>{
- for(let value=1;value<=5;value++){const u=OFFICER_CATALOG.find(u=>u.sourceKind==='common'&&u.righteousness===value);assert.equal(righteousness(u.id),(value-1)*25);}
+test('historical service uses the same attachment as the character sheet',()=>{
+ for(const u of OFFICER_CATALOG)assert.equal(righteousness(u.id),strategyTraits(u).attachment);
  assert.equal(righteousness('custom-1'),50);
 });
 test('need counts only cities, has an independent standard, and splitting does not create troops',()=>{
@@ -171,7 +172,7 @@ test('reigning lord is excluded even as a local idle officer with zero loyalty',
  assert.equal(talentEligibility(s,'shao','cao','xuchang','persuade').reason,'lord');const r=s.campaign.talent.records.shao;r.idleDays=300;r.idleTurns=30;r.graceUntilDay=1;s.campaign.day=30;finishTalentDay(s,cancelDomestic);assert.equal(r.loyaltyWarning,false);
 });
 test('arrival grace on a non-boundary day neither leaks loyalty nor avoids later idle penalties',()=>{
- const s=scene(16),o=s.campaign.idle.find(o=>o.location==='xuchang'),r=s.campaign.talent.records[o.unit.id];r.graceUntilDay=93;s.campaign.domestic.loyalty[o.unit.id]=80;
+ const s=scene(17),o=s.campaign.idle.find(o=>o.location==='xuchang'),r=s.campaign.talent.records[o.unit.id];r.graceUntilDay=93;s.campaign.domestic.loyalty[o.unit.id]=80;
  for(let n=1;n<=190;n++){s.campaign.day=n;finishTalentDay(s,cancelDomestic);if(n===90)assert.equal(s.campaign.domestic.loyalty[o.unit.id],80);}
  assert.ok(s.campaign.domestic.loyalty[o.unit.id]<80);const before=s.campaign.domestic.loyalty[o.unit.id];for(let n=191;n<=200;n++){s.campaign.day=n;finishTalentDay(s,cancelDomestic);}assert.equal(s.campaign.domestic.loyalty[o.unit.id],before);
 });

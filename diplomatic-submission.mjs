@@ -27,9 +27,8 @@ export function submissionRequirements(patron,lord){
  const standard={lead:R.minimumLead,active:R.minimumActive,force:R.minimumForce,desperate:false};
  if(!lord||!patron)return {...standard,error:'双方须各有在位君主'};
  const t=strategyTraits(lord);
- if(t.initiative>=R.refuseInitiative)return {...standard,error:'守方君主进取心强，不肯交出基业'};
- if(Math.abs(t.han-strategyTraits(patron).han)>=R.opposedHanGap)return {...standard,error:'两位君主尊汉立场相悖，不议归附'};
- const firm=t.initiative>=R.firmInitiative||t.attachment>=R.firmAttachment||lord.personality>=3;
+ if(t.initiative>=R.refuseInitiative)return {...standard,error:'守方君主志在进取，不肯交出基业'};
+ const firm=t.initiative>=R.firmInitiative||t.attachment>=R.firmAttachment||t.temperament>=R.firmTemperament;
  return firm?{lead:R.lastSeatLead,active:R.lastSeatActive,force:R.lastSeatForce,desperate:true}:standard;
 }
 function requirements(s,f,g){

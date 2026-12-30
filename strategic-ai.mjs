@@ -1,3 +1,4 @@
+import {actionStyle} from './officer-strategy.mjs';
 import {runDecisionModule,recordFactionMethod} from './ai-policy/action-runtime.mjs';
 import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
@@ -353,8 +354,8 @@ function usefulOperationObservation(s,{proposal,front,measured},review){
   evidence:{attackPower:f.fieldPower,reportedDefense:defense,uncertainDefense:f.defense,scoreIfConfirmed:result.score,payoffIfConfirmed:result.payoff}};
 }
 export function newFactionAI(s,f){
- const personality=OFFICER_BY_ID[factionLord(s,f)]?.personality;
- return {style:personality===2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)};
+ const personality=actionStyle(OFFICER_BY_ID[factionLord(s,f)]);
+ return {style:personality<=2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)};
 }
 export function initializeStrategicAI(s){
  const factions=campaignFactions(s.campaign).filter(f=>isAIControlled(s,f));

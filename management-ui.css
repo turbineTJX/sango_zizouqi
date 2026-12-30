@@ -104,7 +104,7 @@
 #overlay-root .city-unassigned summary {cursor:pointer;color:var(--ui-accent);padding:10px 0;min-height:44px}
 #overlay-root .city-unassigned>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:4px}
 #overlay-root .city-unassigned .personnel-name {min-height:44px;color:var(--ui-text);border-bottom:1px solid var(--ui-line-soft)}
-#overlay-root [data-info-section=ratings]>.officer-facts>div:nth-child(7):last-child {grid-column:span 2}
+#overlay-root .modal .info-dossier[data-info-kind="officer"] [data-info-section="ratings"]>.officer-facts:has(>div:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Keep the city summary on the existing Basic tab, in both the map and directory. */
 #overlay-root .info-dossier-content:has(.city-economy) {
  .info-section {padding:0;border:0}

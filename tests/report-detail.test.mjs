@@ -47,7 +47,7 @@ test('battle and occupation details keep own casualties and recorded resource ha
 test('disaster, incident and merit details expose the saved changes, including zero losses',()=>{
  const s=scene(),disaster=node(s,'domestic','event',{loss:0});assert.deepEqual(values(s,disaster),['0粮']);assert.equal(reportTone(disaster),'notice');
  const incident=node(s,'domestic','incident',{incident:{code:'rivalry',sourceOfficerId:'cao',otherOfficerId:'shao',resources:{before:{gold:200,grain:300,manpower:400},after:{gold:200,grain:300,manpower:300},delta:{gold:0,grain:0,manpower:-100}},relationship:{before:50,after:45,delta:-5}}});
- assert.ok(values(s,incident).includes('400 → 300（-100）'));assert.ok(values(s,incident).some(v=>v.includes('50 → 45')));
+ assert.ok(values(s,incident).includes('400 → 300（-100）'));assert.ok(values(s,incident).some(v=>v.includes('转疏（仍为泛泛）')));
  const growth=node(s,'domestic','merit',{leveled:true,growth:{gained:10,before:1,after:2,unlocked:['战歌']}},{officerId:'cao'});assert.deepEqual(values(s,growth),['+10','1 → 2级','战歌']);
 });
 

@@ -28,7 +28,12 @@ import {availableTactics,specialTacticId,unitTactics} from '../tactics.mjs';
 import {validTacticLearning} from '../tactic-learning.mjs';
 
 const slot=n=>'s11-'+String(n).padStart(3,'0');
-const row=(n,name)=>({...newOfficerDocument(slot(n)),name,s11Edition:1,relations:emptyRelations()});
+function importedOfficer(n){
+ const u=newOfficerDocument(slot(n));
+ // Imported scenarios carry both equipment grades together.
+ return {...u,aptitudes:{...u.aptitudes,siege:1},relations:emptyRelations()};
+}
+const row=(n,name)=>({...importedOfficer(n),name,s11Edition:1});
 test('edition, identity and caps are validated before any personal abilities apply',()=>{
  const library={...emptyOfficerLibrary(),officers:[row(700,'冒顿单于'),row(184,'曹操')]};
  library.officers[1].leadership=41;
@@ -82,7 +87,7 @@ test('imported commanders, passive effects, fixed tactics and bonds survive batt
 });
 
 test('scenario-only slots never expand the local editor, and links stay in this snapshot',()=>{
- const rows=Array.from({length:850},(_,n)=>({...newOfficerDocument('s11-'+String(n).padStart(3,'0')),relations:emptyRelations(),force:110}));
+ const rows=Array.from({length:850},(_,n)=>({...importedOfficer(n),force:110}));
  const snapshot={...emptyOfficerLibrary(),officers:rows};
  assert.equal(validateOfficerSnapshot(snapshot).officers.length,850);
  assert.throws(()=>validateOfficerLibrary(snapshot));

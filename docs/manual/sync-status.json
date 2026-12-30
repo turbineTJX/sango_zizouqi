@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -263,8 +263,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -346,8 +346,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -425,8 +425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -503,8 +503,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -554,8 +554,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -568,6 +568,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "武将性格、忠诚与交情",
         "开始游戏与编辑",
         "武将编辑器"
       ],
@@ -595,21 +596,26 @@
         "data/design/s11-openings.mjs",
         "decision-items.mjs",
         "editor-library-storage.mjs",
+        "faction-lord.mjs",
         "faction-registry.mjs",
         "historical-battle-library.mjs",
         "index.html",
         "modal-scroll.mjs",
         "national-lobby.mjs",
         "national-scenarios.mjs",
+        "officer-bands.mjs",
         "officer-editor.css",
         "officer-editor.mjs",
         "officer-library-data.mjs",
         "officer-library.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "roster-view.mjs",
         "scenario-catalog.mjs",
         "scenario-date.mjs",
@@ -637,9 +643,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:01.338Z",
+      "note": "复查武将编辑的三项选择、恢复自动和横屏，普通剧本按忠诚档位设置并核对开局存档。已换用两处编辑器的实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "officerEditor"
       ]
@@ -727,8 +733,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -778,8 +784,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -792,6 +798,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "武将性格、忠诚与交情",
         "开始游戏与编辑"
       ],
       "sources": [
@@ -818,17 +825,22 @@
         "data/design/s11-openings.mjs",
         "decision-items.mjs",
         "editor-library-storage.mjs",
+        "faction-lord.mjs",
         "faction-registry.mjs",
         "historical-battle-library.mjs",
         "index.html",
         "modal-scroll.mjs",
         "national-lobby.mjs",
         "national-scenarios.mjs",
+        "officer-bands.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "roster-view.mjs",
         "scenario-catalog.mjs",
         "scenario-date.mjs",
@@ -856,9 +868,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:01.338Z",
+      "note": "复查武将编辑的三项选择、恢复自动和横屏，普通剧本按忠诚档位设置并核对开局存档。已换用两处编辑器的实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "scenario-editor",
         "scenario-opening"
@@ -935,8 +947,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1013,8 +1025,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:12.743Z",
-      "note": "对照初战、开局、编辑与重试的步骤和配图。剧本预览与编辑使用各自的数据，战略武将页未替换这些入口。",
+      "reviewedAt": "2026-12-30T09:23:29.175Z",
+      "note": "核对教学、开局、观战、战役编制与重试、宝物和地图编辑、剧本交换。各图所用场景、右侧选项与步骤未显示本次调整的武将数值。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1117,9 +1129,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:46.469Z",
-      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "cityStats",
         "opening"
@@ -1226,8 +1238,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:51.782Z",
-      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,9 +1343,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:46.469Z",
-      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
         "extras",
@@ -1350,7 +1362,7 @@
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
-        "忠诚变化",
+        "武将性格、忠诚与交情",
         "自立与反叛",
         "策略簿册布局"
       ],
@@ -1401,6 +1413,7 @@
         "metropolitan-map.mjs",
         "modal-scroll.mjs",
         "national-map-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
         "officer-revolt.mjs",
         "officer-roster.mjs",
@@ -1451,9 +1464,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:51.782Z",
-      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:06.690Z",
+      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "navalRoster",
         "officerInspection",
@@ -1474,6 +1487,7 @@
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "侦察与情报",
         "策略簿册布局"
       ],
@@ -1502,6 +1516,7 @@
         "decision-items.mjs",
         "detail-panels.mjs",
         "faction-directory.mjs",
+        "faction-lord.mjs",
         "index.html",
         "management-ui.css",
         "map-3d-geometry.mjs",
@@ -1526,12 +1541,16 @@
         "metropolitan-map.mjs",
         "modal-scroll.mjs",
         "national-map-view.mjs",
+        "officer-bands.mjs",
+        "officer-reactions.mjs",
         "officer-roster.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -1579,9 +1598,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:51.782Z",
-      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:06.690Z",
+      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "abilityOverview",
         "information",
@@ -1686,8 +1705,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:51.782Z",
-      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1791,8 +1810,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:51.782Z",
-      "note": "逐项比对名册筛选、人物五维、部队兵力、视野、建筑与地图选点截图。图中人物均有表字，展示的兵力与链接未改变。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1806,7 +1825,8 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
-        "内政人事"
+        "内政人事",
+        "武将性格、忠诚与交情"
       ],
       "sources": [
         "ai-policy/domestic-staffing.mjs",
@@ -1851,6 +1871,7 @@
         "economy.mjs",
         "event-roll.mjs",
         "faction-affairs.mjs",
+        "faction-lord.mjs",
         "governor-supervision.mjs",
         "index.html",
         "management-ui.css",
@@ -1875,12 +1896,15 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -1919,9 +1943,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:12.544Z",
+      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
         "appointments",
@@ -1941,6 +1965,7 @@
       "groups": [
         "战略页面与地图选路",
         "内政人事",
+        "武将性格、忠诚与交情",
         "人物纪事"
       ],
       "sources": [
@@ -1986,6 +2011,7 @@
         "economy.mjs",
         "event-roll.mjs",
         "faction-affairs.mjs",
+        "faction-lord.mjs",
         "governor-supervision.mjs",
         "index.html",
         "management-ui.css",
@@ -2010,12 +2036,15 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -2054,8 +2083,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:46.469Z",
-      "note": "重拍城市基本页、在办数量与内政表、军团详情。核对有事才显示、驻军预算跳转、沙漏待命和武将详情返回。",
+      "reviewedAt": "2026-12-30T09:23:12.544Z",
+      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
       "screenshots": "recaptured",
       "captureGroups": [
         "incidentReview",
@@ -2188,8 +2217,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2318,8 +2347,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2335,6 +2364,7 @@
       "groups": [
         "战略页面与地图选路",
         "内政人事",
+        "武将性格、忠诚与交情",
         "自立与反叛"
       ],
       "sources": [
@@ -2380,6 +2410,7 @@
         "economy.mjs",
         "event-roll.mjs",
         "faction-affairs.mjs",
+        "faction-lord.mjs",
         "governor-supervision.mjs",
         "index.html",
         "management-ui.css",
@@ -2404,13 +2435,16 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
         "officer-revolt.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "revolt-state.mjs",
         "road-crossings.mjs",
@@ -2450,9 +2484,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:18.399Z",
+      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "governor",
         "officeCommand",
@@ -2469,6 +2503,7 @@
       "groups": [
         "战略页面与地图选路",
         "内政人事",
+        "武将性格、忠诚与交情",
         "自立与反叛"
       ],
       "sources": [
@@ -2514,6 +2549,7 @@
         "economy.mjs",
         "event-roll.mjs",
         "faction-affairs.mjs",
+        "faction-lord.mjs",
         "governor-supervision.mjs",
         "index.html",
         "management-ui.css",
@@ -2538,13 +2574,16 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
         "officer-revolt.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "revolt-state.mjs",
         "road-crossings.mjs",
@@ -2584,9 +2623,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:18.399Z",
+      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "governor",
         "officeCommand"
@@ -2716,8 +2755,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2856,8 +2895,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2987,8 +3026,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3115,8 +3154,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3243,8 +3282,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3371,8 +3410,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3465,8 +3504,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T09:23:23.489Z",
+      "note": "预算页保留金粮、欠薪金额与操作入口不变。劝降目标仍从外交表与地图选定。已核实配图只涉及预算和势力关系，更新两处人事判定说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3481,7 +3520,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
-        "忠诚变化",
+        "武将性格、忠诚与交情",
         "自立与反叛",
         "人才工作",
         "策略簿册布局"
@@ -3539,6 +3578,7 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-career.mjs",
         "officer-reactions.mjs",
         "officer-revolt.mjs",
@@ -3594,9 +3634,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:37:56.746Z",
-      "note": "核对委任、改任、解除、太守与审批、人才界面和选人表。新样式仅作用于情报栏的状态图标、未任名单和缺表字的武将，未改变这些操作图。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:18.399Z",
+      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
@@ -3701,8 +3741,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3801,8 +3841,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3897,8 +3937,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3995,8 +4035,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:16.978Z",
-      "note": "核对城市入口、设施、委任、审批预算和侦察的操作与配图。原有城市收支、选人、太守督办、裁决与路线报告仍从各自界面查看。",
+      "reviewedAt": "2026-12-30T09:23:34.294Z",
+      "note": "核对城市命令、在办事项与军团详情，保留已更新的城市图标。内政改任与审批、侦察派遣、选路及回报的入口和确认步骤一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4093,8 +4133,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4191,8 +4231,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4289,8 +4329,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4305,6 +4345,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "自立与反叛",
         "编制与出征",
         "领军请命与选将",
@@ -4336,6 +4377,7 @@
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "district-governance.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -4357,13 +4399,17 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "office-view.mjs",
+        "officer-bands.mjs",
         "officer-career.mjs",
+        "officer-reactions.mjs",
         "officer-revolt.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "revolt-state.mjs",
         "road-crossings.mjs",
@@ -4401,9 +4447,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:18.399Z",
+      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "expeditionSupply",
         "formation",
@@ -4506,8 +4552,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4605,8 +4651,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4710,9 +4756,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T06:20:25.808Z",
-      "note": "重拍尉氏贼寨详情、选队、任命、路线与确认，核对随机聚兵和战乱提示、观测日与寨库，桌面和手机出征及取消通过。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
       ]
@@ -4808,8 +4854,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4909,8 +4955,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5009,8 +5055,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5109,8 +5155,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5208,8 +5254,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5307,8 +5353,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5322,6 +5368,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "军团行军与整军"
       ],
       "sources": [
@@ -5348,6 +5395,7 @@
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
         "decision-items.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -5369,11 +5417,15 @@
         "map-texture-worker.mjs",
         "military-flow.mjs",
         "modal-scroll.mjs",
+        "officer-bands.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -5406,8 +5458,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5505,8 +5557,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5604,8 +5656,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5703,8 +5755,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T07:38:01.799Z",
-      "note": "对照调动、驻守、行军与整编截图和核阅步骤，均为命令、编组或点选卡片，未展示改动的军团详情待整编字段。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5796,8 +5848,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5889,9 +5941,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
         "transportMovement"
@@ -5983,8 +6035,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6077,8 +6129,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6175,8 +6227,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6274,8 +6326,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6372,8 +6424,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6466,8 +6518,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:21.043Z",
-      "note": "比对编制、出征、贼寨、改令、调任及等待命令的步骤与截图。实测查看主将返回编制和取消草稿，手册原有编制与命令画面不展示人物详情。",
+      "reviewedAt": "2026-12-30T09:23:39.205Z",
+      "note": "核对选将、整军、行军、驻守和调运的步骤及实拍。配图为选队、任命和路线等页面，未展开交情矩阵，讨伐使用更新后的贼寨说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6586,8 +6638,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:23.489Z",
+      "note": "预算页保留金粮、欠薪金额与操作入口不变。劝降目标仍从外交表与地图选定。已核实配图只涉及预算和势力关系，更新两处人事判定说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -6706,8 +6758,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -6825,8 +6877,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -6947,8 +6999,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7066,8 +7118,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -7186,8 +7238,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7305,8 +7357,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7424,9 +7476,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "court"
       ]
@@ -7543,8 +7595,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7558,6 +7610,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "外交与俘虏"
       ],
       "sources": [
@@ -7622,13 +7675,17 @@
         "map-terrain-tiles.mjs",
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
+        "officer-bands.mjs",
         "officer-fates.mjs",
         "officer-kinship.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "prefecture-village.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -7662,9 +7719,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:18.399Z",
+      "note": "已复查太守委任、撤职与放权、薪册和请命、出征请领军与俘虏招降。替换忠诚档位、代价提示及三项性格相关实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "court"
       ]
@@ -7781,9 +7838,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "captive"
       ]
@@ -7900,9 +7957,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "captive"
       ]
@@ -8019,8 +8076,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -8113,8 +8170,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8208,8 +8265,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8303,9 +8360,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
       ]
@@ -8397,8 +8454,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:25.149Z",
-      "note": "核对外交方案、继位、招降、交换、授予和收回宝物。图示为方案、名册或国库，处置按钮及确认顺序保持原样。",
+      "reviewedAt": "2026-12-30T09:23:44.153Z",
+      "note": "核对外交使臣、协议审批及履约、家谱继位、释放赎回、宝物授予与装备。家谱使用亲属身份，出使与交换页面的数字是势力外交和交易条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8465,8 +8522,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8532,8 +8589,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8600,8 +8657,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8667,8 +8724,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8738,8 +8795,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8806,8 +8863,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8874,8 +8931,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8943,8 +9000,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9011,8 +9068,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -9079,8 +9136,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9146,8 +9203,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9213,8 +9270,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9280,8 +9337,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9374,8 +9431,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9473,8 +9530,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9566,8 +9623,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9666,8 +9723,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9766,8 +9823,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders",
@@ -9867,8 +9924,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9963,8 +10020,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -10056,8 +10113,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -10153,8 +10210,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10249,8 +10306,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:29.415Z",
-      "note": "比对遭遇、布阵、战中指挥、撤退与战后处理的步骤配图。战场查看保留即时战况，实测部队切换、所属武将与战法返回。",
+      "reviewedAt": "2026-12-30T09:23:49.137Z",
+      "note": "核对接战、守城、任命、布阵、军略、援军和战报步骤。战斗部队属性和军议任职表保留能力、兵力与战法，实拍未展开交情矩阵。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10369,8 +10426,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -10387,6 +10444,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "人物纪事",
         "自立与反叛",
         "时间与结果查阅"
@@ -10422,6 +10480,7 @@
         "decision-items.mjs",
         "domestic-incidents.mjs",
         "event-roll.mjs",
+        "faction-lord.mjs",
         "game-log.mjs",
         "governor-supervision.mjs",
         "grain-trade-receipts.mjs",
@@ -10447,13 +10506,16 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-activity-view.mjs",
+        "officer-bands.mjs",
         "officer-reactions.mjs",
         "officer-revolt.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
@@ -10492,9 +10554,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:12.544Z",
+      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "incidentReview",
@@ -10510,6 +10572,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "首旬筹划",
         "时间与结果查阅"
       ],
@@ -10541,6 +10604,7 @@
         "data/design/road-network.mjs",
         "decision-items.mjs",
         "domestic-governance-view.mjs",
+        "faction-lord.mjs",
         "game-log.mjs",
         "governor-supervision.mjs",
         "grain-trade-receipts.mjs",
@@ -10566,11 +10630,15 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-activity-view.mjs",
+        "officer-bands.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
@@ -10610,9 +10678,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T09:23:12.544Z",
+      "note": "已核对同岗协作弹窗、所属事务、事件收据、奏报和旬末连携。交情按方向和档位提示，钱粮与产出仍按实际数量显示。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
         "opening",
@@ -10629,6 +10697,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "武将性格、忠诚与交情",
         "时间与结果查阅"
       ],
       "sources": [
@@ -10658,6 +10727,7 @@
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
         "decision-items.mjs",
+        "faction-lord.mjs",
         "game-log.mjs",
         "governor-supervision.mjs",
         "grain-trade-receipts.mjs",
@@ -10683,11 +10753,15 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-activity-view.mjs",
+        "officer-bands.mjs",
+        "officer-reactions.mjs",
+        "officer-strategy.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "payroll-view.mjs",
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
@@ -10725,8 +10799,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:08.183Z",
-      "note": "实拍武将名册、所属与内政部队往返、交情互查和家谱、视野与俘虏、运输和个人宝物。核对忠诚现值及桌面和手机排版。",
+      "reviewedAt": "2026-12-30T09:23:06.690Z",
+      "note": "实拍人物基本、交情与所属、己方及有情报的敌将和被俘者。核对手机、横屏、搜索与返回，日志沿原入口查看。",
       "screenshots": "recaptured",
       "captureGroups": [
         "incidentReview",
@@ -10838,8 +10912,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10954,8 +11028,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "submission",
@@ -11007,8 +11081,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11064,8 +11138,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11117,8 +11191,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11169,8 +11243,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11225,8 +11299,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11277,8 +11351,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11339,8 +11413,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -11393,8 +11467,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T05:00:33.493Z",
-      "note": "比对战略时间、奏报、战史、存档和设置步骤配图。对象页内指引随新所属入口调整，手册此处为目录、指引偏好及通用操作，原有画面仍适用。",
+      "reviewedAt": "2026-12-30T09:23:54.452Z",
+      "note": "核对推进、回放、结局、存档读写与文件交换、声音和指引入口。旧档仍走现有版本提示，配图未展示性格或人心点数。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

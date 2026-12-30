@@ -11,7 +11,7 @@ test('formation comparison uses actual strongest stratagem holder and current re
  const key=relationshipKey(units[0].id,units[1].id);s.relationshipTypes[key]='liked';s.relationshipScores[key]=79;
  const before=serializeCampaign(s),html=combatComparison(s,units,roles),army={units,...roles};
  for(const id of armyStratagems(army)){const effect=stratagemEffectText(selectStratagemSource(armyCommanders(army),id));assert.ok(html.includes(effect),effect);}
- assert.ok(html.includes('>79</td>'));assert.ok(!html.includes('79%'));assert.equal((html.match(/class="relationship-score"/g)||[]).length,6);assert.equal((html.match(/class="relationship-self"/g)||[]).length,3);assert.ok(html.includes('固定战法'));assert.ok(html.includes('连携'));
+ assert.ok(html.includes('>亲密</td>'));assert.ok(!html.includes('79%'));assert.equal((html.match(/class="relationship-score"/g)||[]).length,6);assert.equal((html.match(/class="relationship-self"/g)||[]).length,3);assert.ok(html.includes('固定战法'));assert.ok(html.includes('连携'));
  const chooser=commanderComparison(s,units,roles,'data-expedition-role','xuchang');assert.ok(chooser.includes('type="radio"'));assert.ok(!chooser.includes('<select'));assert.equal(serializeCampaign(s),before);
 });
 
@@ -26,7 +26,7 @@ test('matrix keeps candidate rows while selections add and remove columns',()=>{
   assert.equal((html.match(/checked /g)||[]).length,selected.length);
   assert.equal((html.match(/class="relationship-self"/g)||[]).length,selected.length);
   assert.equal((html.match(/class="relationship-score"/g)||[]).length,(pool.length-1)*selected.length);
-  for(const u of pool)for(const v of selected)if(u.id!==v.id)assert.ok(html.includes(u.name+'与'+v.name+'的友好度'));
+  for(const u of pool)for(const v of selected)if(u.id!==v.id)assert.ok(html.includes(u.name+'与'+v.name+'的交情'));
  }
  assert.equal(serializeCampaign(s),before);
 });

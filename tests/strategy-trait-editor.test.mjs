@@ -8,7 +8,7 @@ import {generateCandidates} from '../random-officers.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {factionStrategicProfile} from '../strategic-ai.mjs';
 
-const manual={initiative:0,han:100,attachment:38};
+const manual={initiative:10,temperament:90,attachment:30};
 
 test('曹操领兵时从本局武将库读取战略值，读档不受局外编辑影响',()=>{
  const pack={...emptyOfficerLibrary(),officers:[{...officerEdit(OFFICER_BY_ID.cao),strategyTraits:manual}]};
@@ -27,33 +27,33 @@ const update=(editor,key,value)=>editor.update({dataset:{officerEditField:'strat
 test('战略倾向可省略，手动值必须恰含三个 0～100 整数',()=>{
  const original=officerEdit(OFFICER_BY_ID.cao);
  assert(!Object.hasOwn(validateOfficerDocument(original),'strategyTraits'));
- for(const strategyTraits of [null,[],{},[0,100,38],{initiative:0,han:100},{...manual,other:5},
-  {...manual,initiative:-1},{...manual,han:101},{...manual,attachment:1.5},{...manual,han:'0'}]){
-  assert.throws(()=>validateOfficerDocument({...original,strategyTraits}),/战略倾向|进取|尊汉|重情/);
+ for(const strategyTraits of [null,[],{},[0,100,38],{initiative:0,temperament:100},{...manual,other:5},
+  {...manual,initiative:-1},{...manual,temperament:101},{...manual,attachment:1.5},{...manual,temperament:'0'}]){
+  assert.throws(()=>validateOfficerDocument({...original,strategyTraits}),/性格|志向|性情|情义/);
  }
  const valid=validateOfficerDocument({...original,strategyTraits:manual});
  assert.deepEqual(valid.strategyTraits,manual);
  assert.notEqual(valid.strategyTraits,manual);
 });
 
-test('武将编辑器显示自动数值，首次输入锁定整组，导入和恢复自动保留其他修改',async()=>{
+test('武将编辑器显示自动档位，首次输入锁定整组，导入和恢复自动保留其他修改',async()=>{
  let saved;
  const storage={async write(next){saved=JSON.stringify(next);}};
  const editor=new OfficerEditor({storage}),initial=strategyTraits(OFFICER_BY_ID.cao);
  assert.match(editor.markup(),/自动推算/);
  assert.equal(editor.dirty,false);
- update(editor,'initiative','0');
- assert.deepEqual(editor.draft.strategyTraits,{...initial,initiative:0});
- update(editor,'han','100');update(editor,'attachment','');
- await assert.rejects(()=>editor.save(),/重情/);
+ update(editor,'initiative','淡泊');
+ assert.deepEqual(editor.draft.strategyTraits,{...initial,initiative:10});
+ update(editor,'temperament','莽撞');update(editor,'attachment','');
+ await assert.rejects(()=>editor.save(),/情义/);
  assert.equal(saved,undefined);
- update(editor,'attachment','38');editor.draft.charm=11;
+ update(editor,'attachment','薄情');editor.draft.charm=11;
  await editor.save();
  const imported=new OfficerEditor({storage});
  await imported.importFile(new Blob([saved]));await imported.confirmImport();
  assert.deepEqual(imported.draft.strategyTraits,manual);
  assert.match(imported.markup(),/手动设定/);
- assert.match(imported.markup(),/strategyTraits:initiative"[^>]*value="0"/);
+ assert.match(imported.markup(),/strategyTraits:initiative"><option selected>淡泊/);
  await imported.action('auto-strategy');
  assert(imported.dirty);
  assert.deepEqual(strategyTraits(imported.draft),initial);
@@ -82,5 +82,5 @@ test('普通、自建和随机武将的手动战略随本局快照保存，改�
  });
  const bad=JSON.parse(raw).officerLibrary;
  bad.officers.find(o=>o.id==='cao').strategyTraits.attachment=null;
- assert.throws(()=>validateOfficerSnapshot(bad),/重情/);
+ assert.throws(()=>validateOfficerSnapshot(bad),/情义/);
 });

@@ -1,3 +1,4 @@
+import {loyaltyLoss} from './officer-bands.mjs';
 import {settleService} from './officer-reactions.mjs';
 import {CAREER_RULES as R} from './data/design/talent-loyalty.mjs';
 import {districtOf,districtOptions,districtState,governorInSeat,officeDays,officeKinds,officeName} from './district-governance.mjs';
@@ -13,7 +14,7 @@ export function newCareer(unit,day){
 export function careerText(pay,work){
  const q=pay?.career?.request;
  if(!q)return '';
- const loss=q.loss?' · 已减忠诚'+q.loss:'';
+ const loss=q.loss?' · 忠诚已降':'';
  const debt=pay.arrears?' · 须补薪':'';
  if(officeKinds.includes(q.kind))return officeName[q.kind]+' · '+q.progress+'/'+officeDays[q.kind]+'天'+loss+debt;
  if(q.kind==='post')return '求任 · 连续任事 '+Math.min(R.dutyDays,work.workedDays)+'/'+R.dutyDays+'天'+debt;
@@ -87,7 +88,7 @@ export function closeOffice(s,id,loss,reason,report){
  const taken=Math.min(loyalty,loss,R.maximumLoss-q.loss);
  domestic.loyalty[id]=loyalty-taken;c.request=null;c.restUntil=day+R.repeatDays;
  s.campaign.districts=s.campaign.districts.filter(d=>d.id!==id);
- report(s,'career-closed',id,reason+(taken?'，忠诚降低'+taken+'点。':'。'),pay.faction,{requestKind:q.kind});
+ report(s,'career-closed',id,reason+(taken?'，'+loyaltyLoss(loyalty,taken)+'。':'。'),pay.faction,{requestKind:q.kind});
 }
 // Count after productive work so both the first and the last day are real.
 export function finishDistrictDay(s,report){
@@ -146,7 +147,7 @@ export function reviewCareer(s,o,work,report,queue,openOffices){
   const reward=settleService(s,u.id,faction,'fulfilled');
   c.request=null;c.restUntil=day+R.repeatDays;
   const reason=({command:'已独立领军',governor:'已任满太守差事',district:'已督领两城满任'})[q.kind]||(q.kind==='post'?'获任满'+R.dutyDays+'天':q.kind==='growth'?'立下新功':'已实领'+rankName(q.target)+'俸禄');
-  report(s,'career-met',u.id,u.name+reason+'，诉求已满足。'+(reward?'忠诚增加'+reward+'点。':'忠诚已满。'),faction,{requestKind:q.kind});
+  report(s,'career-met',u.id,u.name+reason+'，诉求已满足。'+(reward?'忠诚上升。':'忠诚已满。'),faction,{requestKind:q.kind});
   return;
  }
  if(officeKinds.includes(q.kind)){
@@ -162,7 +163,7 @@ export function reviewCareer(s,o,work,report,queue,openOffices){
  const loss=-settleService(s,u.id,faction,'waiting',R.maximumLoss-q.loss);
  if(!loss)return;
  q.loss+=loss;
- report(s,'career-loss',u.id,u.name+'的'+(officeName[q.kind]||(q.kind==='growth'?'历练':'晋阶'))+'诉求未获回应，忠诚降低'+loss+'点。',faction);
+ report(s,'career-loss',u.id,u.name+'的'+(officeName[q.kind]||(q.kind==='growth'?'历练':'晋阶'))+'诉求未获回应，忠诚下降。',faction);
 }
 
 export function presentPetitions(s,queue,report){

@@ -78,11 +78,11 @@ test('安抚按太守本局实际适用的专长提高把握，满额截断，�
   officer.location=c.id;appoint(s,name);
   const specialty=taskTraits(officer.unit,ACTIONS.reassure).includes('calmChain');
   const plan=domesticOutlook(s,c,worker,assignment(s).direction);
-  // 郭嘉在曹操麾下的安抚把握提高5个百分点。让同一次判定落在两名太守之间。
-  assert.ok(Math.abs(plan.chance-(specialty?.94:.932))<1e-8);
+  // 两位太守当前都没有安众。用同一次抽签检查实际专长和安抚反应。
+  assert.ok(Math.abs(plan.chance-(specialty?.937:.892))<1e-8);
   beginDomesticTurn(s);
   assert.equal(assignment(s).action.targetId,target.id);
-  const result=finish(s,1806),loyalty=specialty?17:7;
+  const result=finish(s,1720),loyalty=specialty?15:6;
   assert.equal(result.actual,loyalty);
   assert.equal(s.campaign.domestic.loyalty[target.id],55+loyalty);
   assert.equal(result.supervision.grade?.after,specialty?'成功':undefined);

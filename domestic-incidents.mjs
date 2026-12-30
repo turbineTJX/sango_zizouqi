@@ -1,3 +1,5 @@
+import {strategyTraits} from './officer-strategy.mjs';
+import {relationChange} from './officer-bands.mjs';
 import {relationshipDelta} from './officer-reactions.mjs';
 import {DOMESTIC_INCIDENT_RULES as RULES,DOMESTIC_INCIDENTS as EVENTS} from './data/design/domestic-incidents.mjs';
 import {DOMESTIC_OUTCOME_RULES as OUTCOMES} from './data/design/domestic-actions.mjs';
@@ -63,7 +65,7 @@ function storyResidents(s,c,sourceId,current){
   return o.unit.id!==sourceId&&o.faction===c.owner&&!o.unit.mission&&!o.unit.scouting&&!o.destination&&s.campaign.domestic.incidents.used[o.unit.id]!==current&&(!a?.action||a.action.siteId===c.id)&&!s.campaign.battles.some(b=>!b.settled&&(b.cityId===c.id||o.army&&b.armyIds.includes(o.army.id)));
  }).sort((a,b)=>a.unit.id.localeCompare(b.unit.id));
 }
-const actorWeight=(u,type)=>type==='bold'?1+u.force/50+(u.personality||0)/3:type==='civil'?1+(u.politics+u.charm)/100:1;
+const actorWeight=(u,type)=>type==='bold'?1+u.force/50+strategyTraits(OFFICER_BY_ID[u.id]??u).temperament/75:type==='civil'?1+(u.politics+u.charm)/100:1;
 function chooseStoryActor(s,entries,e,check){
  const weights=entries.map(p=>actorWeight(p.person.unit,e.story.actor)),total=weights.reduce((a,b)=>a+b,0);check.peerRoll=incidentRandom(s);
  let n=check.peerRoll*total;for(let i=0;i<entries.length;i++){n-=weights[i];if(n<0)return entries[i];}return entries.at(-1);
@@ -85,7 +87,7 @@ export function domesticIncidentText(s,r){
  const e=EVENTS[r.code],source=OFFICER_BY_ID[r.sourceOfficerId].name,other=OFFICER_BY_ID[r.otherOfficerId].name,work=ACTIONS[r.sourceKey].name;
  const story=e.story?e.story.text.replaceAll('{source}',source).replaceAll('{other}',other):source+'与'+other+'合办「'+work+'」。'+e.description;
  const changes=Object.entries(r.resources.delta).filter(([,n])=>n!==0).map(([k,n])=>'本城'+resourceNames[k]+(n<0?'减少':'增加')+Math.abs(n));
- const relation=r.relationship.delta;changes.push(source+'与'+other+'的交情'+(relation<0?'转疏，友好度下降'+(-relation):relation>0?'渐笃，友好度提高'+relation:'未变'));
+ changes.push(source+'与'+other+'的交情'+relationChange(r.relationship));
  const narrative=e.story?`${source}办理「${work}」期间，${story.startsWith(source)?story.slice(source.length):story}`:story;
  return `${mapNode(s,r.cityId).name}发生了「${e.name}」。${narrative}${changes.join('；')}。`;
 }

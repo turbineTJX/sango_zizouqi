@@ -58,7 +58,7 @@ test('appointment, transfer and expedition choices retain paused work and queued
   }
  }
  const html=expeditionSelectionMarkup(s,[],c.units);
- assert.deepEqual(heads(html),['选择','部队','兵力','统率','武力','智力','任职','事务','战法','羁绊','友好度']);
+ assert.deepEqual(heads(html),['选择','部队','兵力','统率','武力','智力','任职','事务','战法','羁绊','交情']);
  assert.match(html,/太守 · 商业负责人/);assert.match(html,/待执行：改任农业/);assert.doesNotMatch(html,/ · 待命/);
  assert.equal(JSON.stringify(s),before);
 });

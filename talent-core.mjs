@@ -1,5 +1,5 @@
 import {HAN_FIRST_PATRONS,HISTORICAL_SERVICE,REFUGE_PATRONS} from './data/design/historical-service.mjs';
-import {strategyTraits,personalTies,politicalFit,serviceAffinity} from './officer-strategy.mjs';
+import {strategyTraits,personalTies,serviceAffinity} from './officer-strategy.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
@@ -24,7 +24,7 @@ export const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export const talentTurn=s=>Math.floor((s.campaign.day-1)/10);
 export const talentKey=(id,faction)=>`${id}:${faction}`;
 export const talentQuality=u=>Math.max(...['leadership','force','intellect','politics','charm'].map(k=>u[k]??0));
-export const righteousness=id=>{const raw=OFFICER_BY_ID[id]?.righteousness;return raw>=1&&raw<=5?(raw-1)*25:50;};
+export const righteousness=id=>strategyTraits(OFFICER_BY_ID[id]).attachment;
 export const relation=(s,a,b)=>!a||!b?50:a===b?100:relationshipScore(a,b,s.relationshipScores,s.relationshipTypes);
 export function officerAffinity(s,id,patron){
  return serviceAffinity(strategyTraits(OFFICER_BY_ID[id]),strategyTraits(OFFICER_BY_ID[patron]),relation(s,id,patron));
@@ -234,9 +234,11 @@ export function willingness(s,id,faction,context=talentContext(s),cityId=null){
  const scenario=s.campaign.scenarioId;
  const displaced=!context.observer&&!context.serving.has(id)&&s.campaign.talent.records[id]?.defeatHistory.length&&
   HISTORICAL_SERVICE[scenario]&&nationalScenario(scenario).year<220;
- const affinity=scenario==='yellow-184'||displaced?politicalFit(traits,strategyTraits(OFFICER_BY_ID[f.lord])):0;
- // A severe disagreement over the Han requires personal trust in the
- // actual ruler. Referrals and staff shortages cannot supply that trust.
+ // A displaced retainer values a ruler who keeps faith. An expansionist
+ // patron is a harder sell for someone still attached to the old house.
+ const patron=strategyTraits(OFFICER_BY_ID[f.lord]);
+ const affinity=scenario==='yellow-184'||displaced?Math.round((traits.attachment-50)*(patron.attachment-50)/250-
+  Math.max(0,traits.attachment-50)*Math.max(0,patron.initiative-50)/500)||0:0;
  const divided=displaced&&affinity<=-5&&R<60;
  const ties=personalTies(traits,R);
  const interest=preferred&&R>=30?25-Math.min(0,O):0;

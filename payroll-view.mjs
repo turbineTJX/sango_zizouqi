@@ -1,3 +1,4 @@
+import {bandIndex,loyaltyText,loyaltyLoss} from './officer-bands.mjs';
 import {officeKinds} from './district-governance.mjs';
 import {careerText} from './officer-career.mjs';
 import {columnHeader} from './column-help.mjs';
@@ -36,7 +37,7 @@ function ledger(s,rows,filter){
  };
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
  const sort=columns.some(([k])=>k===filter?.sort)?filter.sort:'arrears',direction=sort===filter?.sort?filter.direction||'desc':'desc';
- const value=(r,k)=>k==='city'?r.city.name:r[k];
+ const value=(r,k)=>k==='city'?r.city.name:k==='loyalty'?bandIndex(k,r[k]):r[k];
  if(requests.size&&!filter?.sort)rows=[...rows].sort((a,b)=>Number(requests.has(b.id))-Number(requests.has(a.id)));
  if(!filter?.sort&&rows.some(o=>warning(o.id)))rows=[...rows].sort((a,b)=>Number(!!warning(b.id))-Number(!!warning(a.id)));
  const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):columnHeader(label)).join('');
@@ -44,17 +45,17 @@ function ledger(s,rows,filter){
  <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${warning(o.id)?'<strong class="payroll-warning">'+warning(o.id)+'</strong>':''}${requestMarkup(s,full,o.id,requests.get(o.id))}</td>
  ${full?`<td data-field="city">${cityLink(o.city)}</td>`:''}<td data-field="grade" data-short="官阶">${gradeLabel(o.grade)}</td><td data-field="pay" data-short="月俸" class="numeric">${fmt(o.gold)}</td>
  <td data-field="debt" data-short="欠薪" class="numeric">${o.arrears?`<strong class="payroll-warning">${fmt(o.arrears)}</strong>`:'—'}</td>
- <td data-field="loyalty" data-short="忠诚" class="numeric">${fmt(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));
+ <td data-field="loyalty" data-short="忠诚" class="numeric">${loyaltyText(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));
  return `<div class="personnel-table-wrap payroll-table"><table class="personnel-table" data-officer-page="payroll"><thead><tr>${head}${canChange?columnHeader('升降'):''}</tr></thead>
  <tbody>${body||`<tr><td colspan="${columns.length+Number(canChange)}">暂无符合条件的在仕武将。</td></tr>`}</tbody></table></div>`;
 }
 const payRules=()=>`<details class="payroll-rules"><summary>发薪、忠诚与自立</summary>
- <p>自立传闻可能有误。请核对忠诚、进取、重情、与主君的交情和尊汉立场。太守或新近夺城的主将须获当地至少55%兵力支持才能据城。久任60天、欠薪或失信都可能增加风险。可分兵或安抚，撤换太守会降低忠诚。忠诚达到95时不会参与兵变。不得志的武将也可能结伴出走。</p>
- <p>每月月底按官阶发薪，每旬自动补发欠薪。整月未付时，首月忠诚减4，连续第二月减6，之后每月减8。部分拖欠按比例扣减，补齐只恢复欠薪所损忠诚的一半。</p>
- <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p>
+ <p>自立传闻可能有误。请核对忠诚、性情、志向、情义和与主君的交情。太守或新近夺城的主将须获当地至少55%兵力支持才能据城。久任60天、欠薪或失信都可能增加风险。可分兵或安抚，撤换太守会降低忠诚。死忠的武将不会参与兵变。不得志的武将也可能结伴出走。</p>
+ <p>每月月底按官阶发薪，每旬自动补发欠薪。连续欠薪越久，忠诚降得越多。部分拖欠按比例结算，补齐只恢复欠薪所损忠诚的一半。</p>
+ <p>筹划时可调阶。升阶不直接增加忠诚。降阶越多，忠诚降得越多。到任90天内首次低于招揽承诺还会因失信额外降低忠诚。</p>
  <p>求任要连续任事30天。求历练需在提出后新立30点功绩。求晋阶须调至所请官阶并按月实领。补清欠薪并兑现诉求后可提高忠诚，进取者尤其看重任用。</p>
  <p>请领军要当军团长，带至少3000人在外行军、驻防或作战累计10天。请任太守要在同一主城连续任职30天。都督兼顾两城90天，本城督办留七成，邻城可借八成。点姓名下的请命查看或答复。</p>
- <p>晋阶、历练或请命久候60天后，每30天可能降低忠诚，累计最多16点。闲置或欠薪时不重复扣。</p></details>`;
+ <p>晋阶、历练或请命久候60天后，每30天可能降低忠诚。闲置或欠薪时不重复扣。</p></details>`;
 
 export function cityPayrollMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
@@ -117,7 +118,7 @@ export function payrollConfirmation(s,action,{city,id,grade}){
   if(!o)continue;
   const penalty=gradeChangePenalty(s,id,target),loss=Math.min(o.loyalty,penalty);
   const request=s.campaign.stipends[id]?.career.request;
-  const warning=target<o.grade?`忠诚从 ${o.loyalty} 降至 ${o.loyalty-loss}，立即扣除 ${loss} 点。${penalty>12*(o.grade-target)?'本次低于招揽承诺，已计入违诺扣减。':''}`:'升阶不直接增加忠诚。';
+  const warning=target<o.grade?`${loyaltyLoss(o.loyalty,loss)}。${penalty>12*(o.grade-target)?'本次低于招揽承诺，已计入违诺扣减。':''}`:'升阶不直接增加忠诚。';
   return {title:target>o.grade?'提升官阶':'降低官阶',data:{id,grade:target,previous:o.grade},
    consequence:`${o.name}由${gradeLabel(o.grade)}调为${gradeLabel(target)}，${c.name}支付的月俸由 ${fmt(o.gold)} 金调整为 ${fmt(gradeSalary(target))} 金。${warning}${request?.kind==='rank'&&target>=request.target?'足额发薪后才能满足晋阶诉求。':''}`};
  }

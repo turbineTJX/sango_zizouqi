@@ -30,10 +30,10 @@ test('不同君主使用同一个地理判断，须有本方立足点和通路',
  assert.equal(score(ctx,{...profile,scenarioId:'custom'}),0);
 });
 
-test('同一条长短行军、政见、交情分歧由单项数值决定，负收益与已下达军令受保护',()=>{
+test('同一条长短行军、对手志向、交情分歧由单项数值决定，负收益与已下达军令受保护',()=>{
  const s=opening(),ctx=strategicContext(s,'cao'),profile=factionStrategicProfile(s,'cao');
- const decide=({initiative=50,han=50,attachment=50,score=48,days=10,allegiance=50,tie=50,plan=null})=>{
-  const p={...profile,traits:{initiative,han,attachment},ties:{west:tie},allegiance:{west:allegiance}};
+ const decide=({initiative=50,temperament=50,attachment=50,score=48,days=10,rivalDrive=50,tie=50,plan=null})=>{
+  const p={...profile,traits:{initiative,temperament,attachment},ties:{west:tie},rivals:{west:{initiative:rivalDrive,attachment:50}}};
   const context={...ctx,faction:'home',ownCities:[{id:'base',troops:8000,shortages:{grain:0,gold:0}}],
    enemies:[],neighbors:['west','east'],hostile:{west:true,east:true},critical:false,
    territory:{cities:[{id:'base',owner:'home'},{id:'a',owner:'west'},{id:'b',owner:'east'}],edges:[['base','a'],['base','b']]}};
@@ -44,9 +44,9 @@ test('同一条长短行军、政见、交情分歧由单项数值决定，负�
  };
  for(const n of [0,100]){
   assert.equal(decide({initiative:n,days:30}),n?'a':'b');
-  assert.equal(decide({han:n,allegiance:5}),n?'a':'b');
+  assert.equal(decide({initiative:100,rivalDrive:n}),n?'a':'b');
   assert.equal(decide({attachment:n,tie:90,score:52}),n?'b':'a');
  }
- assert.equal(decide({initiative:100,days:30,han:100,allegiance:5,score:-1}),'b');
+ assert.equal(decide({initiative:100,days:30,temperament:100,rivalDrive:95,score:-1}),'b');
  assert.equal(decide({initiative:100,days:30,plan:{id:1,target:'b',staging:'base',reason:'在途'}}),'b');
 });

@@ -12,7 +12,7 @@ import {reviewCareer} from '../officer-career.mjs';
 import {servingPeople} from '../serving-people.mjs';
 
 function officers(settings,run){
- const rows=Object.entries(settings).map(([id,traits])=>({...officerEdit(OFFICER_BY_ID[id]),strategyTraits:{initiative:50,han:50,attachment:50,...traits}}));
+ const rows=Object.entries(settings).map(([id,traits])=>({...officerEdit(OFFICER_BY_ID[id]),strategyTraits:{initiative:50,temperament:50,attachment:50,...traits}}));
  return withOfficerLibrary({...emptyOfficerLibrary(),officers:rows},run);
 }
 const restored=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -36,31 +36,32 @@ test('进取使闲置更易失忠、损失更大。给实职更有回报，安�
  assert.ok(high.reward>low.reward);
  assert.ok(high.chance<low.chance&&high.comfort.amount<low.comfort.amount);
 });
-test('尊汉比较现任主君，任一方中立即无加成。重情和深交使离间更难、减幅更小',()=>{
- const loyal={han:100},opposed={han:0};
- const same=outlook(loyal,loyal),other=outlook(loyal,opposed);
- assert.deepEqual(outlook(loyal),outlook(opposed));
- assert.deepEqual(outlook(opposed,opposed),same);
- assert.ok(same.plot.chanceBonus<other.plot.chanceBonus&&same.plot.amount<other.plot.amount);
- assert.ok(same.comfort.amount>other.comfort.amount);
+test('性情急躁时更易受安抚也更易被离间，重情和深交则减少失忠',()=>{
+ const calm=outlook({temperament:0}),rash=outlook({temperament:100});
+ assert.ok(calm.plot.chanceBonus<rash.plot.chanceBonus&&calm.plot.amount<rash.plot.amount);
+ assert.ok(calm.comfort.amount<rash.comfort.amount&&calm.chance<rash.chance);
+ assert.ok(calm.idle.chance<rash.idle.chance&&calm.idle.delta>rash.idle.delta);
  const cold=outlook({attachment:0},{},79),warm=outlook({attachment:100},{},79);
  assert.ok(warm.plot.chanceBonus<cold.plot.chanceBonus&&warm.plot.amount<cold.plot.amount);
  assert.ok(warm.idle.chance<cold.idle.chance&&warm.idle.delta>cold.idle.delta);
 });
-test('交情双向对称。志趣相投有利合作，立场冲突加深嫌隙，重情放大恩怨',()=>{
+test('交情双向对称。志趣相投有利合作，性急和重情放大恩怨',()=>{
  const compare=(a,b)=>officers({jia:a,dun:b},()=>{
   const result=(x,y)=>[relationshipOutlook(x,y,'cooperation',3),relationshipDelta({seed:9},x,y,'cooperation',3,1)];
   assert.deepEqual(result('jia','dun'),result('dun','jia'));
   return {gain:relationshipOutlook('jia','dun','incident',10),loss:relationshipOutlook('jia','dun','incident',-10)};
  });
- for(const key of ['initiative','han']){
+ {
+  const key='initiative';
   const same=compare({[key]:100},{[key]:100}),different=compare({[key]:100},{[key]:0});
   assert.ok(same.gain.chance>different.gain.chance&&same.gain.delta>different.gain.delta);
   assert.ok(same.loss.chance<different.loss.chance&&same.loss.delta>different.loss.delta);
  }
- const warm=compare({attachment:100},{attachment:100}),cold=compare({attachment:0},{attachment:0});
+ for(const key of ['temperament','attachment']){
+  const warm=compare({[key]:100},{[key]:100}),cold=compare({[key]:0},{[key]:0});
  assert.ok(warm.loss.chance>cold.loss.chance&&warm.loss.delta<cold.loss.delta);
  assert.ok(warm.gain.chance>cold.gain.chance&&warm.gain.delta>cold.gain.delta);
+ }
 });
 test('协作未增交情也占用本旬机会，接洽最多到65，日常接触不能和解或自行结义',()=>{
  const s=newCampaign(12),a=OFFICER_BY_ID.jia,b=OFFICER_BY_ID.dun;
@@ -86,7 +87,7 @@ test('协作未增交情也占用本旬机会，接洽最多到65，日常接触
  assert.equal(socialGain(s,a.id,b.id,'contact',1,1),0);assert.equal(score(),20);
 });
 test('读档沿用编辑后的三维和同一结果，不推进其他随机序列',()=>{
- officers({liao:{initiative:100,han:0,attachment:0},cao:{han:100}},()=>{
+ officers({liao:{initiative:100,temperament:0,attachment:0},cao:{temperament:100}},()=>{
   const s=newCampaign(137),id='liao',before=serializeCampaign(s);
   const copy=restored(s);
   assert.deepEqual(serviceOutlook(copy,id,'cao','idle'),serviceOutlook(s,id,'cao','idle'));

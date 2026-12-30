@@ -1,3 +1,4 @@
+import {bandIndex,loyaltyText,loyaltyLoss,relationText} from './officer-bands.mjs';
 import {opportunityName,opportunityBenefit,opportunityUse} from './city-opportunities.mjs';
 import {proposedPay} from './talent-view.mjs';
 import {governorDismissalLoss} from './campaign-personnel.mjs';
@@ -175,17 +176,17 @@ function cooperationDetail(s,partner,helper,profile,direction){
  const tasks=Object.values(ACTIONS).filter(d=>d.direction===direction);
  const progress=direction==='technology'?'研究':direction==='military'?'修缮':'';
  const rows=[
-  ['经办',partner.name],['协助',helper.name],['交情',profile.relation],['相性',distance==null?'未载':profile.affinity+'（距离'+distance+'）'],
+  ['经办',partner.name],['协助',helper.name],['交情',relationText(profile.relation)],['相性',distance==null?'未载':profile.affinity+'（距离'+distance+'）'],
   ['协作',chance],
-  ['增进',tie.delta?'协作带来实效后，有'+tie.chance+'%的机会增加'+tie.delta+'点交情。每对每旬判定一次。':'当前交情无法通过协作提高。'],
+  ['增进',tie.delta?'协作带来实效后，有'+tie.chance+'%的机会增进交情。每对每旬判定一次。':'当前交情无法通过协作提高。'],
   ...(tasks.some(d=>d.cooperation==='quantity')?[['成果',factor>1?'本次按'+factor+'倍计算':'本次增加'+Math.round(profile.gain*100)+'%']]:[]),
   ['施工','额外推进最多'+integerText(constructionHelp(example,100))+'天'],
   ...(factor>1&&tasks.some(d=>['build','research'].includes(d.kind))?[['节支','建设或研究首次实际提速，按多做的工程比例节省，最多为已付费用的'+cooperationSavingRate(profile)+'%。同一笔费用只算一次。']]:[]),
   ...(direction==='military'?[['整补','最多补足本次计划人数。缺额已满时不会多补兵，也不另发奖励。']]:[]),
   ...(progress?[[progress,'当日进度增加'+Math.round(progressHelp(example)*100)+'%']]:[]),
   ...(tasks.some(d=>d.cooperation==='chance')?[['把握','最多增加'+integerText(profile.chanceGain*100)+'个百分点']]:[]),
-  ['合拍','两人主属性都达到'+COOP.similarAbility+'、交情达到'+COOP.familiar+'且相性距离不超过'+COOP.similarDistance+'，就能加强协作。'],
-  ['亲近','交情达到'+COOP.close+'时，两人主属性达到'+COOP.matchedAbility+'且距离不超过'+COOP.matchedDistance+'也可加强。两人达到'+COOP.excellentAbility+'且距离不超过'+COOP.excellentDistance+'时效果最强。'],
+  ['合拍','两人主属性都达到'+COOP.similarAbility+'、交情尚可且相性距离不超过'+COOP.similarDistance+'，就能加强协作。'],
+  ['亲近','交情亲密时，两人主属性达到'+COOP.matchedAbility+'且距离不超过'+COOP.matchedDistance+'也可加强。两人达到'+COOP.excellentAbility+'且距离不超过'+COOP.excellentDistance+'时效果最强。'],
   ['结算','两人实际配对后才判定，每城每方向每旬最多一次。受产能、仓容和剩余工作量限制。']
  ];
  return listDetail('同岗协作预估',['项目','预估'],rows,'项',chance);
@@ -266,7 +267,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
    const label=officerId===u.id?'本人办理':supervisionLabel(profile,action);
    return [DIRECTIONS[def.direction],def.name,...(jobs.length?[OFFICER_BY_ID[officerId].name]:[]),label];
   });
-  const title=jobs.length?'的在办事务加成':'的加成示例（交情50）';
+  const title=jobs.length?'的在办事务加成':'的加成示例（交情泛泛）';
   const examplesLink=listDetail(u.name+title,['方向','事务',...(jobs.length?['经办人']:[]),'全程加成'],rows,'项',best==null?'明细':bonusText(best));
   return {focus,examples:examplesLink};
  }
@@ -274,7 +275,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const partnerId=staffing&&(pick.selected[0]||incumbent?.officerId);
  const partner=partnerId&&source.find(r=>r.unit.id===partnerId&&!r.unit.mission)?.unit;
  const loss=pick.task==='governor'?governorDismissalLoss(s,city):0;
- let selectionEffect=loss?`<span>撤换${esc(OFFICER_BY_ID[city.governor].name)}，忠诚 −${loss}</span>`:'';
+ let selectionEffect=loss?`<span>撤换${esc(OFFICER_BY_ID[city.governor].name)}，${loyaltyLoss(s.campaign.domestic.loyalty[city.governor]??85,loss)}</span>`:'';
  const reason=adapter.reason||(r=>pickerReason(s,r,pick));
  const preview=appointment?withPlanningQueries(s,()=>new Map(rows.map(r=>{
   const u=r.unit,unavailable=reason(r);
@@ -364,7 +365,7 @@ export function campaignRosterMarkup(s,ui,pick=null,scope=null,roster=campaignOf
  const sort=filter.sort==='recommended'&&!pick?'politics':filter.sort==='status'?'duty':filter.sort||(pick?'recommended':'politics'),direction=filter.direction||'desc';
  const recommend=()=>new Map(rows.map(r=>[r.unit.id,officerRecommendation(s,r.unit,pick)]));
  const recommendations=pick?.task==='domestic'?withPlanningQueries(s,recommend):pick?recommend():new Map();
- const value=(r,key)=>key==='recommended'?recommendations.get(r.unit.id)?.score:key==='traits'?recommendations.get(r.unit.id)?.traits.length:key==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:['place','duty'].includes(key)?r[key]:r.unit[key]??OFFICER_BY_ID[r.unit.id]?.[key];
+ const value=(r,key)=>key==='recommended'?recommendations.get(r.unit.id)?.score:key==='traits'?recommendations.get(r.unit.id)?.traits.length:key==='loyalty'?bandIndex(key,s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85):['place','duty'].includes(key)?r[key]:r.unit[key]??OFFICER_BY_ID[r.unit.id]?.[key];
  rows=sort==='recommended'&&pick?[...rows].sort((a,b)=>compareRecommendations({unit:a.unit,recommendation:recommendations.get(a.unit.id)},{unit:b.unit,recommendation:recommendations.get(b.unit.id)})*(direction==='asc'?-1:1)):sortRows(rows,sort,direction,value);
  if(pick){
   const reasons=new Map(rows.map(r=>[r,pickerReason(s,r,pick)])),reason=row=>reasons.get(row);
@@ -374,7 +375,7 @@ export function campaignRosterMarkup(s,ui,pick=null,scope=null,roster=campaignOf
  const idle=all.filter(r=>r.availableIdle).length;
  return `<div class="personnel-summary"><b>${scope?esc(s.cities.find(c=>c.id===scope.cityId)?.name)+'武将':'麾下武将'} ${all.length}</b><span class="idle-mark" title="尚未受命">${icon('people')}<strong class="idle-officer-count">${idle}</strong></span><span class="idle-mark" title="已有任命或军令">${icon('check')}${all.length-idle}</span></div>
  <div class="personnel-toolbar"><label>姓名<input type="search" data-personnel-filter="query" value="${esc(filter.query||'')}" placeholder="姓名 / 字"></label>${scope?'':`<label>所在据点<select data-personnel-filter="city"><option value="">全部据点（含途中）</option>${s.cities.filter(c=>c.owner===playerFaction(s)||all.some(r=>r.location===c.id)).map(c=>`<option value="${c.id}" ${filter.city===c.id?'selected':''}>${esc(c.name)}（${all.filter(r=>r.location===c.id).length} 人）</option>`).join('')}</select></label>`}<label>任职<select data-personnel-filter="status"><option value="">全部任职</option>${['空闲','内政','太守','侦察','外交','随军','军团长','军师','调任','运输','返城','撤离','待执行命令','待出征'].map(x=>`<option ${dutyFilter===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
- <div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${sortHeader('personnel','name','武将',sort,direction)}${sortHeader('personnel','place','所在',sort,direction)}${sortHeader('personnel','duty','任职',sort,direction)}${columnHeader('事务')}${OFFICER_STATS.map(([k,n])=>sortHeader('personnel',k,n,sort,direction)).join('')}${sortHeader('personnel','level','等级',sort,direction)}${sortHeader('personnel','loyalty','忠诚',sort,direction)}</tr></thead><tbody>${rows.map(r=>{const u=r.unit,work=currentDomesticWork(s,u.id),queued=s.campaign.domestic.orders.find(q=>q.officerIds.includes(u.id));return `<tr><td><button class="personnel-name" data-action="campaign-person-detail" data-officer="${u.id}">${esc(u.name)} ↗</button></td><td>${esc(r.place)}<small>归属 ${esc(s.cities.find(c=>c.id===r.home)?.name||'—')}</small></td><td>${esc(r.duty)}</td><td>${work?`${esc(work.title)}<small>还需 ${remainingDaysText(work.remaining)} 天${work.paused?' · 暂停':''}</small>`:'—'}${queued?`<small class="queued-duty">待执行：${esc(strategicOrderLabel(s,queued))}</small>`:''}</td>${OFFICER_STATS.map(([k])=>`<td>${u[k]??OFFICER_BY_ID[u.id]?.[k]??'—'}</td>`).join('')}<td>${u.level}</td><td>${s.campaign.domestic.loyalty[u.id]??u.loyalty??85}</td></tr>`;}).join('')||'<tr><td colspan="11">没有符合筛选条件的武将。</td></tr>'}</tbody></table></div><p class="personnel-count">显示 ${rows.length} / ${all.length} 人</p>`;
+ <div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${sortHeader('personnel','name','武将',sort,direction)}${sortHeader('personnel','place','所在',sort,direction)}${sortHeader('personnel','duty','任职',sort,direction)}${columnHeader('事务')}${OFFICER_STATS.map(([k,n])=>sortHeader('personnel',k,n,sort,direction)).join('')}${sortHeader('personnel','level','等级',sort,direction)}${sortHeader('personnel','loyalty','忠诚',sort,direction)}</tr></thead><tbody>${rows.map(r=>{const u=r.unit,work=currentDomesticWork(s,u.id),queued=s.campaign.domestic.orders.find(q=>q.officerIds.includes(u.id));return `<tr><td><button class="personnel-name" data-action="campaign-person-detail" data-officer="${u.id}">${esc(u.name)} ↗</button></td><td>${esc(r.place)}<small>归属 ${esc(s.cities.find(c=>c.id===r.home)?.name||'—')}</small></td><td>${esc(r.duty)}</td><td>${work?`${esc(work.title)}<small>还需 ${remainingDaysText(work.remaining)} 天${work.paused?' · 暂停':''}</small>`:'—'}${queued?`<small class="queued-duty">待执行：${esc(strategicOrderLabel(s,queued))}</small>`:''}</td>${OFFICER_STATS.map(([k])=>`<td>${u[k]??OFFICER_BY_ID[u.id]?.[k]??'—'}</td>`).join('')}<td>${u.level}</td><td>${loyaltyText(s.campaign.domestic.loyalty[u.id]??u.loyalty??85)}</td></tr>`;}).join('')||'<tr><td colspan="11">没有符合筛选条件的武将。</td></tr>'}</tbody></table></div><p class="personnel-count">显示 ${rows.length} / ${all.length} 人</p>`;
 }
 
 export function canPrepareSiegeDefense(s,r){

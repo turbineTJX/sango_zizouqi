@@ -21,7 +21,7 @@ export async function exercise({source,save}){
  const keepsDefault=()=>JSON.stringify(factionStrategicProfile(control,'cao').traits)===JSON.stringify(original);
  checks.original=keepsDefault();
  for(const initiative of [0,100]){
-  const traits={initiative,han:100,attachment:0};
+  const traits={initiative,temperament:50,attachment:0};
   const pack={...emptyOfficerLibrary(),officers:[{...officerEdit(OFFICER_BY_ID.cao),strategyTraits:traits}]};
   const bytes=withOfficerLibrary(pack,()=>serializeCampaign(newCampaign(control.seed,'coalition-190','cao',{allAI:true})));
   const restored=validateCampaign(JSON.parse(bytes));

@@ -1,3 +1,4 @@
+import {bandIndex,loyaltyText} from './officer-bands.mjs';
 import {recordScenarioFrame,scenarioReplayRecord} from './campaign-recording.mjs';
 import {integerText,percentText,attributeText,playbackSpeedText} from './number-rules.mjs';
 import {deploymentSupportModel,deploymentSupportInfo,deploymentSupportOverlay} from './deployment-support.mjs';
@@ -156,7 +157,7 @@ function nationalResume(data){
 }
 const validateSave=validateGameSave;
 import {troopCapacity,formedUnitCount} from './troop-capacity.mjs';
-import {relationshipInfo,setRelationshipScore,setRelationshipType} from './relationships.mjs';
+import {relationshipInfo,setRelationshipType,RELATIONSHIP_TIERS} from './relationships.mjs';
 import {OFFICER_BY_ID,activateOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
 import {rosterMarkup,officerCommandMarkup,officerDetailMarkup,officerProfileMarkup,relationshipEditorMarkup} from './officer-roster.mjs';
 import {makeOfficer} from './engine.mjs';
@@ -1140,7 +1141,7 @@ function officerUnitModal(){
   const u=inspectionUnits(roster).find(u=>u.id===ui.inspectUnit);if(!u)return modalShell('武将属性','暂无武将','');
   const profile=OFFICER_BY_ID[u.id]||u,row=roster?.find(r=>r.unit.id===u.id);
   return modalShell('武将属性','',
-    campaignInspectionStatus(u.id)+'<div class="inspection-heading">'+avatar(u,false,null,'detail')+'<div><h3>'+esc(u.name)+(u.courtesy?' <small>字 '+esc(u.courtesy)+'</small>':'')+'</h3><p>'+growthLabel(u)+' · 忠诚 '+(state.campaign?.domestic.loyalty[u.id]??u.loyalty)+'</p></div></div><div class="officer-four">'+[['统率',u.leadership],['武力',u.force],['智力',u.intellect],['政治',u.politics],['魅力',u.charm??profile.charm]].map(([n,v])=>'<div><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</div>'+treasureUnitMarkup(u,{manage:!!row})+'<h3>兵种适性</h3>'+aptitudesMarkup(u)+campaignLearningMarkup(u,row)+passiveMarkup(u,inspectionBattle())+officerCommandMarkup(u.id,u)+officerProfileMarkup(u,state.battle?.relationshipScores||state.relationshipScores,state.battle?.relationshipTypes||state.relationshipTypes)+'<details class="profile-disclosure"><summary>人物生平</summary><p>'+esc(profile.biography||'暂无记录')+'</p></details>',
+    campaignInspectionStatus(u.id)+'<div class="inspection-heading">'+avatar(u,false,null,'detail')+'<div><h3>'+esc(u.name)+(u.courtesy?' <small>字 '+esc(u.courtesy)+'</small>':'')+'</h3><p>'+growthLabel(u)+' · 忠诚 '+loyaltyText(state.campaign?.domestic.loyalty[u.id]??u.loyalty)+'</p></div></div><div class="officer-four">'+[['统率',u.leadership],['武力',u.force],['智力',u.intellect],['政治',u.politics],['魅力',u.charm??profile.charm]].map(([n,v])=>'<div><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</div>'+treasureUnitMarkup(u,{manage:!!row})+'<h3>兵种适性</h3>'+aptitudesMarkup(u)+campaignLearningMarkup(u,row)+passiveMarkup(u,inspectionBattle())+officerCommandMarkup(u.id,u)+officerProfileMarkup(u,state.battle?.relationshipScores||state.relationshipScores,state.battle?.relationshipTypes||state.relationshipTypes)+'<details class="profile-disclosure"><summary>人物生平</summary><p>'+esc(profile.biography||'暂无记录')+'</p></details>',
     (ui.personnelReturn?'<button class="button secondary" data-action="campaign-person-back">返回</button>':'')+'<button class="button secondary" data-action="unit-stats" data-inspect="'+u.id+'">部队</button><button class="button primary" data-action="close">关闭</button>',true);
 }
 function campaignLearningMarkup(u,row){
@@ -1615,7 +1616,7 @@ function renderModal() {
   if (ui.modal === 'unit-stats') html = unitStatsModal();
   if (ui.modal === 'unit-officer') html = officerUnitModal();
   if (ui.modal === 'tactic-detail') html = tacticDetailModal();
-  if (ui.modal === 'owned-officers') html = modalShell('麾下群英', '', `<div class="field-sort-bar">${[['name','武将'],['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['level','等级'],['loyalty','忠诚']].map(([k,n])=>sortButton('owned',k,n,ui.ownedSort?.sort,ui.ownedSort?.direction)).join('')}</div><div class="officer-grid">${sortRows(state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units.map(u=>({a,u}))),ui.ownedSort?.sort,ui.ownedSort?.direction,({u},k)=>k==='loyalty'?state.campaign?.domestic.loyalty[u.id]??u.loyalty:u[k]).map(({a,u}) => `<article class="officer-card">${avatar(u,false,'unit-officer')}<div><h3>${u.name}<small>字 ${u.courtesy}</small></h3><span class="trait">${u.trait}</span><small class="officer-growth">${growthLabel(u)}</small></div><p>战法 ${listDetail(u.name+'的战法',['名称'],unitTactics(u).map(s=>[s.name]))}<span>${TROOPS[u.type].name}</span></p><div class="officer-stats">${[['统率', u.leadership], ['武力', u.force], ['智力', u.intellect], ['政治', u.politics]].map(([n, v]) => `<div><b>${v}</b><small>${n}</small></div>`).join('')}</div><button class="button secondary full" data-action="unit-officer" data-inspect="${u.id}">属性</button><p class="officer-strategies">军略：${listDetail(u.name+'的军略',['名称'],officerStratagems(u.id).map(key=>[STRATAGEMS[key].name]))}</p><footer>${esc(a.name)} · ${cityById(state, a.location).name}<span>忠诚 ${state.campaign?.domestic.loyalty[u.id]??u.loyalty}</span></footer></article>`).join('')}</div>`, '', true);
+  if (ui.modal === 'owned-officers') html = modalShell('麾下群英', '', `<div class="field-sort-bar">${[['name','武将'],['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['level','等级'],['loyalty','忠诚']].map(([k,n])=>sortButton('owned',k,n,ui.ownedSort?.sort,ui.ownedSort?.direction)).join('')}</div><div class="officer-grid">${sortRows(state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units.map(u=>({a,u}))),ui.ownedSort?.sort,ui.ownedSort?.direction,({u},k)=>k==='loyalty'?bandIndex('loyalty',state.campaign?.domestic.loyalty[u.id]??u.loyalty):u[k]).map(({a,u}) => `<article class="officer-card">${avatar(u,false,'unit-officer')}<div><h3>${u.name}<small>字 ${u.courtesy}</small></h3><span class="trait">${u.trait}</span><small class="officer-growth">${growthLabel(u)}</small></div><p>战法 ${listDetail(u.name+'的战法',['名称'],unitTactics(u).map(s=>[s.name]))}<span>${TROOPS[u.type].name}</span></p><div class="officer-stats">${[['统率', u.leadership], ['武力', u.force], ['智力', u.intellect], ['政治', u.politics]].map(([n, v]) => `<div><b>${v}</b><small>${n}</small></div>`).join('')}</div><button class="button secondary full" data-action="unit-officer" data-inspect="${u.id}">属性</button><p class="officer-strategies">军略：${listDetail(u.name+'的军略',['名称'],officerStratagems(u.id).map(key=>[STRATAGEMS[key].name]))}</p><footer>${esc(a.name)} · ${cityById(state, a.location).name}<span>忠诚 ${loyaltyText(state.campaign?.domestic.loyalty[u.id]??u.loyalty)}</span></footer></article>`).join('')}</div>`, '', true);
   if(ui.modal==='scenario-setup'){const m=scenarioSetupMarkup(ui.scenarioSetup,ui.scenarioSetup.sourceArmy?state:{treasureDesigns:treasureEditor.pack.treasures});html=modalShell(m.title,'',m.body,m.footer,true);}
   if(ui.modal==='scenario-review'){html=modalShell('战前确认','',scenarioReviewMarkup(ui.customBattle),'<button class="button secondary" data-action="close">返回编制</button><button class="button primary" data-action="scenario-launch-confirm">进入布阵</button>',true);}
   if(ui.modal==='scenario-army-info'){const a=selectedArmy(),units=state.battle?.sides[0].units||a.units;html=modalShell(a?.name||'参战军团','',combatComparison(state,units,state.battle?{commanders:state.battle.sides[0].commanders}:a),'<button class="button primary" data-action="close">返回战场</button>',true);}
@@ -1880,7 +1881,7 @@ async function act(action, el) {
   }
  if(action==='unit-workbench-preview'){const p=ui.modal==='scenario-setup'?ui.scenarioSetup:ui.officerPick;if(p){p.workbench={id:el.dataset.id,tab:el.dataset.tab||p.workbench?.tab||'unit'};renderModal();}return;}
   if(state.campaign&&handleCampaignAction(action,el))return;
-  if(state.campaign&&['relationship-save','relationship-reset'].includes(action)&&activeBattles(state).length)return toast('交战期间人物关系锁定');
+  if(state.campaign&&action==='relationship-reset'&&activeBattles(state).length)return toast('交战期间人物关系锁定');
 
   if(action==='rematch-scenario')return launchScenario(state.testScenario.customBattle,{lessonId:state.testScenario.lessonId,seed:crypto.getRandomValues(new Uint32Array(1))[0],treasureDesigns:state.treasureDesigns||null});
   if(action==='begin-lesson'){
@@ -2002,12 +2003,11 @@ async function act(action, el) {
     openModal('gate');
     return;
   }
-  if(action==='relationship-save'||action==='relationship-reset'){
-    const partner=$('#relationship-partner').value,raw=$('#relationship-score').value;
-    const score=action==='relationship-reset'?relationshipInfo(ui.catalogInspect,partner,state.relationshipScores,state.relationshipTypes).base:raw.trim()===''?NaN:Number(raw);
-    const error=setRelationshipScore(state,ui.catalogInspect,partner,score);
+  if(action==='relationship-reset'){
+    const partner=$('#relationship-partner').value,source=relationshipInfo(ui.catalogInspect,partner);
+    const error=setRelationshipType(state,ui.catalogInspect,partner,source.type,source.base);
     if(error)return toast(error,'error');
-    ui.relationshipPartner=partner;save(true,{confirmation:'关系值已保存'});renderModal();return;
+    ui.relationshipPartner=partner;save(true,{confirmation:'已恢复初始关系'});renderModal();return;
   }
   if(action==='catalog-detail'){ui.catalogInspect=el.dataset.id;return openModal('catalog-detail');}
   if(action==='catalog-page'){ui.catalogPage=Math.max(0,Number(el.dataset.page)||0);renderModal();return;}
@@ -2668,7 +2668,7 @@ document.addEventListener('change', async event => {
     ui.deploymentSelection=null;save();render();return;
   }
   if(el.id==='relationship-type'){
-    const error=setRelationshipType(state,ui.catalogInspect,$('#relationship-partner').value,el.value);
+    const error=setRelationshipType(state,ui.catalogInspect,$('#relationship-partner').value,el.value,RELATIONSHIP_TIERS[el.value]?.base);
     if(error){renderModal();toast(error,'error');return;}
     save();renderModal();toast('当前关系已变更');return;
   }

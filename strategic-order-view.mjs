@@ -66,7 +66,7 @@ export function orderWarning(s,command){
 export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
  const trip=command.kind==='scout'?scoutJourney(s,command.cityId,command.route||scoutRoute(s,command.cityId,command.target)):null;
  const roles=orderRisks(s,command,{includeOrders:false});
- const released=duties.length?duties.flatMap(d=>d.titles.map(title=>[d.name,title==='太守'&&d.loss?title+'（忠诚 −'+d.loss+'）':title])):roles.filter(r=>r[2]==='卸任').map(([name,title])=>[name,title]);
+ const released=duties.length?duties.flatMap(d=>d.titles.map(title=>[d.name,title==='太守'&&d.loss?title+'（忠诚下降）':title])):roles.filter(r=>r[2]==='卸任').map(([name,title])=>[name,title]);
  const other=roles.filter(([,title,verb])=>verb!=='卸任'&&!(duties.length&&title==='侦察任务'));
  const affected=work.map(w=>[w.name,w.title,w.target||'—',remainingDaysText(w.remaining)+' 天',w.cost+' 金',w.paused?'暂停':'办理中']);
  const details=listDetail('在办事务',['姓名','事务','目标','剩余','已付','状态'],affected,'项','明细');

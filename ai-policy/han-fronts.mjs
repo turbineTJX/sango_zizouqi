@@ -1,4 +1,4 @@
-import {HAN_COMMANDS,HAN_COURT,HAN_MANDATE,YELLOW_TURBANS} from '../data/design/han-commands.mjs';
+import {HAN_COMMANDS,HAN_COURT,HAN_MANDATE} from '../data/design/han-commands.mjs';
 import {strategyTraits,acceptsCommand,personalTies} from '../officer-strategy.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {factionLord,relation} from '../talent-core.mjs';
@@ -35,20 +35,20 @@ const history=new Set(['yellow-184','coalition-190','warlords-194','wan-197','gu
 // Public ruler identities and relationships, never enemy units or plans.
 export function frontierProfile(s,context,profile){
  if(!history.has(profile.scenarioId)&&!profile.manualTraits)return profile;
- const ties={},allegiance={};
+ const ties={},rivals={};
  for(const f of Object.keys(context.hostile)){
   if(f==='neutral')continue;
   const other=factionLord(s,f);
   ties[f]=relation(s,profile.lordId,other);
-  allegiance[f]=strategyTraits(OFFICER_BY_ID[other]).han;
+  rivals[f]=strategyTraits(OFFICER_BY_ID[other]);
  }
- return {...profile,ties,allegiance};
+ return {...profile,ties,rivals};
 }
 
 export function hanFront(context,profile){
  const historical=history.has(profile.scenarioId);
  if(!context.territory||!historical&&!profile.manualTraits)return ()=>null;
- const {initiative,han,attachment}=profile.traits??strategyTraits(OFFICER_BY_ID[profile.lordId]);
+ const {initiative,temperament,attachment}=profile.traits??strategyTraits(OFFICER_BY_ID[profile.lordId]);
  const own=new Set(context.ownCities.map(c=>c.id));
  const cities=new Map(context.territory.cities.map(c=>[c.id,c]));
  const provinces=new Set([...own].map(id=>cities.get(id)?.province));
@@ -66,21 +66,23 @@ export function hanFront(context,profile){
   const c=cities.get(target);
   if(!c)return null;
   const f=c.owner,aim=choices.get(base?base+':'+target:target);
-  const allegiance=profile.allegiance?.[f]??(f===YELLOW_TURBANS?0:50);
-  const political=Math.round((han-50)*(50-allegiance)/200);
+  // Competing expansionists contest territory. Rulers who both value
+  // personal obligations are more reluctant to enter a new conflict.
+  const rival=profile.rivals?.[f];
+  const challenge=rival?Math.round(((initiative-50)*(rival.initiative-50)-(attachment-50)*(rival.attachment-50))/200):0;
   const friendship=personalTies({attachment},profile.ties?.[f]??50);
   const reach=Math.round((initiative-50)*Math.max(-.5,Math.min(1,((g.assaultDays??10)-10)/20))*.3);
   // Cautious lords prefer to develop their holdings over opening an
   // unrelated front. Do not penalize relieving pressure or joining enclaves.
   const exposed=!aim&&!provinces.has(c.province)&&!g.victoryValue?.connection&&
    !context.enemies?.some(a=>a.faction===f);
-  const risk=exposed?Math.max(0,47-initiative)*5:0;
+  const risk=exposed?Math.round(Math.max(0,47-initiative)*(6-temperament/50)):0;
   // A valuable direction deserves reconnaissance. Once losses, travel and
   // supply have been priced, it can only break a close tie at this depot.
   const first=aim&&aim.score===priority.get(base);
-  const style=political-friendship+reach-risk;
+  const style=challenge-friendship+reach-risk;
   const score=(aim?.score??0)+style,preference=(first?3:0)+style;
-  const reason=first?aim.reason:risk?'慎开新战线':friendship>0?'顾念旧交':political>0?'政见相左':political<0?'政见相近':reach?'权衡远征':'权衡交情';
+  const reason=first?aim.reason:risk?'慎开新战线':friendship>0?'顾念旧交':challenge>0?'遏制扩张':challenge<0?'慎起争端':reach?'权衡远征':'权衡交情';
   return score||preference?{score,preference,reason}:null;
  };
 }
