@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "a76015117e4804150036a8f729701703918110e583cbefbeb486f656501dfb13",
+  "revision": "0b6568bf783f6bd669afbc020202b5854ba061583d90c43e374d6e9d3c1deebd",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -796,7 +796,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "campaign-ending.css": "51418e41ca17a3d8cbb43b62af07f97b85ad93b788ac8ecc3cedab676d464d3d",
     "campaign-ending.mjs": "e922ba90acc300f2085f693ef8bad815a75c27d5b74789805b3fef54d27b2f3b",
     "campaign-info-status.mjs": "313b5143976165eb2260ea951e7efacc77432068288fe78c792a9493c8ca6279",
-    "campaign-info.mjs": "1283683a42ee8c30a45e452f6842b5c2158282ffd7ffeb476b444dc77f63a095",
+    "campaign-info.mjs": "6c72e6668b198ae1e456d6151510181fd8fdb493568de41b82ed5565f09b3e1e",
     "campaign-lessons.mjs": "058a25408dddf0294ffb2fea03976d74849695fc7c333f32cfa9b8ffe6be6dd1",
     "campaign-lobby.css": "a0a9965cdd35c4db2ed2ccd8174ac2de6c62e72ac2ca9071dc156a7695659746",
     "campaign-lobby.mjs": "adb3a997b91c701122e2ad3452a60536bdc647577bd25ba2b591ea1a49c9fb30",
@@ -980,7 +980,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "journal-record.mjs": "bcc9aeb5af62b7d899c525a25471fbf25d68b245e5713c15103003e7cc3c6bcd",
     "landscape-scroll.svg": "235bcf37523e640e33ad6ad35b86b02f8ac4831a146fdcfb7b95666dcfd6b3d2",
     "list-sort.mjs": "e4089e32ff5032417983df3c370aeeb308fa91744b936a166009ac55d0b33cee",
-    "management-ui.css": "6748ba94fe415f60911bae0d75b5c18f8418c53a9a6f3d6c7d13d19a13149148",
+    "management-ui.css": "855df6ab6d8f33b638016886387989b4bfd901d781caa5e393d3bc6be62274d1",
     "manifest.webmanifest": "318f8231f776eeb3e1ddb8e153ed91c87374bca81f4a00fa802db43869c7c41a",
     "map-3d-country-renderer.mjs": "c08fa33bcc4ad154fffb9474e6f74e57d8ca53c9ef3104bc03fd4d9d5455e93e",
     "map-3d-country-shaders.mjs": "40999b93e7daa9e2f44a2ee0628d253da6606f73122de16a1e8eb9e9e96d26fa",

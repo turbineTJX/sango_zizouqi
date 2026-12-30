@@ -12,16 +12,16 @@
     "sourceHash": "d5f76f7b188064d90de9492528b8b71ca1f8bdee377d0221309aa5c66956a0c0"
   },
   "city-menu": {
-    "title": "点选许昌后的城市命令与兵力、城防",
+    "title": "城市现役、预备、伤兵与城防耐久",
     "file": "images/player-actions/city-menu.webp",
-    "group": "mapSelection",
+    "group": "cityStats",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T13:14:24.899Z",
-    "sourceHash": "25b0f70c5688688f0dd97978514688be4b0782320e906bd13d217afebec29f75"
+    "capturedAt": "2026-12-30T04:15:20.828Z",
+    "sourceHash": "dc03e97e477749b807949d698d1f9ec6daf9dc0c30fdb442439188d111614ce8"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -2004,16 +2004,16 @@
     "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "city-detail": {
-    "title": "城市详情中的兵员与城防数量",
+    "title": "核对本城钱粮收支、设施等级与兵力城防",
     "file": "images/player-actions/city-detail.webp",
-    "group": "mapSelection",
+    "group": "cityStats",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T11:04:13.464Z",
-    "sourceHash": "662be8a80a0834708aa5219a3c689308f035674bc409204b5c01efa5f36eec89"
+    "capturedAt": "2026-12-30T04:15:21.411Z",
+    "sourceHash": "dc03e97e477749b807949d698d1f9ec6daf9dc0c30fdb442439188d111614ce8"
   },
   "domestic-landscape": {
     "title": "手机横屏委任，向下滚动查看其余方向",
@@ -3176,8 +3176,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T11:06:46.478Z",
-    "sourceHash": "acf2efbe0190e9e4746082f60f5d01bc0593e98ad71f0d371b3047ebd6f2f4be"
+    "capturedAt": "2026-12-30T04:15:21.388Z",
+    "sourceHash": "91291764152b90581fb0867da91ac9c3c785e5dc2cf024bd853307b824b382e1"
   },
   "city-work": {
     "title": "逐人查看事务和剩余天数",

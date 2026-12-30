@@ -3,6 +3,7 @@ import {officerAmbition} from './revolt-state.mjs';
 import {remainingDaysText,attributeText} from './number-rules.mjs';
 import {administrationKnown,cityInformation} from './information-display.mjs';
 import {cityFinanceMarkup,factionFinanceMarkup} from './finance-view.mjs';
+import {cityBudget} from './city-budget.mjs';
 import {officerPayrollMarkup} from './payroll-view.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {treasureUnitMarkup} from './treasure-view.mjs';
@@ -11,7 +12,7 @@ import {withServingPeopleQueries} from './serving-people.mjs';
 import {withIntelligenceQueries,intelligenceWorld,cityVisible,intelligenceLabel,visionEnabled} from './strategic-vision.mjs';
 import {unitVisualSummary} from './army-inspection.mjs';
 import {citySizeName,metropolitanSiteName} from './city-classification.mjs';
-import {metropolitanCenter,metropolitanMembers,metropolitanMemberCounts} from './metropolitan-areas.mjs';
+import {buildingLimit,metropolitanCenter,metropolitanMembers,metropolitanMemberCounts} from './metropolitan-areas.mjs';
 import {abilityButton} from './ability-reference.mjs';
 import {mapNode,isJunction} from './road-network.mjs';
 import {armyDetailSections,armyInfoCounts,armySupplyInfo} from './army-details.mjs';
@@ -41,7 +42,8 @@ import {troopAptitude} from './tactic-learning.mjs';
 import {STRATAGEMS,officerStratagems} from './stratagems.mjs';
 import {currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,cityMilitary} from './domestic.mjs';
-import {domesticWaitingStatus} from './domestic-staffing.mjs';
+import {besieged} from './domestic-state.mjs';
+import {CITY_FOCUS,cityFocus,domesticWaitingStatus} from './domestic-staffing.mjs';
 import {armyBattle,dailyConsumption,isPlanning} from './strategic-campaign.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Number.isFinite(v)?Math.round(v).toLocaleString('zh-CN'):'—';
@@ -82,6 +84,26 @@ function indexWorld(s){
 }
 const fields=items=>`<dl class="info-fields">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
 const cityGrainFields=c=>[['存粮',n(c.grain)],...(c.pendingArmyGrain?[['待入仓军粮',n(c.pendingArmyGrain)]]:[])];
+function cityEconomy(s,c){
+ const b=cityBudget(s,c);
+ const balance=key=>{
+  // Reserves reduce spendable funds, but are not expenses.
+  const amount=b.income[key]-b.costs[key];
+  const tone=amount<0?'loss':amount>0?'gain':'';
+  return `<strong class="${tone}">${amount>0?'+':''}${n(amount)}</strong>`;
+ };
+ const gaps=[['gold','金'],['grain','粮']].filter(([key])=>b.fundingShortages[key])
+  .map(([key,name])=>[name+'缺口',`<strong class="loss">${n(b.fundingShortages[key])}</strong>`]);
+ const [grain,...pending]=cityGrainFields(c);
+ const money=fields([['本城金',n(c.gold)],['金收支',balance('gold')],grain,['粮收支',balance('grain')],...gaps,...pending]);
+ const levels=[['commerce','市场'],['farm','农田'],['barracks','兵营']].map(([key,label])=>{
+  const level=c[key],limit=buildingLimit(s,c,key);
+  return `<div><dt>${label}</dt><dd><span>${n(level)} / ${n(limit)}</span><progress aria-hidden="true" value="${level}" max="${limit}"></progress></dd></div>`;
+ }).join('');
+ return `<div class="city-economy"><h3>钱粮<small>未来一旬净收支</small>${infoLink('city',c.id,'收支预算','收支预算')}</h3>${money}
+  <h3>设施等级<small>已建 / 上限</small></h3><dl class="city-levels">${levels}</dl>
+  <h3>兵力与城防${infoLink('city',c.id,'查看驻军','驻军')}</h3></div>`;
+}
 // Tabs need every section's identity, but only the selected tab needs its markup.
 // These callbacks are consumed synchronously inside the current observation.
 const section=(id,title,render)=>({id,title,get html(){return render();}});
@@ -145,7 +167,8 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
   });
   return {title,sections};
  }
- add('status','状态',()=>{
+ const ownCity=dossier&&type==='city'&&finance&&entry.owner===playerFaction(s);
+ const showStatus=()=>{
   // A standalone status card needs its own location. The dossier has linked
   // locations in the overview. Keep distinct locations during siege or custody.
   const show=([label])=>{
@@ -157,16 +180,25 @@ function infoSections(s,{index:ix,people,strength},type,id,{activityBefore=null,
    const army=type==='army'?entry:entry.army;
    return army&&armyBattle(s,army.id)?.kind==='siege';
   };
-  return fields(status().filter(show).map(([label,value,page])=>[label,page?infoLink(type,id,value,page):esc(value)]));
- });
+  const rows=status().filter(show).map(([label,value,page])=>[label,page?infoLink(type,id,value,page):esc(value)]);
+  if(ownCity)rows.push(['内政重心',CITY_FOCUS[cityFocus(entry)]]);
+  return fields(rows);
+ };
+ const statusFirst=!ownCity||besieged(s,id);
+ if(statusFirst)add('status','状态',showStatus);
  if(type==='city'){
   const c=entry,local=()=>ix.officer.filter(r=>r.city===id&&!r.personFate);
   const absentTroops=c.units.filter(u=>u.mission).reduce((sum,u)=>sum+u.troops,0);
-  add('overview','据点概况',()=>fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]]));
-  add('resources','城防与资源',()=>{
+  const resources=()=>{
    const military=cityMilitary(s,c),durability=gateDurability(c);
-   return fields([['现役兵',n(military.troops)],...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],['本城金',n(c.gold)],...cityGrainFields(c),['已预留兵员',n(c.domestic?.reserved)],['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)]]);
-  });
+   return (ownCity?cityEconomy(s,c):'')+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],
+    ...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),...(ownCity?[]:[['本城金',n(c.gold)],...cityGrainFields(c)]),
+    ['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)],...(!ownCity||c.domestic?.reserved?[['已预留兵员',n(c.domestic?.reserved)]]:[])]);
+  };
+  if(ownCity)add('resources','城防与资源',resources);
+  add('overview','据点概况',()=>fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]]));
+  if(!ownCity)add('resources','城防与资源',resources);
+  if(!statusFirst)add('status','城务',showStatus);
   add('units','驻城部队',()=>{
    const note=absentTroops?`<p class="muted">主将外出留城兵 ${n(absentTroops)} · 暂不可参战</p>`:'';
    return note+units(ix.unit.filter(r=>(r.stationedCity||r.city)===id&&!r.army));

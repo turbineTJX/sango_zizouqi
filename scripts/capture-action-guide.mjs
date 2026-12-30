@@ -101,6 +101,7 @@ if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.
 if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
+if(group==='cityStats')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-staffing.mjs','metropolitan-areas.mjs');
 if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs','city-events.mjs','data/design/events.mjs');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
@@ -1736,7 +1737,7 @@ const groups={
   assert.equal(await page.locator('.map-selection-card').getAttribute('data-map-object-id'),'xuchang');
   assert.equal(await page.locator('.city-building-card').count(),0);
   await shot('city-menu','点选许昌后的城市命令与兵力、城防');
-  await click('campaign-info-detail');await shot('city-detail','城市详情中的兵员与城防数量');
+  await click('campaign-info-detail');await shot('city-detail','核对本城钱粮收支、设施等级与兵力城防');
   await load();await ready();await market().dblclick();
   await page.locator('.is-town-focused .city-scene').waitFor();await ready();
   await shot('city-interior','城内街巷与建筑');
@@ -1769,7 +1770,25 @@ const groups={
   await page.locator('dialog.list-detail tbody tr').first().waitFor();await shot('city-idle-officers','查看本城空闲武将');
  },
  async cityStats(){
-  await load();await city();await shot('city-menu','城市现役、预备、伤兵与城防耐久');await click('campaign-info-detail');await shot('city-detail','城市详情中的兵员与城防数量');
+  await load();await city();const before=await save();
+  await shot('city-menu','城市现役、预备、伤兵与城防耐久');
+  await click('campaign-info-detail');await shot('city-detail','核对本城钱粮收支、设施等级与兵力城防');
+  const economy=page.locator('.modal .city-economy');
+  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+   await page.setViewportSize({width,height});
+   assert.equal(await economy.locator('progress').count(),3);
+   assert.ok(await economy.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   const footer=await page.locator('.modal .modal-footer').boundingBox();
+   const levels=await economy.locator('.city-levels').boundingBox();
+   assert.ok(levels.y+levels.height<=footer.y,'facility levels visible without scrolling');
+   await page.screenshot({path:`outputs/action-guide/city-${width}.png`,animations:'disabled'});
+   for(const [tab,section] of [['收支预算','finance'],['驻军','units']]){
+    await economy.locator(`[data-page="${tab}"]`).click();
+    await page.locator(`.modal [data-info-section="${section}"]`).waitFor();
+    await click('campaign-info-back');await economy.waitFor();
+   }
+  }
+  assert.deepEqual(await save(),before);
  },
  async nodes(){
   await load();assert.equal((await page.locator('.national-world text').allTextContents()).some(text=>text.includes('未侦察')),false);await shot('map','天下地图与进行按钮');await city();await shot('city-menu','城市名称与一级命令');await closeMapCard();await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().waitFor({state:'attached'});await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');

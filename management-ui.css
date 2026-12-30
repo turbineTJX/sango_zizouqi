@@ -98,6 +98,39 @@
 #overlay-root .management-window .info-fields dd .personnel-name {color:#3a4c3d;font-size:14px}
 #overlay-root .management-window .info-member-link {padding:8px 0;background:transparent;border:0}
 #overlay-root .management-window .info-section[data-info-section=bonds]>h3 {display:none}
+/* Keep the city summary on the existing Basic tab, in both the map and directory. */
+#overlay-root .info-dossier-content:has(.city-economy) {
+ .info-section {padding:0;border:0}
+ [data-info-section=resources]>h3,[data-info-section=status]>h3 {display:none}
+ .info-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .info-fields>div {padding-block:5px}
+ .info-fields dt {font-size:14px}
+ .info-fields dd {font-weight:600}
+ .city-economy h3,[data-info-section=overview]>h3 {display:flex;align-items:center;gap:12px;margin:14px 0 2px;font-size:16px;color:var(--ui-accent)}
+ .city-economy h3:first-child {margin-top:0}
+ .city-economy small {font-size:14px;font-weight:400;color:var(--ui-muted)}
+ .city-economy h3 button {margin-left:auto;color:var(--ui-text);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+ .gain {color:var(--ui-success)}
+ .loss {color:var(--ui-danger)}
+ .city-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 18px}
+ .city-levels>div {display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px 2px;font-size:14px}
+ .city-levels dt {color:var(--ui-muted)}
+ .city-levels dd {display:contents;margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+ .city-levels dd span {text-align:right}
+ .city-levels progress {grid-column:1/-1;width:100%;height:5px;border:0;appearance:none;background:var(--ui-line-soft);accent-color:var(--ui-accent)}
+ .city-levels progress::-webkit-progress-bar {background:transparent}
+ .city-levels progress::-webkit-progress-value {background:var(--ui-accent)}
+}
+@media(max-width:600px){
+ #overlay-root .detail-inspection.modal-backdrop .modal:has(.city-economy) {max-height:90dvh}
+}
+@media(max-height:500px){
+ #overlay-root .info-dossier-content:has(.city-economy) {
+  .city-economy h3 {margin-block:4px 0}
+  .city-levels {margin:4px 0 8px}
+  .info-fields>div {padding-block:3px}
+ }
+}
 #overlay-root .management-window .officer-directory .personal-bonds {margin:0;padding:0;border:0;background:none}
 #overlay-root .management-window .catalog-aptitudes {max-width:600px;gap:0;border-top:1px solid #aa8e5e;border-bottom:1px solid #aa8e5e}
 #overlay-root .management-window .catalog-aptitudes>span {padding:12px 16px;border-right:1px solid #bba47b88;font-size:14px;color:#665034}

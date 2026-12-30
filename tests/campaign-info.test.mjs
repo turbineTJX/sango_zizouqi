@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,launchExpedition,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,transferOfficer} from './helpers/auto-domestic-campaign.mjs';
 import {campaignInfoIndex,campaignInfoDetail,campaignInfoSections,campaignInfoMarkup} from '../campaign-info.mjs';
 import {metropolitanMapMarkup} from '../metropolitan-map.mjs';
-import {metropolitanMembers} from '../metropolitan-areas.mjs';
+import {buildingLimit,metropolitanMembers} from '../metropolitan-areas.mjs';
 import {armyInfoCounts} from '../army-details.mjs';
 import {battleWounded} from '../engine.mjs';
 test('officer and troop details keep tactics and stratagems on separate read-only pages',()=>{
@@ -164,6 +164,33 @@ test('object details reuse dossier format without opening a faction directory',(
   assert.ok(local.includes('info-dossier-content'));
   assert.ok(campaignInfoMarkup(s,{type,id}).body.includes('info-object-list'));
  }
+});
+
+test('city basic tab compares stocks with one-turn flows and built levels with local development limits',()=>{
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang');
+ home.budget.goldReserve=50000;
+ home.grain=1;
+ const before=JSON.stringify(s),budget=cityBudget(s,home);
+ assert.ok(budget.reserveGaps.gold>0&&budget.fundingShortages.gold===0);
+ assert.ok(budget.fundingShortages.grain>0);
+ for(const objectOnly of [false,true]){
+  const html=campaignInfoMarkup(s,{type:'city',id:home.id,objectOnly}).body;
+  assert.match(html,/内政重心/);
+  assert.doesNotMatch(html,/金缺口|data-city-budget-key/);
+  assert.ok(html.includes('粮缺口</dt><dd><strong class="loss">'+budget.fundingShortages.grain.toLocaleString('zh-CN')));
+  for(const key of ['gold','grain']){
+   const net=budget.income[key]-budget.costs[key];
+   assert.ok(html.includes('>'+(net>0?'+':'')+net.toLocaleString('zh-CN')+'</strong>'));
+  }
+  for(const key of ['commerce','farm','barracks'])assert.ok(html.includes(`value="${home[key]}" max="${buildingLimit(s,home,key)}"`));
+  assert.equal((html.match(/data-action="campaign-info-page"/g)||[]).length,6);
+ }
+ assert.equal(JSON.stringify(s),before);
+ const other=s.cities.find(c=>c.owner!=='cao');
+ const view=()=>campaignInfoMarkup(s,{type:'city',id:other.id}).body;
+ assert.doesNotMatch(view(),/city-economy|内政重心/);
+ delete s.campaign.vision;
+ assert.doesNotMatch(view(),/city-economy|内政重心/);
 });
 
 test('finance belongs to owned city and faction details, preserves state and is read only in observation',()=>{

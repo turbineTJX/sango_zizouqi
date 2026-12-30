@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 // One mapping per maintained workflow. Screens may be shared when actions use
 // the same page; the manual keeps only the player's steps, not design prose.
 const mapping=`
-打开城市命令|map city-menu city-detail|在大地图上点己方城市，点到建筑或工地也会选中本城 → 信息卡片 → 查看现役兵、预备兵、伤兵、城防耐久及金粮 → 选择委任、军事、人事等入口|城防耐久显示当前值／上限，伤兵为0也保留；完整详情使用同一兵员统计。城市、府和军团共用点选卡片，换选替换、空白或 Esc 收起。
+打开城市命令|map city-menu city-detail|点己方城市、建筑或工地 → 从信息卡片进入“详情” → 在“基本”页对照库存、未来一旬净收支和设施等级 → 点“收支预算”“查看驻军”或正在办理的项数查看明细|净收支为预计收入减支出。缺口另列，预留见预算。市场、农田、兵营显示已建等级和理论上限，扩建还要看工地和道路。卡片和详情使用同一兵员统计，点空白或 Esc 收起卡片。
 查找空闲人员|turn-overview turn-idle turn-direction turn-cities city-directory city-idle-officers||从武将的“委任”进入，六个方向旁列出本人的对应能力、适用特性和岗位人数。例如陈群有“识才”，可对照技术与人才两行。0 / 3 人表示三个岗位都空着。点头像可查看本人，在选人页返回可为同一人重选方向。
 查找军团或战线|army-card army-detail army-units army-menu army-shortage battle-history|点地图上的己方军团，或从顶部“军团”列表选一支军团 → 在信息卡核对兵员、携粮和粮道 → 按需点“驻守”“变更目的地”“详情”或“管理”。查战史时点主界面“战役”，再选战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。点“管理”看缺粮影响。吃不饱一天也会降低攻击和武技、谋略、营务威力。每天供足口粮可恢复一天。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel payroll-directory personnel-abilities personnel-aptitudes personnel-bonds s11-pursuits personnel-tactics personnel-stratagems officer revolt-ambition officer-loyalty officer-loyalty-mobile officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes||出征前点“兵种适性”，再点“舰船”列名排序。挑选舰船 S 或 A 的将领抢占水道，配船后再选水路。
