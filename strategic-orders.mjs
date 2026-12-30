@@ -16,6 +16,8 @@ import {recallOfficerMission,isTransport} from './personnel-journey.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {DIRECTIONS} from './domestic-designs.mjs';
 import {TECHS} from './city-technology.mjs';
+import {turnPlan} from './turn-planning.mjs';
+import {validAdviceCode} from './domestic-incidents.mjs';
 import {assignmentFor,actionName} from './domestic-state.mjs';
 import {assignDomestic,dismissDomestic,interruptDomesticWork,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic-appointments.mjs';
 import {appointGovernor,transferOfficer,governorDismissalLoss} from './campaign-personnel.mjs';
@@ -113,6 +115,7 @@ function apply(s,q,scheduled=false){
  if(q.kind==='march')return orderCampaignArmy(s,q.armyId,q.target,q.policy,{scheduled,faction,path:q.route,reverse:q.reverse===true});
  if(q.kind==='transfer'){const error=transferOfficer(s,q.officerIds[0],q.target,{scheduled,cargo:q.cargo,relay:q.relay,cycles:q.cycles,route:q.route,faction});if(!error)clearDiplomaticAppointments(s,q.officerIds);return error;}
  for(const id of q.officerIds){const error=q.kind==='assign'?assignDomestic(s,q.cityId,q.direction,id,{scheduled,faction}):dismissDomestic(s,id,{scheduled,faction,manual:true});if(error)return error;}
+ if(q.adviceCode)assignmentFor(s,q.officerIds[0]).adviceCode=q.adviceCode;
  clearDiplomaticAppointments(s,q.officerIds);
  return null;
 }
@@ -251,9 +254,13 @@ export function requestFactionOrder(s,faction,command,choice='after',scheduled=t
  if(choice!==null&&!['now','after'].includes(choice))return {error:'执行时机无效'};
  const q={...normalize(s,command),faction},error=check(s,q);if(error)return {error};
  if(q.notBeforeDay!==undefined&&(!Number.isSafeInteger(q.notBeforeDay)||q.notBeforeDay<s.campaign.day))return {error:'预定出发日期无效'};
+ if(!scheduled&&command.adviceKey&&q.kind==='assign'&&q.officerIds.length===1&&faction===playerFaction(s)){
+  const p=turnPlan(s)?.proposals.find(x=>x.key===command.adviceKey&&x.city.id===q.cityId&&x.direction===q.direction&&x.unit.id===q.officerIds[0]);
+  if(p?.adviceCode)q.adviceCode=p.adviceCode;
+ }
  const timed=q.notBeforeDay>s.campaign.day;
  const ids=affected(s,q),work=ids.map(id=>currentDomesticWork(s,id)).filter(Boolean),replacing=s.campaign.domestic.orders.filter(old=>old.officerIds.some(id=>q.officerIds.includes(id)));
- if(choice===null&&(work.length||replacing.length))return {confirmation:{command:q,work,replacing}};
+ if(choice===null&&(work.length||replacing.length))return {confirmation:{command:q.adviceCode?{...q,adviceKey:command.adviceKey}:q,work,replacing}};
  cancelOrdersFor(s,q.officerIds,'收到新的安排');
  const travelers=q.officerIds.map(id=>missionOfficer(s,id)).filter(Boolean);if(choice==='now')for(const o of travelers)recallOfficerMission(s,o.unit);
  if(!timed&&!travelers.length&&(choice!=='after'||!work.length)){const error=apply(s,q,scheduled);return error?{error}:{applied:true};}
@@ -305,6 +312,7 @@ export function validateStrategicOrders(s){
   fail(q&&int(q.id)&&q.id<d.nextId&&!ids.has(q.id)&&int(q.requestedDay)&&q.requestedDay<=s.campaign.day&&town(s,q.cityId)&&['assign','march','expedition','transfer','dismiss','scout'].includes(q.kind));ids.add(q.id);
   fail(Array.isArray(q.officerIds)&&q.officerIds.length>0&&q.officerIds.length<=Object.keys(OFFICER_BY_ID).length);
   for(const id of q.officerIds){fail(OFFICER_BY_ID[id]&&!officers.has(id));officers.add(id);const o=residentOfficer(s,id)||missionOfficer(s,id);fail(o&&o.location===q.cityId&&o.faction===faction);}
+  if(q.adviceCode!==undefined)fail(q.kind==='assign'&&q.officerIds.length===1&&validAdviceCode(q.adviceCode));
   fail(q.notBeforeDay===undefined||q.kind==='expedition'&&int(q.notBeforeDay)&&q.notBeforeDay>=q.requestedDay);
   fail(Array.isArray(q.waits)&&(q.waits.length>0||q.notBeforeDay!==undefined)&&q.waits.length<=q.officerIds.length);const seen=new Set();
   for(const w of q.waits){fail(q.officerIds.includes(w.officerId)&&!seen.has(w.officerId)&&int(w.actionId)&&w.actionId<d.nextId);seen.add(w.officerId);const history=d.workHistory[w.officerId]?.find(x=>x.actionId===w.actionId);fail(assignmentFor(s,w.officerId)?.action?.id===w.actionId||history&&history.status!=='interrupted');}

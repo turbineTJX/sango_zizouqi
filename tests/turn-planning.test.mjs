@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,appointGovernor,validateCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {adviceStory,DOMESTIC_INCIDENTS} from '../domestic-incidents.mjs';
+import {DIRECTION_STATS} from '../domestic-designs.mjs';
+import {advanceCampaignDay,newCampaign,beginExecution,appointGovernor,validateCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {staffedCampaign} from './helpers/turn-planning.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
@@ -130,13 +132,19 @@ test('proposed changes respect work, later orders and the wait choice, preservin
  let i=0;
  for(const {unit} of row.free)assert.equal(assignDomestic(s,c.id,['commerce','military','martial','technology','talent'][i++%5],unit.id),null);
  const p=turnPlan(s).proposals.find(x=>x.unit.id===id);assert.ok(p?.from.action);
+ s.campaign.domestic.incidents.enabled=true;
+ for(let seed=1;seed<100;seed++){
+  s.seed=seed;if(turnPlan(s).proposals.find(x=>x.key===p.key)?.adviceCode)break;
+ }
+ const code=turnPlan(s).proposals.find(x=>x.key===p.key).adviceCode;assert.ok(code);
  const work=structuredClone(p.from.action),before=serializeCampaign(s);
- const command={kind:'assign',cityId:c.id,officerIds:[id],direction:p.direction};
+ const command={kind:'assign',cityId:c.id,officerIds:[id],direction:p.direction,adviceKey:p.key};
  const {confirmation}=requestStrategicOrder(s,command);
  assert.equal(confirmation.work[0].cost,work.cost);
  assert.ok(interruptionMarkup(s,confirmation).includes(String(work.cost)));
  assert.equal(serializeCampaign(s),before);
- assert.ok(requestStrategicOrder(s,command,'after').queued);
+ assert.ok(requestStrategicOrder(s,confirmation.command,'after').queued);
+ assert.equal(reload(s).campaign.domestic.orders.find(q=>q.officerIds.includes(id)).adviceCode,code);
  assert.deepEqual(assignmentFor(s,id).action,work);
  const copy=reload(s);assert.ok(!idleIds(copy).includes(id));assert.ok(!turnPlan(copy).proposals.some(x=>x.unit.id===id));
  const replacement={...command,direction:'commerce'};
@@ -178,4 +186,62 @@ test('no proposals or planning controls for observers, finished games or hidden 
  assert.deepEqual(idleIds(s),idleIds(intelligenceWorld(s)));
  s.campaign.allAI=true;assert.equal(turnPlan(s),null);
  s.campaign.allAI=false;s.finished=true;assert.equal(turnPlan(s),null);
+});
+
+test('advice fixes good, bad or quiet before acceptance and settles only during actual execution',()=>{
+ const base=staffedCampaign();base.campaign.domestic.incidents.enabled=true;
+ for(const [seed,code] of [[2,'protectHarvest'],[3,'bullyRecruits'],[4,null]]){
+  const s=structuredClone(base);s.seed=seed;
+  const before=serializeCampaign(s),p=turnPlan(s).proposals[0];
+  assert.equal(p.adviceCode,code);assert.equal(turnPlan(reload(s)).proposals[0].adviceCode,code);
+  assert.equal(serializeCampaign(s),before);
+  const command={kind:'assign',cityId:p.city.id,officerIds:[p.unit.id],direction:p.direction};
+  const manual=structuredClone(s);assert.ok(requestStrategicOrder(manual,command,'now').applied);
+  assert.equal(assignmentFor(manual,p.unit.id).adviceCode,undefined);
+  assert.ok(requestStrategicOrder(s,{...command,adviceKey:p.key},'now').applied);
+  assert.equal(s.campaign.domestic.incidents.events.length,0);
+  const copy=reload(s);copy.campaign.domestic.loyalty[p.unit.id]=50;
+  assert.equal(beginExecution(copy),null);advanceCampaignDay(copy);
+  const events=x=>x.campaign.domestic.incidents.events.filter(r=>r.advice);
+  assert.deepEqual(events(copy).map(r=>r.code),code?[code]:[]);
+  if(code)assert.equal(events(copy)[0].sourceOfficerId,p.unit.id);
+  const next=reload(copy);advanceCampaignDay(next);assert.deepEqual(events(next),events(copy));
+ }
+});
+
+test('ability and loyalty independently improve the share of favorable advice without drawing world RNG',()=>{
+ const s=staffedCampaign(),p=turnPlan(s).proposals[0];s.campaign.domestic.incidents.enabled=true;
+ function favorable(ability,loyalty){
+  const u={...p.unit,[DIRECTION_STATS[p.direction]]:ability};s.campaign.domestic.loyalty[u.id]=loyalty;
+  let good=0;
+  for(let seed=1;seed<=1000;seed++){
+   s.seed=seed;const code=adviceStory(s,p.city,u,p.direction);
+   if(DOMESTIC_INCIDENTS[code]?.story.amount>0)good++;
+  }
+  return good;
+ }
+ const low=favorable(20,20);
+ assert.ok(favorable(90,20)>low);assert.ok(favorable(20,90)>low);
+});
+
+test('two cities roll independently but double hits spend just one faction incident',()=>{
+ const s=staffedCampaign();s.campaign.domestic.incidents.enabled=true;
+ const ps=turnPlan(s).proposals;assert.equal(ps.length,2);
+ let either=0,both=0;
+ for(let seed=1;seed<=10000;seed++){
+  s.seed=seed;const codes=ps.map(p=>adviceStory(s,p.city,p.unit,p.direction));
+  if(codes.some(Boolean))either++;
+  if(codes.every(Boolean))both++;
+ }
+ assert.ok(either>4900&&either<5300);assert.ok(both>800&&both<1000);
+ s.seed=1;
+ for(const p of turnPlan(s).proposals){
+  assert.ok(p.adviceCode);
+  assert.ok(requestStrategicOrder(s,{kind:'assign',cityId:p.city.id,direction:p.direction,officerIds:[p.unit.id],adviceKey:p.key},'now').applied);
+ }
+ const copy=reload(s);assert.equal(beginExecution(copy),null);advanceCampaignDay(copy);
+ const reports=x=>x.campaign.domestic.incidents.events.filter(r=>r.participants[0].faction===own(x));
+ const events=reports(copy);assert.equal(events.length,1);assert.ok(events[0].advice);
+ assert.equal(events[0].cityId,ps[0].city.id);
+ const next=reload(copy);advanceCampaignDay(next);assert.deepEqual(reports(next),events);
 });

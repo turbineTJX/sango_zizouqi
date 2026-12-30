@@ -92,10 +92,11 @@ export function validateStrategyDesigns(t){
   check(chance<=1,'cityEvents','城中事件总概率超出范围');
  }
  const incidents=t.domesticIncidents,rules=incidents?.rules;
- if(fields(rules,['triggerChance','workWeight','closeRelation','hostileRelation','hostileChance','closeChanceMultiplier','minimumRewardShare','cityLimit','historyLimit'],'domesticIncidents.rules')){
-  for(const key of ['triggerChance','hostileChance','closeChanceMultiplier','minimumRewardShare'])check(num(rules[key],0,1),'domesticIncidents.rules.'+key,'须为有效概率');
+ if(fields(rules,['triggerChance','adviceChance','adviceGoodFloor','adviceGoodCeiling','workWeight','closeRelation','hostileRelation','hostileChance','closeChanceMultiplier','minimumRewardShare','cityLimit','historyLimit'],'domesticIncidents.rules')){
+  for(const key of ['triggerChance','adviceChance','adviceGoodFloor','adviceGoodCeiling','hostileChance','closeChanceMultiplier','minimumRewardShare'])check(num(rules[key],0,1),'domesticIncidents.rules.'+key,'须为有效概率');
   check(num(rules.workWeight,1,10),'domesticIncidents.rules.workWeight','在办事务权重无效');
   check(num(rules.closeRelation,70,100)&&num(rules.hostileRelation,0,20),'domesticIncidents.rules','关系门槛无效');
+  check(rules.adviceGoodFloor<rules.adviceGoodCeiling,'domesticIncidents.rules','改任纪事概率区间无效');
   for(const key of ['cityLimit','historyLimit'])check(Number.isSafeInteger(rules[key])&&rules[key]>0,'domesticIncidents.rules.'+key,'须为正整数');
  }
  check(!!incidents?.events&&Object.keys(incidents.events).length>0,'domesticIncidents.events','缺少事件库');

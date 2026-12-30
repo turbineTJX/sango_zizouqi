@@ -1,3 +1,4 @@
+import {adviceStory} from './domestic-incidents.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {isPlanning,activeBattles} from './campaign-state.mjs';
 import {pendingArmyAppointments} from './postbattle-appointments.mjs';
@@ -54,7 +55,7 @@ function officerProposal(s,{city:c,available,free}){
   const choice=ranked.find(x=>!assignmentFor(s,x.unit.id).action)||ranked[0];
   if(!choice)continue;
   const unit=choice.unit,from=assignmentFor(s,unit.id);
-  return {key:[s.campaign.day,c.id,from.id,direction].join('/'),city:c,unit,from,direction,reason};
+  return {adviceCode:adviceStory(s,c,unit,direction),key:[s.campaign.day,c.id,from.id,direction].join('/'),city:c,unit,from,direction,reason};
  }
  return null;
 }

@@ -3,7 +3,7 @@ import {relationChange} from './officer-bands.mjs';
 import {relationshipDelta} from './officer-reactions.mjs';
 import {DOMESTIC_INCIDENT_RULES as RULES,DOMESTIC_INCIDENTS as EVENTS} from './data/design/domestic-incidents.mjs';
 import {DOMESTIC_OUTCOME_RULES as OUTCOMES} from './data/design/domestic-actions.mjs';
-import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
+import {ACTIONS,DIRECTIONS,DIRECTION_STATS} from './domestic-designs.mjs';
 import {residentOfficer,cityPersonnel} from './city-personnel.mjs';
 import {productiveBuildingLevel} from './metropolitan-areas.mjs';
 import {relationshipInfo,changeRelationshipScore,validRelationshipScores} from './relationships.mjs';
@@ -58,6 +58,27 @@ function storyCapacity(s,c,e){
  const cap=key==='grain'?grainCapacity(c):key==='manpower'?ECONOMY_RULES.capacity.manpowerMax:Infinity;
  return Math.max(0,Math.floor(cap-c[key]));
 }
+function fitsStory(s,c,e){
+ return !e.story.resource||storyCapacity(s,c,e)>=(e.story.amount>0?e.story.amount*RULES.minimumRewardShare:1)&&(!e.story.building||productiveBuildingLevel(s,c,e.story.building)>0);
+}
+const stories=Object.entries(EVENTS).filter(([,e])=>e.story?.resource);
+export const validAdviceCode=code=>stories.some(([id])=>id===code);
+// Bind the draw to the suggestion, independent of browsing, order IDs and other RNG streams.
+export function adviceStory(s,c,u,direction){
+ if(!s.campaign.domestic.incidents.enabled)return null;
+ let n=s.seed>>>0;
+ for(const ch of [s.campaign.day,c.id,u.id,direction].join('/'))n=Math.imul(n^ch.charCodeAt(0),16777619);
+ n=Math.imul(n^(n>>>16),0x7feb352d);
+ n=Math.imul(n^(n>>>15),0x846ca68b);
+ const roll=((n^(n>>>16))>>>0)/4294967296/RULES.adviceChance;
+ if(roll>=1)return null;
+ const ability=u[DIRECTION_STATS[direction]],loyalty=s.campaign.domestic.loyalty[u.id]??85;
+ const quality=(Math.min(100,ability)+Math.min(100,loyalty))/200;
+ const chance=RULES.adviceGoodFloor+quality*(RULES.adviceGoodCeiling-RULES.adviceGoodFloor);
+ const good=roll<chance,position=good?roll/chance:(roll-chance)/(1-chance);
+ const pool=stories.filter(([,e])=>(e.story.amount>0)===good&&fitsStory(s,c,e));
+ return pool[Math.floor(position*pool.length)]?.[0]??null;
+}
 function storyResidents(s,c,sourceId,current){
  return cityPersonnel(s,c.id).filter(o=>{
   const a=s.campaign.domestic.assignments.find(a=>a.officerId===o.unit.id);
@@ -102,10 +123,25 @@ export function planDomesticIncidents(s,{available,emit}={}){
   if(!group.some(a=>a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,c,a.action)))continue;
   if(!factions.has(c.owner))factions.set(c.owner,[]);factions.get(c.owner).push([key,group]);
  }
- const chosen=[];
+ // First actual work consumes the promise, even if the city can no longer receive it.
+ const chosen=[],promised=new Map();
+ for(const a of s.campaign.domestic.assignments){
+  if(!a.adviceCode||!a.action)continue;
+  const code=a.adviceCode;delete a.adviceCode;
+  const c=mapNode(s,a.cityId),key=a.cityId+':'+a.direction;
+  if(promised.has(c.owner)||d.factionChecks[c.owner]?.turn===current||d.used[a.officerId]===current||!groups.get(key)?.includes(a)||
+   a.action.siteId!==c.id||a.action.incidentId!==null||!available(s,c,a.action)||!fitsStory(s,c,EVENTS[code]))continue;
+  const peers=storyResidents(s,c,a.officerId,current);
+  if(peers.length)promised.set(c.owner,{key,a,code,peers});
+ }
  for(const [faction,entries]of [...factions].sort(([a],[b])=>a.localeCompare(b))){
   if(d.factionChecks[faction]?.turn===current)continue;
   const roll=incidentRandom(s),check={turn:current,day:s.campaign.day,roll,groupKey:null,code:null};d.factionChecks[faction]=check;
+  const advice=promised.get(faction);
+  if(advice){
+   check.groupKey=advice.key;check.advice=true;
+   chosen.push([advice.key,groups.get(advice.key),advice]);continue;
+  }
   if(roll>=RULES.triggerChance)continue;
   // Keep the single faction check. Only draw a group if there is a local
   // witness or a colleague on the same job at an outlying site.
@@ -117,20 +153,23 @@ export function planDomesticIncidents(s,{available,emit}={}){
   if(!eligible.length)continue;
   const selected=eligible[Math.floor(incidentRandom(s)*eligible.length)];check.groupKey=selected[0];chosen.push(selected);
  }
- for(const [key,group]of chosen){
+ for(const [key,group,advice]of chosen){
   if(d.checks[key]?.turn===current||d.cities[group[0].cityId]?.turn===current&&d.cities[group[0].cityId].count>=RULES.cityLimit)continue;
   group.sort((a,b)=>a.officerId.localeCompare(b.officerId));
   const actors=group.filter(a=>a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,mapNode(s,a.cityId),a.action));if(!actors.length)continue;
   const pairs=actors.flatMap(a=>group.filter(b=>b!==a&&matchingWork(a,b)&&d.used[b.officerId]!==current&&(!b.action||b.action.incidentId===null&&available(s,mapNode(s,b.cityId),b.action))).map(b=>({a,b,relation:relationshipInfo(a.officerId,b.officerId,s.relationshipScores,s.relationshipTypes)}))).filter(p=>p.relation.score>=RULES.closeRelation||p.relation.type==='disliked'&&p.relation.score<=RULES.hostileRelation);
   const check={turn:current,day:s.campaign.day,pairRoll:null,ambientRoll:null,peerRoll:null,code:null};d.checks[key]=check;
   let actor,source,otherId,partner=null,relation=null,code=null;
-  if(pairs.length){const p=pairs[Math.floor(incidentRandom(s)*pairs.length)];check.pairRoll=incidentRandom(s);if(check.pairRoll<(p.relation.score>=RULES.closeRelation?p.relation.chance/100*RULES.closeChanceMultiplier:RULES.hostileChance)){actor=p.a;partner=p.b;relation=p.relation.score;code=relation>=RULES.closeRelation?'unity':'rivalry';}}
+  if(advice){
+   source=advice.a;code=advice.code;
+   otherId=chooseStoryActor(s,advice.peers.map(person=>({person})),EVENTS[code],check).person.unit.id;
+  }else if(pairs.length){const p=pairs[Math.floor(incidentRandom(s)*pairs.length)];check.pairRoll=incidentRandom(s);if(check.pairRoll<(p.relation.score>=RULES.closeRelation?p.relation.chance/100*RULES.closeChanceMultiplier:RULES.hostileChance)){actor=p.a;partner=p.b;relation=p.relation.score;code=relation>=RULES.closeRelation?'unity':'rivalry';}}
   if(!code){
    const locals=actors.filter(a=>a.action.siteId===a.cityId);if(!locals.length)continue;
    source=locals[Math.floor(incidentRandom(s)*locals.length)];const c=mapNode(s,source.cityId),targets=working.filter(a=>a.cityId===c.id&&a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,c,a.action));
    const peers=storyResidents(s,c,source.officerId,current);
    const pool=Object.entries(EVENTS).filter(([,e])=>!e.social).flatMap(([id,e])=>{
-    if(e.story.resource&&(storyCapacity(s,c,e)<(e.story.amount>0?e.story.amount*RULES.minimumRewardShare:1)||e.story.building&&productiveBuildingLevel(s,c,e.story.building)<=0))return [];
+    if(!fitsStory(s,c,e))return [];
     const entries=peers.flatMap(person=>{const target=targets.find(a=>a.officerId===person.unit.id);return e.kinds?target&&(!e.directions||e.directions.includes(target.direction))&&e.kinds.includes(ACTIONS[target.action.key].kind)?[{person,target}]:[]:[{person,target:null}];});
     return entries.length?[{id,entries,weight:e.kinds?RULES.workWeight:1}]:[];
    });
@@ -143,6 +182,7 @@ export function planDomesticIncidents(s,{available,emit}={}){
   otherId=otherId||partner.officerId;
   const r={id:s.campaign.domestic.nextId++,code,turn:current,day:s.campaign.day,cityId:source.cityId,siteId:actor?.action.siteId||source.cityId,direction:actor?.direction||e.directions[0],sourceOfficerId:source.officerId,sourceDirection:source.direction,sourceActionId:source.action.id,sourceKey:source.action.key,otherOfficerId:otherId,officerIds:affected,actionIds:actorsAffected.map(a=>a.action.id),relation};
   const participants=[...new Set([r.sourceOfficerId,r.otherOfficerId,...r.officerIds])];
+  if(advice)r.advice=true;
   r.participants=participants.map(id=>{const o=residentOfficer(s,id),a=s.campaign.domestic.assignments.find(a=>a.officerId===id);return {id,faction:o.faction,cityId:o.location,direction:a?.direction||null,key:a?.action?.key||null};});
   settleIncident(s,mapNode(s,r.cityId),r,e);d.events.push(r);check.code=code;d.factionChecks[mapNode(s,r.cityId).owner].code=code;for(const a of actorsAffected)a.action.incidentId=r.id;for(const id of participants)d.used[id]=current;
   const count=d.cities[r.cityId]?.turn===current?d.cities[r.cityId].count:0;d.cities[r.cityId]={turn:current,count:count+1};
@@ -159,13 +199,14 @@ export function validateDomesticIncidents(s,fail){
  for(const [id,c]of Object.entries(d.cities))fail(mapNode(s,id)&&int(c.turn,current)&&c.turn>0&&int(c.count,RULES.cityLimit)&&c.count>0,'内政事件城市次数无效');
  fail(Object.keys(d.factionChecks).length<=s.cities.length,'内政事件势力次数无效');
  for(const [faction,c]of Object.entries(d.factionChecks)){
-  const i=c.groupKey?.lastIndexOf(':');fail(typeof faction==='string'&&faction.length>0&&Object.hasOwn(s.campaign.domestic.priorities,faction)&&int(c.turn,current)&&c.turn>0&&int(c.day,day)&&c.day>0&&c.turn===Math.floor((c.day-1)/10)+1&&Number.isFinite(c.roll)&&c.roll>=0&&c.roll<1&&(c.groupKey===null||typeof c.groupKey==='string'&&mapNode(s,c.groupKey.slice(0,i))&&DIRECTIONS[c.groupKey.slice(i+1)])&&(c.code===null||EVENTS[c.code]&&c.roll<RULES.triggerChance&&c.groupKey!==null),'内政事件势力随机判定无效');
+  const i=c.groupKey?.lastIndexOf(':');fail(typeof faction==='string'&&faction.length>0&&Object.hasOwn(s.campaign.domestic.priorities,faction)&&int(c.turn,current)&&c.turn>0&&int(c.day,day)&&c.day>0&&c.turn===Math.floor((c.day-1)/10)+1&&Number.isFinite(c.roll)&&c.roll>=0&&c.roll<1&&(c.groupKey===null||typeof c.groupKey==='string'&&mapNode(s,c.groupKey.slice(0,i))&&DIRECTIONS[c.groupKey.slice(i+1)])&&(c.code===null||EVENTS[c.code]&&(c.advice===true?validAdviceCode(c.code):c.roll<RULES.triggerChance)&&c.groupKey!==null),'内政事件势力随机判定无效');
  }
  const ids=new Set(),forceTurns=new Set();let previous=0;
  for(const r of d.events){
   const e=EVENTS[r.code];fail(e&&int(r.id)&&r.id>previous&&r.id<s.campaign.domestic.nextId&&int(r.turn,current)&&r.turn>0&&int(r.day,day)&&r.day>0&&r.turn===Math.floor((r.day-1)/10)+1&&s.cities.some(c=>c.id===r.cityId)&&mapNode(s,r.siteId)&&DIRECTIONS[r.direction]&&(!e.directions||e.directions.includes(r.direction))&&OFFICER_BY_ID[r.sourceOfficerId]&&OFFICER_BY_ID[r.otherOfficerId]&&r.otherOfficerId!==r.sourceOfficerId&&DIRECTIONS[r.sourceDirection]&&ACTIONS[r.sourceKey]?.direction===r.sourceDirection&&int(r.sourceActionId)&&r.sourceActionId<r.id,'内政事件记录无效');
   fail(Array.isArray(r.officerIds)&&r.officerIds.length===(e.social?2:e.kinds?1:0)&&new Set(r.officerIds).size===r.officerIds.length&&r.officerIds.every(id=>OFFICER_BY_ID[id])&&Array.isArray(r.actionIds)&&r.actionIds.length>=(e.social||e.kinds?1:0)&&r.actionIds.length<=r.officerIds.length&&new Set(r.actionIds).size===r.actionIds.length&&r.actionIds.every(id=>int(id)&&id<r.id),'内政事件人员或事务无效');
   fail(e.social?int(r.relation,100)&&(r.code==='unity'?r.relation>=RULES.closeRelation:r.relation<=RULES.hostileRelation):r.relation===null,'内政事件关系快照无效');
+  if(r.advice!==undefined)fail(r.advice===true&&validAdviceCode(r.code),'改任纪事无效');
   const people=[r.sourceOfficerId,r.otherOfficerId];fail(Array.isArray(r.participants)&&r.participants.length===2&&new Set(r.participants.map(p=>p.id)).size===2&&r.participants.every(p=>people.includes(p.id)&&p.cityId===r.cityId&&typeof p.faction==='string'&&(p.direction===null||DIRECTIONS[p.direction])&&(p.key===null||ACTIONS[p.key]?.direction===p.direction))&&r.participants[0].faction===r.participants[1].faction,'内政事件实际当事人无效');
   const forceTurn=r.participants[0].faction+':'+r.turn;fail(!forceTurns.has(forceTurn),'同一势力本旬重复发生内政事件');forceTurns.add(forceTurn);
   const relation=r.relationship;fail(relation&&int(relation.before,100)&&int(relation.after,100)&&relation.delta===relation.after-relation.before&&validRelationshipScores({[relation.key]:relation.before},{[relation.key]:relation.beforeType})&&validRelationshipScores({[relation.key]:relation.after},{[relation.key]:relation.afterType}),'内政事件交情结算无效');
