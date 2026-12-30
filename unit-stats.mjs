@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {rank,baseBonus} from './field-rules.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {pinningSpear} from './engagement.mjs';
@@ -47,7 +48,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  // City guards and decoys have no officer training.
  if(!u.cityGuard&&!u.isDecoy){
   const grade=troopAptitude(u),percent=APTITUDE_PERCENT[grade];
-  const naval=t.family==='ship',label=(naval?'舰船适性 ':'兵种适性 ')+'CBAS'[grade];
+  const naval=t.family==='ship',label=(naval?'舰船适性 ':'兵种适性 ')+APTITUDE_LABELS[grade];
   if(percent){
    const training={label,factor:1+percent/100};
    atk.push(training);def.push(training);

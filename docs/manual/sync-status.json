@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 113,
+  "pending": 117,
   "missing": [],
   "items": [
     {
@@ -11,8 +11,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "桃园初战",
@@ -100,8 +111,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -204,8 +226,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -305,8 +338,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -393,8 +437,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -476,8 +531,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -559,7 +625,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图编辑器"
@@ -614,8 +691,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-editor.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "武将性格、忠诚与交情",
@@ -708,8 +797,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑",
@@ -803,7 +903,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图编辑器"
@@ -858,8 +969,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "武将性格、忠诚与交情",
@@ -948,8 +1070,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -1031,8 +1164,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -1114,8 +1258,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1224,8 +1380,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -1345,8 +1513,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1454,11 +1634,25 @@
       "name": "查阅人物与部队",
       "pending": true,
       "reasons": [
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "aptitude-display.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1587,8 +1781,21 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "aptitude-display.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1722,8 +1929,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1833,8 +2052,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "faction-directory.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1943,8 +2174,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2088,8 +2330,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2230,8 +2483,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -2375,8 +2639,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2510,8 +2785,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2655,8 +2941,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2798,8 +3095,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "aptitude-display.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2936,8 +3245,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "aptitude-display.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -3089,8 +3410,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3223,8 +3555,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3357,8 +3700,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3491,8 +3845,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3625,8 +3990,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3725,8 +4101,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "aptitude-display.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3866,8 +4254,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -3981,8 +4380,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4082,8 +4492,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4185,8 +4606,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4281,9 +4713,25 @@
     {
       "id": "action-25",
       "name": "新增城内部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "army-setup-view.mjs",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4379,9 +4827,25 @@
     {
       "id": "action-26",
       "name": "调整城内部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "army-setup-view.mjs",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4483,10 +4947,21 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4584,9 +5059,26 @@
     {
       "id": "action-28",
       "name": "从现有部队出征",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "army-setup-view.mjs",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -4707,9 +5199,25 @@
     {
       "id": "action-29",
       "name": "出征前临时编制",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "army-setup-view.mjs",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4812,10 +5320,21 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4917,10 +5436,21 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5030,10 +5560,21 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5136,10 +5677,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5243,10 +5796,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5350,10 +5915,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5456,10 +6033,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5562,10 +6151,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5668,10 +6269,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5780,10 +6393,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5886,10 +6511,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5992,10 +6629,22 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6098,9 +6747,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6197,9 +6857,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6297,9 +6968,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6397,9 +7079,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
         "strategic-command.mjs",
-        "strategic-workspace.css"
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6496,8 +7189,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -6606,8 +7310,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -6715,8 +7430,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -6824,8 +7550,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6924,8 +7661,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -7059,8 +7807,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7183,8 +7942,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7310,8 +8080,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7434,8 +8215,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7559,8 +8351,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7683,8 +8486,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7807,8 +8621,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7931,8 +8756,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8055,8 +8891,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8184,8 +9031,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8308,8 +9166,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8432,8 +9301,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8556,8 +9436,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -8666,8 +9557,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8766,8 +9668,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8865,8 +9778,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8965,8 +9889,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9037,8 +9973,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9110,8 +10058,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9182,8 +10142,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9254,8 +10226,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵",
@@ -9331,8 +10315,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9404,8 +10400,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9478,8 +10486,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9551,8 +10571,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9624,8 +10656,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9696,8 +10740,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9768,8 +10824,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9840,8 +10908,20 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "army-setup-view.mjs",
-        "combat-comparison.mjs"
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "military-flow.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -9910,10 +10990,22 @@
       "name": "查看战场与部队",
       "pending": true,
       "reasons": [
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -10016,7 +11108,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -10113,7 +11216,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -10210,7 +11324,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -10314,7 +11439,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -10419,7 +11555,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -10524,7 +11671,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "援军到达与接管",
@@ -10623,7 +11781,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -10720,7 +11889,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -10824,7 +12004,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -10922,8 +12113,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -11056,8 +12258,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -11200,8 +12413,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11330,8 +12554,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11454,8 +12689,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -11581,8 +12827,19 @@
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
+        "column-help.mjs",
         "combat-comparison.mjs",
-        "strategic-workspace.css"
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "strategic-workspace.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11702,7 +12959,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -11759,7 +13027,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -11820,7 +13099,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -11876,7 +13166,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -11932,7 +13233,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -11992,7 +13304,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -12048,7 +13371,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "桃园初战",
@@ -12116,7 +13450,18 @@
         "关联代码已修改"
       ],
       "changes": [
-        "combat-comparison.mjs"
+        "app.js",
+        "column-help.mjs",
+        "combat-comparison.mjs",
+        "data/design/officers.mjs",
+        "data/design/troops.mjs",
+        "data/officers-source.json",
+        "data/officers.mjs",
+        "officer-recommendation.mjs",
+        "page-guides.mjs",
+        "random-officers-view.mjs",
+        "s11-lineup-reference.mjs",
+        "unit-stats.mjs"
       ],
       "groups": [
         "存档与设置"

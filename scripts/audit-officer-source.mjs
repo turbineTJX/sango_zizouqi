@@ -2,11 +2,12 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
+import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import {OFFICER_SOURCE} from '../data/officers.mjs';
 import {OFFICER_CATALOG,OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from '../officer-catalog.mjs';
 import {makeOfficer} from '../engine.mjs';
 import {OFFICER_MASTER_RECORDS} from './officer-master-data.mjs';
-import {SCENARIO_PROFILE_FIELDS,buildProfileOverrides} from './officer-source-lib.mjs';
+import {SCENARIO_PROFILE_FIELDS,buildProfileOverrides,officerMetadata} from './officer-source-lib.mjs';
 import {OFFICER_PROFILE_OVERRIDES} from '../data/officer-profile-overrides.mjs';
 
 const project=process.argv[2];
@@ -23,14 +24,13 @@ for(const [key,entry] of Object.entries(manifest.sources)){
  inputs[key]=JSON.parse(bytes.toString('utf8'));
 }
 check('备用武将库与正式武将库',JSON.parse(readFileSync(resolve(project,'Build/Content/Data/PersonLibrary.json'),'utf8')),inputs.common);
-for(const [kind,library] of [['common',inputs.common.PersonLibrary],['custom',inputs.custom.PersonLibrary]]){
+for(const [kind,library] of [['common',inputs.common.PersonLibrary]]){
  const imported=OFFICER_SOURCE.filter(row=>row.kind===kind);
  check(`${kind} 人数`,imported.length,Object.keys(library).length);
  check(`${kind} 编号集合`,imported.map(row=>String(row.source.Id)).sort(),Object.keys(library).sort());
  for(const row of imported){
   const source=library[row.source.Id];
-  check(`${kind}:${row.source.Id} 全部源字段`,row.source,source);
-  check(`${kind}:${row.source.Id} 生平`,row.biography,kind==='common'?(inputs.biographies[source.description]?.cn||''):'');
+  check(`${kind}:${row.source.Id} 保留字段`,row.source,officerMetadata(source));
  }
 }
 const labels=(table)=>Object.fromEntries(Object.values(table).map(row=>[row.Id,row.Name]));
@@ -46,22 +46,23 @@ const masterById=new Map(OFFICER_MASTER_RECORDS.map(row=>[row.id,row]));
 const ranges={sex:[-1,1],personality:[0,4],argumentation:[0,5],compatibility:[0,149],command:[0,100],strength:[0,100],intelligence:[0,100],politics:[0,100],glamour:[0,100],
  spearLv:[0,3],halberdLv:[0,3],crossbowLv:[0,3],rideLv:[0,3],machineLv:[0,3],waterLv:[0,3]};
 for(const officer of OFFICER_CATALOG){
- const source={...inputs[officer.sourceKind].PersonLibrary[officer.sourceId]},unit=makeOfficer(officer.id),master=masterById.get(officer.id);
+ const source=officerMetadata(inputs[officer.sourceKind].PersonLibrary[officer.sourceId]),unit=makeOfficer(officer.id),master=masterById.get(officer.id);
  if(officer.sourceKind==='common'){
   const scenario=inputs.scenario.personSet[officer.sourceId];
   for(const field of SCENARIO_PROFILE_FIELDS)if(Object.hasOwn(scenario,field)){
    if(['nickName','familyName','giveName'].includes(field)&&!Object.hasOwn(source,field)&&scenario[field]==='')continue;
-   source[field]=(['command','strength','intelligence','politics','glamour','spearLv','halberdLv','crossbowLv','rideLv','machineLv','waterLv'].includes(field)&&Array.isArray(scenario[field]))?scenario[field][0]:scenario[field];
+   source[field]=scenario[field];
   }
  }
  check(`${officer.id} 有效人物源字段`,officer.profileSource,source);
+ const designed=OFFICER_DESIGNS[officer.id];
  for(const [key,sourceKey] of Object.entries(formal)){
-  const expected=key==='sex'&&source.sex===-1?null:source[sourceKey]??(key==='courtesy'?'':null);
+  const expected=['leadership','force','intellect','politics','charm'].includes(key)?designed[key]:key==='sex'&&source.sex===-1?null:source[sourceKey]??(key==='courtesy'?'':null);
   check(`${officer.id} 名录 ${key}`,officer[key],expected);
   // Charm is retained in the catalogue; the combat unit has no charm field.
   if(key!=='charm')check(`${officer.id} 运行字段 ${key}`,unit[key],expected);
  }
- for(const [key,expected] of Object.entries({name:source.Name,courtesy:source.nickName||'未载',leadership:source.command,force:source.strength,intellect:source.intelligence,politics:source.politics,charm:source.glamour,
+ for(const [key,expected] of Object.entries({name:source.Name,courtesy:source.nickName||'未载',leadership:designed.leadership,force:designed.force,intellect:designed.intellect,politics:designed.politics,charm:designed.charm,
   personality:trait(PERSONALITY_NAMES,source.personality),righteousness:trait(RIGHTEOUSNESS_NAMES,source.argumentation),compatibility:source.compatibility??null,
   personalityCode:source.personality??null,righteousnessCode:source.argumentation??null,
   sex:source.sex===0?'男':source.sex===1?'女':'未载',birth:source.yearBorn??null,death:source.yearDead??null}))check(`${officer.id} 总表 ${key}`,master?.[key],expected);

@@ -37,8 +37,8 @@ test('expedition and unit review distinguish an equipped fleet from skilled comm
  assert.equal(units.length,2);
  for(const html of [expeditionSelectionMarkup(s,[],units),combatComparison(s,units)]){
   assert.match(html,/data-column-title="舰船适性"/);
-  assert.match(html,/走舸<\/td><td>S<\/td>/);
-  assert.match(html,/无<\/td><td>S<\/td>/);
+  assert.match(html,/走舸<\/td><td>卓绝<\/td>/);
+  assert.match(html,/无<\/td><td>卓绝<\/td>/);
  }
  const ashore=units.filter(u=>!u.equipment.ship);
  assert.doesNotMatch(expeditionSelectionMarkup(s,[],ashore),/data-column-title="舰船适性"/);
@@ -79,7 +79,7 @@ test('the editor can assign zero naval training without changing land skills, eq
   const u=entry('周瑜','archer');
   assert.equal(troopAptitude(u,'louShip'),0);
   assert.equal(troopAptitude(u,'archer'),3);
-  assert.match(equipmentMarkup(u,'data-command-type'),/舰船 C/);
+  assert.match(equipmentMarkup(u,'data-command-type'),/舰船 生疏/);
  });
  assert.equal(troopAptitude(o,'ship'),3);
 });

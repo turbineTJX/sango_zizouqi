@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {integerText,remainingDaysText} from './number-rules.mjs';
 import {domesticAssignmentError} from './domestic-staffing.mjs';
 import {DOMESTIC_RECOMMENDATION_RULES} from './data/design/domestic-actions.mjs';
@@ -46,7 +47,7 @@ export function officerRecommendation(s,u,p){
   const stat=p.role==='advisor'?'intellect':'leadership';score=u[stat];const roleMechanics=mechanicEntries(u).filter(e=>e.rule.roles?.includes(p.role));traits=[...new Set([...roleTraits(u,p.role),...roleMechanics.map(e=>e.id)])];score=armyRoleScore(u,p.role);reasons=[`${{intellect:'智力',force:'武力',leadership:'统率'}[stat]} ${u[stat]}`];if(traits.length)reasons.push('任职特性：'+traits.map(id=>PASSIVES[id].name).join('、'));const eligible=['leader','advisor'].includes(p.role)&&officerStratagems(u.id).length>0;traits=[...new Set([...traits,...(p.role==='leader'?strategicTraits(u).filter(t=>t.scope==='army').map(t=>t.id):[])])];if(eligible)reasons.push('提供军略：'+officerStratagems(u.id).map(id=>STRATAGEMS[id].name).join('、'));else reasons.push('未列入军略持有人名单');
  }else if(p.task==='recruit'){score=Math.max(0,troopCapacity(u)-u.troops-u.wounded);reasons=[`编制缺额 ${score} · 伤兵 ${u.wounded}`];
  }else{
-  const type=p.types?.[u.id]||p.type||u.type,apt=troopAptitude(u,type);traits=ids.filter(id=>PASSIVES[id]?.domain==='battle');score=u.leadership*.4+Math.max(u.force,u.intellect)*.25+apt*8+Math.min(15,(u.troops||0)/300)+unitTactics({...u,type}).length*2;reasons=[`${TROOPS[type].name}适性 ${['C','B','A','S'][apt]}`,`统率 ${u.leadership} · 现役 ${u.troops||0}`];
+  const type=p.types?.[u.id]||p.type||u.type,apt=troopAptitude(u,type);traits=ids.filter(id=>PASSIVES[id]?.domain==='battle');score=u.leadership*.4+Math.max(u.force,u.intellect)*.25+apt*8+Math.min(15,(u.troops||0)/300)+unitTactics({...u,type}).length*2;reasons=[`${TROOPS[type].name}适性 ${APTITUDE_LABELS[apt]}`,`统率 ${u.leadership} · 现役 ${u.troops||0}`];
  }
  const pay=s.campaign?.stipends?.[u.id],petition=pay?.career?.request;
  const field=p.role==='leader'||!p.role&&['expedition','draft'].includes(p.task);

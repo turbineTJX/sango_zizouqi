@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {bandIndex,loyaltyText} from './officer-bands.mjs';
 import {recordScenarioFrame,scenarioReplayRecord} from './campaign-recording.mjs';
 import {integerText,percentText,attributeText,playbackSpeedText} from './number-rules.mjs';
@@ -1150,7 +1151,7 @@ function officerUnitModal(){
 function campaignLearningMarkup(u,row){
  if(!state.campaign&&!ui.scenarioInspect)return '';
  const duty=row?.duty&&row.duty!=='—'?`<dl class="info-fields"><div><dt>任职</dt><dd>${esc(row.duty)}</dd></div></dl>`:'';
- return (ui.scenarioInspect?'':officerWorkMarkup(state,u.id))+duty+`<h3>各兵种战法</h3><div class="personnel-learning">${LEARNING_TROOPS.map(type=>{const learned=u.tacticLearning?.byTroop[type];return `<article><b>${TROOPS[type].name} · ${['C','B','A','S'][troopAptitude(u,type)]}</b><p>${(learned?.order||[]).map(id=>esc(personalTactic(u,id).name)).join('、')||'无可用战法'}</p></article>`;}).join('')}</div><p>当前携带：${listDetail('当前战法',['战法'],unitTactics(u).map(t=>[t.name]))}</p><p>军略：${listDetail('军略',['名称'],officerStratagems(u.id).map(k=>[STRATAGEMS[k].name]))}</p>`;
+ return (ui.scenarioInspect?'':officerWorkMarkup(state,u.id))+duty+`<h3>各兵种战法</h3><div class="personnel-learning">${LEARNING_TROOPS.map(type=>{const learned=u.tacticLearning?.byTroop[type];return `<article><b>${TROOPS[type].name} · ${APTITUDE_LABELS[troopAptitude(u,type)]}</b><p>${(learned?.order||[]).map(id=>esc(personalTactic(u,id).name)).join('、')||'无可用战法'}</p></article>`;}).join('')}</div><p>当前携带：${listDetail('当前战法',['战法'],unitTactics(u).map(t=>[t.name]))}</p><p>军略：${listDetail('军略',['名称'],officerStratagems(u.id).map(k=>[STRATAGEMS[k].name]))}</p>`;
 }
 function tacticDetailModal(){
   const u=inspectionUnits().find(u=>u.id===ui.inspectUnit),skill=u&&personalTactic(u,ui.inspectSkill);if(!skill||!u)return '';
@@ -1199,7 +1200,7 @@ function unitStatsModal() {
 function loadoutModal() {
   const units=loadoutUnits();if(!units.length)return modalShell('固定战法','暂无部队','');
   const u=units.find(u=>u.id===ui.loadoutUnit)||units[0];ui.loadoutUnit=u.id;
-  const skills=unitTactics(u),grade=['C','B','A','S'][troopAptitude(u)];
+  const skills=unitTactics(u),grade=APTITUDE_LABELS[troopAptitude(u)];
   const shared=u.equipment?.ship?sharedNavalOrders(u):[];
   const options=units.map(a=>'<option value="'+a.id+'" '+(a.id===u.id?'selected':'')+'>'+esc(a.name)+'</option>').join('');
   const cards=tacticGrid(u).map(({skill,known},i)=>{
@@ -1208,7 +1209,7 @@ function loadoutModal() {
     const detail=known?'<footer>每场 '+skill.maxUses+' 次 · 门槛 '+tacticThresholdText(skill)+' · 冷却 '+skill.cooldown+' 回合</footer><button class="unit-inspect-link" data-action="tactic-detail" data-inspect="'+u.id+'" data-skill="'+skill.id+'">战法说明</button>':'';
     return '<article class="loadout-card compact-loadout'+(known?'':' muted')+'"><header><b>'+slot+'</b><span>'+description+'</span></header><h3>'+esc(skill.name)+'</h3>'+(skill.upgrade?'<small>'+skill.upgrade+' · 由'+skill.baseName+'进阶</small>':'')+detail+'</article>';
   }).join('');
-  const ledger=LEARNING_TROOPS.map(type=>{const p=u.tacticLearning.byTroop[type];return '<li><b>'+TROOPS[type].name+' · '+['C','B','A','S'][troopAptitude(u,type)]+'</b><p>'+p.order.map(id=>personalTactic(u,id).name).join('、')+'</p></li>';}).join('');
+  const ledger=LEARNING_TROOPS.map(type=>{const p=u.tacticLearning.byTroop[type];return '<li><b>'+TROOPS[type].name+' · '+APTITUDE_LABELS[troopAptitude(u,type)]+'</b><p>'+p.order.map(id=>personalTactic(u,id).name).join('、')+'</p></li>';}).join('');
   return modalShell('部队固定战法','',
     '<div class="loadout-toolbar"><label>选择部队<select id="loadout-unit">'+options+'</select></label><span>'+growthLabel(u)+' · '+TROOPS[combatType(u)].name+'适性 '+grade+'</span></div>'+
     '<h3>本场携带 · '+skills.length+' 项</h3><div class="loadout-grid">'+cards+'</div>'+

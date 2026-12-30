@@ -25,10 +25,6 @@
       "path": "Build/Content/Data/Common/PersonLibrary.json",
       "sha256": "e34903d7d02f8676782a733be706e8c32ef6559a5e8b8da1d54f9bd8a56aae2a"
     },
-    "biographies": {
-      "path": "Build/Content/Language/PersonDescription.json",
-      "sha256": "4d42b3190d6bb67df0c947a2b324e9cd14a48001cd1dfc19370ad11b8194e1c7"
-    },
     "personalities": {
       "path": "Build/Content/Data/Common/Personalities.json",
       "sha256": "2887dbd370d9a666bfc397bbdb9940cbb4e63d642144abda2337bf92ba17745b"

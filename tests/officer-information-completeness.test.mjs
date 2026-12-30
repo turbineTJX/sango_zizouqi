@@ -12,7 +12,7 @@ import {aptitudesMarkup} from '../aptitude-display.mjs';
 import {troopAptitude} from '../tactic-learning.mjs';
 import {troopTypes} from '../troop-equipment.mjs';
 import {TROOPS} from '../engine.mjs';
-const families=['spear','halberd','cavalry','archer','ship'],grades=['C','B','A','S'];
+const families=['spear','halberd','cavalry','archer','ship'],grades=['生疏','熟练','精通','卓绝'];
 const readAptitudes=html=>[...html.matchAll(/data-aptitude-family="([^"]+)">([^<]+)<b>([^<]+)<\/b>/g)].map(m=>[m[1],m[3]]);
 
 test('the ordinary roster shows all four land grades and the separate naval grade',()=>{
@@ -21,7 +21,7 @@ test('the ordinary roster shows all four land grades and the separate naval grad
   assert.deepEqual(readAptitudes(html),families.map(id=>[id,grades[u.aptitudes[id]]]));
  }
  const custom={id:'unregistered-officer',type:'spear',aptitudes:{spear:0,halberd:1,cavalry:2,archer:3}};
- assert.deepEqual(readAptitudes(aptitudesMarkup(custom)),[['spear','C'],['halberd','B'],['cavalry','A'],['archer','S']]);
+ assert.deepEqual(readAptitudes(aptitudesMarkup(custom)),[['spear','生疏'],['halberd','熟练'],['cavalry','精通'],['archer','卓绝']]);
  for(const type of troopTypes())assert.equal(troopAptitude({...custom,type}),custom.aptitudes[TROOPS[type].family]);
 });
 

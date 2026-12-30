@@ -98,15 +98,15 @@ try{
  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
  const han=page.locator('.officer-directory tbody tr').filter({hasText:'韩信'});
  assert.equal(await han.count(),1);
- assert.deepEqual(await han.locator('td:not(:first-child)').allTextContents(),['S','S','B','A','B','B']);
+ assert.deepEqual(await han.locator('td:not(:first-child)').allTextContents(),['卓绝','卓绝','熟练','精通','熟练','熟练']);
  for(const key of ['siege','ship']){
   await page.locator('.officer-directory [data-sort-key="'+key+'"]').click();
   await page.locator('.officer-directory [data-sort-key="'+key+'"]').click();
-  const ranks=await page.locator('.officer-directory tbody tr').evaluateAll((rows,index)=>rows.map(r=>'CBAS'.indexOf(r.cells[index].textContent)),key==='siege'?5:6);
+  const ranks=await page.locator('.officer-directory tbody tr').evaluateAll((rows,index)=>rows.map(r=>['生疏','熟练','精通','卓绝'].indexOf(r.cells[index].textContent)),key==='siege'?5:6);
   assert.deepEqual(ranks,[...ranks].sort((a,b)=>b-a));
  }
  await han.locator('[data-action="faction-object"]').click();
- assert.deepEqual(await page.locator('[data-aptitude-family] b').allTextContents(),['S','S','B','A','B','B']);
+ assert.deepEqual(await page.locator('[data-aptitude-family] b').allTextContents(),['卓绝','卓绝','熟练','精通','熟练','熟练']);
  await page.screenshot({path:join(out,'han-aptitudes.png')});
  await page.locator('[data-action="campaign-info-page"][data-page="列传"]').click();
  await page.getByText('约前228',{exact:true}).first().waitFor();

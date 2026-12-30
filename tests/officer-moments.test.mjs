@@ -99,7 +99,7 @@ test('战意落后时锁谋仍延长封技，奇兵提供破甲，坚定仍能�
  assert.match(reports(b).find(m=>m.text.includes('锁谋')).text,/封技/);copy(s);
 });
 
-for(const seed of [8913,8914])test('大乔先振军，锁谋逐队判定混乱，成功与抵抗均可续战 '+seed,()=>{
+for(const seed of [8886,8914])test('大乔先振军，锁谋逐队判定混乱，成功与抵抗均可续战 '+seed,()=>{
  const s=opening('support',{leadTroops:8000,seed}),b=s.battle;
  advance(b,16);
  const chen=unit(b,'陈宫');
@@ -113,7 +113,7 @@ for(const seed of [8913,8914])test('大乔先振军，锁谋逐队判定混乱�
  stepBattle(b);stepBattle(saved.battle);assert.deepEqual(saved.battle,b);
  for(const name of ['张飞','赵云']){
   const t=unit(b,name);assert.equal(t.statuses.seal.sourceId,chen.id);
-  if(seed===8913&&name==='张飞'){
+  if(seed===8886&&name==='张飞'){
    assert.ok(!t.statuses.confuse);
    assert.ok(b.effects.some(e=>e.from===chen.id&&e.to===t.id&&e.text==='混乱未成功'));
   }else{
@@ -241,7 +241,7 @@ test('下邳貂蝉先封曹操，横冲前用疾风迅雷才能抢出普攻并�
 });
 
 test('下邳重整后两次横冲独立结算，普通突进单独生效时不加攻速或减伤',()=>{
- const s=opening('fury',{sixth:'cao'}),b=s.battle,lu=unit(b,'吕布');
+ const s=opening('fury',{sixth:'cao',seed:8907}),b=s.battle,lu=unit(b,'吕布');
  // Wait until Cao Ren's shield is gone before restoring the second breakout.
  const orders=[[26,'disrupt',7,5],[54,'swift',3,3]];
  let restored;

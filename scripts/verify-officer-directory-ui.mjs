@@ -69,7 +69,7 @@ try{
  await page.screenshot({path:out+'/aptitudes-desktop.png',animations:'disabled'});
  await roster().locator(`[data-id="${id}"]`).click();
  assert.equal(await page.locator('[data-action="campaign-info-page"][data-page="兵种适性"]').getAttribute('aria-pressed'),'true');
- assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer','ship'].map(f=>[f,['C','B','A','S'][troopAptitude(units.get(id),f)]]));
+ assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer','ship'].map(f=>[f,['生疏','熟练','精通','卓绝'][troopAptitude(units.get(id),f)]]));
  await page.screenshot({path:out+'/aptitudes-detail.png',animations:'disabled'});
  await page.locator('[data-action="directory-back"]').click();assert.equal(await tab('aptitudes').getAttribute('aria-pressed'),'true');
  await roster().locator('.personnel-table-wrap').evaluate(el=>el.scrollTop=500);

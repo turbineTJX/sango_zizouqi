@@ -30,7 +30,7 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
  const source={武将:[{编号:132,姓名:'韩信',枪:'绝',戟:'绝',弩:'极',骑:'精',器:'精',水:'精'},{编号:71,姓名:'其他人'}]};
  const report=scenarioReport(doc,source);
  const han=report.rows.find(r=>r.name==='韩信');
- assert.deepEqual([han.spear,han.halberd,han.cavalry,han.archer,han.siege,han.ship],['S','S','B','A','B','B']);
+ assert.deepEqual([han.spear,han.halberd,han.cavalry,han.archer,han.siege,han.ship],['卓绝','卓绝','熟练','精通','熟练','熟练']);
  assert.deepEqual(han.raw,[...'绝绝极精精精']);
  assert.equal(report.rows.find(r=>r.name==='白起').raw,null);
  assert.equal(han.upgrade,'激励 · 奋进');

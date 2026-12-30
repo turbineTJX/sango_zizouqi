@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from '../data/design/troops.mjs';
 import {activateOfficerLibrary,officerTemplate,scenarioFormations} from '../officer-catalog.mjs';
 import {emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {sideBondDetails} from '../bond-state.mjs';
@@ -81,7 +82,7 @@ function pickVariant(){
  $('seats').innerHTML=p.roster.map((u,i)=>{
   const pos=i<6?(u.x+1)+'列'+(u.y+1)+'行':'后备 '+(i-5);
   const grades=actor(u.id).grades;
-  const rank='CBAS'[grades[TROOP_DESIGNS[u.type].family]]+(u.ship?'／'+'CBAS'[grades.ship]:'');
+  const rank=APTITUDE_LABELS[grades[TROOP_DESIGNS[u.type].family]]+(u.ship?'／'+APTITUDE_LABELS[grades.ship]:'');
   const cells=[pos,u.name,lineupTroop(u),rank,u.troops];
   return '<tr>'+cells.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>';
  }).join('');

@@ -1,4 +1,4 @@
-// Grades C, B, A, S. The current form determines the relevant training.
+export const APTITUDE_LABELS = Object.freeze(['生疏','熟练','精通','卓绝']);
 export const APTITUDE_PERCENT = Object.freeze([-6,-3,0,3]);
 // Sailing skill affects ordinary movement while embarked, never strategic travel.
 export const SHIP_MOVE_PERCENT = Object.freeze([-10,0,10,20]);

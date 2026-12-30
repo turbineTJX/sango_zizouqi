@@ -12,6 +12,19 @@ import {passiveList,SKILL_ROUTES} from '../passives.mjs';
 import {unitTactics,SPECIAL_TACTICS} from '../tactics.mjs';
 import {gainMerit} from '../progression.mjs';
 
+test('基础武将用单段简介，原始人物元数据不再携带列传、五维或五项兵种评级',()=>{
+ const bios=OFFICER_CATALOG.filter(o=>o.biography).map(o=>o.biography);
+ assert.equal(bios.length,727);
+ assert.equal(new Set(bios).size,bios.length);
+ for(const bio of bios)assert.doesNotMatch(bio,/[\r\n<>]|演：|史：|\[0x/);
+ for(const row of OFFICER_SOURCE){
+  assert.ok(!Object.hasOwn(row,'biography'));
+  for(const key of ['command','strength','intelligence','politics','glamour','spearLv','halberdLv','rideLv','crossbowLv','waterLv'])assert.ok(!Object.hasOwn(row.source,key),key);
+ }
+ assert.match(OFFICER_BY_ID['person-514'].biography,/关羽/);
+ assert.match(OFFICER_BY_ID['person-515'].biography,/南中/);
+});
+
 test('all 832 library records survive normalization without merging names or source fields',()=>{
  assert.equal(OFFICER_CATALOG.length,832);
  assert.equal(OFFICER_CATALOG.filter(u=>u.sourceKind==='common').length,832);
@@ -20,7 +33,7 @@ test('all 832 library records survive normalization without merging names or sou
  for(const entry of OFFICER_SOURCE){
   const u=OFFICER_CATALOG.find(u=>u.sourceKind===entry.kind&&u.sourceId===entry.source.Id);
   assert.deepEqual(u.source,entry.source);assert.equal(u.name,u.profileSource.Name);
-  assert.equal(u.charm,entry.source.glamour);
+  assert.equal(u.charm,OFFICER_DESIGNS[u.id].charm);
  }
  assert.equal(searchOfficers({query:'张南'}).filter(u=>u.name==='张南').length,2);
  assert.equal(searchOfficers({query:'李丰'}).filter(u=>u.name==='李丰').length,3);
@@ -29,8 +42,7 @@ test('all 832 library records survive normalization without merging names or sou
 });
 test('every officer has fixed positive traits; ordinary officers have no exclusive tactics and bounded ordinary commander stratagems',()=>{
  for(const entry of OFFICER_CATALOG){
-  const u=makeOfficer(entry.id);assert.equal(u.leadership,entry.source.command);assert.equal(u.force,entry.source.strength);
-  assert.equal(u.intellect,entry.source.intelligence);assert.equal(u.politics,entry.source.politics);
+  const u=makeOfficer(entry.id);for(const key of ['leadership','force','intellect','politics'])assert.equal(u[key],OFFICER_DESIGNS[u.id][key]);
   const stats=unitAttributes(u);for(const key of ['attack','defense','martialPower','strategyPower','discipline'])assert.ok(Number.isFinite(stats[key]));
   assert.deepEqual(unitTactics(u).map(s=>s.id),[SPECIAL_TACTICS[u.id],...branchIds(u.id,u.type),learnedWeaponTactic(u)].filter(Boolean));
   if(!SKILL_ROUTES[u.id]){
@@ -49,7 +61,7 @@ test('catalogue search, source filters, descending stats, no-result and HTML esc
  assert.doesNotMatch(rosterMarkup({query:'"><script>alert(1)</script>'}),/<script>/);
  assert.match(rosterMarkup({page:999}),/35 \/ 35/);
  assert.match(officerDetailMarkup('person-290'),/100/);for(const query of ['小美','是的','发是'])assert.deepEqual(searchOfficers({query}),[]);
- assert.ok(OFFICER_BY_ID['person-290'].biography.includes('\n'));
+ assert.match(OFFICER_BY_ID['person-290'].biography,/五丈原/);
  assert.ok(!OFFICER_BY_ID['person-290'].biography.includes('<color'));
 });
 test('custom rosters including legacy enemies and same-name people save, resume and settle deterministically',()=>{

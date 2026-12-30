@@ -1,7 +1,7 @@
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Shared meanings only. A view can supply a more specific explanation, e.g.
 // the 武将 column can identify a person or count the officers in one city.
-const aptitude='从高到低为 S、A、B、C。按要带的兵种比较适性，换兵种时也要核对该兵种的战法。';
+const aptitude='从高到低为 卓绝、精通、熟练、生疏。按要带的兵种比较适性，换兵种时也要核对该兵种的战法。';
 const meanings={
  首发:'勾选的部队优先上阵，未勾选的部队作为后备。开战前还要核对首发名额和位置。',
  所率兵种:'这支部队当前的兵种。调整前要核对主将的适性、可用战法和本城技术。',

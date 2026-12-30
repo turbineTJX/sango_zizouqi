@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {bandLabel,bandOptions,valueForBand} from './officer-bands.mjs';
 import {columnHelp} from './column-help.mjs';
 import {BASE_OFFICER_CATALOG,officerLibraryCatalog} from './officer-catalog.mjs';
@@ -10,7 +11,7 @@ import {randomRosterMarkup,randomProfileMarkup} from './random-officers-view.mjs
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,extra='')=>`<button type="button" class="button secondary" data-officer-edit-action="${action}" ${extra}>${label}</button>`;
-const grades=['C','B','A','S'];
+const grades=APTITUDE_LABELS;
 const baseById=new Map(BASE_OFFICER_CATALOG.map(o=>[o.id,o]));
 const strategyMode=d=>d.strategyTraits?'手动设定':'自动推算';
 function strategyMarkup(d){

@@ -69,7 +69,7 @@ for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,
   const portrait=portraits[o.id]?.replace('/local-art/','art/playtest/');
   assert(portrait&&existsSync(file('../'+portrait)),name);
   const grade={枪将:o.aptitudes.spear,戟将:o.aptitudes.halberd,骑将:o.aptitudes.cavalry,弓将:o.aptitudes.archer,
-    水将:o.source.waterLv,攻坚:o.source.machineLv}[key];
+    水将:o.aptitudes.ship,攻坚:o.source.machineLv}[key];
   if(forms[key])assert(grade>=2,name+' '+key+' 适性须与表内说明相符');
   const alias=({甄氏:'甄宓 甄姬',蔡琰:'蔡文姬',马云𫘧:'马云騄',曲义:'麴义 鞠义',田予:'田豫',朱俊:'朱儁'})[name];
   const p=people[name]??={id:o.id,name,portrait,standard:defaults[o.type],spear:spearMoves(o.id),search:[name,o.courtesy,alias,...(o.aliases||[])].filter(Boolean).join(' '),

@@ -46,14 +46,13 @@ add('sex','性别',9,'人物',x=>x.c.sex===0?'男':x.c.sex===1?'女':'未载');
 add('birth','出生年',12,'人物',x=>x.c.birthYear,'0');
 add('death','去世年',12,'人物',x=>x.c.deathYear,'0');
 add('available','来源登场年',14,'人物',x=>x.c.source.yearAvailable??null,'0');
-for(const [key,label] of [['spearLv','枪兵'],['halberdLv','戟兵'],['crossbowLv','弩兵'],['rideLv','骑兵'],['machineLv','兵器'],['waterLv','水军']])add(key,`来源${label}适性`,15,'适性',x=>['C','B','A','S'][x.c.profileSource[key]]??'未载');
 for(const [key,label] of [['fatherId','父亲'],['motherId','母亲'],['spouseIds','配偶'],['swornSiblingIds','义兄弟'],['likedIds','初始亲爱'],['dislikedIds','初始厌恶']])add(key,label,64,'关系',x=>names(Array.isArray(x.c.relations[key])?x.c.relations[key]:x.c.relations[key]?[x.c.relations[key]]:[]));
 add('aliases','别名/检索名',24,'来源',x=>[...new Set(x.c.aliases)].join('、'));
 add('sourceKind','来源类别',14,'来源',x=>x.c.sourceKind==='custom'?'自建':'武将库');
 add('sourceId','来源编号',12,'来源',x=>x.c.sourceId,'0');
 for(const [key,label] of [['BelongForce','势力编号'],['BelongCorps','军团编号'],['BelongCity','城池编号'],['Official','官职编号'],['state','状态编号'],['loyalty','忠诚'],['Level','等级']])add('source-'+key,`来源${label}`,15,'来源',x=>x.c.source[key]??null,'0');
 add('features','来源特性编号',20,'来源',x=>JSON.stringify(x.c.source.FeatureList||[]));
-add('bio','人物生平',92,'来源',x=>x.c.biography.trim().replace(/\n+/g,' '));
+add('bio','人物生平',92,'人物',x=>x.c.biography.trim().replace(/\n+/g,' '));
 
 const ordered=[...Object.keys(FAMOUS_OFFICERS).map(id=>OFFICER_BY_ID[id]),...OFFICER_CATALOG.filter(c=>!FAMOUS_OFFICERS[c.id])];
 export const OFFICER_MASTER_COLUMNS=columns.map(({get,...c})=>c);

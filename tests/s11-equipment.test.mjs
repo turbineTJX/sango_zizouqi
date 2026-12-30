@@ -66,7 +66,7 @@ test('all eight equipment forms use their own grades, even for zero and when swi
   for(const name of ['白起','周瑜','戚继光','岳飞','韩信']){
    const o=find(name),u=makeOfficer(o.id,3000,0,3);
    assert.equal(aptitudeColumns(u).length,6);
-   assert.ok(equipmentMarkup(u,'data-command-type').includes('舰船 '+'CBAS'[o.aptitudes.ship]));
+   assert.ok(equipmentMarkup(u,'data-command-type').includes('舰船 '+['生疏','熟练','精通','卓绝'][o.aptitudes.ship]));
    for(const slot of ['ship','siege'])for(const formType of equipmentTypes(slot)){
     const grade=o.aptitudes[slot];
     const forms=['spear','longbow','tigerCavalry'].map(type=>({...u,type,formType}));

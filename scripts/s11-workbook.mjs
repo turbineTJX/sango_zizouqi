@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from '../data/design/troops.mjs';
 // Optional Excel companion. Run from a directory with @oai/artifact-tool.
 import {Workbook,SpreadsheetFile} from '@oai/artifact-tool';
 import fs from 'node:fs/promises';
@@ -133,9 +134,9 @@ const notes=[
  ['人物','编号仅在当前文件内唯一。在野含未发现，特殊势力为军团 42 至 46，其他含事件、无身份与特殊栏位。'],
  ['时间','负数表示公元前。生卒、登场年均取剧本设定，生平见列传。'],
  ['特技','保留原编号。部分扩展名按手册和持有人推定，见「特技名依据」。154 至 157 只列编号，255 表示无特技。'],
- ['适性','枪、戟、弩、骑、器、水保留原值。初和熟为 C，精为 B，极为 A，绝及以上为 S。弓兵对应原剧本的弩。'],
+ ['适性','枪、戟、弩、骑、器、水保留原值。初和熟为生疏，精为熟练，极为精通，绝及以上为卓绝。弓兵对应原剧本的弩。'],
  ['生卒年','原表年份保留在出生年和死亡年。本作生卒年优先取列传，负数表示公元前。约年与推定单列来源，推定依据见表末。'],
- ['本作适性','绿色表头列只换算本作登场武将。筛选单个剧本，在相应列勾选 S 可查该项顶尖人选。'],
+ ['本作适性','绿色表头列只换算本作登场武将。筛选单个剧本，在相应列勾选卓绝可查该项顶尖人选。'],
  ['本作身份','原表保留 NPC。六世遗烈中三位占位君主由苻坚、孟知祥、刘备接任，见武将表末两列。'],
  ['来源','编号剧本提供开局数据，Scenario.s11 提供地名与基础特技，扩展特技参考 SP11 手册及 SIRE。'],
  ['列传','取自 S11MSG04.s11。相同列传合并展示，空白或不匹配的条目略去。刘隐、长孙皇后各一处未识别字以编码标明。'],
@@ -175,7 +176,7 @@ converted.conditionalFormats.add('cellIs',{operator:'equal',formula:'"S"',
 wb.recalculate();
 const cells=converted.values;
 people.forEach((o,i)=>{
-  const expected=o.本作身份!=='NPC（移除）'&&S11_PLAYABLE.includes(o.分类)?[...'枪戟骑弩器水'].map(k=>'CBAS'[gameAptitude(s11Rank(o[k]))]):Array(6).fill('');
+  const expected=o.本作身份!=='NPC（移除）'&&S11_PLAYABLE.includes(o.分类)?[...'枪戟骑弩器水'].map(k=>APTITUDE_LABELS[gameAptitude(s11Rank(o[k]))]):Array(6).fill('');
   if(String(cells[i])!==String(expected))throw Error('本作适性不一致 '+o.姓名+' '+cells[i]+' / '+expected);
 });
 console.log((await wb.inspect({kind:'region',sheetId:'剧本',range:'A4:L'+end,maxChars:1000})).ndjson);

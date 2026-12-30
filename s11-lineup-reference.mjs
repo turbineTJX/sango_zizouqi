@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 // Player reference only. Count actual starters by troop and score only live formations.
 import {s11Lineups,S11_TROOP_ROLES} from './data/design/s11-lineups.mjs';
 import {scenarioOfficers,officerTemplate,OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -43,7 +44,7 @@ export function lineupSeat(u,i){
  const o=OFFICER_BY_ID[u.id],p=officerTemplate(u.id),move=p.upgrade;
  const family=TROOP_DESIGNS[u.type].family;
  const active=move&&[u.type,u.ship].some(t=>t&&BRANCHES[FORM_BRANCH[t]].includes(move));
- return u.name+' '+lineupTroop(u)+' '+('CBAS'[o.aptitudes[family]]+(u.ship?'／'+'CBAS'[o.aptitudes.ship]:''))+' '+u.troops+(active?' · '+MOVES[move].advanced:'')+
+ return u.name+' '+lineupTroop(u)+' '+(APTITUDE_LABELS[o.aptitudes[family]]+(u.ship?'／'+APTITUDE_LABELS[o.aptitudes.ship]:''))+' '+u.troops+(active?' · '+MOVES[move].advanced:'')+
   (i<6?'　'+(u.x+1)+'列'+(u.y+1)+'行':'');
 }
 function describe(p,base){

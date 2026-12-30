@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {RANDOM_OFFICER_TEMPLATES as templates} from './data/design/random-officers.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
@@ -36,7 +37,7 @@ function candidate(o){
  return `<article class="ui-panel roll-candidate" data-candidate="${o.id}">
   <header>${picture(o)}<div><h3>${text(o.name)} <small>字${text(o.courtesy)}</small></h3>
    <p>${places.get(o.randomProfile.cityId)} · ${voice(o)}</p><p>${roleLine(o)}</p></div></header>
-  <div class="roll-stats">${OFFICER_STATS.map(([k,n])=>`<span>${n}<b>${o[k]}</b></span>`).join('')}<span>${type}<b>${'CBAS'[o.aptitudes[o.type]]}</b></span></div>
+  <div class="roll-stats">${OFFICER_STATS.map(([k,n])=>`<span>${n}<b>${o[k]}</b></span>`).join('')}<span>${type}<b>${APTITUDE_LABELS[o.aptitudes[o.type]]}</b></span></div>
   <div class="roll-actions">${mediaActions(o)}${action('discard-candidate','移除',o.id,'secondary roll-remove')}</div>
  </article>`;
 }

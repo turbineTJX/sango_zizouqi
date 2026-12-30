@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from '../data/design/troops.mjs';
 // Build the reference from the same six aptitudes and fixed kits as unit formation.
 import {lineupRole} from '../s11-lineup-reference.mjs';
 import {s11Identity} from '../data/design/s11-abilities.mjs';
@@ -73,10 +74,10 @@ export function scenarioReport(doc,source){
 }
 
 // This function runs in the self-contained report. No networking, storage or game writes.
-function mountReport({reports,stats,families,troops,rawLabels}){
+function mountReport({ranks,reports,stats,families,troops,rawLabels}){
  const get=id=>document.getElementById(id);
  const scen=get('scen'),order=get('sort'),query=get('query'),preview=get('preview'),minimum=get('minimum');
- const ranks='CBAS',byId=new Map(troops.map(t=>[t.id,t]));
+ const byId=new Map(troops.map(t=>[t.id,t]));
  const familyKeys=families.map(f=>f.key);
  const columns=[['name','姓名'],['role','首选职责'],['posting','用人建议'],['deed','事迹简记'],['traits','特性'],['orders','军略'],
   ['bonds','原生羁绊'],['starts','本篇首发'],['preview','预览兵种'],['kit','战法'],['upgrade','个人进阶'],['personality','性格'],
@@ -158,7 +159,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
     add(pair,'dt',({器:'兵器',水:'水军'})[key]||key);
     add(pair,'dd',row.raw[i]);
    });
-   add(body,'p','弓兵对应弩，兵器对应器，舰船对应水军。初、熟合为 C，精为 B，极为 A，绝及以上为 S。');
+   add(body,'p','弓兵对应弩，兵器对应器，舰船对应水军。初、熟合为生疏，精为熟练，极为精通，绝及以上为卓绝。');
   }
   add(body,'p','兵器栏只列额外招式。舰船栏按本人的默认陆军分支合并水陆通用谋略。');
   box.showModal();box.scrollTop=0;
@@ -216,7 +217,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
 }
 
 export function reportPage(reports){
- const data=JSON.stringify({reports,stats:OFFICER_STATS,families,troops,rawLabels}).replaceAll('<','\\u003c');
+ const data=JSON.stringify({ranks:APTITUDE_LABELS,reports,stats:OFFICER_STATS,families,troops,rawLabels}).replaceAll('<','\\u003c');
  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>血色衣冠 · 全员事迹与用人</title>
 <style>
@@ -235,7 +236,7 @@ main tr>:nth-child(5),main tr>:nth-child(9),main tr>:nth-child(13),main tr>:nth-
 main tbody tr:hover td,td.current,tr.selected td{background:#e7f2eb}
 th[aria-sort]{color:#ffdd9a}th.current{background:#163b34}
 .grade{display:inline-grid;place-items:center;border-radius:4px;min-width:1.8em;font:700 15px/1.6 system-ui}
-.S{background:#ffedc8;color:#904109}.A{background:#dbeee3;color:#135341}.B{background:#e5ecf6;color:#37547e}.C{background:#eff0ee;color:#636860}
+.卓绝{background:#ffedc8;color:#904109}.精通{background:#dbeee3;color:#135341}.熟练{background:#e5ecf6;color:#37547e}.生疏{background:#eff0ee;color:#636860}
 .best{color:#a6371f;font-weight:bold}
 button{font:inherit;color:#145846;background:none;border:none;padding:0;cursor:pointer;text-underline-offset:4px}
 th button{color:inherit}button:hover,button:focus-visible{text-decoration:underline}
@@ -255,9 +256,9 @@ main tr>:nth-child(4){white-space:normal;min-width:9em}main{max-height:62vh}.fac
 <div class="controls">
 <label>剧本<select id="scen"></select></label>
 <label>战法预览<select id="preview"><option value="">各人默认兵种</option></select></label>
-<label><span id="threshold">任一适性</span><select id="minimum"><option value="">不限</option><option value="S">仅 S</option><option value="A">A 及以上</option><option value="B">B 及以上</option></select></label>
+<label><span id="threshold">任一适性</span><select id="minimum"><option value="">不限</option><option value="卓绝">仅 卓绝</option><option value="精通">精通 及以上</option><option value="熟练">熟练 及以上</option></select></label>
 <label>排序<select id="sort"></select></label>
-<label>筛选<input type="search" id="query" placeholder="姓名、职责、事迹、战法或骑S"></label><strong id="count" aria-live="polite"></strong>
+<label>筛选<input type="search" id="query" placeholder="姓名、职责、事迹、战法或骑卓绝"></label><strong id="count" aria-live="polite"></strong>
 </div>
 <main id="list"><table aria-label="武将与兵种适性"><thead><tr id="head"></tr></thead><tbody></tbody></table></main>
 <p>红字标出五维榜首。个人进阶只在掌握对应招式时生效。羁绊按在场点数结算，军略需任军团长或军师。原特技含推定项，仅供对照。</p>

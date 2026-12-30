@@ -1,3 +1,4 @@
+import {APTITUDE_LABELS} from '../data/design/troops.mjs';
 // Export the editable regional library and its assignments in the official Han openings.
 import {mkdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -27,7 +28,7 @@ const csv=cells=>cells.map(s=>'"'+String(s??'').replaceAll('"','""')+'"').join('
 for(const [id,r] of Object.entries(REGIONAL_BY_ID)){
  const bonds=Object.entries(r.bonds).map(([bond,n])=>BOND_DESIGNS[bond].name+n);
  roster.push(csv([r.name,r.courtesy,id,r.leadership,r.force,r.intellect,r.politics,r.charm,
- ...Object.values(r.aptitudes).map(v=>'CBAS'[v]),bonds.join('、'),r.traits.map(t=>TRAIT_DESIGNS[t].name).join('、'),
+ ...Object.values(r.aptitudes).map(v=>APTITUDE_LABELS[v]),bonds.join('、'),r.traits.map(t=>TRAIT_DESIGNS[t].name).join('、'),
  r.from,r.through,r.places.join('、'),'https://zh.wikisource.org/zh-hans/三國志/卷'+String(r.volume).padStart(2,'0'),r.san14,r.biography]));
 }
 for(const spec of NATIONAL_SCENARIOS){

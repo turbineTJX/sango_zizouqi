@@ -42,9 +42,9 @@ try{
  await clickFieldUnit(second);assert.equal(await page.locator('#inspect-unit').inputValue(),secondId);assert.equal(await page.locator('.modal').count(),1);
  await page.locator('.battle-inspection-more>summary').click();
  const inspected=state.battle.sides.flatMap(s=>s.units).find(u=>u.id===secondId);
- assert.equal(await page.locator('.unit-state-grid>div').filter({has:page.locator('span',{hasText:'兵种适性'})}).locator('b').innerText(),['C','B','A','S'][troopAptitude(inspected)]);
+ assert.equal(await page.locator('.unit-state-grid>div').filter({has:page.locator('span',{hasText:'兵种适性'})}).locator('b').innerText(),['生疏','熟练','精通','卓绝'][troopAptitude(inspected)]);
  await page.locator('.modal [data-action="unit-officer"]').click();
- assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer','ship'].map(f=>[f,['C','B','A','S'][troopAptitude(inspected,f)]]));
+ assert.deepEqual(await page.locator('[data-aptitude-family]').evaluateAll(es=>es.map(e=>[e.dataset.aptitudeFamily,e.querySelector('b').textContent])),['spear','halberd','cavalry','archer','ship'].map(f=>[f,['生疏','熟练','精通','卓绝'][troopAptitude(inspected,f)]]));
  await page.screenshot({path:out+'/battle-officer-aptitudes.png',animations:'disabled'});
  await page.locator('.modal [data-action="unit-stats"]').click();
  await page.locator('.close-button').click();await page.locator('#battle-playback [data-action="show-council"],.battle-playback [data-action="show-council"]').first().click();

@@ -47,11 +47,11 @@ test('scenario relation IDs replace truncated library IDs without inventing gene
  assert.ok(OFFICER_CATALOG.filter(u=>u.profileSource.sex===-1).every(u=>u.sex===null));
 });
 
-test('profile import uses array base values and never adopts live scenario state or colliding custom IDs',()=>{
+test('profile import ignores imported abilities and never adopts live scenario state or colliding custom IDs',()=>{
  const library={1:{Id:1,Name:'甲',personality:4,argumentation:1,command:50,loyalty:100,BelongForce:2,Level:0}};
  const before=structuredClone(library);
  const {overrides}=buildProfileOverrides(library,{1:{Id:1,Name:'甲',personality:3,argumentation:5,command:[80,2],loyalty:12,BelongForce:9,Level:7},2:{Id:2,Name:'额外占位'}});
- assert.deepEqual(overrides,{'1':{personality:3,argumentation:5,command:80}});
+ assert.deepEqual(overrides,{'1':{personality:3,argumentation:5}});
  assert.deepEqual(library,before);
  assert.equal(OFFICER_BY_ID['custom-1'],undefined);
  assert.throws(()=>buildProfileOverrides(library,{}),/同编号/);
