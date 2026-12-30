@@ -1,5 +1,5 @@
 import {BOND_IDS} from '../data/design/bond-assignments.mjs';
-import {FIELD_PARTNERS,TACTIC_BONDS} from '../data/design/field-bonds.mjs';
+import {FIELD_PARTNERS} from '../data/design/field-bonds.mjs';
 import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,11 +15,10 @@ test('overview and details track every design and variable threshold count',()=>
   assert.equal(rows.filter(r=>/ 点$/.test(r[0])).length,d.thresholds.length);
   for(const [i,n] of d.thresholds.entries())assert.equal(rows.find(r=>r[0]===`${n} 点`)[2],bondTierText(d,i));
   const partners=FIELD_PARTNERS[id];
-  const rally=Object.values(TACTIC_BONDS).some(rule=>rule.bonds.includes(id));
-  assert.equal(rows.length,d.thresholds.length+Number(!!partners)+Number(rally));
-  if(id==='bondCharm')assert.ok(rows.some(r=>r[0]==='军略重整'&&r[2].includes('一次')));
+  assert.equal(rows.length,d.thresholds.length);
+  const text=overview.groups.flatMap(g=>g.rows).find(r=>r[0]===d.name)[3];
+  if(id==='bondCharm')assert.match(text,/一次/);
   if(partners)for(const [lead,others] of Object.entries(partners)){
-   const text=rows.find(r=>r[0]==='同阵')[2];
    for(const person of [lead,...others])assert.ok(text.includes(OFFICER_DESIGNS[person].name));
   }
   assert.ok(detailTable(detail).includes(bondTierText(d,0)));
@@ -33,4 +32,17 @@ test('fixed points show the basic effect and only the current special rule',()=>
  assert.deepEqual(d.thresholds,[2,3,4,5,6]);assert.match(bondTierText(d,4),/20%.*齐刺/);
  assert.match(bondTierText(d,2),/第三级/);assert.doesNotMatch(bondTierText(d,2),/齐刺/);
  assert.equal(bondReference('bondSong'),null);
+});
+
+test('张飞的斗将详情只列档位，颜良与袁绍同场才显示加点',async()=>{
+ const {bondSummary,bondDetail}=await import('../bond-display.mjs');
+ const detail=ids=>{
+  const units=ids.map(id=>({id,name:OFFICER_DESIGNS[id].name,troops:1000}));
+  return bondDetail(bondSummary(units).find(d=>d.id==='bondDuel'),units).groups[0].rows;
+ };
+ const rows=detail(['person-433']);
+ assert.deepEqual(rows.map(r=>r[0]),['2 点','3 点 · 当前','4 点']);
+ assert.doesNotMatch(JSON.stringify(rows),/颜良|袁绍/);
+ assert.doesNotMatch(JSON.stringify(detail(['person-433','shao'])),/袁绍/);
+ assert.deepEqual(detail(['yan','shao'])[0],['同阵','','颜良与袁绍同场 +1']);
 });

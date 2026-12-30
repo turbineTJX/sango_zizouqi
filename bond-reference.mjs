@@ -103,10 +103,6 @@ export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.action
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  const rows=d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)]);
- const partners=partnerText(id);
- if(partners)rows.unshift(['同阵','',partners]);
- if(bondCores[id]&&scenarioOfficers.length)rows.unshift(['满档核心','',bondCores[id]]);
- if(supportsRally(id))rows.push(['军略重整','',RALLY_TEXT]);
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows}]};
 }
 export function bondOverview(){

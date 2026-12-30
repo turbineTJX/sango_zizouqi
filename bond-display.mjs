@@ -1,7 +1,7 @@
 import {contributes,partnerIds} from './field-rules.mjs';
 import {bondReference,bondGradeLabel,formationRows} from './bond-reference.mjs';
 import {lineupGroup,lineupRole} from './s11-lineup-reference.mjs';
-import {scenarioFormations,scenarioOfficers,OFFICER_BY_ID} from './officer-catalog.mjs';
+import {battlePartners,scenarioFormations,scenarioOfficers,OFFICER_BY_ID} from './officer-catalog.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {personalBondStrength,nativeBondLevels,bondLevels,sideBondDetails,bondOnField,activeBonds,adjacentBondAlly,bondSwiftEffect} from './bonds.mjs';
@@ -44,12 +44,15 @@ export function openingBondUnits(units,army={}){
 }
 export function bondDetail(d,ownUnits=null){
  const data=bondReference(d.id);
- if(ownUnits&&d.partnerPoints&&scenarioFormations.length){
-  const peers=partnerIds(ownUnits,d.id),names=new Set(ownUnits.map(u=>u.id));
-  for(const f of scenarioFormations){
-   if(f.bond!==d.id||!names.has(f.lead))continue;
-   const joined=f.peers.filter(id=>peers.has(id));
-   if(joined.length)data.groups[0].rows.unshift([f.title,'',OFFICER_BY_ID[f.lead].name+'同阵　'+joined.map(id=>OFFICER_BY_ID[id].name+' +1').join('、')+'\n'+f.hint]);
+ if(ownUnits&&d.partnerPoints){
+  const peers=partnerIds(ownUnits,d.id);
+  for(const u of ownUnits){
+   const partners=battlePartners[d.id]?.[u.id];
+   if(!partners||!nativeBondLevels(u)[d.id])continue;
+   const joined=partners.filter(id=>peers.delete(id));
+   if(!joined.length)continue;
+   const title=scenarioFormations.find(f=>f.bond===d.id&&f.lead===u.id)?.title||'同阵';
+   data.groups[0].rows.unshift([title,'',OFFICER_BY_ID[u.id].name+'与'+joined.map(id=>OFFICER_BY_ID[id].name).join('、')+'同场 +'+joined.length]);
   }
  }
  data.groups[0].rows=data.groups[0].rows.map(row=>row[0]===`${d.thresholds[d.tier-1]} 点`?[row[0]+' · 当前','',row[2]]:row);
@@ -57,8 +60,8 @@ export function bondDetail(d,ownUnits=null){
 }
 export function bondsMarkup(units,{battle=null,side=0,title=battle?'在场羁绊':'首发羁绊',army={}}={}){
  const opening=battle?units:openingBondUnits(units,army),rows=bondSummary(opening,battle,side);
- const own=side===0&&scenarioFormations.length?(battle?battle.sides[side].units.filter(u=>contributes(battle,u)):opening):null;
- const options=own&&!battle?formationButton(null,new Set(own.map(u=>u.id))):'';
+ const own=side===0?(battle?battle.sides[side].units.filter(u=>contributes(battle,u)):opening):null;
+ const options=own&&!battle&&scenarioFormations.length?formationButton(null,new Set(own.map(u=>u.id))):'';
  return `<section class="bond-panel" aria-label="${esc(title)}"><h4>${esc(title)}${options}</h4><div class="bond-list">${rows.map(d=>{
   const progress=d.missing?'缺'+d.missing:`${d.points}/${d.next??d.thresholds.at(-1)}`;
   const effectiveTier=d.tier;

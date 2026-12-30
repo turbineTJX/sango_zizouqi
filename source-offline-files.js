@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "b1dd8594214ff59ec04548123a7c976a61994a8b5e2daa6df265879c9bbb7e80",
+  "revision": "12193dbc06f755a098994470261e515587e84389562ab5d7e149da69061fcd7d",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -782,12 +782,12 @@ self.SANGO_SOURCE_OFFLINE = {
     "bond-battlefield.mjs": "227fc761971efc41f5f744f38979fa6ca507f10aa810e7f4e8fda6c5883f3a09",
     "bond-combos.mjs": "35697c9a828a343ebc1683d4047c261dfcdf48c55235a21f9c47ab8368f0d447",
     "bond-debuffs.mjs": "44f888f70c8c8ad2f4e3c00ff6e17f48f4b37cc0fcf548dbe0f938d97c617861",
-    "bond-display.mjs": "7ee73f6691f6f1a7a7ee05e592ff067b9c3853a42e61ff716e67b8782b5f3037",
+    "bond-display.mjs": "6ff04fb1a7134cb9dd355e2c06c26e271213b07ad1d8d092ede118727abfcdff",
     "bond-equipment.mjs": "d85759403510dcf7cd87b85369b1613699ef2b4e10cec6e39eade83e853a3601",
     "bond-events.mjs": "6539b1899053bb1d0e96b5c6d0fa7219e3657323b2c4edf52717ea98367f8c8d",
     "bond-hover.mjs": "06537d71daf429f50955ec2f77c16296c5d702f8d5c6b3a6a124f6115cae7223",
     "bond-icons.mjs": "edfd317976711f3a212137b4b4959514b997ee740a62223ad4dcf256d904fe5e",
-    "bond-reference.mjs": "24d012385674178470c275cb2e732cc734b923c8bca66cff4e1451156036dbb5",
+    "bond-reference.mjs": "5f20d8416dca1100257fc8902ce7bc6a0ca4994262b4352f13d737c11c12d733",
     "bond-reserves-peach.mjs": "094e83be92a4c3b12370ea2520b2ccd4e05fee6f7824edbbf9ce158caf033dcc",
     "bond-state.mjs": "f3e24efdea5ab43d91fdf9c392622ac7f336b8dd61efc95445d60ec7ad34eed3",
     "bonds.mjs": "3d3d7e2f7de6652a6205be7cb65528dd574de6f5e84efa1fa02f3090429b6ca0",
