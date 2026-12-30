@@ -65,7 +65,7 @@ function describe(p,base){
   '首发　从己方左上角起数，按适性、兵数、进阶和站位列出。'+(p.naval?'全军携船，入水改用水战适性。':''),
   ...starter.map(lineupSeat),
   reserves.length?'后备　'+reserves.map((u,i)=>lineupSeat(u,i+6)).join(' → '):'本阵没有后备。',
-  '归属以血色衣冠本篇开局为准。兵种和兵力按集结养成后演示，满档按无宝物试算。其他剧本和战中招揽以当前名册为准。'
+  '归属以本篇开局为准。兵种和兵力按集结养成后演示，满档按无宝物试算。其他剧本和战中招揽以当前名册为准。'
  ];
  const text=lines.filter(Boolean).join('\n');
  return {p,top,details,from,changes,summary,text,access,alternatives,

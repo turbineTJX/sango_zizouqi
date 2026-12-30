@@ -13,7 +13,7 @@ import {withOfficerLibrary} from '../officer-catalog.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const directory=join(ROOT,'.local','verify-release-'+Date.now()),code=join(directory,'code');
 await mkdir(directory,{recursive:true});const {pack,manifest}=await buildCodeRelease(code);
-await build({stdin:{contents:"export {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignStep,advanceCampaignDay} from './strategic-campaign.mjs';export {NATIONAL_SCENARIOS} from './national-scenarios.mjs';",resolveDir:ROOT,loader:'js'},
+await build({stdin:{contents:"export {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignStep,advanceCampaignDay} from './strategic-campaign.mjs';export {NATIONAL_SCENARIOS,BUILTIN_SCENARIOS} from './national-scenarios.mjs';export {validateOfficerSnapshot} from './officer-library-data.mjs';",resolveDir:ROOT,loader:'js'},
  bundle:true,platform:'browser',format:'esm',target:'es2022',outfile:join(code,'verify-runtime.js'),plugins:[packedDataPlugin(pack)]});
 const port=4218,base='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,[join(code,'server.mjs')],{cwd:code,env:{...process.env,PORT:String(port),SANGO_ART:'off',SANGO_ASSET_ROOT:join(directory,'no-art')},stdio:'pipe',windowsHide:true});
@@ -43,8 +43,16 @@ try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(ok=>setTimeout(ok,100));}
  await preferences(context);await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor({timeout:60000});
  const actual=await page.evaluate(async()=>{const runtime=await import('./verify-runtime.js');return runtime.serializeCampaign(runtime.newCampaign(7));});assert.equal(actual,initial,'packed new campaign equals source campaign');
+ const released=await page.evaluate(async()=>{
+  const runtime=await import('./verify-runtime.js');
+  let error='';
+  try{runtime.validateOfficerSnapshot({format:'sango-officer-library',version:1,officers:[{id:'s11-000'}]});}catch(e){error=e.message;}
+  return {ids:runtime.BUILTIN_SCENARIOS.map(s=>s.id),error};
+ });
+ assert.deepEqual(released.ids.sort(),NATIONAL_SCENARIOS.map(s=>s.id).sort());
+ assert.match(released.error,/本地源码版/);
  const nationalExpected=NATIONAL_SCENARIOS.map(spec=>serializeCampaign(newCampaign(203,spec.id)));
- const nationalActual=await page.evaluate(async()=>{const runtime=await import('./verify-runtime.js');return runtime.NATIONAL_SCENARIOS.map(spec=>runtime.serializeCampaign(runtime.newCampaign(203,spec.id)));});assert.deepEqual(nationalActual,nationalExpected,'all seven national scenario rosters and maps retain source values');
+ const nationalActual=await page.evaluate(async()=>{const runtime=await import('./verify-runtime.js');return runtime.NATIONAL_SCENARIOS.map(spec=>runtime.serializeCampaign(runtime.newCampaign(203,spec.id)));});assert.deepEqual(nationalActual,nationalExpected,'all national scenario rosters and maps retain source values');
  const simulation=newCampaign(7);beginExecution(simulation);for(let i=0;i<48;i++)advanceCampaignStep(simulation);
  const checkpoint=serializeCampaign(simulation),continued=validateCampaign(JSON.parse(checkpoint));for(let i=0;i<24;i++)advanceCampaignStep(continued);
  const packedRun=await page.evaluate(async()=>{const runtime=await import('./verify-runtime.js'),state=runtime.newCampaign(7);runtime.beginExecution(state);for(let i=0;i<48;i++)runtime.advanceCampaignStep(state);const checkpoint=runtime.serializeCampaign(state),continued=runtime.validateCampaign(JSON.parse(checkpoint));for(let i=0;i<24;i++)runtime.advanceCampaignStep(continued);return {checkpoint,continued:runtime.serializeCampaign(continued)};});

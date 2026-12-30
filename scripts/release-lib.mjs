@@ -20,10 +20,13 @@ const plain=(value,path)=>{
  throw Error('Non-literal data must remain executable code: '+path);
 };
 
-export async function createGameData(){
+// Desktop source preview shares the native shell, never the release allowlist.
+const previewTables={...DATA_TABLES,s11Openings:'data/design/s11-openings.mjs'};
+export async function createGameData({localPreview=false}={}){
+ const definitions=localPreview?previewTables:DATA_TABLES;
  const {version:gameVersion}=JSON.parse(await readFile(resolve(ROOT,'package.json'),'utf8'));
  const tables={},sources={};
- for(const [id,path] of Object.entries(DATA_TABLES)){
+ for(const [id,path] of Object.entries(definitions)){
   tables[id]={...await import(pathToFileURL(resolve(ROOT,path)).href)};
   plain(tables[id],id);sources[path]=sha256(await readFile(resolve(ROOT,path)));
  }
@@ -40,8 +43,14 @@ export async function createGameData(){
 }
 
 export function packedDataPlugin(pack){
- const byPath=new Map(Object.entries(DATA_TABLES).map(([id,path])=>[resolve(ROOT,path).toLowerCase(),id]));
+ const preview=Object.hasOwn(pack.tables,'s11Openings');
+ const byPath=new Map(Object.entries(preview?previewTables:DATA_TABLES).map(([id,path])=>[resolve(ROOT,path).toLowerCase(),id]));
  return {name:'sango-binary-tables',setup(builder){
+  // The same boundary applies to the browser, workers and native verification runtimes.
+  if(!preview)builder.onResolve({filter:/(?:local-series|s11-[a-z-]+)\.mjs$/},args=>{
+   const file=resolve(args.resolveDir,args.path);
+   if(dirname(file)===resolve(ROOT,'data/design'))return {path:resolve(ROOT,'packaging/no-local-scenarios.mjs')};
+  });
   builder.onResolve({filter:/^sango:packed-root$/},()=>({path:'root',namespace:'packed-root'}));
   builder.onLoad({filter:/.*/,namespace:'packed-root'},()=>({
    // Keep asynchronous I/O outside the mutually importing battle modules.
@@ -66,8 +75,10 @@ export async function bundleBrowser(pack,options={}){
   plugins:[packedDataPlugin(pack)],...options});
 }
 
-export async function buildCodeRelease(out){
- await mkdir(out,{recursive:true});const pack=await createGameData();
+export const buildCodeRelease=out=>buildRuntime(out,false);
+export const buildLocalPreview=out=>buildRuntime(out,true);
+async function buildRuntime(out,localPreview){
+ await mkdir(out,{recursive:true});const pack=await createGameData({localPreview});
  await writeFile(resolve(out,'game-data.bin'),pack.bytes);
  await build({entryPoints:[resolve(ROOT,'save-storage.mjs')],bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,outfile:resolve(out,'save-storage.mjs')});
  await build({stdin:{contents:`import {loadDataPack} from './packaging/data-pack.mjs'; export async function loadReleaseData(){const tables=await loadDataPack(new URL('./game-data.bin',import.meta.url),${JSON.stringify(pack.metadata)});globalThis[Symbol.for('sango.runtime-data')]={revision:${JSON.stringify(pack.metadata.revision)},tables};}`,resolveDir:ROOT,loader:'js'},

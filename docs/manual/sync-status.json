@@ -8,6 +8,7 @@
       "name": "桃园初战",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -18,10 +19,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -55,6 +60,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -115,6 +121,7 @@
       "name": "开始普通模式",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -126,10 +133,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -172,6 +183,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -238,6 +250,7 @@
       "name": "全 AI 观察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -248,10 +261,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -296,6 +313,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -357,6 +375,7 @@
       "name": "开始历史战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -368,10 +387,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -407,6 +430,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -464,6 +488,7 @@
       "name": "编辑自定义战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -474,10 +499,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -510,6 +539,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -565,6 +595,7 @@
       "name": "编辑单支战役军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -575,10 +606,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -611,6 +646,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -666,6 +702,7 @@
       "name": "新建或修改地图",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -739,6 +776,7 @@
       "name": "编辑武将",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -749,11 +787,16 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-editor.mjs",
+        "officer-library-data.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -788,6 +831,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -852,6 +896,7 @@
       "name": "编辑宝物配置",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -862,10 +907,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -900,6 +949,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -965,6 +1015,7 @@
       "name": "管理地图包",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1038,6 +1089,7 @@
       "name": "编辑普通剧本",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1048,10 +1100,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1085,6 +1141,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1146,6 +1203,7 @@
       "name": "交换与管理剧本",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1156,10 +1214,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1192,6 +1254,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1247,6 +1310,7 @@
       "name": "重试战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1257,10 +1321,14 @@
         "bond-reference.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
+        "data/design/local-series.mjs",
+        "data/design/national-scenarios.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
         "officer-recommendation.mjs",
         "page-guides.mjs",
         "random-officers-view.mjs",
@@ -1293,6 +1361,7 @@
         "data/design/han-openings.mjs",
         "data/design/han-regional.mjs",
         "data/design/historical-battles.mjs",
+        "data/design/local-series.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
@@ -1348,6 +1417,7 @@
       "name": "打开城市命令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1478,6 +1548,7 @@
       "name": "查找空闲人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1619,6 +1690,7 @@
       "name": "查找军团或战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -1752,6 +1824,7 @@
       "name": "查阅人物与部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -1905,6 +1978,7 @@
       "name": "查询敌情",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -2063,6 +2137,7 @@
       "name": "查看城内与建筑",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2193,6 +2268,7 @@
       "name": "地图选点",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -2324,6 +2400,7 @@
       "name": "委任内政负责人",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2487,6 +2564,7 @@
       "name": "查看内政事务",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2647,6 +2725,7 @@
       "name": "改任内政方向",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2810,6 +2889,7 @@
       "name": "解除内政",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2963,6 +3043,7 @@
       "name": "任命或更换太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3126,6 +3207,7 @@
       "name": "解除太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3287,6 +3369,7 @@
       "name": "调整全势力内政优先级",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3444,6 +3527,7 @@
       "name": "补齐全势力委任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3616,6 +3700,7 @@
       "name": "同意一项内政提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3768,6 +3853,7 @@
       "name": "暂缓提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3920,6 +4006,7 @@
       "name": "同意本页提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4072,6 +4159,7 @@
       "name": "委托太守审批",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4224,6 +4312,7 @@
       "name": "修改城市保留预算",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4342,6 +4431,7 @@
       "name": "安排人才工作",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4502,6 +4592,7 @@
       "name": "派遣侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4635,6 +4726,7 @@
       "name": "调整侦察路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4754,6 +4846,7 @@
       "name": "查看报告",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4875,6 +4968,7 @@
       "name": "停止侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4994,6 +5088,7 @@
       "name": "新增城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5115,6 +5210,7 @@
       "name": "调整城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5236,6 +5332,7 @@
       "name": "解散城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5361,6 +5458,7 @@
       "name": "从现有部队出征",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5508,6 +5606,7 @@
       "name": "出征前临时编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5630,6 +5729,7 @@
       "name": "移除已选部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5754,6 +5854,7 @@
       "name": "讨伐贼寨",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5761,6 +5862,7 @@
         "app.js",
         "bandit-view.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "styles.css",
         "trait-display.mjs",
         "ui-theme.css",
@@ -5870,6 +5972,7 @@
       "name": "增援与护路",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -5995,6 +6098,7 @@
       "name": "下达调动或改令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6122,6 +6226,7 @@
       "name": "就地驻守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6249,6 +6354,7 @@
       "name": "返城或驻守节点",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6375,6 +6481,7 @@
       "name": "重置行军路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6501,6 +6608,7 @@
       "name": "切换行军方式",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6627,6 +6735,7 @@
       "name": "调整军团编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6759,6 +6868,7 @@
       "name": "拆分军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6885,6 +6995,7 @@
       "name": "合并军团",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7011,6 +7122,7 @@
       "name": "征募整补",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7137,6 +7249,7 @@
       "name": "纯人员调任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7254,6 +7367,7 @@
       "name": "携兵或携物资运输",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7372,6 +7486,7 @@
       "name": "接力运输",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7490,6 +7605,7 @@
       "name": "分批运粮",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7607,6 +7723,7 @@
       "name": "立即执行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7735,6 +7852,7 @@
       "name": "完成后执行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7862,6 +7980,7 @@
       "name": "返回修改",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -7989,6 +8108,7 @@
       "name": "取消等待命令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8107,6 +8227,7 @@
       "name": "设置外交目标",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8260,6 +8381,7 @@
       "name": "设置外交底线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8402,6 +8524,7 @@
       "name": "委任使臣",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8547,6 +8670,7 @@
       "name": "解除使臣或取消待任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8689,6 +8813,7 @@
       "name": "批准外交方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8832,6 +8957,7 @@
       "name": "交涉或否决方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -8974,6 +9100,7 @@
       "name": "查看履约",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9116,6 +9243,7 @@
       "name": "查看武将家谱",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9258,6 +9386,7 @@
       "name": "决定君主赎回与继位",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9400,6 +9529,7 @@
       "name": "在人才事务处置俘虏",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9547,6 +9677,7 @@
       "name": "释放本方所俘人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9689,6 +9820,7 @@
       "name": "赎回己方被俘人员",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9831,6 +9963,7 @@
       "name": "通过外交交换俘虏",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -9973,6 +10106,7 @@
       "name": "授予宝物",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10101,6 +10235,7 @@
       "name": "收回国库",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10219,6 +10354,7 @@
       "name": "查看三类装备",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10336,6 +10472,7 @@
       "name": "查看效果与锁定",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10454,6 +10591,7 @@
       "name": "处理新战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10545,6 +10683,7 @@
       "name": "临时守城编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10637,6 +10776,7 @@
       "name": "自动编制守城",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10728,6 +10868,7 @@
       "name": "放弃无兵守城",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10819,6 +10960,7 @@
       "name": "任命参战指挥",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -10915,6 +11057,7 @@
       "name": "排列出阵顺序",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11007,6 +11150,7 @@
       "name": "调整首发站位",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11100,6 +11244,7 @@
       "name": "设置后备入场位置",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11192,6 +11337,7 @@
       "name": "布置攻门与护门部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11284,6 +11430,7 @@
       "name": "设置自动撤离人数",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11375,6 +11522,7 @@
       "name": "设置撤离目的地",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11466,6 +11614,7 @@
       "name": "重置阵型",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11557,6 +11706,7 @@
       "name": "开始战斗",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11649,6 +11799,7 @@
       "name": "查看战场与部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -11771,6 +11922,7 @@
       "name": "查看战场指引",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -11886,6 +12038,7 @@
       "name": "暂停与变速",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12001,6 +12154,7 @@
       "name": "施放全军型军略",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12123,6 +12277,7 @@
       "name": "施放范围军略",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12246,6 +12401,7 @@
       "name": "全军撤退",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12369,6 +12525,7 @@
       "name": "援军抵达军议",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12486,6 +12643,7 @@
       "name": "查看或接管其他战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12601,11 +12759,13 @@
       "name": "核阅战果",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "trait-display.mjs",
         "ui-theme.css",
         "ui-tokens.css"
@@ -12709,11 +12869,13 @@
       "name": "战后补任",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "trait-display.mjs",
         "ui-theme.css",
         "ui-tokens.css"
@@ -12811,6 +12973,7 @@
       "name": "进行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12963,6 +13126,7 @@
       "name": "处理奏报",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13125,6 +13289,7 @@
       "name": "查看旬收获",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13273,6 +13438,7 @@
       "name": "查看当前动态与日志",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13415,11 +13581,13 @@
       "name": "查看战史与回放",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "ability-reference.mjs",
         "combat-comparison.mjs",
+        "s11-lineup-reference.mjs",
         "trait-display.mjs",
         "ui-theme.css",
         "ui-tokens.css"
@@ -13545,6 +13713,7 @@
       "name": "查看整局结果",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13684,6 +13853,7 @@
       "name": "新建手动存档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13759,6 +13929,7 @@
       "name": "读取存档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13838,6 +14009,7 @@
       "name": "覆盖或删除手动档",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13912,6 +14084,7 @@
       "name": "导出当前进度",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -13986,6 +14159,7 @@
       "name": "导入文件",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14064,6 +14238,7 @@
       "name": "调整声音与表现",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14138,6 +14313,7 @@
       "name": "查阅指引",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14155,6 +14331,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "scripts/build-desktop-manual.mjs",
         "styles.css",
         "trait-display.mjs",
         "ui-theme.css",
@@ -14224,6 +14401,7 @@
       "name": "设置指引偏好",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [

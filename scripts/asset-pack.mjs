@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {ASSET_ROOT,PROJECT_ROOT,assetFile} from '../asset-workspace.mjs';
 import {sanitizeAssetCatalog,catalogAssetURLs,publicAssetURL} from '../asset-catalog.mjs';
 import {sanitizeOfficerArt} from '../art-assets.mjs';
+import {NAMED_VOICE_ROSTER} from '../officer-voice-roster.mjs';
 import {validateFaceSet} from '../map-art-delivery.mjs';
 import {validateMapModels} from '../map-3d-geometry.mjs';
 import {validateMapGPUManifest} from '../map-gpu-assets.mjs';
@@ -57,14 +58,67 @@ export async function validateAssetPack(root=ASSET_ROOT){
  }
  return {catalog,officers,files};
 }
+// Never edit the source catalog. Some ancient officers in the base roster share a
+// recording under its original speaker key, so keep those clips and their credits.
+const sharedSpeakers=new Set(NAMED_VOICE_ROSTER.filter(v=>v.counterpart&&!v.counterpart.id.startsWith('s11-')).map(v=>v.id));
+const localClip=id=>{
+ const speaker=/^character-(s11-\d+)-/.exec(id)?.[1];
+ return speaker&&!sharedSpeakers.has(speaker);
+};
+export async function releaseAssetPack(root=ASSET_ROOT){
+ const pack=await validateAssetPack(root),{catalog,officers,files}=pack;
+ const replacements=new Map(),removed=new Set(),keep=new Set();
+ const replace=(url,value)=>replacements.set(url,Buffer.from(JSON.stringify(value)));
+ if(officers){
+  for(const [id,scenes] of Object.entries(officers.officers)){
+   const local=id.startsWith('s11-');
+   for(const scene of Object.values(scenes))(local?removed:keep).add(scene.url);
+   if(local)delete officers.officers[id];
+  }
+  replace(catalog.officers,publishedOfficerManifest(officers));
+ }
+ if(catalog.portraitSet){
+  const faces=JSON.parse(await readFile(files.get(catalog.portraitSet),'utf8'));
+  faces.files=faces.files.filter(face=>{
+   const local=face.id.startsWith('s11-');
+   (local?removed:keep).add(face.url);
+   return !local;
+  });
+  if(faces.files.length)replace(catalog.portraitSet,faces);
+  else {removed.add(catalog.portraitSet);catalog.portraitSet='';}
+ }
+ const excludedClips=Object.keys(catalog.voices).filter(localClip);
+ for(const id of excludedClips){
+  const clip=catalog.voices[id];
+  removed.add(clip.url);delete catalog.voices[id];
+ }
+ if(catalog.voiceCredits&&excludedClips.length){
+  const credits=JSON.parse(await readFile(files.get(catalog.voiceCredits),'utf8'));
+  if(Array.isArray(credits.delivery)){
+   credits.delivery=credits.delivery.filter(v=>!localClip(v.id));
+   credits.clips=credits.delivery.length;
+   for(const [id,voice] of Object.entries(credits.characters||{}))if(localClip('character-'+id+'-')){
+    if(credits.namedExpansion){
+     credits.namedExpansion.characters--;
+     credits.namedExpansion.clips-=voice.clips;
+    }
+    delete credits.characters[id];
+   }
+   replace(catalog.voiceCredits,credits);
+  }
+ }
+ for(const url of catalogAssetURLs(catalog))keep.add(url);
+ for(const url of removed)if(!keep.has(url))files.delete(url);
+ return {...pack,replacements};
+}
 export async function bundleAssetPack(out,root=ASSET_ROOT){
- const pack=await validateAssetPack(root);
+ const pack=await releaseAssetPack(root);
  if(pack.catalog.mapGPU){const {buildMapAssets}=await import('./build-map-assets.mjs');await buildMapAssets({root,check:true});}
  // Only the public catalog and its declared runtime files cross this boundary.
  await mkdir(out,{recursive:true});
  for(const [url,source] of pack.files){
   const target=assetFile(url,resolve(out));await mkdir(dirname(target),{recursive:true});
-  if(url===pack.catalog.officers)await writeFile(target,JSON.stringify(publishedOfficerManifest(pack.officers),null,2)+'\n');
+  if(pack.replacements.has(url))await writeFile(target,pack.replacements.get(url));
   else await copyFile(source,target);
  }
  await writeFile(resolve(out,'manifest.json'),JSON.stringify(pack.catalog,null,2)+'\n');

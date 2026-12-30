@@ -5,13 +5,14 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {BUILTIN_SCENARIOS} from '../national-scenarios.mjs';
-import {buildCodeRelease,ROOT} from './release-lib.mjs';
+import {buildCodeRelease,buildLocalPreview,ROOT} from './release-lib.mjs';
 
-const release=process.argv.includes('--release'),port=release?4613:4612;
-const out=join(ROOT,'.local','verify-s11-'+(release?'release':'source'));
+const release=process.argv.includes('--release'),preview=process.argv.includes('--preview'),port=release?4613:preview?4614:4612;
+const out=join(ROOT,'.local','verify-s11-'+(release?'release':preview?'preview':'source'));
 await mkdir(out,{recursive:true});
-const cwd=release?join(out,'code'):ROOT;
+const cwd=release||preview?join(out,'code'):ROOT;
 if(release)await buildCodeRelease(cwd);
+else if(preview)await buildLocalPreview(cwd);
 const server=spawn(process.execPath,['server.mjs'],{cwd,env:{...process.env,PORT:String(port),SANGO_ART:'off'},stdio:'pipe',windowsHide:true});
 let browser;
 try{
@@ -25,6 +26,13 @@ try{
  await page.goto('http://127.0.0.1:'+port+'/');
  await action('strategy').click();
  await action('select-national-scenario').first().waitFor();
+ if(release){
+  const ids=await action('select-national-scenario').evaluateAll(rows=>rows.map(row=>row.dataset.scenario));
+  assert.deepEqual(ids,BUILTIN_SCENARIOS.filter(s=>!s.series).map(s=>s.id));
+  assert.doesNotMatch(await page.locator('body').innerText(),/血色衣冠/);
+  assert.deepEqual(errors,[]);
+  console.log('正式包只列三国剧本',ids.length);
+ }else{
  assert.equal(await action('select-national-scenario').count(),BUILTIN_SCENARIOS.length);
  await page.screenshot({path:join(out,'lobby.png')});
  for(const [i,s] of entries.entries()){
@@ -192,5 +200,6 @@ try{
    viewport:{width:390,height:844},capturedAt:new Date().toISOString(),sourceHash};
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');
  }
- console.log('PASS '+(release?'binary release':'source')+' · '+BUILTIN_SCENARIOS.length+' scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
+ console.log('PASS '+(preview?'desktop preview':'source')+' · '+BUILTIN_SCENARIOS.length+' scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
+ }
 }finally{await browser?.close();server.kill();}
