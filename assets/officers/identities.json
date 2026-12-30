@@ -6566,5 +6566,13 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "custom-53414e474f2026121300000000000001": {
+    "approved": true,
+    "sha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
   }
 }

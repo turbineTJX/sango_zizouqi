@@ -132754,5 +132754,155 @@
         "宽方脸、浓眉、斑白鬓发及髭须与站姿一致，冠簪、玄鸟纹袍、玉璜和佩剑相符。右臂平伸发令，左手扶腰，双手与双脚形态自然。全身轮廓完整，透明边界干净。半身动作清晰，方头像冠簪完整，头肩比例合适，三档圆框均可辨识。"
       ]
     }
+  },
+  "custom-53414e474f2026121300000000000001": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "masterSha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.556137245085872,
+      "portraitSha256": "20890287139618164c8ac5c85ea8db4889f4bfdc31ee40747c33790da29008df",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "曾率宗族宾客相随，任典农中郎将，官渡期间组织运粮车队。",
+        "bearing": "体格敦实，披甲持简，正面肃立，沉静持重。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.32646755921730175,
+          0,
+          0.33985581874356335,
+          0.2038295243977764
+        ],
+        "half": [
+          0.10401647785787847,
+          0,
+          0.7662203913491246,
+          0.5626930203829524
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面孔清晰，双手姿态自然，双靴和衣摆完整，甲片与衣料质感协调，透明轮廓目视基本干净。无专属参考图。冠顶触及画布上沿，缺少规定的透明留白，疑有轻微截断，故标记quality。",
+        "宽方脸、浓眉厚鼻及灰黑颏须符合设定。双手自然，画面右手持竹简，双靴与衣摆完整。冠顶轮廓完整，上方仍有6像素留白，未见截断。札甲、袍服及腰饰协调，站姿端正，透明边缘干净。头肩取景合适，三档小头像均可辨识。"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "b008309a18255f9fe0906ca5caf00591c5c267cf63469436ec16b93bfb55d505",
+      "masterSha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5579158156011677,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "曾率宗族宾客相随，任典农中郎将，官渡期间组织运粮车队。",
+        "bearing": "体格敦实，披甲持简，正面肃立，沉静持重。"
+      },
+      "referenceSha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000001/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3079299691040165,
+          0,
+          0.3800205973223481,
+          0.2279184681902409
+        ],
+        "half": [
+          0.12461380020597322,
+          0,
+          0.7497425334706488,
+          0.5898702903026559
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "脸型、年龄、体格及衣甲与参考一致，面部清晰，双手握托竹简自然，双靴和衣摆可见，透明轮廓清楚。冠顶与前脚靴底紧贴画幅边缘，未满足上下留隙要求，故标记为quality。",
+        "宽方脸、浓眉、圆鼻及灰黑短须与站立参考一致，冠簪、袍甲和腰饰相符。低头双手展开竹简，握托自然，工作姿态明确。双靴完整，冠顶与靴底留白虽窄但未截断，透明轮廓干净。半身及方头像取景合理，小圆框仍可辨认冠形、眉眼与须髯。"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "638efa58ebdbee0c426e1a1a82d7d877532143b08293db79a73c58a842bab1db",
+      "masterSha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5445103810377412,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "曾率宗族宾客相随，任典农中郎将，官渡期间组织运粮车队。",
+        "bearing": "体格敦实，披甲持简，正面肃立，沉静持重。"
+      },
+      "referenceSha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+      "referenceInputs": [
+        {
+          "role": "approved-neutral",
+          "sha256": "495e7606d5ddc15b355ea77cdce454c170ba84e5fc1e2b6ed2b556e1d80f875c",
+          "file": "assets/officers/generated/v4/custom-53414e474f2026121300000000000001/neutral.png"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.33470648815653964,
+          0,
+          0.33470648815653964,
+          0.20074119827053738
+        ],
+        "half": [
+          0.010298661174047374,
+          0,
+          0.8898043254376931,
+          0.5651636812847437
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "面容、年龄、体格和衣甲与参考高度一致，指挥手势明确，持简自然，双靴及衣摆可见，透明轮廓基本清晰。冠顶与前脚靴底过于贴近画布边缘，未满足上下留空要求，故标记quality。",
+        "宽方脸、浓眉厚鼻、短髭灰黑颏须与站立参考一致，头冠横簪、札甲袍服及腰饰相符。右手平伸指挥，左手握简自然，双靴完整，衣摆清晰。冠顶和靴底留白虽窄但未截断，透明边界无明显漏底。半身及方头像取景合理，三档圆框均能辨识人物。"
+      ]
+    }
   }
 }
