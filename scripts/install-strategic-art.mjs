@@ -12,7 +12,7 @@ import {ASSET_ROOT,assetFile} from '../asset-workspace.mjs';
 import {sanitizeOfficerArt} from '../art-assets.mjs';
 import {OFFICER_ART_SOURCE_KEYS} from '../officer-art-scenes.mjs';
 import {validateMapModels} from '../map-3d-geometry.mjs';
-import {validateFaceSet} from '../map-art-delivery.mjs';
+import {acceptsOfficerFace,validateFaceSet} from '../map-art-delivery.mjs';
 import {ATLAS_SEASONS,sanitizeAssetCatalog} from '../asset-catalog.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=bytes=>JSON.parse(Buffer.from(bytes).toString('utf8'));
@@ -95,7 +95,7 @@ export function extendPortraitSet(previous,incoming,masters){
   if(!set)continue;
   for(const face of validateFaceSet(set)){
    const {id}=face;
-   if(masters[id]?.neutral||masters[id]?.portrait)continue;
+   if(!acceptsOfficerFace(masters[id],face))continue;
    const saved=rows.get(id);
    if(!saved)rows.set(id,face);
    else assert.equal(face.sha256,saved.sha256,'Conflicting portrait: '+id);

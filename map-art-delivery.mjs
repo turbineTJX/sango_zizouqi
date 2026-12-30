@@ -18,10 +18,16 @@ export function validateFaceSet(raw){
  }
  return raw.files;
 }
+// An approved pose set may pin its own smaller roster crop. Other deliveries
+// must not replace the face of an existing standee, even on an ID match.
+export function acceptsOfficerFace(scenes,face){
+ return !scenes?.portrait&&(!scenes?.neutral||scenes.neutral.portraitSha256===face.sha256);
+}
 export function mergeOfficerFaces(existing,faces){
  const merged={...existing};
- for(const {id,url,width,height} of validateFaceSet(faces)){
-  if(merged[id]?.portrait||merged[id]?.neutral)continue;
+ for(const face of validateFaceSet(faces)){
+  const {id,url,width,height}=face;
+  if(!acceptsOfficerFace(merged[id],face))continue;
   merged[id]={...merged[id],portrait:{url,width,height,fit:'cover',focus:'50% 35%',framing:'face'}};
  }
  return merged;

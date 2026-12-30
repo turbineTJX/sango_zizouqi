@@ -32289,5 +32289,673 @@
         "头像和半身裁剪后脸部清晰"
       ]
     }
+  },
+  "s11-131": {
+    "neutral": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "masterSha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5743268816684467,
+      "portraitSha256": "0f038363eff261ad6e3bc9673d675dc2f388cbd1332860ff75e4fa19367cca3c",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "sourceDigests": [
+        "e1184c52f5930ec9bf7e02e36947c778b901c44a68c33165e49ab161c6fbb4e1",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "青缨铁盔、青色札甲和短髯。站立、俯视地图、平掌示意。",
+      "crops": {
+        "face": [
+          0.2955715756951596,
+          0,
+          0.3769309989701339,
+          0.22606547251389747
+        ],
+        "half": [
+          0.025746652935118436,
+          0,
+          0.9474768280123584,
+          0.5682520074119827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "8a6d82af0e5071b42db935972302de58813cc222b2c16fe833efb64cc693acd5",
+      "masterSha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5583286526056122,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-131/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8"
+        }
+      ],
+      "sourceDigests": [
+        "a4870ba9bd1790b70f4376061bf577ce1be35a8cf3d0450e313f9254d7086180",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0",
+        "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "青缨铁盔、青色札甲和短髯。站立、俯视地图、平掌示意。",
+      "crops": {
+        "face": [
+          0.30690010298661174,
+          0,
+          0.3769309989701339,
+          0.22606547251389747
+        ],
+        "half": [
+          0.025746652935118436,
+          0,
+          0.9474768280123584,
+          0.5682520074119827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "24a264f889f6023aee5b8c268189725dfd470bd56173f98af34782b33b1ac19f",
+      "masterSha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "width": 971,
+      "height": 1620,
+      "transparentFraction": 0.5601886816442257,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-131/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8"
+        }
+      ],
+      "sourceDigests": [
+        "6627db808950611b880a66b8dd957cf4dc4d017bea6dccd3f96e4a68cacb8d6f",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0",
+        "60a5293e0616b21a4b79902e7503aeb3218950bdc05a78eec31e34aa17e9ada8"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "青缨铁盔、青色札甲和短髯。站立、俯视地图、平掌示意。",
+      "crops": {
+        "face": [
+          0.37590113285272914,
+          0,
+          0.3769309989701339,
+          0.22592592592592592
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.5802469135802469
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    }
+  },
+  "person-817": {
+    "neutral": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "masterSha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.6137302335995888,
+      "portraitSha256": "977505a4ae8a735be7855a5e7a982f8bb9c5a83f06700fb6fbce20ffda60a357",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": "5eb7b5a54da6e20dab362183794fa5460a0ad9b6789fbc1a39ae016c18faf435",
+      "referenceInputs": [],
+      "sourceDigests": [
+        "3482b7a50d64562b05b2552775851914fb155d58d20c43297aabe1cf82b7227f",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0",
+        "5eb7b5a54da6e20dab362183794fa5460a0ad9b6789fbc1a39ae016c18faf435"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "靛青盔缨、双铜护镜和长髯。站立、阅卷、抬手示意。",
+      "crops": {
+        "face": [
+          0.30072090628218334,
+          0,
+          0.3769309989701339,
+          0.22606547251389747
+        ],
+        "half": [
+          0.025746652935118436,
+          0,
+          0.9474768280123584,
+          0.5682520074119827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "916f210cea0d28cae10f816c0628c41a94848a7bfd7fb1b97fe41d1b5fcb42c3",
+      "masterSha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.6002300182755118,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-817/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf"
+        }
+      ],
+      "sourceDigests": [
+        "4d26de8bbbca74ef06a683a3a102e624b33482522d556667c00c09f7b1f70f71",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0",
+        "5eb7b5a54da6e20dab362183794fa5460a0ad9b6789fbc1a39ae016c18faf435",
+        "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "靛青盔缨、双铜护镜和长髯。站立、阅卷、抬手示意。",
+      "crops": {
+        "face": [
+          0.30175077239958803,
+          0,
+          0.3769309989701339,
+          0.22606547251389747
+        ],
+        "half": [
+          0.025746652935118436,
+          0,
+          0.9474768280123584,
+          0.5682520074119827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "83d094e571e357c525dece61942b21cb3842145179fb04942d6bd3867bccea8a",
+      "masterSha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5866731889400394,
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "彭越曾统率游军，协助刘邦平定梁地，后封梁王。",
+        "bearing": "神情沉着，站姿稳健，阅图时专注，抬掌指明方向。"
+      },
+      "referenceSha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-817/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf"
+        }
+      ],
+      "sourceDigests": [
+        "80962fc27c06e5e975fe3f699ec6d1c6f8b85bc0ede64fd1edb0d9cc224d7609",
+        "3097748f8a09ae71d9f13f9b3c4b9e2c1b592fa2d9a89b324b53feee15e1ee41",
+        "569118c1bebb0f8de341046122f9e912c2f9027821576fa779c88bd625a15ac0",
+        "5eb7b5a54da6e20dab362183794fa5460a0ad9b6789fbc1a39ae016c18faf435",
+        "d0df07fc3110eff7d4a716038adb5c36eae995a1c271600e8dc283cc9991afaf"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "靛青盔缨、双铜护镜和长髯。站立、阅卷、抬手示意。",
+      "crops": {
+        "face": [
+          0.3192584963954686,
+          0,
+          0.3769309989701339,
+          0.22606547251389747
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.5806053119209389
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    }
+  },
+  "s11-389": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "masterSha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.6151831145212395,
+      "portraitSha256": "a987364845b3495e5ce6bee6f06fc8a82a2f43cbcb533128e24df0923ea18b50",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "太史慈勇健善战、猿臂善射，曾与孙策单骑决斗，后任折冲中郎将，领兵镇守建昌。",
+        "bearing": "宽肩长臂，正身微侧，持弓静立，神情沉着警觉。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.2955715756951596,
+          0,
+          0.3213182286302781,
+          0.19271155033971588
+        ],
+        "half": [
+          0.07826982492276004,
+          0,
+          0.7796086508753862,
+          0.5750463248919085
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "5fe75426e01eea1fe1079c85f811ba7d6cc35dafc192b8143ea2d88bdebdce88",
+      "masterSha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5263468250671576,
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "太史慈勇健善战、猿臂善射，曾与孙策单骑决斗，后任折冲中郎将，领兵镇守建昌。",
+        "bearing": "宽肩长臂，正身微侧，持弓静立，神情沉着警觉。"
+      },
+      "referenceSha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-389/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.26570545829042225,
+          0,
+          0.35015447991761073,
+          0.2100061766522545
+        ],
+        "half": [
+          0.029866117404737384,
+          0,
+          0.945417095777549,
+          0.5101914762198888
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "local-layered-illustration",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "eec9976201fc1453a0e10acb4b9b9b703b4b60b770b4ea20aedc5f4dfc002c82",
+      "masterSha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.6108053883816599,
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "太史慈勇健善战、猿臂善射，曾与孙策单骑决斗，后任折冲中郎将，领兵镇守建昌。",
+        "bearing": "宽肩长臂，正身微侧，持弓静立，神情沉着警觉。"
+      },
+      "referenceSha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-389/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f"
+        }
+      ],
+      "sourceDigests": [
+        "dd7c096984e8b7c8054f1bf69b6f0cca2de4e70235970d5a7e37c08c37e7fe2f",
+        "5fe75426e01eea1fe1079c85f811ba7d6cc35dafc192b8143ea2d88bdebdce88",
+        "02f2b4929f240b04851a73e8bd02de1797ffdde702b63baa3207916b954cbf81"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "沿用本人站立图，结合本人原有箭囊、服饰和项目护臂素材，左手持弓，右手抬起示意。",
+      "crops": {
+        "face": [
+          0.2955715756951596,
+          0,
+          0.3213182286302781,
+          0.19271155033971588
+        ],
+        "half": [
+          0,
+          0,
+          0.8815653964984552,
+          0.5682520074119827
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    }
+  },
+  "s11-424": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "masterSha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5108441276321539,
+      "portraitSha256": "e137e65c27b4c1753c06103d85de114d9844c78d619be64bceb505326dc772f7",
+      "role": {
+        "primary": "ruler",
+        "secondary": [],
+        "evidence": "唐高宗皇后、武周女皇，临朝称制，称帝后亲掌政务与刑赏。",
+        "bearing": "挺身微侧，正视前方，双手交叠于腹前，沉静威严。"
+      },
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.266735324407827,
+          0,
+          0.42018537590113286,
+          0.2520074119827054
+        ],
+        "half": [
+          0.14521112255406798,
+          0,
+          0.6601441812564367,
+          0.5151327980234712
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "5d2a34c58dce12bfe303dde5bc91ffdf3dbcef02bc9e5a773449fbc9bd6aae19",
+      "masterSha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4589316236325967,
+      "role": {
+        "primary": "ruler",
+        "secondary": [],
+        "evidence": "唐高宗皇后、武周女皇，临朝称制，称帝后亲掌政务与刑赏。",
+        "bearing": "挺身微侧，正视前方，双手交叠于腹前，沉静威严。"
+      },
+      "referenceSha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-424/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.26776519052523173,
+          0,
+          0.43666323377960864,
+          0.2618900555898703
+        ],
+        "half": [
+          0.05458290422245108,
+          0,
+          0.7899073120494335,
+          0.5299567634342186
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen-local-padding",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "a75ed9b56e70038940d3e867f478f044bef3c64c9fdff86d4a13280bd8bf5f15",
+      "masterSha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "width": 990,
+      "height": 1650,
+      "transparentFraction": 0.43328374655647384,
+      "role": {
+        "primary": "ruler",
+        "secondary": [],
+        "evidence": "唐高宗皇后、武周女皇，临朝称制，称帝后亲掌政务与刑赏。",
+        "bearing": "挺身微侧，正视前方，双手交叠于腹前，沉静威严。"
+      },
+      "referenceSha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-424/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a"
+        }
+      ],
+      "sourceDigests": [
+        "bd1e3c8d35115a751a5f6d2e205d37aed3ee48598c1b9acf0ad996e60b6d898a",
+        "58358ffbc49df2758848eb11bf19e4afa5aa9a78816ea55293262b99ced0cac9"
+      ],
+      "sourcePackage": "a6e1aa0b4cbe8ec18207c05e7e3637012a9f2b0255290ea5c2d980940b29d944",
+      "productionNote": "原图完成时已超时。补透明边距，保留原像素。",
+      "crops": {
+        "face": [
+          0.298989898989899,
+          0,
+          0.45555555555555555,
+          0.2733333333333333
+        ],
+        "half": [
+          0,
+          0,
+          0.9444444444444444,
+          0.5333333333333333
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "真实透明，完整头饰至双脚",
+        "头像、详情、办事和指挥场景均已复核"
+      ]
+    }
   }
 }

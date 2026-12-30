@@ -31,7 +31,11 @@ export async function validateAssetPack(root=ASSET_ROOT){
  };
  for(const url of catalogAssetURLs(catalogRaw))await add(url);
  if(catalogRaw.portraitSet&&!catalog.portraitSet)throw Error('Invalid portrait set URL');
- if(catalog.portraitSet)for(const e of validateFaceSet(JSON.parse(await readFile(files.get(catalog.portraitSet),'utf8'))))await add(e.url,e.sha256);
+ const faceHashes=new Map();
+ if(catalog.portraitSet)for(const e of validateFaceSet(JSON.parse(await readFile(files.get(catalog.portraitSet),'utf8')))){
+  await add(e.url,e.sha256);
+  faceHashes.set(e.id,e.sha256);
+ }
  if(catalogRaw.mapModels&&!catalog.mapModels)throw Error('Invalid 3D model library URL');
  if(catalog.mapModels)validateMapModels(JSON.parse(await readFile(files.get(catalog.mapModels),'utf8')));
  if(catalogRaw.atlasPaint&&!catalog.atlasPaint)throw Error('Invalid seasonal atlas');
@@ -47,6 +51,7 @@ export async function validateAssetPack(root=ASSET_ROOT){
   const accepted=sanitizeOfficerArt(officers);
   for(const [id,scenes] of Object.entries(officers.officers||{}))for(const [scene,entry] of Object.entries(scenes)){
    if(!accepted[id]?.[scene]||!Number.isInteger(entry.width)||entry.width<=0||!Number.isInteger(entry.height)||entry.height<=0)throw Error('Invalid officer scene: '+id+':'+scene);
+   if(scene==='neutral'&&entry.portraitSha256!==undefined&&(!accepted[id][scene].portraitSha256||faceHashes.get(id)!==entry.portraitSha256))throw Error('Mismatched officer portrait: '+id);
    await add(entry.url,entry.sha256);
   }
  }

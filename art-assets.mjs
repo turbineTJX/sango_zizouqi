@@ -18,7 +18,7 @@ export function sanitizeOfficerArt(raw){
   const entry=scenes?.[scene],url=assetURL(entry?.url),path=url?.split('/');
   const file=path?.at(-1)?.replace(/\.png$/,''),allowed=file===scene||OFFICER_ART_SOURCE_FALLBACKS[scene]?.includes(file);
   if(entry?.crops&&Object.entries(entry.crops).some(([key,crop])=>!['face','half','full'].includes(key)||!validArtCrop(crop)))return [];
-  return url?.startsWith('./assets/officers/generated/')&&path.at(-2)===id&&allowed?[[scene,{url,width:Number.isInteger(entry.width)&&entry.width>0?entry.width:1024,height:Number.isInteger(entry.height)&&entry.height>0?entry.height:1536,format:String(entry.format||''),fit:entry.fit==='contain'?'contain':'cover',transparent:entry.transparent===true,focus:/^\d{1,3}% \d{1,3}%$/.test(entry.focus)?entry.focus:'50% 24%',framing:['full','half','wide','face'].includes(entry.framing)?entry.framing:file==='portrait'?'face':file==='detail'||file==='neutral'||file==='work'||/\/v4\//.test(url)?'full':entry.width>entry.height?'wide':'half',...(entry.crops?{crops:entry.crops}:{}),...(file!==scene?{derivedFrom:file}:{})}]]:[];
+  return url?.startsWith('./assets/officers/generated/')&&path.at(-2)===id&&allowed?[[scene,{url,width:Number.isInteger(entry.width)&&entry.width>0?entry.width:1024,height:Number.isInteger(entry.height)&&entry.height>0?entry.height:1536,format:String(entry.format||''),fit:entry.fit==='contain'?'contain':'cover',transparent:entry.transparent===true,focus:/^\d{1,3}% \d{1,3}%$/.test(entry.focus)?entry.focus:'50% 24%',framing:['full','half','wide','face'].includes(entry.framing)?entry.framing:file==='portrait'?'face':file==='detail'||file==='neutral'||file==='work'||/\/v4\//.test(url)?'full':entry.width>entry.height?'wide':'half',...(scene==='neutral'&&/^[a-f0-9]{64}$/.test(entry.portraitSha256)?{portraitSha256:entry.portraitSha256}:{}),...(entry.crops?{crops:entry.crops}:{}),...(file!==scene?{derivedFrom:file}:{})}]]:[];
  }))]));
 }
 export function sanitizePack(raw){
@@ -93,7 +93,7 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
   if(!this.active)return null;
   const face=this.scenarioFaces?.get(id)??id;
   const scenes=Object.hasOwn(this.officers,face)?this.officers[face]:{},key=scene==='roster'?'portrait':scene,source=OFFICER_ART_VIEWS[scene]?.source||scene;
-  const oldFace=(scene==='roster'||scene==='portrait')&&scenes.neutral?.derivedFrom&&scenes.portrait;
+  const oldFace=(scene==='roster'||scene==='portrait')&&(scenes.neutral?.derivedFrom||scenes.neutral?.portraitSha256)&&scenes.portrait;
   const generated=this.generatedOfficers.get(id),pool=generated?this.pack.generatedPortraits?.[generated.sex===1?'female':'male']||[]:[];
   let generic;for(let i=0;i<pool.length;i++){const url=pool[(generated.seed+i)%pool.length];if(!this.failed.has(url)){generic=url;break;}}
   const candidates=[...(oldFace?[['portrait',oldFace]]:[]),[source,scenes[source]],['neutral',scenes.neutral],[key,scenes[key]],['portrait',scenes.portrait],['detail',scenes.detail],['legacy',{url:this.pack.portraits[id]||generic,fit:'cover',focus:'50% 24%',width:240,height:240}]];

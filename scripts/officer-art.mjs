@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
 import {OFFICER_CATALOG,OFFICER_BY_ID as baseOfficers} from '../officer-catalog.mjs';
+import {officerFaceId} from '../map-art-delivery.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {legacyFaceReferences} from './officer-art-face-references.mjs';
 import {artRole,roleSceneBrief,roleDescription} from './officer-art-roles.mjs';
@@ -16,6 +17,11 @@ const OFFICER_BY_ID=Object.assign(Object.create(null),baseOfficers);
 const scenarioIds=new Set();
 for(const person of SP11_PEOPLE){
  if(baseOfficers[person.id])continue;
+ const face=officerFaceId(person.id,person.name);
+ if(face!==person.id){
+  OFFICER_BY_ID[face]={...person,id:face};
+  continue;
+ }
  if(scenarioIds.has(person.id))delete OFFICER_BY_ID[person.id];
  else OFFICER_BY_ID[person.id]=person;
  scenarioIds.add(person.id);
@@ -73,6 +79,10 @@ async function refreshManifest(receipts){
    let sha256;try{sha256=await fileHash(resolveArtWorkspacePath(url.slice(2)));}catch(e){if(e.code==='ENOENT')continue;throw e;}
    if(sha256!==receipt.sha256)continue;const s=legacy?OFFICER_ART_SCENES[scene]:OFFICER_ART_SOURCES[scene];
    (officers[id]??={})[scene]={url,format:s.format,fit:s.fit,focus:s.focus,transparent:s.transparent,sha256:receipt.sha256,width:receipt.width,height:receipt.height,sourceFormatVersion:receipt.formatVersion,framing:legacy?(scene==='detail'||scene==='travel'?'full':scene==='portrait'?'face':receipt.width>receipt.height?'wide':'half'):'full',...(receipt.crops?{crops:receipt.crops}:{})};
+  }
+  // Bind a compact face only to the approved neutral that produced it.
+  if(officers[id]?.neutral&&scenes.neutral?.portraitSha256){
+   officers[id].neutral.portraitSha256=scenes.neutral.portraitSha256;
   }
   // Alias verified originals by URL; no new PNGs or altered generation receipts.
   const entries=officers[id];if(!entries)continue;

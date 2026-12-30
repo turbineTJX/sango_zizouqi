@@ -15,6 +15,7 @@ import {serveAssets} from '../asset-server.mjs';
 import {bundleAssetPack,validateAssetPack} from '../scripts/asset-pack.mjs';
 import {extendPortraitSet,verifyPreservedOfficers} from '../scripts/install-strategic-art.mjs';
 import {art,sanitizeOfficerArt} from '../art-assets.mjs';
+import {mergeOfficerFaces} from '../map-art-delivery.mjs';
 import {TOWN_ART,townSprite} from '../town-art.mjs';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -29,6 +30,23 @@ test('a later portrait delivery keeps other scenarios, existing URLs and reviewe
  assert.deepEqual(extendPortraitSet(combined,next,masters),combined);
  assert.throws(()=>extendPortraitSet(existing,pack({...next.files[0],sha256:digest('other')}),masters),/Conflicting portrait/);
  assert.throws(()=>extendPortraitSet(existing,pack(next.files[0],next.files[0]),masters),/Invalid officer face/);
+});
+test('an explicitly paired roster crop survives subsequent deliveries and leaves all three poses intact',()=>{
+ const id='person-817',sha256=digest('paired');
+ const pose=scene=>({url:'./assets/officers/generated/v4/'+id+'/'+scene+'.png',width:971,height:1619});
+ const masters=sanitizeOfficerArt({version:1,id:'original-officers',officers:{[id]:{
+  neutral:{...pose('neutral'),portraitSha256:sha256},work:pose('work'),command:pose('command')
+ }}});
+ const face={id,sha256,width:366,height:366,url:'./assets/officers/faces/0123456789abcdef/'+id+'.webp'};
+ const pack={version:1,id:'officer-faces',files:[face]},wrong={...pack,files:[{...face,sha256:digest('other')}]};
+ assert.equal(mergeOfficerFaces(masters,wrong)[id],masters[id]);
+ assert.deepEqual(extendPortraitSet(pack,wrong,masters),pack);
+ const view=Object.create(art);
+ Object.assign(view,{enabled:true,officers:mergeOfficerFaces(masters,pack),failed:new Set()});
+ for(const scene of ['roster','portrait'])assert.equal(view.portraitURL(id,scene),face.url);
+ for(const [scene,source] of [['detail','neutral'],['domestic','work'],['command','command'],['battle','command']])assert.equal(view.portraitURL(id,scene),pose(source).url);
+ view.failed.add(face.url);
+ assert.equal(view.portraitURL(id),pose('neutral').url);
 });
 async function fixture(t){
  const dir=await mkdtemp(join(tmpdir(),'sango-assets-'));t.after(()=>rm(dir,{recursive:true,force:true}));
