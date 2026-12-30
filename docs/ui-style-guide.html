@@ -2,8 +2,97 @@
 <link rel="stylesheet" href="../ui-tokens.css"><link rel="stylesheet" href="../ui-theme.css">
 <style>
 *{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:32px 24px}h1{font:var(--ui-text-page) var(--ui-font-title);letter-spacing:4px;margin:0}h2,h3,p{margin:0}a{color:var(--ui-accent)}.intro{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}.intro p{margin-top:8px;color:var(--ui-muted)}.eyebrow{font-size:var(--ui-text-xs);color:var(--ui-accent);margin-bottom:12px}.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px}.swatch{border:1px solid var(--ui-line);padding:10px;background:var(--ui-panel)}.swatch i{display:block;height:28px;margin-bottom:8px}.swatch small{display:block;color:var(--ui-muted);font-size:var(--ui-text-xs)}.columns{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}.ui-panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.ui-panel-body{padding:16px}.ui-panel-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px}.ui-tabs{display:flex;gap:4px;border-bottom:1px solid var(--ui-line);padding-bottom:8px;margin-bottom:12px}button{cursor:pointer}.ui-table{width:100%;border-collapse:collapse;margin-top:12px}.ui-table :is(td,th){padding:8px 12px;text-align:left;border-bottom:1px solid var(--ui-line-soft)}.ui-table .number{text-align:right}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}input,select{padding:6px 10px;min-width:0;max-width:100%}label{display:grid;gap:8px;color:var(--ui-muted);font-size:var(--ui-text-sm)}.form{display:grid;gap:16px}.group{margin-top:24px}.states{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{margin-top:16px;color:var(--ui-muted);font-size:var(--ui-text-sm)}.title-sample{font:var(--ui-text-title) var(--ui-font-title)}.corner{border-left:1px solid var(--ui-bronze);padding-left:12px}.ui-icon-button{flex:none}.status{color:var(--ui-success)}.token-list{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;color:var(--ui-muted)}.token-list code{color:var(--ui-accent)}@media(max-width:800px){main{padding:20px 12px}.columns{grid-template-columns:1fr}.palette{grid-template-columns:repeat(3,1fr)}.intro{display:block}.intro a{display:inline-block;margin-top:12px}}
+
+#officer {margin-bottom:32px;font-family:var(--ui-font-body)}
+#officer>header {display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#officer>header h2 {margin-right:auto}
+.folio {
+  --rule:color-mix(in srgb,currentColor 26%,transparent);
+  display:grid;grid-template-columns:15% 29% 1fr;padding:24px;min-height:438px;
+  border:4px double var(--ui-edge);background:var(--ui-panel-fill);color:var(--ui-text);
+  font-size:var(--ui-text-base);line-height:1.6
+}
+.folio.paper {
+  color:var(--ui-map-place-ink);
+  background:var(--ui-fine-grain),linear-gradient(112deg,var(--ui-edge),color-mix(in srgb,var(--ui-map-place-paper) 63%,var(--ui-text)) 40%,var(--ui-text))
+}
+.folio nav {border-right:1px solid var(--rule);padding-right:16px}
+#officer button {font:600 16px var(--ui-font-body);padding:6px 16px;min-height:38px;background:transparent;border:0;border-bottom:1px solid var(--rule);color:inherit}
+#officer nav button {display:block;width:100%;text-align:left;height:48px}
+#officer button:hover {background:var(--ui-panel);color:var(--ui-text)}
+#officer button[aria-pressed=true] {background:var(--ui-selected);color:var(--ui-text);box-shadow:inset 3px 0 var(--ui-accent)}
+#officer button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.folio figure {margin:0 20px;display:grid;grid-template-rows:1fr auto}
+.folio figure div {position:relative;overflow:hidden;mask-image:linear-gradient(black 85%,transparent)}
+.folio img {position:absolute;width:100%;height:159%;object-fit:contain;object-position:50% top}
+.folio figcaption {text-align:center;font-size:20px;letter-spacing:.12em;padding-top:8px}
+.folio article {padding:0 12px}
+.folio h3 {font-size:18px;border-bottom:1px solid currentColor;padding-bottom:5px;letter-spacing:.12em}
+.folio table {width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 24px;color:inherit;font-variant-numeric:tabular-nums}
+.folio :is(td,th) {text-align:center;padding:4px 10px;font-size:16px}
+.folio strong {font-size:24px}
+.folio i {display:block;background:var(--rule);height:4px;margin-top:6px}
+.folio b {display:block;height:100%;background:currentColor}
+.folio p {margin-top:12px;line-height:2}
 </style><main id="app">
 <header class="intro"><h1>三国 · 君临</h1><a href="界面设计规范.md">设计规范</a></header>
+
+<section id="officer">
+<header><h2>武将情报</h2><button aria-pressed="true">浅纸</button><button aria-pressed="false">深墨</button></header>
+<div class="folio paper">
+<nav aria-label="武将"></nav>
+<figure><div><img alt=""></div><figcaption></figcaption></figure>
+<article aria-live="polite">
+<h3>能力</h3>
+<table aria-label="能力"><thead><tr><th>统率</th><th>武力</th><th>智力</th><th>政治</th><th>魅力</th></tr></thead><tbody></tbody></table>
+<h3>兵种适性</h3>
+<table aria-label="兵种适性"><thead><tr><th>枪兵</th><th>戟兵</th><th>骑兵</th><th>弓兵</th></tr></thead><tbody></tbody></table>
+<h3>列传</h3><p></p>
+</article></div>
+<p class="note">构图样板。点姓名换人，浅纸与深墨仅供对照。下方为游戏公共组件。</p>
+</section>
+<script>
+{
+ const officers=[["cao","曹操","孟德",[97,70,93,96,94],
+ ["卓绝","精通","卓绝","精通"],"迎献帝迁许，推行屯田，在官渡以少胜多。赤壁受挫后继续经营北方，行军之余还写下《短歌行》等诗篇。"],
+ ["dun","夏侯惇","元让",[90,91,57,69,83],
+ ["精通","精通","卓绝","生疏"],"随曹操起兵，征吕布时伤了一眼。任地方长官时亲自带人筑陂引水，救济旱荒。"],
+ ["person-255","荀彧","文若",[55,13,96,99,94],
+ ["熟练","精通","生疏","熟练"],"建议曹操迎天子到许县，又留守后方接济官渡前线。晚年对曹操进爵国公持异议。"],
+ ["jia","郭嘉","奉孝",[53,14,99,85,83],
+ ["熟练","熟练","精通","精通"],"为曹操分析吕布与袁氏兄弟的弱点，北征乌桓时主张轻兵疾进，归途病重。"],
+ ["liao","张辽","文远",[94,93,80,61,81],
+ ["精通","卓绝","卓绝","精通"],"从吕布转入曹营，白狼山力主立即出战。合肥守城时率八百人突袭吴营，险些擒住孙权。"],
+ ["chu","许褚","仲康",[66,96,37,23,63],
+ ["精通","卓绝","精通","生疏"],"以勇力保卫乡里，归曹后长年担任近卫。潼关渡河遇袭时护着曹操登船脱险。"],
+ ["person-472","典韦","",[60,98,38,26,62],
+ ["精通","卓绝","熟练","生疏"],"以双戟和膂力闻名，宛城夜袭中守住营门，挡住张绣追兵，掩护曹操脱险。"]];
+ const root=document.querySelector('#officer');
+ const list=root.querySelector('nav');
+ const [stats,aptitudes]=root.querySelectorAll('tbody');
+ function select(button){
+   for(const item of button.parentNode.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));
+ }
+ for(const [id,name,courtesy,values,ranks,bio] of officers){
+   const button=document.createElement('button');
+   button.textContent=name;
+   list.append(button);
+   button.onclick=()=>{
+     select(button);
+     root.querySelector('img').src='../assets/officers/generated/v4/'+id+'/neutral.png';
+     root.querySelector('figcaption').textContent='字　'+courtesy;
+     stats.innerHTML='<tr>'+values.map(n=>'<td><strong>'+n+'</strong><i><b style="width:'+n+'%"></b></i></td>').join('')+'</tr>';
+     aptitudes.innerHTML='<tr>'+ranks.map(rank=>'<td>'+rank+'</td>').join('')+'</tr>';
+     root.querySelector('article p').textContent=bio;
+   };
+ }
+ list.firstChild.click();
+ root.querySelectorAll('header button').forEach((button,index)=>button.onclick=()=>{
+   select(button);
+   root.querySelector('.folio').classList.toggle('paper',index===0);
+ });
+}
+</script>
 <section class="palette" aria-label="公共配色">
 <div class="swatch"><i style="background:var(--ui-canvas)"></i>背景</div><div class="swatch"><i style="background:var(--ui-panel)"></i>窗口</div><div class="swatch"><i style="background:var(--ui-jade)"></i>功能色</div><div class="swatch"><i style="background:var(--ui-edge)"></i>框线</div><div class="swatch"><i style="background:var(--ui-accent)"></i>强调</div><div class="swatch"><i style="background:var(--ui-primary)"></i>确认</div>
 </section>
