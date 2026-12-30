@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "8b6d497cf3f02a4cd062ad7651df9013da3e5ef8c05b9281bd03252ab88a7b9a",
+  "revision": "85833a652371cc769b24cc6b112524dfb1878fb5b29965cfc5a71ae2c8d748f7",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -197,6 +197,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "./city-resources.mjs",
     "./city-scene.css",
     "./city-scene.mjs",
+    "./city-staff-status.mjs",
     "./city-technology.mjs",
     "./city-units.mjs",
     "./city-wounded.mjs",
@@ -827,6 +828,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "city-resources.mjs": "a3d20460583f8a442b296b8300c9682947c9d903bdc904a1c06bde94e7d3ca73",
     "city-scene.css": "c8c604ab1e893f3febabfa7efebe0e409e1882278f68091fd50a3915d2d0e68a",
     "city-scene.mjs": "b42211349191ecfa61882ce4b349aab54649fd581b6bc8bf647c209480bbfd63",
+    "city-staff-status.mjs": "ce831cf61109f9be7da68c3739fc5cc180cd9ca463545468dea1ed57c81ecdfd",
     "city-technology.mjs": "899d1ce0c32f597ce885320c2d20d20349b63b99e71c7df2b26c218f725c6895",
     "city-units.mjs": "d3b4658bd8159021c8d69639266016ef48f1c7faabb1f2d27a5d4c897a3d18ce",
     "city-wounded.mjs": "b44374aa54c813953ce2777d229f9bb0e12da6feb353e265cd4c5070fd907269",
@@ -937,7 +939,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "domestic-cooperation.mjs": "1dc8a467c60222dc3505e889e2459c868b1074d3e6df1a155ce5102d58cdbcea",
     "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
     "domestic-direction-view.mjs": "70ece9dcd720fc021648bd12ad1245adbc1bb830cd2defe76a399e97140e1bd1",
-    "domestic-feedback.mjs": "8060a78f1aa053489a3c676079f428f1a5fee260bd1254749fe9f094217aea8c",
+    "domestic-feedback.mjs": "b9020f861172b38b38a2087e18887f7744ababedb522ec3dddc9df3019baf5f6",
     "domestic-governance-view.mjs": "954baeab9b8b1d3cc88408c02764f4f1db69061e42034724862070200d3db752",
     "domestic-incident-view.mjs": "b77f6acaec41f279fc915efdbcc7b5305147500f609229d2270712cb910f03ad",
     "domestic-incidents.mjs": "63e89f6ecd30c8416e7a29e2c1408d68690741916fedd0d9eddd9cac5102f767",
@@ -1224,7 +1226,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "troop-training.mjs": "224265b9408db2286f7b8dc27205e01bb53b1d385b0db74313b8455a9a852a42",
     "turn-plan-view.mjs": "e30b8af0020289c4bc9a4824d1caae34897ccdda1e51bd1462e842bad07fe423",
     "turn-planning.css": "f0bcf81f3be395bdd9687b02a69bf7b844635b03e92654e8a438333758e7727f",
-    "turn-planning.mjs": "a74765ae2909825a704a75628db3ade2fb69fc2ced7f18e8cffe56656ac82ce2",
+    "turn-planning.mjs": "cbb9a6ec822abd91cb94bc6e224138bc4ffda0a4fdca5ded26dee3935c2a8344",
     "ui-controls.mjs": "94493bde629dfb21a0b29361895d3f5fd261b13452b216cf021b2c7e82ef37ae",
     "ui-detail-table.mjs": "603a0d0face964fb73c3a555c70b9954a5f2a3267e2180afa5557c0114001762",
     "ui-fonts/font-face.css": "0d195679b5ced841e78b010d84fe81121f7acf8052e6c85afcb87d80f06bc529",

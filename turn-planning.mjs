@@ -3,7 +3,7 @@ import {playerFaction} from './player-faction.mjs';
 import {isPlanning,activeBattles} from './campaign-state.mjs';
 import {pendingArmyAppointments} from './postbattle-appointments.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
-import {cityStaffStatus} from './domestic-feedback.mjs';
+import {cityStaffStatus} from './city-staff-status.mjs';
 import {assignmentFor,besieged,pendingDomesticOrder} from './domestic-state.mjs';
 import {domesticStaffing,cityFocus,focusDirections} from './domestic-staffing.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
