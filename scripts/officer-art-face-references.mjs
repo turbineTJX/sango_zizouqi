@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {OFFICER_CATALOG,OFFICER_BY_ID} from './officer-art-roster.mjs';
 import {OFFICER_ASSET_ROOT} from '../asset-workspace.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export function resolveLegacyFaceReference(pack,id){

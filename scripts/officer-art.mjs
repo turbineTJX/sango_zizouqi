@@ -3,7 +3,7 @@ import {resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
-import {OFFICER_CATALOG,OFFICER_BY_ID as baseOfficers} from '../officer-catalog.mjs';
+import {OFFICER_CATALOG,REGIONAL_ART_CATALOG,regionalDelivery,OFFICER_BY_ID as baseOfficers} from './officer-art-roster.mjs';
 import {officerFaceId} from '../map-art-delivery.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {legacyFaceReferences} from './officer-art-face-references.mjs';
@@ -12,7 +12,7 @@ import {currentHolds} from './officer-art-holds.mjs';
 import {OFFICER_ART_KEYS,OFFICER_ART_SCENES,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_SOURCES,OFFICER_ART_SOURCE_FALLBACKS,OFFICER_ART_STYLE,OFFICER_ART_LOCK,OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION,validArtCrop} from '../officer-art-scenes.mjs';
 import {OFFICER_ASSET_ROOT,artWorkspacePath,resolveArtWorkspacePath} from '../asset-workspace.mjs';
 // Explicit imports and manifest rebuilds also cover the campaign roster. A shared
-// scenario ID cannot safely select one person's art. Keep --all on the base roster.
+// scenario ID cannot safely select one person's art. Keep --all scoped to the Han roster.
 const OFFICER_BY_ID=Object.assign(Object.create(null),baseOfficers);
 const scenarioIds=new Set();
 for(const person of SP11_PEOPLE){
@@ -104,6 +104,15 @@ export async function officerArtSnapshot(){return refreshManifest(await optional
 export async function officerArtJobs(ids){return jobsFor(ids,await officerArtSnapshot());}
 export async function run(args=process.argv.slice(2)){
  const [command='status',...rest]=args,receipts=await optionalJSON(receiptsPath);
+ if(command==='check-regional'){
+  const {validateAssetPack}=await import('./asset-pack.mjs');
+  const {catalog,officers,files}=await validateAssetPack();
+  const faces=catalog.portraitSet?(await json(files.get(catalog.portraitSet))).files:[];
+  const report=regionalDelivery(officers?.officers||{},faces);
+  console.log(JSON.stringify(report,null,2));
+  if(report.missing.length)process.exitCode=1;
+  return;
+ }
  if(command==='identity'){
   const [id,input]=rest;if(!OFFICER_BY_ID[id]||!input||!rest.includes('--approve'))throw Error('用法：identity <武将ID> <已审阅原创身份图> --approve [--replace]');
   if(!officerArtRole(id))throw Error('先记录该人物的美术类型与传记依据，再登记身份图');
@@ -146,12 +155,14 @@ export async function run(args=process.argv.slice(2)){
   await writeFile(receiptsPath,JSON.stringify(receipts,null,2)+'\n');await refreshManifest(receipts);console.log(`${OFFICER_BY_ID[id].name} · ${OFFICER_ART_SOURCES[scene].label} ${info.width}×${info.height} 已接入`);return;
  }
  if(['plan','status','next','gallery'].includes(command)){
-  const flag=rest.indexOf('--officers'),ids=rest.includes('--all')?OFFICER_CATALOG.map(o=>o.id):flag>=0?(rest[flag+1]||'').split(','):command==='gallery'?[...new Set([...direction.priority,...Object.keys(await officerArtSnapshot())])]:direction.priority;
+  const flag=rest.indexOf('--officers');
+  if([rest.includes('--all'),rest.includes('--regional'),flag>=0].filter(Boolean).length>1)throw Error('请只选一种武将范围');
+  const ids=rest.includes('--regional')?REGIONAL_ART_CATALOG.map(o=>o.id):rest.includes('--all')?OFFICER_CATALOG.map(o=>o.id):flag>=0?(rest[flag+1]||'').split(','):command==='gallery'?[...new Set([...direction.priority,...Object.keys(await officerArtSnapshot())])]:direction.priority;
   if(ids.some(id=>!OFFICER_BY_ID[id]))throw Error('未知武将ID：'+ids.filter(id=>!OFFICER_BY_ID[id]).join(','));
   const manifest=await refreshManifest(receipts),jobs=await jobsFor([...new Set(ids)],manifest),holds=await currentHolds(manifest);
   for(const j of jobs)if(holds.has(j.id)){j.status=holds.get(j.id);j.prompt=null;}
   const counts=jobs.reduce((a,j)=>(a[j.status]=(a[j.status]||0)+1,a),{});
-  if(command==='plan'){const file=resolve(base,rest.includes('--all')?'queue-all.jsonl':'queue.jsonl');await writeFile(file,jobs.map(j=>JSON.stringify(j)).join('\n')+'\n');console.log(JSON.stringify({officers:ids.length,jobs:jobs.length,counts,queue:relative(root,file)},null,2));return;}
+  if(command==='plan'){const file=resolve(base,rest.includes('--regional')?'queue-regional.jsonl':rest.includes('--all')?'queue-all.jsonl':'queue.jsonl');await writeFile(file,jobs.map(j=>JSON.stringify(j)).join('\n')+'\n');console.log(JSON.stringify({officers:ids.length,jobs:jobs.length,counts,queue:relative(root,file)},null,2));return;}
   if(command==='next'){console.log(JSON.stringify(jobs.find(j=>j.status==='pending')||jobs.find(j=>j.status==='blocked-role')||jobs.find(j=>j.status==='blocked-master')||{status:counts.deferred||counts['deferred-master']?'needs-review':'complete'},null,2));return;}
   if(command==='gallery'){
    const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -161,6 +172,6 @@ export async function run(args=process.argv.slice(2)){
   }
   console.log(JSON.stringify({officers:ids.length,jobs:jobs.length,counts},null,2));return;
  }
- throw Error('命令：identity / plan / status / next / import / gallery');
+ throw Error('命令：identity / plan / status / next / import / gallery / check-regional');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await run();

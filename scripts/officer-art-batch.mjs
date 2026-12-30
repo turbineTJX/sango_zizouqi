@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir,copyFile,rename} from 'node:fs/promises';
 import {resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {OFFICER_CATALOG,REGIONAL_ART_CATALOG,artCoverage,OFFICER_BY_ID} from './officer-art-roster.mjs';
 import {OFFICER_ART_SOURCE_KEYS as OFFICER_ART_KEYS,OFFICER_ART_SOURCES as OFFICER_ART_SCENES,OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION} from '../officer-art-scenes.mjs';
 import {run,officerArtSnapshot,officerArtJobs,officerArtRole,pngInfo} from './officer-art.mjs';
 import {batchPath,currentIndex,openIds,heldJobs} from './officer-art-holds.mjs';
@@ -145,9 +145,9 @@ export async function runBatch(args=process.argv.slice(2)){
   const file=resolve(dir,id+'-review.html');await writeFile(file,`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>人物素材审阅</title><style>body{background:#142521;color:#eee1c8;font:15px system-ui;margin:24px}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px;align-items:start}.tall{grid-column:span 2}.standee{grid-column:span 1}.wide{grid-column:span 3}figure{margin:0}figcaption{padding:10px 0}.image{display:block}.image img{width:100%;height:100%;object-fit:contain;display:block}.alpha{background:repeating-conic-gradient(#ddd 0% 25%,#aaa 0% 50%) 0/20px 20px}.empty{height:80px;background:#213a32;display:grid;place-items:center}${portraits?'.officers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.officers .grid{display:block}':''}@media(max-width:700px){.grid,.officers{grid-template-columns:repeat(2,1fr)}.wide{grid-column:span 2}.tall{grid-column:span 1}}</style><h1>${id} 人物素材审阅</h1><p>检查身份、自然中性神态、手部与装备、场景构图和完整画幅。候选图不会因生成完成自动进入游戏。</p><main class="officers">${cards}</main></html>`);console.log(rel(file));return file;
  }
  if(command==='status'){
-  const manifest=await officerArtSnapshot(),index=await currentIndex(),complete=Object.values(manifest).reduce((n,s)=>n+OFFICER_ART_KEYS.filter(k=>s[k]).length,0),active=index.active?await refreshBatch(await loadBatch(index.active),manifest):null;
+  const manifest=await officerArtSnapshot(),index=await currentIndex(),active=index.active?await refreshBatch(await loadBatch(index.active),manifest):null;
   const holds=(await openBatches(index,manifest)).flatMap(pendingHolds);
-  const result={officers:OFFICER_CATALOG.length,jobs:OFFICER_CATALOG.length*OFFICER_ART_KEYS.length,complete,remaining:OFFICER_CATALOG.length*OFFICER_ART_KEYS.length-complete,holds,actualImages:new Set(Object.values(manifest).flatMap(s=>Object.values(s).map(e=>e.url))).size,completedOfficers:OFFICER_CATALOG.filter(o=>OFFICER_ART_KEYS.every(s=>manifest[o.id]?.[s])).length,active:active?{id:active.id,officerIds:active.officerIds,counts:counts(active)}:null};console.log(JSON.stringify(result,null,2));return result;
+  const result={...artCoverage(manifest),regional:artCoverage(manifest,REGIONAL_ART_CATALOG),holds,active:active?{id:active.id,officerIds:active.officerIds,counts:counts(active)}:null};console.log(JSON.stringify(result,null,2));return result;
  }
  throw Error('命令：plan [--limit 3] / defer <批次> <人物ID> <母图> <moderation|quality|reference> / release <批次> <人物ID> <母图> --reviewed / record <批次> <结果JSON> / review <批次> / accept <批次> --reviewed [--scenes neutral] / finish <批次> / status');
 }

@@ -70,6 +70,11 @@ test('the CLI parks incomplete batches across restarts and never accepts or reis
  ],{env:{...process.env,SANGO_ASSET_ROOT:root},encoding:'utf8',stdio:'pipe'}));
  const batch=(...args)=>call('officer-art-batch',...args);
  const read=id=>JSON.parse(readFileSync(join(dir,'batches',id+'.json'),'utf8'));
+ const region=call('officer-art','status','--regional');
+ assert.equal(region.jobs,384);
+ assert.equal(region.counts['blocked-role'],384);
+ assert.equal(call('officer-art','status','--all').officers,960);
+ assert.equal(batch('status').regional.remaining,384);
  const {id}=batch('plan','--limit','2');
  const first=read(id).jobs[0];
  assert.equal(first.role.evidence,role.evidence);
