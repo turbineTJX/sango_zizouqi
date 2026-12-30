@@ -5558,5 +5558,29 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "s11-624": {
+    "approved": true,
+    "sha256": "1a72b6d4bda7d36ee2c13fe7d5b47116edc8c8ce894486ffba5f58618092c5d1",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-628": {
+    "approved": true,
+    "sha256": "3b69d73f930343112e3c61fb4a5b0d3d45b8026fe0fd043a8e62a3577ba66e67",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-633": {
+    "approved": true,
+    "sha256": "11053e05e32b760010fccd8fcf9ddfb85f88077a0871a5b90e51452dcb59b761",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
   }
 }
