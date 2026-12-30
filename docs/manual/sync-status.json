@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 116,
+  "pending": 114,
   "missing": [],
   "items": [
     {
@@ -25,6 +25,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -115,6 +116,7 @@
       "changes": [
         "app.js",
         "army-setup-view.mjs",
+        "battle-report-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -127,6 +129,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -244,6 +247,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -346,6 +350,7 @@
       "changes": [
         "app.js",
         "army-setup-view.mjs",
+        "battle-report-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
         "column-help.mjs",
@@ -358,6 +363,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -459,6 +465,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -555,6 +562,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -650,6 +658,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -720,6 +729,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -827,6 +837,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -934,6 +945,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1003,6 +1015,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1106,6 +1119,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1202,6 +1216,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1298,7 +1313,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1422,7 +1439,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1540,6 +1559,7 @@
       "name": "查找军团或战线",
       "pending": true,
       "reasons": [
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1557,7 +1577,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1685,7 +1707,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1830,7 +1854,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -1979,7 +2005,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2104,7 +2132,9 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "strategic-view.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2228,6 +2258,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2386,6 +2417,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2541,6 +2573,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2699,6 +2732,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -2847,6 +2881,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3005,6 +3040,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3162,6 +3198,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3314,6 +3351,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3480,6 +3518,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3627,6 +3666,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3774,6 +3814,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -3921,6 +3962,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4068,6 +4110,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4182,6 +4225,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4336,6 +4380,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4464,6 +4509,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4578,6 +4624,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4694,6 +4741,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4808,6 +4856,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4924,6 +4973,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5043,6 +5093,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5161,6 +5212,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5302,6 +5354,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5422,6 +5475,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5519,9 +5573,15 @@
     {
       "id": "action-31",
       "name": "讨伐贼寨",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "bandit-view.mjs",
+        "styles.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征",
@@ -5646,6 +5706,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5766,6 +5827,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5887,6 +5949,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6008,6 +6071,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6128,6 +6192,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6248,6 +6313,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6368,6 +6434,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6494,6 +6561,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6614,6 +6682,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6734,6 +6803,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6852,6 +6922,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6964,6 +7035,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7077,6 +7149,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7190,6 +7263,7 @@
         "s11-lineup-reference.mjs",
         "strategic-command.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7301,6 +7375,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7424,6 +7499,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7546,6 +7622,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7668,6 +7745,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7781,6 +7859,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7929,6 +8008,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8066,6 +8146,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8206,6 +8287,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8343,6 +8425,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8481,6 +8564,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8618,6 +8702,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8755,6 +8840,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8892,6 +8978,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9029,6 +9116,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9171,6 +9259,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9308,6 +9397,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9445,6 +9535,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9582,6 +9673,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9705,6 +9797,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9818,6 +9911,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -9930,6 +10024,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10044,6 +10139,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10130,6 +10226,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10217,6 +10314,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10303,6 +10401,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10389,6 +10488,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10480,6 +10580,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10567,6 +10668,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10655,6 +10757,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10742,6 +10845,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10829,6 +10933,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -10915,6 +11020,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11001,6 +11107,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11087,6 +11194,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11173,6 +11281,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11289,6 +11398,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11399,6 +11509,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11509,6 +11620,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11626,6 +11738,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11744,6 +11857,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11862,6 +11976,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -11974,6 +12089,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12066,26 +12182,9 @@
     {
       "id": "action-83",
       "name": "核阅战果",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "战斗与战后"
@@ -12170,9 +12269,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T14:18:59.173Z",
+      "note": "实测亲指、委托讨寨后战利品与损失弹窗、补任、战役列表重看和回放返回，更新四张实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "battle-review",
         "lessons",
@@ -12183,26 +12282,9 @@
     {
       "id": "action-84",
       "name": "战后补任",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战斗与战后"
       ],
@@ -12283,9 +12365,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T14:18:59.173Z",
+      "note": "实测亲指、委托讨寨后战利品与损失弹窗、补任、战役列表重看和回放返回，更新四张实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "battle-review",
         "postbattle"
@@ -12313,6 +12395,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12460,6 +12543,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12617,6 +12701,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12760,6 +12845,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12878,27 +12964,9 @@
     {
       "id": "action-97",
       "name": "查看战史与回放",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "officer-recommendation.mjs",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "strategic-workspace.css",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13007,9 +13075,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T14:18:59.173Z",
+      "note": "实测亲指、委托讨寨后战利品与损失弹窗、补任、战役列表重看和回放返回，更新四张实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "postbattle",
         "replay"
@@ -13037,6 +13105,7 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "strategic-workspace.css",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13170,6 +13239,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13240,6 +13310,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13314,6 +13385,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13383,6 +13455,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13452,6 +13525,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13525,6 +13599,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13594,6 +13669,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13675,6 +13751,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "styles.css",
         "unit-stats.mjs"
       ],
       "groups": [
