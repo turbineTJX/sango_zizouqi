@@ -2881,6 +2881,7 @@ function handleTurnPlan(action,el){
  if(!proposal&&(task==='governor'?!plan.cities.some(r=>r.city.id===city&&r.needsGovernor):!plan.idle.some(o=>o.city.id===city&&o.unit.id===id)))return;
  ui.commandReturn='turn-plan';ui.personnelReturn=null;ui.personnel={city};
  ui.officerPick=newCommand(state,task,city,{direction:proposal?.direction});
+ if(proposal)ui.officerPick.adviceKey=proposal.key;
  if(task==='domestic'&&!proposal&&id)ui.officerPick.planOfficer=id;
  if(id)selectCommandOfficers(ui.officerPick,[id]);
  openModal('campaign-picker');
@@ -3228,7 +3229,7 @@ function handleCampaignAction(action,el){
    if(!chosen.length&&!p.disbandIds?.length)return true;
    error=chosen.map(id=>{const row=rows.find(r=>r.unit.id===id);return row?pickerReason(state,row,p.task==='draft'&&row.cityUnit?{...p,task:'defense'}:p):'武将已离开';}).find(Boolean);
    if(!error){
-    if(p.task==='domestic'){submitStrategicOrder({kind:'assign',cityId:p.city,direction:p.direction,officerIds:chosen});return true;}
+    if(p.task==='domestic'){submitStrategicOrder({kind:'assign',cityId:p.city,direction:p.direction,officerIds:chosen,adviceKey:p.adviceKey});return true;}
     else if(p.task==='governor')error=appointGovernor(state,p.city,chosen[0]);
     else if(p.task==='transfer'){submitStrategicOrder({kind:'transfer',cityId:p.city,officerIds:chosen,target:p.destination,cargo:p.cargo,relay:p.relay,cycles:p.cycles});return true;}
     else if(['draft','defense'].includes(p.task)){const result=prepareCommandFormation(state,p);error=result.error;if(!error){state=result.state;ui.city=p.city;ui.strategyTab='city';}}

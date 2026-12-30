@@ -1,5 +1,5 @@
 // Player and AI use the same resident characters and real city stores.
-export const DOMESTIC_INCIDENT_RULES=Object.freeze({triggerChance:.03,workWeight:4,closeRelation:70,hostileRelation:20,hostileChance:.3,closeChanceMultiplier:1,minimumRewardShare:.75,cityLimit:1,historyLimit:240});
+export const DOMESTIC_INCIDENT_RULES=Object.freeze({triggerChance:.03,adviceChance:.30,adviceGoodFloor:.10,adviceGoodCeiling:.90,workWeight:4,closeRelation:70,hostileRelation:20,hostileChance:.3,closeChanceMultiplier:1,minimumRewardShare:.75,cityLimit:1,historyLimit:240});
 const event=(name,{directions=null,kinds=null,social=null,story=null,relationDelta=0,chance=0,quantity=1,progress=1,description})=>Object.freeze({name,directions,kinds,social,story:story&&Object.freeze(story),relationDelta,chance,quantity,progress,description});
 export const DOMESTIC_INCIDENTS=Object.freeze({
  aidTent:event('并帐救伤',{kinds:['heal'],relationDelta:8,chance:0.2,quantity:1.5,story:{resource:null,amount:0,source:null,building:null,actor:'civil',text:'{source}途经伤营，见{other}忙得无暇分身，便借来邻营帐篷，将轻重伤员分帐照料。这一批伤兵能得到更好的救治。'},description:'协助正在救治伤兵的同僚，提高本轮成功率和救治人数，仍需有伤兵和安置余地。'}),
