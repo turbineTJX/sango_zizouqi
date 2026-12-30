@@ -4470,5 +4470,37 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "s11-491": {
+    "approved": true,
+    "sha256": "11e2d3e75b5f055f2390be863fc803331cc771f9bc0b48cb1f8a74acdddf56fa",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-492": {
+    "approved": true,
+    "sha256": "07728254cd42b57b96827df0b82b063a9c9659a48edc17322c4e77b2ed2c5bae",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-493": {
+    "approved": true,
+    "sha256": "b6f38c5a5b65e7b78e86e28c556f542067ef3f59fd93368a3de4bac8fc475b7b",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
+  },
+  "s11-494": {
+    "approved": true,
+    "sha256": "cc86aecf1865cdc8a5d3ebae709b1674adfa6d4e966540db1c0d27205bdbdc0c",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen"
   }
 }
