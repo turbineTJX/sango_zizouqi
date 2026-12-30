@@ -1,7 +1,7 @@
 {
   "version": 1,
   "snapshots": {
-    "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e": {
+    "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "8bffd61cc11fd9b8ec07bd57897bf9bea8608a9f5debcae18020ab1824417aa3",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -69,7 +69,7 @@
       "army-setup-view.mjs": "29b3dd02491ec91ecfd8358600881e244a74b3fe22fe3b0cb4aee53d6562394a",
       "army-supply.mjs": "2e59176c5f33dc753e0cffbf786fa1cae7bff425fd9df9e8978c734ee069e53a",
       "army-trait-rules.mjs": "2179772de691e013a6250f0834d4a835c3815ae8e8673d9d8a3098038576a104",
-      "art-assets.mjs": "b7c47a8f27a86a571df5fb8c092c28651dda1fb2faf8f6f16e57074dcb6eb98d",
+      "art-assets.mjs": "245644331944203d7cf807af6bc7f2abb19d2092817a1e2810aa8aec2644f811",
       "art-battle.mjs": "8cae6533dbec17eab7a1ffeab425c43944a5f382ab4b79c5a5555858a51ef748",
       "art-model-parts.mjs": "4b626c55dac6a1970e3e532a8735666ddb1ec7a1a486d12110cefb8b1c83efb7",
       "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
@@ -382,7 +382,7 @@
       "map-3d-renderer.mjs": "c39e16c9f40f2f4e00b922473aeecce164385573cf208cfa0d6b9efad89abb1f",
       "map-3d-shaders.mjs": "60c35974f397f0b903dd30bdad75abe8c980e5d7c8b09137b51e286f4a442a74",
       "map-3d-terrain.mjs": "185f5bb95b5cf95ec3850cad884596c350ef796705d475465bc61e97eda52afd",
-      "map-art-delivery.mjs": "1aa50025f8a68b3d9763e12a29ed04fe4a059568723bedd37610dc697fcfd016",
+      "map-art-delivery.mjs": "3a8af88aa7c496e3cb375a123f2c6fc7e14147a12b7e2ab6c52456f303e1f129",
       "map-camera-renderer.mjs": "171caa849148d97f8a6ba90db826888590c2f3bd546c98239a2191f5d81afcb0",
       "map-detail-level.mjs": "4d0da0a3eeb178bf885518d7e427ea5f38c00234b374c40165f78abfe2698024",
       "map-effect-cache.mjs": "790ccf5642c5e665ea655c82c1f5a74f63925d329942dcc05ac5a24f56d7e343",
@@ -659,939 +659,939 @@
   },
   "actions": {
     "action-85": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "151ecf5e6a9c9c84aa3a0c124523330869ae5d37b5a47d3310448fc4a018afb6",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-86": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "213ffbf1232fde72fe72c204f7d8b162114676768a71e9936a714771012ac717",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f2db3638bce97c7c30c7d310f2bae43790001294d8cf2a2aadef51858b0acc42",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-88": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ee3d87ba8898e0021a3d06bf0d92c0b91a168469a64550312a4197e6e8b36d21",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-89": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6bc695dbeda6ff4762dfec8c06e5478114ba2ea2a4809a3879349e35dad4d99d",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-90": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6886a08f5415ddb632e741d6355840151231993e23079f7666a846cf8e3eca81",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-91": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "68fa13d267ef8cb18f0c7762afe095280df92d0647c0bc942886ed0673dfddc1",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-92": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "77cb1444812121e901f183eaea1acef5c30e5ac1324959d1ff10fbb076069c00",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-1": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "5974871fd770b2edc2055579ff51316a325952fee5a5c197b6e2a98c59780402",
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "67079229a1cc85cb97b7804a5f142fe5097f54796b46af3a56032a81b2dfd4c5",
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-3": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "d7617e51d174a3ffe67ad23a81bea210954ab06e0b98781ad2a2a7413b5fe11c",
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-4": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "0b5c26cd10173dc2ed055028eae3babab2f4ede2a75d2af8751aaff5aa3109b7",
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "46d80248a6800837fe118c01473cca685733a92a33d2bec8c24047418882f9df",
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "0f6e265d2fcba931ffb399f2b1c6b70458996087b5dd2a7eb5762fcdc632b795",
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "609b7540b4e6b9a7ab5bb53f02041379f6af813af075182a2ece6a73c6c08d51",
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6782b0e36c3b7d84feff9c4db74f98b73ae5fa78ceef4d561261f9cb9fc2e7a5",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b14137c45846bccb1737a559622942e4bd01e90aedc843f1b9a1ccacbe872a71",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-10": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "77941e06b754787f150339be39accf64cdb8b34ff3e947ee4c5ce700fb384a6e",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-11": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7cd633d15ee92bd5d0c3631e1f60ec0bf01f0598743b948f96872b44d1ab4803",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-12": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "32b75c4aa62667a33f20b76ea2674b06ecaf1b2fda352695b9f8046bd35a03b7",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c27e290d986d4b073d977994687c52b6bf7d244892ef4b9297e8303de7bf2945",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b594a41aaa1278e0714e6cc77e63de730fb5ec2204de793d7ee55a4607c86a7b",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c2023565f023398622b330ad7f0f6644a5e6c9b954fbc11ca93918c3b86d31e6",
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-16": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "413553c921f080b845c54cc035b177098250570449cbcb997d346f49a300bd54",
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-17": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "283fa36cb56e3695b24105946625882f0d44b5f4c6f1cb765bca831b62e69bdf",
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-18": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "a2e986a53dfc562ec9e7d4c7de6d77faea463bd145fe44c515573291518b2320",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7c88dd8510325b13d70fe01f0a233d0a22dec96deecfdddee6e92e6c8068976e",
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "1bc06c85e4ab97e400190d9cca3f1600a503af00d4be8f7e7ceee676adeb2c17",
-      "reviewedAt": "2026-12-29T12:59:57.273Z",
-      "note": "复核桌面和手机武将基本页显示当前忠诚与主君交情，薪册和能力页的忠诚一致。主君本人、可见敌军及俘虏按可见范围展示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "41e64a166f4521085dd8bd6591b2c529100dc36bf45159b03d5d1486d18748f0",
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "fdc152bfbe1631948ada57206e34d29fe797fe50e1b1ae8588c09fcd6cb2dd2d",
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "63616f43d82613389bc3fd285180a0995d11319581ff144f05d2a95c72400261",
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "80426f740012ff551af0c48762a85a72844b2f08ec85daabcee23f3508ee60e7",
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-25": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "35abff3847cbad752fb18593652e6afc5d1484a5583f46a2180579ece50571a5",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-26": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "0b19838ffe4eb83c05a422e313583cff0a6945e1b5b4fac22f6e7e88d54d6298",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "39dd3433bc572b9ac5275886870eb0f619a320b29c9ef7013bd265eac7f14027",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "793aea1dc8dd12a6ac3b92a741c5b78ac9ddea19cbd99376ec7148e7e429c10b",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "dd27cac6d0b71061049a81d7a870850a52f0b751dbe8185f6d48a665e388b764",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-30": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7262ea31047e5fccb80e6d951ba589cd27a39cdfe0984c64af67b97194886448",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-31": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "38cecec3106e1862da8782ef769b09d56d102b0698aaecbbffa5270a8ac62077",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-32": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "31ff7513ea85da673e911fc4a9875ab57494f27e47b8aa4e337730be68f15d3b",
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b0194fc5c929820eb0ef937283d9aa3a5bcd7afd58a77f6192776e0434e2f1e2",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-34": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "4dffc8a766807ac3e892565ac93dfca753c3c80db1d210e8c2125b3b4b4cd793",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-35": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "3c663637963de661abecf6ce1985b4cafbfe0893ebb5ac89ab4dfe64cafe2dee",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-36": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "960f24effeb81c9ab2651a9cdb268ece27f1b667b96ca30c448f6ac83ff97713",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-37": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ad91bbcb2cc44a2a1286348b714e1e955fda9b89edf1a7dadec0313831158d52",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-38": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b26d9c83cf02321ebe9d55b85e998a5290fdae9031e50021f91f4bf90442f16e",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-39": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "51ed72c7f90bb3dd6bcd4c9df19631f41010a5bd942382c9105367fbf8dba1f6",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-40": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "78de33c09efeb75238274dfd40c071ce5cc586731e9c5be9007bc4ee9ce94103",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ec9a40c746c517c2771f31ca74c67585d4a37b2388fd1a3f0b8060ff041da198",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-42": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f176afa1b71125c7b8681ecc4ef4a61841f45fe421b161870bf500de1dbc597a",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-43": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6f53e5769253c3d5f38ec483d29ad1ab2f00cf872f44316ef12d232ed756921e",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-44": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6f7480297167df37005bab4e4bb29ab190247839443e1f3b92939dd62df6486f",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "3110b33e4ae81c9679db5d5ec65cb59f38beead8cd82ff9ff91986bc9bbc077f",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c026e51b8e74f787319833540e801af420ce2e1dd3bbe82bcefbe867521f404d",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b4cfbfe39ef664ffe15a58e46a4775a4d5c50d065b3e13aeb0bfaddb8b5520f2",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6c384fd976955ff9d8909365b1a68a07f5c2822731de4d1898f207870d1e282a",
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-49": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c40dd40cdc333fc71f4513c39783faacd648a65ab233ce312b20a035b35638ab",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-50": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "2cb2793b214dbf4ddcf2dd4717d788c443c83678b1eb60756d0c86d2cbbd0a10",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "095919e0e6bf49b3a849ecd0f8b96dc767c9abf62481c9045be4a1e06c36c3cd",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-52": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "2acac5a3122bfdf024119f1bf0d3de4f5a82eb7a4ab77e3acf760bbfcc46c074",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-53": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "22edc1da0f635719ce302a48daa65934734f7467ab9072420aa71ccf7d87f6d2",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "d83a91792c1e5fb5876484aa64d0a13dd937f3efb45724ba77d9860611f0b672",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-55": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ca523ef691b946c14d96209523aa98ac1167f9b36a64fd75c4f5ede9f240921f",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-56": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7b71dfaeab1ec3325f503b69a56a6d33240564335ba01f2c023f6dd50c44ac58",
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-57": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7dfdf38dcc310351648f7c46004d59963b90f234dabb7c9b25b05ed8d3178937",
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-58": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "9fb0b7ad13b0fd22b8f5b8403884596bb8d0e370f7163de0d37bcb6e559746da",
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-59": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "84e5940cae6b900ea6c7e473b3f7def5a57a779a1caf010585f238f7161b05b3",
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "31bb21d077adc06872068e96d6ace939dd6be2256faf16c89ce9536eb3691483",
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ef9b8f4ee6cc1eaa7046275aca32bf26f89070d5f572396eb243fc6678099936",
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "518ace1ca08e1e60994a7ccf41398a57c4dd3c570e0406237feb037bc7e7fe93",
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-63": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7f7018f6fe69e060257ffa858bbbf18a66869d1fbda78a5796f508bdab6e80cc",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-64": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "5dc6a42a78e3033cc483903382b42ac73b35dffac0c5de578fb0e4c53cfc0917",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-65": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "3ac03b943f25aadf5f55c6f0df41d42d0ad626d29402435fa91b14a4e295c392",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-66": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "3a90f97d5214d511276f497d5a3e15b0861c092559bed31217535976b0b08fca",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-67": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c603ddb3d6e40f3e6be27a2cf418a703bb33715037d2003c2fd67ba74ecbe419",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-68": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "8502cd9bb5a765e78a6b9f0f21848b88bd3daecc613a8884daef5507b04e031b",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-69": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "cba6d4b651a394b60515ab8944e386d472098da8a94c29a6f0a7eb5e22180323",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-70": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ee12f282e8bc2645c49ee67768d899f3e5007971fa2c59df4e55bace723e685d",
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-71": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f13a36b605d5c40af37fb8467fd303de776e9acf28d31ae4a7eaf83a921aa950",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-72": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6d4cafdac57bf02646d716c2400a3c16e0dfc0979335843010abd1802f328957",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-73": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "14e85a2f5ae19462f8f5308d384b4f52226816f15b20f3d6496a5c521aa8d6df",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-74": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6a47700916d5640cdc83bc4012ab7e5016adbd5c5b70163d00f37c48a8027cdb",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-75": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "9c3d2da4ff8b04fc1bbb18f79d15bf20695250ed42eb2c7a03895f067d81d9ec",
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-76": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "5d015636de6056f7bc4e7a56d7823c1877f05148586670d760ca4492097180df",
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-77": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "1be3eebf7d023c5c98e77aa778d969ff5f43418d0262b8fb9e659367caf60065",
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-78": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "e8713a7b055a05bb650e9e06427fe7ea44dc9a9032a6860b98c46bc133ee9e24",
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-79": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "e0b44d5d33402c240bb22290485b5c923d421e3184492ca36c0e2c56e43a6def",
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-80": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "18b981a6348c97c83f6c833413e5cce91236e8a79077fd5718daf9cfe45678da",
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-81": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b06595ab249ef9096a99869c0ad1d22d82f90a189c2d668f25df7892df6c4326",
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-82": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "68ed1fc2039096678bbfc87831968539c1fac42d48abef8a1f930d780d032fd1",
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-83": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "458da040d381540ef1b658e04ab73d7d0d5d9d95c0d5dde6387ab9eec9a8958c",
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-84": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "01b36ae03887383499506eb35e97f6c61640ca80280b377b1b3a83892ceba222",
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-93": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "0fcb00cd2ea5da37294a70914bd9d4a01976af7ddca4fc065bdcf530a608ba83",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-94": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "8c27090e57c50f056238b78baefd0cf217a71dfaa90e6fc1779e32103c0c840d",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-95": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ef8eb49c935b9075d4bb01d65135443e15d4413fd855a607977f13dfb8659a22",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-96": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f959587c087da33ddf3466ff424b6780944fa9e75360d29bd43b11d64b13bbf4",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-97": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "863390fbd3f301893583ef6b7de270a8c0806e2653c49471049337e77547c5ea",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-98": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "a30ecf16dadd490ff25a97f4e5c75ed175f0b1f7c4263a35f332f9545cb34733",
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-99": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "ff80dc05fc20e12106187ed2e0c2b4320c2885625a0f61549923771c233fc388",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-100": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f278a43da1c01a41d608802566e372afb49adf9f8091d70287aef7a1db451c4b",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-101": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "d35d7c750c06df9dbdc57568528fc949dc6e6851d9b4a4d7de72b78ce84bddb4",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-102": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "b6251b89751b6f23905600e04639919ebc2b9d4c49a63b0917daabb07c4b1ce9",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-103": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "dafff8b685fb821c6fdf71514a55c3c3ccf9221d2a35bb18094fd95788de8f02",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-104": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "c2b5e8e5e4fb1c1b3e1001f55a27f7ef35c2e26f8ba0e3042b0bc8268b0aaaf7",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-105": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7e1697d88b836c0b4fbd4fb1e3ae24c85d17e126ea4a361c7e5ffef97d50c92b",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-106": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "cb6a65b082929a563f1094ecd38c1b38cd8a263b36d86299a71b5735941864c0",
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-107": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "7f27cb59715a4940b2963a83ec24a781bb5e21551cd16cc994172be4e0d5c839",
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-110": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "fbcc0bea04ad943c749c35c73a88e76235c6ea1fb9533812ae676e291a0e28ce",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-108": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "94077d185e5e7acb784c75c68f9ab56a1674645c5342b71cc619317666f7cef8",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "f76bff11f692236404a57e27ef2e1e8e30005711f6a0008e2fc730389b78fd15",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "146e9755c2fde410ff1b6e0f884aaa52409e9a4329bdd4f5e7a14f3e17677795",
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-112": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "14e9abcd4a2b15b32a7e8645a19eb89ebc87b20ffe56bb19b7932302eb35884e",
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-114": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "d9811661b43dc5ba5702206812f345d298fa0f2290dc9c925974764f4ff21cb0",
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-115": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "8343a10cd25013128fe43b73f2ab16a63be888872c459c61e6cae982e82a8b16",
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged"
     },
     "action-116": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "6d8d331cd740a8ab80594d025d68bdc94004886373ed60f20ff9848dad78c499",
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-117": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "caf264c12b8b50496ef8196499ed3668ad9a2e68ad446d539e17c31a401b3635",
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     },
     "action-118": {
-      "revision": "e316a0b1979a608d6f5642498b5c1cbe6d43cf6271d286300a049d1737dc7e1e",
+      "revision": "e3fa30f9dc4953295d6bffac9125f2ae0c9d36dca4a7baf7d91e88d621cb14c1",
       "bindingHash": "6a00ddd78f85dc5b75c5f9ea68c25f69a0e30ca647b0798f254449997b8d3874",
       "contentHash": "945f8d74755ce8e576dde835c9bb49f8a71e9bf1d0ebd8922867099de71ec65f",
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged"
     }
   }

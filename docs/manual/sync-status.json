@@ -79,9 +79,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "peach",
         "selection"
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -263,8 +263,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -346,8 +346,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -425,8 +425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -503,8 +503,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -554,8 +554,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -637,8 +637,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -727,8 +727,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -778,8 +778,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -856,8 +856,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -935,8 +935,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1013,8 +1013,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.269Z",
-      "note": "复查首页、开局、编辑器和战役重试的入口与配图。共享刷新改动位于已进入战场或战略地图之后，编辑和开局控件未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1117,9 +1117,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
         "opening"
@@ -1226,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,9 +1331,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
         "extras",
@@ -1451,9 +1451,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "navalRoster",
         "officerInspection",
@@ -1578,9 +1578,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
         "information",
@@ -1685,8 +1685,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1790,8 +1790,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.271Z",
-      "note": "核对空闲名册、城内建筑与地图选点。实测名册展开、关闭、滚动和切换，按需查询保留原列表、入口和地图位置。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1918,8 +1918,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2053,9 +2053,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.263Z",
-      "note": "对照城市、军团、人物和内政分页。核实当前视野、俘虏、失去视野以及军团名册返回路径，保留舰船适性。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
         "warRecovery",
@@ -2187,8 +2187,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2317,8 +2317,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2449,8 +2449,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2583,8 +2583,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2715,8 +2715,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2855,8 +2855,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2986,9 +2986,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
       ]
@@ -3114,9 +3114,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
       ]
@@ -3242,9 +3242,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.265Z",
-      "note": "核对单城提案、资源冲突、同意与暂缓入口，保留实际可办数量与支出。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
       ]
@@ -3370,8 +3370,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3464,8 +3464,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.276Z",
-      "note": "核对筹划中的任免、内政排序、委托与城市预算。刷新范围和预算查询复用不改变任免、工作设置与保存入口。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3593,9 +3593,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.273Z",
-      "note": "复核桌面和手机武将基本页显示当前忠诚与主君交情，薪册和能力页的忠诚一致。主君本人、可见敌军及俘虏按可见范围展示。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
@@ -3700,8 +3700,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3800,8 +3800,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3896,8 +3896,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3994,8 +3994,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.277Z",
-      "note": "对照侦察派遣、改线、查报及停止流程。未调整目标选择、可见范围、报告内容和停止按钮。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4092,8 +4092,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4190,8 +4190,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4288,8 +4288,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4400,8 +4400,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4505,8 +4505,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4604,8 +4604,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4709,8 +4709,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4807,8 +4807,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.279Z",
-      "note": "核对城市编制、出征选队、讨伐和增援操作。查询复用未改临编、出发核对和路线预览，舰船适性与新主线一致。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4908,8 +4908,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5008,8 +5008,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5108,8 +5108,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5207,8 +5207,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5306,8 +5306,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5405,8 +5405,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5504,8 +5504,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5603,8 +5603,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5702,8 +5702,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.280Z",
-      "note": "核对军团菜单、调动、驻守、改线和整编。军团详情页按需生成，行军命令和编制页的操作顺序、兵粮口径未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5795,8 +5795,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5888,8 +5888,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5982,8 +5982,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6076,8 +6076,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6174,8 +6174,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6273,8 +6273,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6371,8 +6371,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6465,8 +6465,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.283Z",
-      "note": "对照运输方式、接力、立即或延后执行、返回修改和取消命令。补给路径查询减少，办理条件与冲突页未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6585,9 +6585,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
         "submission"
@@ -6705,9 +6705,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -6824,9 +6824,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
         "localTechnology",
@@ -6946,9 +6946,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7065,9 +7065,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
         "submission"
@@ -7185,9 +7185,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7304,9 +7304,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -7423,8 +7423,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7542,8 +7542,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7661,8 +7661,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7780,8 +7780,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7899,8 +7899,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.285Z",
-      "note": "核对家谱、继位、俘虏处置、释放与赎回入口。本次调整外交目标和履约文字，未修改家谱、人才事务与处置流程。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -8018,9 +8018,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.267Z",
-      "note": "核对外交目标、底线、使臣、方案、交换与履约。简化提示后复查按钮和金额，逐项核对待交付与已办结状态。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
       ]
@@ -8112,8 +8112,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8207,8 +8207,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8302,8 +8302,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -8396,8 +8396,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.286Z",
-      "note": "核对宝物授予、收回、装备与效果。改动保留宝物明细及锁定规则，宝物页和相关按钮未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -8464,8 +8464,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8531,8 +8531,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8599,8 +8599,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8666,8 +8666,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8737,8 +8737,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8805,8 +8805,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8873,8 +8873,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8942,9 +8942,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battle",
         "reserve-entry"
@@ -9010,8 +9010,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -9078,8 +9078,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9145,8 +9145,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9212,8 +9212,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9279,8 +9279,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.288Z",
-      "note": "核对战线、守城编制、军议任命、阵位和撤离条件。空位保护只处理指定后备入场时的点击，原有布阵、重置与开战方式未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9373,9 +9373,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battle",
         "battleHelp",
@@ -9472,9 +9472,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
       ]
@@ -9565,8 +9565,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9665,9 +9665,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
       ]
@@ -9765,9 +9765,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders",
         "battle"
@@ -9866,9 +9866,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.257Z",
-      "note": "核对桃园和全军、范围军略实拍，进度与可用状态合在一行，施放条件和免费撤退仍可辨认。删去已取消的军令栏称呼。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
         "reserveOrder"
@@ -9962,9 +9962,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.261Z",
-      "note": "实测后备空位保留草稿、查看援军和后备队列、从卷轴筛选攻击记录。核对顶部兵力与操作指引，补拍战斗日志。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
       ]
@@ -10055,8 +10055,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -10152,8 +10152,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10248,8 +10248,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.290Z",
-      "note": "核对暂停变速、切换战线、战后结算和补任。战中面板延后生成，战后回放、日志筛选和补任的入口及顺序未变。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10368,8 +10368,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -10491,8 +10491,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10609,8 +10609,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10724,8 +10724,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10837,8 +10837,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10953,8 +10953,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.291Z",
-      "note": "复核旬初推进、奏报、收获、动态、战史回放与结局。战场侧栏精简后，战略日志与结果页仍由原入口查看。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "submission",
@@ -11006,8 +11006,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11063,8 +11063,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11116,8 +11116,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11168,8 +11168,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11224,8 +11224,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11276,8 +11276,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11338,8 +11338,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -11392,8 +11392,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-29T12:59:57.293Z",
-      "note": "核对手动存读档、导入导出、音效、显示与指引偏好。存档格式与这些设置入口未变，指引操作页单独复核。",
+      "reviewedAt": "2026-12-30T03:00:37.380Z",
+      "note": "对照 117 项操作步骤关联和 389 张截图，检查头像查看、选将、内政、等待队列、战前拖放与战场点击。仅调整武将图片来源和缺图回退，入口、点击区域、操作顺序与结算均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
