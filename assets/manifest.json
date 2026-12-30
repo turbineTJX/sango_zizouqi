@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "original-sango",
-  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-battlefield-realism-v1-1f829240a906f5b7-36cfafd78f319484-32a5be0e654d6ae7-d4531c68fb438071-voice-29a1c313-officers-113e5826a9c7-faces-ddace9a2e827d3ba-figures-a7abd41ed350",
+  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-battlefield-realism-v1-1f829240a906f5b7-36cfafd78f319484-32a5be0e654d6ae7-d4531c68fb438071-voice-29a1c313-officers-19b183b4ed62-faces-0a4f938dec82da90-figures-a7abd41ed350",
   "officers": "./assets/officers/manifest.json",
   "town": {
     "art": {
@@ -18101,7 +18101,7 @@
       "sha256": "27343126e8eebae7434709986b55ef082da488e2be8a47930a96a3e3bae77c4d"
     }
   },
-  "portraitSet": "./assets/officers/faces/ddace9a2e827d3ba/index.json",
+  "portraitSet": "./assets/officers/faces/0a4f938dec82da90/index.json",
   "mapFigures": {
     "army": "./assets/map/figures/army-13b97f2c7ec8938b.webp",
     "scout": "./assets/map/figures/scout-c994301b0f54bc45.webp",
