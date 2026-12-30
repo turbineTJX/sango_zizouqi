@@ -60,8 +60,7 @@ try{
   await run('desktop-installer',['scripts/verify-installer-release.mjs',directory]);
   result.desktopDirectory=directory;
  }
- // Catch stale UI checks and packaging failures before spending time on the
- // long strategic simulations. Every step still uses the same frozen input.
+ // Balance simulations (*.balance.mjs) run separately during pre-release tuning.
  await run('unit-tests',['--test','--test-concurrency=4','tests/*.test.mjs']);
  result.passed=true;result.complete=true;result.finishedAt=new Date().toISOString();await record();console.log('Delivery verification passed: '+out);
 }catch(error){result.error=error.message;result.finishedAt=new Date().toISOString();await record();console.error(error.message);process.exitCode=1;}

@@ -138,6 +138,7 @@ EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包�
 | 战略规划与 AI | `npm run test:strategic-planning` |
 | 从奏报进入管理并继续游戏 | `npm run verify:report-management` |
 | 全部单元测试 | `npm run test:all` |
+| 发布前数值迭代（仅在用户明确提出时运行） | `npm run test:release-balance` |
 
 发布仍按上节执行完整验收。只改文档或局部功能时，无需重复运行无关专项、长局和全量测试。
 
