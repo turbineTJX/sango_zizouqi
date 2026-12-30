@@ -1058,3 +1058,22 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
     line-height: 1.3;
   }
 }
+
+/* Keep the controls together on shorter laptop displays. */
+@media (min-width: 1001px) and (max-height: 800px) {
+  #overlay-root .unit-muster { margin-block: var(--ui-space-1); }
+  #overlay-root .unit-muster-heading,
+  #overlay-root .unit-muster-columns,
+  #overlay-root .unit-muster-row { padding-block: var(--ui-space-1); }
+  #overlay-root .unit-muster-type { gap: var(--ui-space-1); }
+  #overlay-root .unit-muster-list { max-height: 62vh; }
+}
+
+/* Scale dialog controls and text together on large unscaled desktops. */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  #overlay-root .modal:is(.management-window,:has(.storage-actions,.unit-muster,.review-army)) {
+    zoom: 1.25;
+    max-width: 76vw;
+    max-height: 76vh;
+  }
+}

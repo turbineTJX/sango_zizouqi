@@ -22,6 +22,27 @@ async function expectToken(selector,property,token){
  },{property,token});
  assert.equal(values.actual,values.expected,selector+' '+property);
 }
+// CSS viewport sizes, including the usable area of a windowed laptop.
+const desktops=[[1280,640],[1280,720],[1366,768],[1536,864],[1600,900],[1920,1080],[2560,1440],[1440,900]]
+ .map(([width,height])=>({width,height}));
+async function checkDesktopLayout(name,selector,size){
+ for(const viewport of desktops){
+  await page.setViewportSize(viewport);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const issues=await page.locator(selector).evaluateAll((nodes,size)=>{
+   const problems=[];
+   for(const el of nodes){
+    const r=el.getBoundingClientRect();
+    if(!r.width||r.left< -1||r.top< -1||r.right>innerWidth+1||r.bottom>innerHeight+1)problems.push(el.className+' outside viewport');
+    if(size&&getComputedStyle(el).fontSize!==size)problems.push(el.className+' '+getComputedStyle(el).fontSize);
+    if(el.scrollWidth>el.clientWidth+2)problems.push(el.className+' horizontal overflow');
+   }
+   return nodes.length?problems:['missing '+size];
+  },size);
+  assert.deepEqual(issues,[],name+' '+viewport.width+'x'+viewport.height);
+  if([1366,2560].includes(viewport.width))await shot(name+'-'+viewport.width);
+ }
+}
 async function inspect(name){
  await page.evaluate(()=>document.fonts.ready);
  const style=await page.locator('.modal').evaluate(el=>{
@@ -45,6 +66,7 @@ async function inspect(name){
   assert.ok(style.renderedFonts.some(f=>f.isCustomFont&&/Noto Serif SC/.test(f.familyName)&&f.glyphCount>0),`${name}: title must render the shipped font, not an installed fallback`);
  }finally{await cdp.detach();}
  panels.push({name,...style});await shot(name);
+ if(page.viewportSize().width>=1001)await checkDesktopLayout(name,'.modal');
 }
 try{
  let serverErrors='';server.stderr.on('data',b=>serverErrors+=b);
@@ -78,7 +100,7 @@ try{
  assert.equal(await page.locator('#page-guide-title').innerText(),'选择游戏模式');
  assert.deepEqual(await page.locator('.page-guide-stage-nav [data-guide-index]').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label'))),['战役模式','普通模式','继续游戏']);
  await page.locator('.page-guide-x').click();
- for(const viewport of [{width:667,height:375},{width:390,height:844},{width:1440,height:900}]){
+ for(const viewport of [{width:667,height:375},{width:390,height:844},...desktops]){
   await page.setViewportSize(viewport);
   const visible=await page.locator('.main-menu [data-action]').evaluateAll(items=>items.filter(el=>{
    const line=document.createRange();line.selectNodeContents(el);
@@ -99,6 +121,7 @@ try{
  });assert.equal(contrast.color,panels[0].color);await shot('04-historical');
  await a('historical-template').first().click();await a('launch-custom').click();await inspect('05-battle-review');
  await a('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();await page.waitForTimeout(700);await shot('06-battle');
+ await checkDesktopLayout('battle','.arena-strength .strength-breakdown','14px');
  await expectToken('.arena-strength b','fontSize','--ui-text-section');
  await expectToken('.strength-breakdown','fontSize','--ui-text-sm');
  await page.setViewportSize({width:844,height:390});await page.locator('.battle-unit').first().click();await inspect('07-battle-detail-landscape');
@@ -111,6 +134,7 @@ try{
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const before=await saved();
  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();await inspect('10-roster');
+ await checkDesktopLayout('roster-header','.personnel-table .field-sort','16px');
  await expectToken('.personnel-table .field-sort','fontSize','--ui-text-base');
  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
  await expectToken('[data-officer-page="aptitudes"] td.numeric','color','--ui-accent');await shot('10a-aptitudes');
