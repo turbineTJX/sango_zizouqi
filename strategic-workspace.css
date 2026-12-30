@@ -989,3 +989,39 @@ body:has(.strategy-map-first){overflow:hidden}
  #overlay-root .payroll-table .personnel-table tr[data-payroll-officer]:not(:has([data-field="city"])) [data-field="debt"]{grid-row:2;grid-column:3}
  #overlay-root .payroll-table .personnel-table td [data-payroll-grade]{width:100%;max-width:92px}
 }
+/* 编制与出征的当前选择 */
+.command-flow .unit-commander-field,.command-roles,.command-roles>div,.command-reserves{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.command-flow .unit-commander-field{margin-bottom:12px}
+.command-flow .unit-commander-field .button{margin-left:auto}
+.command-flow .unit-commander-field strong,.command-roles strong,.expedition-selection .selection-lineup strong,.selected-unit-chip small{display:block}
+.command-flow .unit-commander-field strong,.command-roles strong{font:600 20px var(--serif);color:#f4d797}
+.command-roles{margin:0 0 12px;gap:12px 28px}
+.command-roles small{color:#ccc1a6}
+.command-roles .command-face{width:44px;height:52px}
+.selected-unit-chip .command-face{width:34px;height:42px;font-size:17px}
+.expedition-selection .selection-lineup strong{font-size:18px;color:#f4d797}
+.command-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:10px;margin:12px 0;padding:12px;background:#213c35;border:1px solid #ac915b75;line-height:1.35}
+.command-highlights>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px}
+.command-highlights .icon{grid-row:span 2;color:#e9c278;width:24px;height:24px}
+.command-highlights dt{font-size:13px;color:#d8ceb8}
+.command-highlights dd{margin:0;font-size:19px;font-weight:600;color:#ffe0a0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.command-flow .unit-workbench-detail .command-formation article{padding:0;border:none;background:none}
+.command-flow .unit-workbench-detail .command-formation article>.personnel-name{float:right;font-size:13px}
+.command-flow .unit-workbench-detail .command-formation select{display:block;width:100%;margin-top:5px}
+.command-flow .command-formation .icon{vertical-align:middle;margin-right:6px;color:#dfb564}
+.command-flow .command-formation .unit-facts:empty,.command-flow .command-formation:empty{display:none}
+@media(max-width:700px){
+ .command-flow .unit-workbench-detail{order:-1}
+ .command-flow .unit-workbench{gap:8px}
+ .command-highlights{padding:9px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .command-highlights .icon{width:18px}
+ .command-highlights dd{font-size:16px}
+ .command-roles{gap:10px}
+ .command-roles strong{font-size:16px}
+}
+.command-flow .unit-workbench-detail .unit-equipment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.command-flow .unit-workbench-detail .unit-equipment label{min-width:0;margin:0}
+.command-flow .unit-workbench-detail .troop-slider label{display:flex;align-items:center;gap:6px}
+.command-decree .decision-risk .icon{vertical-align:middle;margin-right:6px}
+.command-decree .command-highlights+.route-itinerary{font-weight:600;color:#f6d694}
+@media(max-width:700px){.command-decree .command-highlights>div:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto auto 1fr}.command-decree .command-highlights>div:last-child:nth-child(odd) .icon{grid-row:auto}}

@@ -44,6 +44,7 @@ test('a long departure distinguishes the approach from retracing the route using
  const roundTrip=outward+marchItinerary(actual,p.destination,back,army,army.roadPolicy).days;
  const need=days=>(days*food).toLocaleString('zh-CN')+' 粮';
  assert.ok(army.supply>0&&army.supply<outward*food);
+ assert.ok(html.includes(`去程携粮还差 ${outward-Math.floor(army.supply/food)} 天，需沿途补给`));
  assert.ok(html.includes('去程粮需</dt><dd>'+need(outward)));
  assert.ok(html.includes('原路往返 '+roundTrip+' 天</dt><dd>'+need(roundTrip)));
  c.grain=1;

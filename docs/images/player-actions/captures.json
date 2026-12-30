@@ -320,8 +320,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:39.607Z",
-    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
+    "capturedAt": "2026-12-30T13:46:45.482Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "troop-officer": {
     "title": "单队编制内选择主将",
@@ -332,8 +332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:40.346Z",
-    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
+    "capturedAt": "2026-12-30T13:46:46.256Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "troop-edit": {
     "title": "兵种兵力与装备配置",
@@ -344,8 +344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:41.500Z",
-    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
+    "capturedAt": "2026-12-30T13:46:47.493Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "troop-configured": {
     "title": "单队确认后返回部队列表",
@@ -356,8 +356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:42.046Z",
-    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
+    "capturedAt": "2026-12-30T13:46:48.131Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "troop-review": {
     "title": "城内编制最终核阅",
@@ -368,8 +368,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:51.158Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T13:46:48.700Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "expedition-select": {
     "title": "出征选队与已选移除",
@@ -380,8 +380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:23:51.936Z",
-    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+    "capturedAt": "2026-12-30T13:46:53.342Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -392,8 +392,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T01:23:52.555Z",
-    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+    "capturedAt": "2026-12-30T13:46:53.876Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "expedition-roles": {
     "title": "军团长与军师任命",
@@ -404,20 +404,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:59.476Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T13:46:54.668Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "expedition-route": {
     "title": "出征目标与路线预览",
     "file": "images/player-actions/expedition-route.webp",
-    "group": "mapTargets",
+    "group": "formation",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:24:05.508Z",
-    "sourceHash": "e973dd58b85024435e1ff8f61a97da11cd2159298fcda8a0a1e7c4d6c7c2fb9b"
+    "capturedAt": "2026-12-30T13:46:55.784Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -428,8 +428,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:54:20.309Z",
-    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+    "capturedAt": "2026-12-30T13:46:56.535Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "army-adjust": {
     "title": "调整军团编制",
@@ -1916,8 +1916,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-29T09:42:40.817Z",
-    "sourceHash": "f87941922d4f08fec3cfa6e26c6b61684d11de43e3b9de7bb5216140c82b0c51"
+    "capturedAt": "2026-12-30T13:46:46.777Z",
+    "sourceHash": "a94bc77bcc4541ccc994e83fea78b044ff3cd9fe74264b7f6622dadebb2401a7"
   },
   "scout-cities": {
     "title": "侦察派出城市表",

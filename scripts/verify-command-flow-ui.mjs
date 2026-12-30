@@ -121,6 +121,14 @@ function guanduControls(page,out){
   const count=page.locator('[data-command-troops="'+id+'"]');
   await count.fill(String(men));
   await count.press('Enter');
+  assert.equal(await page.locator('.unit-commander-field [data-art-portrait="'+id+'"]').count(),1);
+  assert.match(await page.locator('.command-highlights').innerText(),/剩余预备兵[\s\S]*编制金/);
+  const viewport=page.viewportSize();
+  await shot('draft-form');
+  await page.setViewportSize({width:390,height:844});
+  await shot('draft-mobile');
+  assert.ok(await page.locator('.unit-workbench-detail').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  await page.setViewportSize(viewport);
   await next();
   assert.equal(await page.locator('[data-muster-unit="'+id+'"] [data-command-troops]').inputValue(),String(men));
   await next();
@@ -224,6 +232,8 @@ async function verifyFlow(game,initial){
  await order('expedition');
  await unit(leader).check();
  await unit(advisor).check();
+ assert.equal(await page.locator('.selected-unit-chip [data-art-portrait]').count(),2);
+ await shot('expedition-selection');
  await next();
  await shot('expedition-commanders');
  async function compare(group,tab,keyboard=false){
@@ -253,6 +263,12 @@ async function verifyFlow(game,initial){
  await chooseCommandTarget(page,'chenliu');
  await shot('march-map');
  await next();
+ assert.match(await page.locator('.command-decree .command-highlights').innerText(),/出征兵力[\s\S]*无补给续航/);
+ await shot('dispatch');
+ const desktop=page.viewportSize();
+ await page.setViewportSize({width:390,height:844});
+ await shot('dispatch-mobile');
+ await page.setViewportSize(desktop);
  await page.locator('.command-decree summary').filter({hasText:'部队与属性'}).click();
  assert.equal(await page.locator('.command-decree .bond-panel[aria-label="首发羁绊"]:visible').count(),1,'Review must display a single starting bond summary');
  const group='combat-本军';

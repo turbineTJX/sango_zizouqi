@@ -1,14 +1,19 @@
 {
   "version": 1,
-  "pending": 0,
+  "pending": 113,
   "missing": [],
   "items": [
     {
       "id": "action-115",
       "name": "桃园初战",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "桃园初战",
         "开始游戏与编辑"
@@ -90,9 +95,14 @@
     {
       "id": "action-85",
       "name": "开始普通模式",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "本旬安排与改派",
         "历史战役教学、战果与首旬目标",
@@ -189,9 +199,14 @@
     {
       "id": "action-86",
       "name": "全 AI 观察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "自立与反叛",
         "全 AI 势力筹划与行军",
@@ -285,9 +300,14 @@
     {
       "id": "action-87",
       "name": "开始历史战役",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "开始游戏与编辑"
@@ -368,9 +388,14 @@
     {
       "id": "action-88",
       "name": "编辑自定义战役",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "开始游戏与编辑"
       ],
@@ -446,9 +471,14 @@
     {
       "id": "action-89",
       "name": "编辑单支战役军团",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "开始游戏与编辑"
       ],
@@ -524,9 +554,13 @@
     {
       "id": "action-90",
       "name": "新建或修改地图",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "地图编辑器"
       ],
@@ -575,9 +609,14 @@
     {
       "id": "action-111",
       "name": "编辑武将",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "武将性格、忠诚与交情",
         "开始游戏与编辑",
@@ -664,9 +703,14 @@
     {
       "id": "action-110",
       "name": "编辑宝物配置",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "开始游戏与编辑",
         "宝物初始配置编辑"
@@ -754,9 +798,13 @@
     {
       "id": "action-91",
       "name": "管理地图包",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "地图编辑器"
       ],
@@ -805,9 +853,14 @@
     {
       "id": "action-108",
       "name": "编辑普通剧本",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "武将性格、忠诚与交情",
         "开始游戏与编辑"
@@ -890,9 +943,14 @@
     {
       "id": "action-109",
       "name": "交换与管理剧本",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "开始游戏与编辑"
       ],
@@ -968,9 +1026,14 @@
     {
       "id": "action-92",
       "name": "重试战役",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "开始游戏与编辑"
       ],
@@ -1046,9 +1109,14 @@
     {
       "id": "action-1",
       "name": "打开城市命令",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路"
@@ -1151,9 +1219,14 @@
     {
       "id": "action-2",
       "name": "查找空闲人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "地图与查询",
@@ -1267,9 +1340,14 @@
     {
       "id": "action-3",
       "name": "查找军团或战线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路"
@@ -1374,9 +1452,14 @@
     {
       "id": "action-4",
       "name": "查阅人物与部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
@@ -1499,9 +1582,14 @@
     {
       "id": "action-5",
       "name": "查询敌情",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
@@ -1629,9 +1717,14 @@
     {
       "id": "action-6",
       "name": "查看城内与建筑",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路"
@@ -1734,9 +1827,15 @@
     {
       "id": "action-7",
       "name": "地图选点",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路"
@@ -1832,15 +1931,21 @@
       "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
       "screenshots": "unchanged",
       "captureGroups": [
+        "formation",
         "mapTargets"
       ]
     },
     {
       "id": "action-8",
       "name": "委任内政负责人",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -1978,9 +2083,14 @@
     {
       "id": "action-114",
       "name": "查看内政事务",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -2115,9 +2225,14 @@
     {
       "id": "action-9",
       "name": "改任内政方向",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -2255,9 +2370,14 @@
     {
       "id": "action-10",
       "name": "解除内政",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -2385,9 +2505,14 @@
     {
       "id": "action-11",
       "name": "任命或更换太守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -2525,9 +2650,14 @@
     {
       "id": "action-12",
       "name": "解除太守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -2663,9 +2793,14 @@
     {
       "id": "action-13",
       "name": "调整全势力内政优先级",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -2796,9 +2931,14 @@
     {
       "id": "action-14",
       "name": "补齐全势力委任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -2944,9 +3084,14 @@
     {
       "id": "action-15",
       "name": "同意一项内政提案",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -3073,9 +3218,14 @@
     {
       "id": "action-16",
       "name": "暂缓提案",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -3202,9 +3352,14 @@
     {
       "id": "action-17",
       "name": "同意本页提案",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -3331,9 +3486,14 @@
     {
       "id": "action-18",
       "name": "委托太守审批",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -3460,9 +3620,14 @@
     {
       "id": "action-19",
       "name": "修改城市保留预算",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "城市预算"
@@ -3555,9 +3720,14 @@
     {
       "id": "action-20",
       "name": "安排人才工作",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -3691,9 +3861,14 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -3801,9 +3976,14 @@
     {
       "id": "action-22",
       "name": "调整侦察路线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -3897,9 +4077,14 @@
     {
       "id": "action-23",
       "name": "查看报告",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -3995,9 +4180,14 @@
     {
       "id": "action-24",
       "name": "停止侦察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -4179,9 +4369,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T13:54:41.022Z",
+      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "formation"
       ]
@@ -4277,9 +4467,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T13:54:41.022Z",
+      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "formation"
       ]
@@ -4287,9 +4477,17 @@
     {
       "id": "action-27",
       "name": "解散城内部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4493,14 +4691,13 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T13:54:41.022Z",
+      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "expeditionSupply",
         "formation",
         "guardReview",
-        "mapTargets",
         "navalRoster",
         "officeCommand",
         "statecraft",
@@ -4598,9 +4795,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-30T13:54:41.022Z",
+      "note": "核对编制表单、列表和选队实拍，以及任命、选路和确认出征步骤，复查携粮缺口和留守调整。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "formation",
         "guardReview"
@@ -4609,9 +4806,17 @@
     {
       "id": "action-30",
       "name": "移除已选部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4707,9 +4912,16 @@
     {
       "id": "action-31",
       "name": "讨伐贼寨",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征",
@@ -4812,9 +5024,17 @@
     {
       "id": "action-32",
       "name": "增援与护路",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "编制与出征"
@@ -4905,16 +5125,22 @@
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
-        "formation",
-        "mapTargets"
+        "formation"
       ]
     },
     {
       "id": "action-33",
       "name": "下达调动或改令",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5012,9 +5238,16 @@
     {
       "id": "action-112",
       "name": "就地驻守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5112,9 +5345,16 @@
     {
       "id": "action-34",
       "name": "返城或驻守节点",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5211,9 +5451,16 @@
     {
       "id": "action-35",
       "name": "重置行军路线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5310,9 +5557,16 @@
     {
       "id": "action-36",
       "name": "切换行军方式",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5409,9 +5663,16 @@
     {
       "id": "action-37",
       "name": "调整军团编制",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -5514,9 +5775,16 @@
     {
       "id": "action-38",
       "name": "拆分军团",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5613,9 +5881,16 @@
     {
       "id": "action-39",
       "name": "合并军团",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5712,9 +5987,16 @@
     {
       "id": "action-40",
       "name": "征募整补",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "军团行军与整军"
@@ -5811,9 +6093,15 @@
     {
       "id": "action-41",
       "name": "纯人员调任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "调任与运输"
@@ -5904,9 +6192,15 @@
     {
       "id": "action-42",
       "name": "携兵或携物资运输",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "调任与运输"
@@ -5998,9 +6292,15 @@
     {
       "id": "action-43",
       "name": "接力运输",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "调任与运输"
@@ -6092,9 +6392,15 @@
     {
       "id": "action-44",
       "name": "分批运粮",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "调任与运输"
@@ -6185,9 +6491,14 @@
     {
       "id": "action-45",
       "name": "立即执行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6290,9 +6601,14 @@
     {
       "id": "action-46",
       "name": "完成后执行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6394,9 +6710,14 @@
     {
       "id": "action-47",
       "name": "返回修改",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6498,9 +6819,14 @@
     {
       "id": "action-48",
       "name": "取消等待命令",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "执行时机与等待命令"
@@ -6593,9 +6919,14 @@
     {
       "id": "action-49",
       "name": "设置外交目标",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6723,9 +7054,14 @@
     {
       "id": "action-50",
       "name": "设置外交底线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -6842,9 +7178,14 @@
     {
       "id": "action-51",
       "name": "委任使臣",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -6964,9 +7305,14 @@
     {
       "id": "action-52",
       "name": "解除使臣或取消待任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7083,9 +7429,14 @@
     {
       "id": "action-53",
       "name": "批准外交方案",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7203,9 +7554,14 @@
     {
       "id": "action-54",
       "name": "交涉或否决方案",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7322,9 +7678,14 @@
     {
       "id": "action-55",
       "name": "查看履约",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7441,9 +7802,14 @@
     {
       "id": "action-116",
       "name": "查看武将家谱",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7560,9 +7926,14 @@
     {
       "id": "action-117",
       "name": "决定君主赎回与继位",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7679,9 +8050,14 @@
     {
       "id": "action-118",
       "name": "在人才事务处置俘虏",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -7803,9 +8179,14 @@
     {
       "id": "action-56",
       "name": "释放本方所俘人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -7922,9 +8303,14 @@
     {
       "id": "action-57",
       "name": "赎回己方被俘人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -8041,9 +8427,14 @@
     {
       "id": "action-58",
       "name": "通过外交交换俘虏",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -8160,9 +8551,14 @@
     {
       "id": "action-59",
       "name": "授予宝物",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -8265,9 +8661,14 @@
     {
       "id": "action-60",
       "name": "收回国库",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -8360,9 +8761,14 @@
     {
       "id": "action-61",
       "name": "查看三类装备",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -8454,9 +8860,14 @@
     {
       "id": "action-62",
       "name": "查看效果与锁定",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -8549,9 +8960,14 @@
     {
       "id": "action-63",
       "name": "处理新战线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -8616,9 +9032,14 @@
     {
       "id": "action-64",
       "name": "临时守城编制",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -8684,9 +9105,14 @@
     {
       "id": "action-65",
       "name": "自动编制守城",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -8751,9 +9177,14 @@
     {
       "id": "action-66",
       "name": "放弃无兵守城",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -8818,9 +9249,14 @@
     {
       "id": "action-67",
       "name": "任命参战指挥",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵",
         "援军到达与接管"
@@ -8890,9 +9326,14 @@
     {
       "id": "action-68",
       "name": "排列出阵顺序",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -8958,9 +9399,14 @@
     {
       "id": "action-69",
       "name": "调整首发站位",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9027,9 +9473,14 @@
     {
       "id": "action-70",
       "name": "设置后备入场位置",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9095,9 +9546,14 @@
     {
       "id": "action-71",
       "name": "布置攻门与护门部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9163,9 +9619,14 @@
     {
       "id": "action-72",
       "name": "设置自动撤离人数",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9230,9 +9691,14 @@
     {
       "id": "action-73",
       "name": "设置撤离目的地",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9297,9 +9763,14 @@
     {
       "id": "action-74",
       "name": "重置阵型",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9364,9 +9835,14 @@
     {
       "id": "action-75",
       "name": "开始战斗",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "army-setup-view.mjs",
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -9432,9 +9908,13 @@
     {
       "id": "action-76",
       "name": "查看战场与部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -9531,9 +10011,13 @@
     {
       "id": "action-107",
       "name": "查看战场指引",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -9624,9 +10108,13 @@
     {
       "id": "action-77",
       "name": "暂停与变速",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -9717,9 +10205,13 @@
     {
       "id": "action-78",
       "name": "施放全军型军略",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后",
         "军略"
@@ -9817,9 +10309,13 @@
     {
       "id": "action-79",
       "name": "施放范围军略",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后",
         "军略"
@@ -9918,9 +10414,13 @@
     {
       "id": "action-80",
       "name": "全军撤退",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后",
         "军略"
@@ -10019,9 +10519,13 @@
     {
       "id": "action-81",
       "name": "援军抵达军议",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "援军到达与接管",
         "战斗与战后"
@@ -10114,9 +10618,13 @@
     {
       "id": "action-82",
       "name": "查看或接管其他战线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -10207,9 +10715,13 @@
     {
       "id": "action-83",
       "name": "核阅战果",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "战斗与战后"
@@ -10307,9 +10819,13 @@
     {
       "id": "action-84",
       "name": "战后补任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -10401,9 +10917,14 @@
     {
       "id": "action-93",
       "name": "进行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -10530,9 +11051,14 @@
     {
       "id": "action-94",
       "name": "处理奏报",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -10669,9 +11195,14 @@
     {
       "id": "action-95",
       "name": "查看旬收获",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -10794,9 +11325,14 @@
     {
       "id": "action-96",
       "name": "查看当前动态与日志",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "武将性格、忠诚与交情",
@@ -10913,9 +11449,14 @@
     {
       "id": "action-97",
       "name": "查看战史与回放",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -11035,9 +11576,14 @@
     {
       "id": "action-98",
       "name": "查看整局结果",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs",
+        "strategic-workspace.css"
+      ],
       "groups": [
         "战略页面与地图选路",
         "自立与反叛",
@@ -11151,9 +11697,13 @@
     {
       "id": "action-99",
       "name": "新建手动存档",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "存档与设置"
       ],
@@ -11204,9 +11754,13 @@
     {
       "id": "action-100",
       "name": "读取存档",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "自立与反叛",
         "存档与设置"
@@ -11261,9 +11815,13 @@
     {
       "id": "action-101",
       "name": "覆盖或删除手动档",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "存档与设置"
       ],
@@ -11313,9 +11871,13 @@
     {
       "id": "action-102",
       "name": "导出当前进度",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "存档与设置"
       ],
@@ -11365,9 +11927,13 @@
     {
       "id": "action-103",
       "name": "导入文件",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "自立与反叛",
         "存档与设置"
@@ -11421,9 +11987,13 @@
     {
       "id": "action-104",
       "name": "调整声音与表现",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "存档与设置"
       ],
@@ -11473,9 +12043,13 @@
     {
       "id": "action-105",
       "name": "查阅指引",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "桃园初战",
         "电脑版图文手册",
@@ -11537,9 +12111,13 @@
     {
       "id": "action-106",
       "name": "设置指引偏好",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-comparison.mjs"
+      ],
       "groups": [
         "存档与设置"
       ],

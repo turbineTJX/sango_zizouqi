@@ -58,9 +58,19 @@ export function relationshipMatrix(s,units,candidates=units,{attribute=null,lock
   return '<td class="relationship-score" style="--bond-opacity:'+(0.04+bandIndex('relationship',score)/4*.3).toFixed(3)+'" aria-label="'+esc(u.name)+'与'+esc(v.name)+'的交情 '+relationText(score)+'">'+relationText(score)+'</td>';
  }).join('')+'</tr>').join('')+'</tbody></table></div>';
 }
+export function commandPortrait(u){
+ return `<span class="workbench-portrait command-face" data-art-portrait="${esc(u.id)}"><span>${esc(u.name.slice(-1))}</span></span>`;
+}
+export function commandRoles(units,roles){
+ return '<div class="command-roles">'+[['leader','军团长'],['advisor','军师']].map(([key,label])=>{
+  const u=units.find(u=>u.id===roles[key]);
+  if(key==='advisor'&&u&&roles.leader===u.id)return '';
+  return `<div>${u?commandPortrait(u):''}<span><small>${key==='leader'&&u&&roles.advisor===u.id?'军团长兼军师':label}</small><strong>${esc(u?.name||'未任命')}</strong></span></div>`;
+ }).join('')+'</div>';
+}
 export function expeditionSelectionMarkup(s,units,candidates,reasons=new Map()){
  const selected=new Set(units.map(u=>u.id)),people=new Map(campaignOfficers(s).map(r=>[r.unit.id,r]));
- const lineup=`<div class="selection-lineup"><b role="status">已选 ${units.length} / 10 队</b><span class="selected-unit-strip">${units.map(u=>`<span class="selected-unit-chip">${esc(u.name)} <small>统${u.leadership} 武${u.force} 智${u.intellect}</small><button type="button" data-action="campaign-selection-remove" data-id="${esc(u.id)}" aria-label="移除${esc(u.name)}" title="移除${esc(u.name)}">×</button></span>`).join('')||'尚未选择'}</span></div>`;
+ const lineup=`<div class="selection-lineup"><b role="status">已选 ${units.length} / 10 队<strong>${units.reduce((sum,u)=>sum+u.troops,0).toLocaleString()} 人</strong></b><span class="selected-unit-strip">${units.map(u=>`<span class="selected-unit-chip">${commandPortrait(u)}<span>${esc(u.name)}<small>${TROOPS[u.type].name} · ${u.troops.toLocaleString()}</small></span><button type="button" data-action="campaign-selection-remove" data-id="${esc(u.id)}" aria-label="移除${esc(u.name)}" title="移除${esc(u.name)}">×</button></span>`).join('')||'勾选出征部队'}</span></div>`;
  const fleet=fleetColumns(candidates);
  const rows=candidates.map(u=>{
   const reason=reasons.get(u.id),relations=units.filter(v=>v.id!==u.id).map(v=>({name:v.name,...relationshipInfo(u.id,v.id,s.relationshipScores,s.relationshipTypes)})).sort((a,b)=>bandIndex('relationship',b.score)-bandIndex('relationship',a.score));

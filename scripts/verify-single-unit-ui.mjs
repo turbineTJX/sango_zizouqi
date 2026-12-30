@@ -11,8 +11,8 @@ await mkdir('outputs/single-unit-ui',{recursive:true});
 try{
  await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(newCampaign(33,'guandu-200')));
  await page.goto((process.env.GAME_URL||'http://127.0.0.1:4173')+'/#strategy');
- await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
- await page.locator('.city-command-hub [data-task="draft"]').click();
+ await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('.map-selection-card [data-group="military"]').click();
+ await page.locator('.city-command-grid [data-task="draft"]').click();
  assert.equal(await page.locator('[data-personnel-choice]').count(),0);
  await action('campaign-unit-new').first().click();await action('campaign-unit-choose').click();
  assert.equal(await page.locator('[data-personnel-choice][type=checkbox]').count(),0);
