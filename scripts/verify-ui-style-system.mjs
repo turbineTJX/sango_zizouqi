@@ -1,4 +1,4 @@
-import {councilCommand} from './council-ui-helpers.mjs';
+import {closeCouncil,councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 // Cross-page visual contract: readability, matching dialog chrome, viewport bounds
 // and unchanged saves. Screenshots are part of the review, not a replacement for it.
@@ -64,7 +64,9 @@ try{
  await shot('01-lobby');
  const titleActions=await page.locator('.title-entry [data-action],.title-footer [data-action]').evaluateAll(items=>items.map(el=>el.dataset.action));
  assert.deepEqual(titleActions,['strategy','campaign-lobby','officer-editor','scenario-editor','treasure-editor','load','exit-game']);
- await a('settings').focus();await page.keyboard.press('Enter');await inspect('02-settings');await close();
+ await a('settings').focus();await page.keyboard.press('Enter');await inspect('02-settings');
+ await expectToken('.modal-header h2','fontSize','--ui-text-title');
+ await expectToken('.audio-track-picker > span','fontSize','--ui-text-sm');await close();
  assert.ok(await a('settings').evaluate(el=>el===document.activeElement),'Closing settings restores the title-screen keyboard focus');
  // A bookmark to the retired trial must boot into the normal menu, even on a fresh document.
  await page.goto(origin+'/index.html#formation-trial');
@@ -97,6 +99,8 @@ try{
  });assert.equal(contrast.color,panels[0].color);await shot('04-historical');
  await a('historical-template').first().click();await a('launch-custom').click();await inspect('05-battle-review');
  await a('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();await page.waitForTimeout(700);await shot('06-battle');
+ await expectToken('.arena-strength b','fontSize','--ui-text-section');
+ await expectToken('.strength-breakdown','fontSize','--ui-text-sm');
  await page.setViewportSize({width:844,height:390});await page.locator('.battle-unit').first().click();await inspect('07-battle-detail-landscape');
  await close();await shot('08-battle-landscape');
  await context.close();
@@ -107,13 +111,14 @@ try{
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const before=await saved();
  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();await inspect('10-roster');
+ await expectToken('.personnel-table .field-sort','fontSize','--ui-text-base');
  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
  await expectToken('[data-officer-page="aptitudes"] td.numeric','color','--ui-accent');await shot('10a-aptitudes');
  await page.locator('[data-action="officer-directory-tab"][data-tab="status"]').click();
  await page.locator('.talent-panel>summary').click();await expectToken('.talent-panel>summary','backgroundColor','--ui-panel-recessed');
  await page.locator('.officer-directory [data-action="faction-object"]').first().click();await inspect('11-officer');
  await a('directory-back').click();await page.setViewportSize({width:844,height:390});await inspect('12-roster-landscape');await close();
- await councilCommand(page,'faction-domestic');await inspect('13-domestic-landscape');await close();
+ await councilCommand(page,'faction-domestic');await inspect('13-domestic-landscape');await close();await closeCouncil(page);
  await a('settings').click();await inspect('14-settings-landscape');await close();
  await page.setViewportSize({width:1440,height:900});
  await a('campaign-info').click();await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();
@@ -125,6 +130,8 @@ try{
  await inspect('15-muster');await close();
  await page.keyboard.press('F1');await page.locator('.page-guide-speech').waitFor();
  await expectToken('.page-guide-current p','color','--ui-text');await shot('16-guide');
+ await expectToken('.page-guide-current p','fontSize','--ui-text-base');
+ await expectToken('.page-guide-footer [data-guide-done]','fontSize','--ui-text-sm');
  for(const viewport of [{width:1440,height:900},{width:844,height:390}]){
   await page.setViewportSize(viewport);await page.waitForTimeout(200);
   assert.ok(await page.locator('.page-guide-speech').evaluate(el=>{
