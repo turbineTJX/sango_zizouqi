@@ -7,6 +7,35 @@ import {armyMapMarkers,battleMapMarkers,marchPlaybackPoints,animateArmyMarch,cap
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {dispatchScout,scoutCandidates,advanceScouting} from '../scouting.mjs';
 import {scoutOperator} from '../scouting-state.mjs';
+import {chosenRoad} from '../road-metrics.mjs';
+import {MAP_FIGURES,mapFigurePositions} from '../map-figure-layout.mjs';
+
+test('coincident parties keep separate hit areas, stable ranks and a common road anchor',()=>{
+ const parties=Array.from({length:7},(_,i)=>({key:String(i),x:130,y:91,figure:i%2?MAP_FIGURES.scout:MAP_FIGURES.army,facing:i%2?1:-1}));
+ for(const scale of [.3,1,2]){
+  const [lone]=mapFigurePositions(parties.slice(0,1),scale,1.8);
+  assert.equal(lone.dx,0);assert.equal(lone.dy,0);
+  assert.equal(lone.x+lone.w/2,130);
+  const group=mapFigurePositions(parties,scale,1.8);
+  assert.deepEqual(group,mapFigurePositions([...parties].reverse(),scale,1.8).reverse());
+  for(const [i,a] of group.entries())for(const b of group.slice(i+1)){
+   assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+  }
+ }
+});
+
+test('army and scout switch to distinct craft on a water crossing without changing orders',()=>{
+ const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang');
+ assert.equal(dispatchScout(s,'xuchang',scoutCandidates(s,'xuchang')[0].unit.id,'chenliu'),null);
+ const land=armyMapMarkers(s,{});
+ assert.match(land,/data-map-figure="army"/);assert.match(land,/data-map-figure="scout"/);
+ const [from,to]=s.roads.find(([a,b])=>chosenRoad(s,a,b)?.terrain==='water');
+ Object.assign(army,{location:from,route:[to],travel:{from,to,road:'main',terrain:'water',progress:1}});
+ Object.assign(s.campaign.scouting.tasks[0],{location:from,route:[to],progress:1,lastDay:1});
+ const before=JSON.stringify(s),water=armyMapMarkers(s,{});
+ assert.match(water,/data-map-figure="ship"/);assert.match(water,/data-map-figure="boat"/);
+ assert.equal(JSON.stringify(s),before);
+});
 
 const sample=(overrides={})=>({x:0,y:0,day:1,session:'test:1',edge:'a:b:side',path:[{x:0,y:0},{x:10,y:5},{x:20,y:0}],...overrides});
 test('playback follows the road bend, including arrival, without unseen travel or load interpolation',()=>{

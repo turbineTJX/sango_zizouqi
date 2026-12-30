@@ -17,6 +17,32 @@ import {extendPortraitSet,verifyPreservedOfficers} from '../scripts/install-stra
 import {art,sanitizeOfficerArt} from '../art-assets.mjs';
 import {mergeOfficerFaces} from '../map-art-delivery.mjs';
 import {TOWN_ART,townSprite} from '../town-art.mjs';
+import {MAP_FIGURES,MARCH_FRAMES} from '../map-figure-layout.mjs';
+
+test('the public pack ships a full set of uncropped, dyeable movement and idle poses',async()=>{
+ const raw=JSON.parse(await readFile(join(PROJECT_ROOT,'assets/manifest.json'),'utf8'));
+ const {mapFigures}=sanitizeAssetCatalog(raw),urls=catalogAssetURLs(raw);
+ assert.deepEqual(Object.keys(mapFigures),Object.keys(MAP_FIGURES));
+ assert.deepEqual(sanitizeAssetCatalog({...raw,mapFigures:{army:'../local.webp',scout:'https://example.org/scout.webp'}}).mapFigures,{});
+ for(const [kind,url] of Object.entries(mapFigures)){
+  assert.ok(urls.includes(url));
+  const {data,info}=await sharp(join(PROJECT_ROOT,url)).raw().toBuffer({resolveWithObject:true});
+  const w=MAP_FIGURES[kind].width*4,h=MAP_FIGURES[kind].height*4;
+  assert.deepEqual([info.width,info.height,info.channels],[w*(MARCH_FRAMES+1),h*2,4]);
+  for(let frame=0;frame<=MARCH_FRAMES;frame++){
+   let visible=0,cloth=0,cut=0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const alpha=4*(y*info.width+frame*w+x)+3;
+    if(data[alpha]>90){
+     visible++;
+     if(!x||!y||x===w-1||y===h-1)cut++;
+    }
+    if(data[alpha+h*info.width*4]>90)cloth++;
+   }
+   assert.ok(visible>w*h*.1&&cloth>0&&!cut,kind+' frame '+frame+' '+JSON.stringify({visible,cloth,cut}));
+  }
+ }
+});
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 test('a later portrait delivery keeps other scenarios, existing URLs and reviewed three-pose art',()=>{

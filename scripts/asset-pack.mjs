@@ -16,6 +16,9 @@ export async function validateAssetPack(root=ASSET_ROOT){
   if(!Object.hasOwn(catalog.town[name],key)||(value!==''&&!publicAssetURL(value)))throw Error('Invalid town asset: '+name+'.'+key);
  }
  if(catalogRaw.officers&&!catalog.officers)throw Error('Invalid officer manifest URL');
+ for(const kind of Object.keys(catalogRaw.mapFigures||{})){
+  if(!Object.hasOwn(catalog.mapFigures,kind))throw Error('Invalid map figure: '+kind);
+ }
  if(Object.keys(catalogRaw.music||{}).length!==Object.keys(catalog.music).length)throw Error('Invalid music entry');
  for(const [id,entry]of Object.entries(catalogRaw.music||{}))if(entry.sha256&&!catalog.music[id]?.sha256)throw Error('Invalid music hash: '+id);
  if(catalogRaw.musicCredits&&!catalog.musicCredits)throw Error('Invalid music credits');

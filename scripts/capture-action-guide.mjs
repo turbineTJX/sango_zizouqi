@@ -107,6 +107,8 @@ if(group==='armyStats')files.push('campaign-info.mjs','campaign-info-status.mjs'
 if(group==='cityStats')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-staffing.mjs','metropolitan-areas.mjs');
 if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs','city-events.mjs','data/design/events.mjs');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
+const showsCompany=['armyOrders','armyStats','supplyRecovery','scouting'].includes(group);
+if(showsCompany)files.push('strategic-map-figures.mjs','map-figure-layout.mjs','art-strategic-map.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
 if(['reports','opportunities'].includes(group))files.push('teamwork-feedback.mjs','city-opportunities-view.mjs');
@@ -123,7 +125,9 @@ if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','ba
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
 if(['battleHelp','officerInspection'].includes(group))files.push('battle-help.mjs','status-inspection.mjs','data/design/tactics.mjs');
 if(['tacticPowers','areaOrders','reserveOrder','abilityOverview'].includes(group))files.push('ability-reference.mjs','bond-reference.mjs','ui-detail-table.mjs','data/design/bond-assignments.mjs','data/design/stratagems.mjs','strategic.css','data/design/tactics.mjs','data/design/assignments.mjs','data/design/tactic-selection.mjs','tactics.mjs','tactic-learning.mjs','tactic-power.mjs','tactic-tempo.mjs','engine.mjs');
-const hash=createHash('sha256');for(const f of [...files,'decision-items.mjs','column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
+const hash=createHash('sha256');
+if(showsCompany)hash.update(JSON.stringify(JSON.parse(await readFile('assets/manifest.json','utf8')).mapFigures));
+for(const f of [...files,'decision-items.mjs','column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'on'},windowsHide:true,stdio:'pipe'});
 let browser,page,context,sample='',errors=[];
 const a=id=>page.locator(`[data-action="${id}"]`);
@@ -971,7 +975,16 @@ const groups={
   await page.reload();await card().waitFor();await page.locator('.scene-loading[open]').waitFor({state:'hidden'});assert.equal(await card().getAttribute('data-army-state'),'stationed');await card().press('Enter');await click('campaign-order');await chooseCommandTarget(page,'chenliu');await click('campaign-command-next');await click('campaign-pick-confirm');
   await page.waitForFunction(async id=>{const raw=await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2');return JSON.parse(raw).armies.find(a=>a.id===id)?.route.length>0;},army.id);
   assert.deepEqual((await save()).armies.find(a=>a.id===army.id).travel,army.travel);
-  await card().press('Enter');await click('map-object-manage');await shot('army-menu','军团管理中的驻守与变更目的地');
+  await card().press('Enter');await click('map-object-manage');await shot('army-menu','军团管理中的驻守与变更目的地','.strategy-panel [data-action="campaign-order-hold"]');
+  assert.equal(dispatchScout(s,home.id,scoutCandidates(s,home.id)[0].unit.id,'luoyang'),null);
+  await load(s,'许昌同时派出军团与斥候，斥候负责人留在本城');
+  await city(home.id);await closeMapCard();await waitForMap();
+  const scout=page.locator('.scout-company.figure-ready').first();
+  await scout.waitFor();await card().locator('[data-map-figure="army"].figure-ready').waitFor();
+  const box=await scout.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-430);
+  await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapCameraMoving==='false');
+  await waitForMap();await shot('map-companies','举旗的军团与携弓的单骑斥候');
  },
  async 'treasure-editor'(){
   await load(null,'宝物初始配置编辑演示');await click('treasure-editor');
@@ -1188,8 +1201,9 @@ const groups={
   const after=await save();assert.ok(after.campaign.scouting.tasks.some(t=>t.officerId===id));assert.ok(!after.campaign.domestic.assignments.some(a=>a.officerId===id));assert.equal(after.campaign.scouting.tasks.find(t=>t.officerId===id).lastDay,0);await shot('scout-running','侦察派遣后待出发，实际执行才开始观察');
   for(let i=0;i<60&&(after.campaign.phase!=='planning'||after.campaign.scouting.tasks.some(t=>t.officerId===id));i++){if(after.campaign.phase==='planning')assert.equal(beginExecution(after),null);for(const battle of activeBattles(after).filter(r=>r.awaiting))chooseEncounter(after,battle.id,false);advanceCampaignDay(after);}
   assert.equal(after.campaign.scouting.tasks.some(t=>t.officerId===id),false);await load(after,'已付费的侦察任务沿真实道路执行至抵达，任务结束并释放负责人，保留限时视野');await click('scout-open');await shot('scout-completed','抵达后斥候和任务消失，已留下的视野保留');
-  await load(newCampaign(203,'coalition-190'),'群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿');
-  await click('scout-open');await chooseAssignment(page,'#scout-city','chenliu');await chooseAssignment(page,'#scout-officer','yu');
+  const detour=newCampaign(203,'coalition-190'),scout=scoutCandidates(detour,'chenliu')[0].unit;
+  await load(detour,'群雄讨董，陈留派'+scout.name+'负责侦察许昌，比较直达与绕行草稿');
+  await click('scout-open');await chooseAssignment(page,'#scout-city','chenliu');await chooseAssignment(page,'#scout-officer',scout.id);
   await page.locator('[data-command-city="xuchang"]').press('Enter');
   await shot('scout-detours','选许昌后，比较途经鄢陵或虎牢关的用时与费用');
   await page.locator('[data-action="scout-via"][data-id="junction:atlas-qiao:xuchang"]').click();

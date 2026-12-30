@@ -1,3 +1,4 @@
+import {MAP_FIGURES} from './map-figure-layout.mjs';
 import {ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
 // Presentation contract. This module contains IDs and validation, never filenames or game rules.
 export const TOWN_ART_KEYS=['background','buildings','construction','arrowTower','musicStage','aidCamp'];
@@ -38,7 +39,7 @@ function atlasPaint(raw){
  }
  return result;
 }
-export const assetCatalog={version:1,id:'none',revision:'none',mapGPU:null,mapModels:null,atlasPaint:null,portraitSet:null,officers:null,treasures:{},music:{},musicCredits:null,voices:{},voiceCredits:null,battlefield:empty(BATTLEFIELD_ART_KEYS),town:{art:empty(TOWN_ART_KEYS),terrains:empty(TOWN_TERRAIN_KEYS),foundations:empty(TOWN_FOUNDATION_KEYS)}};
+export const assetCatalog={version:1,id:'none',revision:'none',mapFigures:{},mapGPU:null,mapModels:null,atlasPaint:null,portraitSet:null,officers:null,treasures:{},music:{},musicCredits:null,voices:{},voiceCredits:null,battlefield:empty(BATTLEFIELD_ART_KEYS),town:{art:empty(TOWN_ART_KEYS),terrains:empty(TOWN_TERRAIN_KEYS),foundations:empty(TOWN_FOUNDATION_KEYS)}};
 function treasureArt(raw){
  const items=Object.fromEntries(Object.entries(raw||{}).filter(([id,url])=>/^[a-z][A-Za-z0-9]*$/.test(id)&&publicAssetURL(url)));
  for(const [id,{art}] of Object.entries(ADDITIONAL_TREASURES))if(items[art])items[id]??=items[art];
@@ -48,16 +49,20 @@ export function sanitizeAssetCatalog(raw){
  if(raw?.version!==1||typeof raw.id!=='string'||!/^[a-z0-9-]+$/.test(raw.id))throw Error('Unsupported asset catalog');
  const group=(name,keys)=>Object.fromEntries(keys.map(key=>[key,publicAssetURL(raw.town?.[name]?.[key])||'']));
  const battlefield=Object.fromEntries(BATTLEFIELD_ART_KEYS.map(key=>[key,publicAssetURL(raw.battlefield?.[key])||'']));
- return {version:1,id:raw.id,revision:String(raw.revision||''),mapGPU:publicAssetURL(raw.mapGPU,{manifest:true}),mapModels:publicAssetURL(raw.mapModels,{manifest:true}),atlasPaint:atlasPaint(raw.atlasPaint),portraitSet:publicAssetURL(raw.portraitSet,{manifest:true}),officers:publicAssetURL(raw.officers,{manifest:true}),treasures:treasureArt(raw.treasures),music:sanitizeMusicCatalog(raw.music),musicCredits:publicAssetURL(raw.musicCredits,{manifest:true}),voices:sanitizeVoiceCatalog(raw.voices),voiceCredits:publicAssetURL(raw.voiceCredits,{manifest:true}),battlefield,town:{art:group('art',TOWN_ART_KEYS),terrains:group('terrains',TOWN_TERRAIN_KEYS),foundations:group('foundations',TOWN_FOUNDATION_KEYS)}};
+ const mapFigures=Object.fromEntries(Object.keys(MAP_FIGURES).flatMap(kind=>{
+  const url=publicAssetURL(raw.mapFigures?.[kind]);
+  return url?.endsWith('.webp')?[[kind,url]]:[];
+ }));
+ return {version:1,id:raw.id,mapFigures,revision:String(raw.revision||''),mapGPU:publicAssetURL(raw.mapGPU,{manifest:true}),mapModels:publicAssetURL(raw.mapModels,{manifest:true}),atlasPaint:atlasPaint(raw.atlasPaint),portraitSet:publicAssetURL(raw.portraitSet,{manifest:true}),officers:publicAssetURL(raw.officers,{manifest:true}),treasures:treasureArt(raw.treasures),music:sanitizeMusicCatalog(raw.music),musicCredits:publicAssetURL(raw.musicCredits,{manifest:true}),voices:sanitizeVoiceCatalog(raw.voices),voiceCredits:publicAssetURL(raw.voiceCredits,{manifest:true}),battlefield,town:{art:group('art',TOWN_ART_KEYS),terrains:group('terrains',TOWN_TERRAIN_KEYS),foundations:group('foundations',TOWN_FOUNDATION_KEYS)}};
 }
 export function applyAssetCatalog(raw){
  const catalog=sanitizeAssetCatalog(raw);
- for(const key of ['version','id','revision','mapGPU','mapModels','atlasPaint','portraitSet','officers','treasures','music','musicCredits','voices','voiceCredits'])assetCatalog[key]=catalog[key];
+ for(const key of ['version','id','revision','mapFigures','mapGPU','mapModels','atlasPaint','portraitSet','officers','treasures','music','musicCredits','voices','voiceCredits'])assetCatalog[key]=catalog[key];
  for(const key of ['art','terrains','foundations'])Object.assign(assetCatalog.town[key],catalog.town[key]);
  Object.assign(assetCatalog.battlefield,catalog.battlefield);
  return assetCatalog;
 }
 export function catalogAssetURLs(raw){
  const catalog=sanitizeAssetCatalog(raw);
- return [...new Set([catalog.mapGPU,catalog.mapModels,...Object.values(catalog.atlasPaint||{}).map(entry=>entry.url),catalog.portraitSet,catalog.officers,catalog.musicCredits,catalog.voiceCredits,...Object.values(catalog.battlefield),...Object.values(catalog.treasures),...Object.values(catalog.music).map(entry=>entry.url),...Object.values(catalog.voices).map(entry=>entry.url),...Object.values(catalog.town).flatMap(Object.values)].filter(Boolean))];
+ return [...new Set([...Object.values(catalog.mapFigures),catalog.mapGPU,catalog.mapModels,...Object.values(catalog.atlasPaint||{}).map(entry=>entry.url),catalog.portraitSet,catalog.officers,catalog.musicCredits,catalog.voiceCredits,...Object.values(catalog.battlefield),...Object.values(catalog.treasures),...Object.values(catalog.music).map(entry=>entry.url),...Object.values(catalog.voices).map(entry=>entry.url),...Object.values(catalog.town).flatMap(Object.values)].filter(Boolean))];
 }

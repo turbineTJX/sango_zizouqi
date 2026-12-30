@@ -297,7 +297,7 @@
 |[strategic-movement.mjs](../../strategic-movement.mjs)|@button|—|road-from road-to|
 |[strategic-order-view.mjs](../../strategic-order-view.mjs)|@alert section×3 button×3 details summary|campaign-order-stop campaign-order-now campaign-cancel-order|order officer work|
 |[strategic-roster.mjs](../../strategic-roster.mjs)|input×3 button×3 section label×4 select×2 option×4|ability-reference campaign-person-detail|outlook officer kind id personnel-filter|
-|[strategic-scout-model.mjs](../../strategic-scout-model.mjs)|canvas|—|—|
+|[strategic-map-figures.mjs](../../strategic-map-figures.mjs)|SVG、动画图集|—|—|
 |[strategic-view.mjs](../../strategic-view.mjs)|button×12 option×4 label×4 select×3 section×11 main×2 aside×3 @alert nav×2 details×10 summary×10 @button header×2 input canvas|domestic-alert-city map-panel-toggle campaign-tab domestic-proposals journal-reports journal-tab map-city-inspect campaign-person-detail|town battle tab journal-tab city direction domestic-officer officer city-disclosure task priority-direction army army-member replay-unit observed-battle|
 |[strategic-vision.mjs](../../strategic-vision.mjs)|—|—|vision-region|
 |[talent-view.mjs](../../talent-view.mjs)|details×2 summary×2|—|—|

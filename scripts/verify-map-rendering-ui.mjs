@@ -50,7 +50,7 @@ try{
  result.scout=await page.locator('[data-scout-task]').first().evaluate(el=>({text:el.textContent,rect:el.getBoundingClientRect().toJSON(),model:el.querySelector('.army-march-company')?.getBoundingClientRect().toJSON()}));
  assert.match(result.scout.text,/曹军斥候/);
  assert.ok(result.scout.model.width>22&&result.scout.model.width<=47);
- await page.locator('[data-scout-task] .scout-company.mounted').first().waitFor();
+ await page.locator('[data-scout-task] .scout-company.figure-ready').first().waitFor();
  assert.equal(await page.locator('[data-scout-task] .army-portrait-fallback').count(),0);
  assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved,'camera and inspections leave the save untouched');
  if(!process.env.MAP_RENDER_MODULE){
@@ -87,8 +87,8 @@ try{
    await page.locator('.modal [data-action="close"]').first().click();await resumePlayerTime(page);
   }
   await page.waitForFunction(id=>document.querySelector(`[data-scout-task="${id}"]`)?.classList.contains('is-playing-march'),scoutId);
-  result.playback=await scout.evaluate(node=>({state:node.dataset.armyState,path:node._marchMotion.points.length,animations:node.getAnimations({subtree:true}).length,gait:getComputedStyle(node.querySelector('.scout-frames')).animationName}));
-  assert.equal(result.playback.state,'marching');assert.ok(result.playback.path>=2);assert.equal(result.playback.gait,'scout-gait');
+  result.playback=await scout.evaluate(node=>({state:node.dataset.armyState,path:node._marchMotion.points.length,animations:node.getAnimations({subtree:true}).length,gait:getComputedStyle(node.querySelector('.scout-company .map-figure-frames')).animationName}));
+  assert.equal(result.playback.state,'marching');assert.ok(result.playback.path>=2);assert.equal(result.playback.gait,'map-stride');
   await page.screenshot({path:out+'/scout-marching-desktop.png'});
   if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
   await pausePlayerTime(page);await page.waitForFunction(()=>!document.querySelector('.is-playing-march'));
@@ -101,7 +101,7 @@ try{
   assert.equal(await details.locator('[data-action="scout-recall"]').count(),0);
   await details.locator('[data-action="close"]').first().click();
   await page.emulateMedia({reducedMotion:'reduce'});
-  assert.equal(await page.locator('.scout-frames').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await page.locator('.scout-company .map-figure-frames').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  }
  assert.deepEqual(errors,[]);
  writeFileSync(out+'/'+(process.env.MAP_RENDER_LABEL||'measurement')+'.json',JSON.stringify(result,null,2));

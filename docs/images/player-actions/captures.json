@@ -207,13 +207,13 @@
     "title": "横屏核对完整途经路线，确认前可撤销改线",
     "file": "images/player-actions/scout-landscape.webp",
     "group": "scouting",
-    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
+    "sample": "群雄讨董，陈留派陈宫负责侦察许昌，比较直达与绕行草稿",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-25T08:54:44.282Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:16.384Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "scout-running": {
     "title": "侦察派遣后待出发，实际执行才开始观察",
@@ -224,8 +224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:32.357Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:06.740Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "transfer-person": {
     "title": "调任选择来源城执行人",
@@ -540,28 +540,28 @@
     "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "march-route": {
-    "title": "军团调动与返城选路",
+    "title": "从当前路段位置变更目的地",
     "file": "images/player-actions/march-route.webp",
-    "group": "army",
-    "sample": "已动员军团的整军演示存档",
+    "group": "armyOrders",
+    "sample": "筹划阶段中途行军的己方军团，点选后驻守或变更目的地",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:39:08.454Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T15:53:27.814Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "march-review": {
-    "title": "行军命令最终核阅",
+    "title": "变更目的地最终核阅",
     "file": "images/player-actions/march-review.webp",
-    "group": "army",
-    "sample": "已动员军团的整军演示存档",
+    "group": "armyOrders",
+    "sample": "筹划阶段中途行军的己方军团，点选后驻守或变更目的地",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:39:09.321Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-30T15:53:28.461Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "diplomacy": {
     "title": "外交待处理与目标方针",
@@ -1308,16 +1308,16 @@
     "sourceHash": "2b7b8504dbe2ed76b3f376404161eb5d2e9cbe2686b9496d13f74c693986bdb7"
   },
   "army-menu": {
-    "title": "军团管理与行军方式入口",
+    "title": "军团管理中的驻守与变更目的地",
     "file": "images/player-actions/army-menu.webp",
-    "group": "extras",
-    "sample": "实际军团长持有急行特性的演示",
+    "group": "armyOrders",
+    "sample": "筹划阶段中途行军的己方军团，点选后驻守或变更目的地",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:58:31.326Z",
-    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+    "capturedAt": "2026-12-30T15:53:37.316Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "prisoner": {
     "title": "关押敌方武将与释放入口",
@@ -1992,16 +1992,16 @@
     "sourceHash": "25b0f70c5688688f0dd97978514688be4b0782320e906bd13d217afebec29f75"
   },
   "army-card": {
-    "title": "军团兵员、携粮与当前粮道",
+    "title": "军团驻守、变更目的地与兵员粮草",
     "file": "images/player-actions/army-card.webp",
-    "group": "armyStats",
-    "sample": "演示存档中仅洛阳有存粮，沿当前有效道路向尉氏军团供粮",
+    "group": "armyOrders",
+    "sample": "筹划阶段中途行军的己方军团，点选后驻守或变更目的地",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T04:01:20.424Z",
-    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
+    "capturedAt": "2026-12-30T15:53:24.493Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "city-detail": {
     "title": "核对本城钱粮收支、设施等级与兵力城防",
@@ -2036,8 +2036,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T07:21:17.184Z",
-    "sourceHash": "fa1085c6c72c611f488624fda56b4d3ef01517a57338d2439e549834eeabb59e"
+    "capturedAt": "2026-12-30T15:53:14.614Z",
+    "sourceHash": "62f73017e107bb8924b930d640360bb14212b9fde327e2e132ffb1bf753e9cca"
   },
   "army-units": {
     "title": "军团各队现役兵与伤兵",
@@ -2048,8 +2048,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T11:04:00.101Z",
-    "sourceHash": "bf3cab89d39f07307106d73945aa167c3bb5b56fa7f03967332b762dcd895eed"
+    "capturedAt": "2026-12-30T15:53:15.083Z",
+    "sourceHash": "62f73017e107bb8924b930d640360bb14212b9fde327e2e132ffb1bf753e9cca"
   },
   "loyalty-warning": {
     "title": "忠诚偏低提醒及人才事务入口",
@@ -2552,8 +2552,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T04:01:58.629Z",
-    "sourceHash": "55e9aca9352e30de343b169e7c8a9cbe72fd0a791cdb9cdcab5f7cece1c0ed7b"
+    "capturedAt": "2026-12-30T15:53:25.027Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "army-hold-landscape": {
     "title": "手机横屏驻守确认",
@@ -2564,8 +2564,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-01T16:52:53.524Z",
-    "sourceHash": "5092390585e7fef995f510555bb2e2ad34ec697a6c9e2671798cdf50824cacb4"
+    "capturedAt": "2026-12-30T15:53:25.534Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "army-hold": {
     "title": "就地驻守确认与粮草消耗",
@@ -2576,8 +2576,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:53:19.579Z",
-    "sourceHash": "5092390585e7fef995f510555bb2e2ad34ec697a6c9e2671798cdf50824cacb4"
+    "capturedAt": "2026-12-30T15:53:30.268Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   },
   "officer-current-sight": {
     "title": "当前视野内实时查看敌方武将能力与忠诚",
@@ -2684,8 +2684,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:37.212Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:08.734Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "battle-support-kit": {
     "title": "小乔带弓兵，振旅由余策进阶为振军",
@@ -3147,25 +3147,25 @@
     "title": "选许昌后，比较途经鄢陵或虎牢关的用时与费用",
     "file": "images/player-actions/scout-detours.webp",
     "group": "scouting",
-    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
+    "sample": "群雄讨董，陈留派陈宫负责侦察许昌，比较直达与绕行草稿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:42.440Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:14.537Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "scout-via": {
     "title": "途经鄢陵，终点仍是许昌",
     "file": "images/player-actions/scout-via.webp",
     "group": "scouting",
-    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
+    "sample": "群雄讨董，陈留派陈宫负责侦察许昌，比较直达与绕行草稿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:42.933Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:14.980Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "city-work-count": {
     "title": "点“在办”的项数",
@@ -3243,13 +3243,13 @@
     "title": "逐段核对侦察路线",
     "file": "images/player-actions/scout-legs.webp",
     "group": "scouting",
-    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
+    "sample": "群雄讨董，陈留派陈宫负责侦察许昌，比较直达与绕行草稿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:43.395Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-30T15:57:15.440Z",
+    "sourceHash": "d0a6890c9902a763523788f3bd87c4f38ab4e9065f06c620c2a9c02fc544c7a4"
   },
   "army-recruit-units": {
     "title": "逐队核对补员人数",
@@ -4712,8 +4712,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:40:59.988Z",
-    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+    "capturedAt": "2026-12-30T15:54:23.185Z",
+    "sourceHash": "5c0d48d2a8682fa932ca91f587a13c2cb80879a72b0c533fff506a30dc05a94c"
   },
   "bandit-roles": {
     "title": "核对讨伐军团的任命",
@@ -5134,5 +5134,17 @@
     },
     "capturedAt": "2026-12-30T14:19:41.153Z",
     "sourceHash": "a29f81dd2b1b1af91c3073eedb276624583dc9f0416959860b74241eb9b815a9"
+  },
+  "map-companies": {
+    "title": "举旗的军团与携弓的单骑斥候",
+    "file": "images/player-actions/map-companies.webp",
+    "group": "armyOrders",
+    "sample": "许昌同时派出军团与斥候，斥候负责人留在本城",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-30T15:53:41.355Z",
+    "sourceHash": "64c858ec212faa1b3356ae2917277b323510fd43cd2f9d1f0c5df0d3836427ee"
   }
 }

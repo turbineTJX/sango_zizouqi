@@ -1,5 +1,6 @@
 import {scoutAssignments,scoutOperator,scoutVisionProxy,scoutStatus} from './scouting-state.mjs';
-import {scoutMapFigure} from './strategic-scout-model.mjs';
+import {mapCompany} from './strategic-map-figures.mjs';
+import {MAP_FIGURES} from './map-figure-layout.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
 import {intelligenceWorld,armyVisible} from './strategic-vision.mjs';
 import {METRIC_ICONS} from './map-metrics.mjs';
@@ -12,7 +13,7 @@ import {servingPeople} from './talent-core.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {roadCost,roadDistance,chosenRoad} from './road-metrics.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const ARMY_CARD={width:78,height:64,top:-91};
+export const ARMY_CARD={width:78,height:64,top:-MAP_FIGURES.army.ground-64-5};
 function armyPortrait(entry,id){
  const {url,width,height,view}=entry,frame='x="4" y="18" width="30" height="40"';
  if(!view.reusable||entry.framing!=='full')return `<image href="${esc(url)}" ${frame} preserveAspectRatio="xMidYMin slice"/>`;
@@ -30,7 +31,6 @@ export function refreshArmyPortraits(svg){
  }
 }
 const armyKey=node=>node.dataset.scoutTask||node.dataset.campaignArmy||'transport:'+node.dataset.transportOfficer;
-const soldier=(x,i)=>`<g transform="translate(${x} ${i===1?-3:0})"><g class="army-soldier" style="--step-delay:${-i*180}ms"><path class="army-spear" d="M5 4V-24m-2 3 2-6 2 6"/><path class="army-leg army-leg-back" d="M1 1 4 8"/><path class="army-leg army-leg-front" d="M-1 1-4 8"/><path class="army-armor" d="M-4-8 0-10 4-8 5 2H-5Z"/><path class="army-armor-seams" d="M-4-3h8M-4 0h8M0-7V2"/><circle class="army-face" cy="-13" r="3"/><path class="army-helmet" d="M-4-13q0-8 8 0ZM0-19v-2"/><path class="army-shield" d="M-6-6-1-5-1 1-4 4-7 1Z"/></g></g>`;
 
 // Keep the actual road position separate from the readable, collision-free label.
 export function armyMapMarkers(s,ui,position=a=>armyPosition(s,a)){
@@ -46,8 +46,11 @@ export function armyMapMarkers(s,ui,position=a=>armyPosition(s,a)){
   const next=path.length?path[Math.min(64,Math.floor(leg.progress/roadDistance(s,leg.from,leg.to)*64)+1)]:p,heading=Math.atan2(next.y-p.y,next.x-p.x)*180/Math.PI;
   const facing=path.length&&path.at(-1).x<path[0].x?-1:1;
   const capacity=a.units.reduce((n,u)=>n+troopCapacity(u),0),strength=capacity?Math.min(1,liveSoldiers(s,a)/capacity):0,morale=Math.max(0,Math.min(1,(a.morale||0)/100));
-  const standardFigure=`<g class="army-march-company" transform="scale(${facing} 1)"><rect class="army-company-hit" x="-24" y="-38" width="48" height="49"/><ellipse cx="0" cy="6" rx="21" ry="5" class="army-march-shadow"/><g class="army-march-soldiers">${(a.diplomat||a.scout?[0]:[-12,0,12]).map(soldier).join('')}<path class="army-march-pole" d="M-1-3V-35"/><path class="army-march-flag" d="M0-35h19l-4 6 4 6H0Z"/></g></g>${moving?`<g class="army-heading" transform="rotate(${heading})"><path d="M28-4 34 0 28 4M35-4 41 0 35 4"/></g>`:''}`;
-  const figure=a.scout?scoutMapFigure(facing):standardFigure;
+  const role=a.scout?'scout':a.diplomat?'envoy':a.transport?'transport':'army';
+  const water=a.travel&&(a.travel.terrain??chosenRoad(s,a.travel.from,a.travel.to,a.travel.road)?.terrain)==='water';
+  const kind=water?(role==='army'?'ship':'boat'):role;
+  const arrow=moving&&!a.scout?`<g class="army-heading" transform="rotate(${heading})"><path d="M35-4 41 0 35 4M42-4 48 0 42 4"/></g>`:'';
+  const figure=`<line class="army-ground-link"/><g data-figure-slot>${mapCompany(kind,facing,!!a.scout)}${arrow}</g>`;
   const faction=FACTIONS[a.faction],status=a.scout?scoutStatus(a.scout):a.diplomat?missionStatus(a.diplomat.mission):a.transport?(a.transport.journey?.blocked?'暂停':a.transport.retreating?'撤离':'运输'):battle?'交战':moving?'行军':a.task||'驻停',troops=a.scout?'斥候':a.diplomat?(a.diplomat.mission.cargo?Math.round(a.diplomat.mission.cargo.amount).toLocaleString('zh-CN'):'使臣'):Math.round(a.transport?a.transport.unit.troops+(a.transport.cargo?.manpower||0):liveSoldiers(s,a)).toLocaleString('zh-CN');
   const location=a.travel?`${mapNode(s,a.travel.from)?.name} → ${mapNode(s,a.travel.to)?.name}`:mapNode(s,a.location)?.name;
   const leader=a.scout?{name:'斥候'}:a.transport?.unit||a.units.find(u=>u.id===a.leader)||a.units[0],portrait=art.resolvePortrait(leader?.id,'portrait');

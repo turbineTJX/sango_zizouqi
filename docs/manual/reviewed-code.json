@@ -2646,7 +2646,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "20cb5e0f518d4571fada621bb6b05205f13fb240671bea1da3024e3969769f65": {
+    "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "4c5b2f52ce20f97fb8d0b217133c17a22d7fa6028d40902b8beed049c01c6a44",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -2720,10 +2720,10 @@
       "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
       "art-ship-models.mjs": "2d7b81cdc0616061b94623d40f1c1788154782b404e271e8b5827795fa75d371",
       "art-siege-models.mjs": "0a27a9e63bd16d9e949e7da1914682b0b83a579d0bef01ee8b72e002d23e7763",
-      "art-strategic-map.mjs": "358a598b3622f26a6fc60c206a2a31dc4079146ff74f7cadd16fafbb1a827383",
+      "art-strategic-map.mjs": "a7542ef384ce0c887fe2badd0bd11e0f2398360dae540c6b5d99ecc7cd25a811",
       "art-troop-models.mjs": "25a466b568b1d79091c179b48765c7a53187f2a7323bee55ff9060d4104c59b2",
       "art.css": "51fe0a2fbacfe1e8791ebd78937a0e63f009e820719e03571e2342eaf7a1ade0",
-      "asset-catalog.mjs": "fdff5ed1a670b06ed0b6866e83a591c1716eddd0f095c3b8160117653378022f",
+      "asset-catalog.mjs": "6ee91ae141031cb16365fed59c9e9a8000896db29f2e0a73990c32270cc4feef",
       "assignment-picker.mjs": "fe1ee24d638b8c25f28018f3ae5572f22a0567ad9163c9c2cb3437b19bcc5266",
       "attack-orbs.mjs": "fa56030a87e5e5d6acaf6f823267ab952263560f8455a83317d5406a5a3c858e",
       "audio-events.mjs": "5bf0338ffd21f8348349ffc7601c89015b68f59924ce178dc12982ab75cbbc81",
@@ -3037,6 +3037,7 @@
       "map-camera-renderer.mjs": "171caa849148d97f8a6ba90db826888590c2f3bd546c98239a2191f5d81afcb0",
       "map-detail-level.mjs": "4d0da0a3eeb178bf885518d7e427ea5f38c00234b374c40165f78abfe2698024",
       "map-effect-cache.mjs": "790ccf5642c5e665ea655c82c1f5a74f63925d329942dcc05ac5a24f56d7e343",
+      "map-figure-layout.mjs": "f7200a0a485a4b6f477d68354081004bd4f83d372362f16604ee640e5d77689e",
       "map-gpu-assets.mjs": "b0d0956d613a353c8ea3a3ef7df143d84f21c0361d2013c0aa11e4eae25512fb",
       "map-gpu-city.mjs": "af2b36e9c61768394636c00ffae788ee7ed0d854ad579d6a38f158b15712af5c",
       "map-gpu-geometry.mjs": "ca4178e533499c885cbb1df3fb70bc58aacc30f107352073cfef84ec8a051f08",
@@ -3179,7 +3180,7 @@
       "strategic-ai.mjs": "0c1ccdcbfa7f4ffe405b532a30a427f8a058f0f560fc59b591ca4bfb90b3b0ac",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
-      "strategic-army-markers.mjs": "4592b626d5cb98cbf08d94a07413bdeb616fd503afa2022ca84ff1e8d87756b4",
+      "strategic-army-markers.mjs": "7b6839ceb8ed9d3e1314a8c5942620ecaad7d96693a24faef8c93cfc7a6993a7",
       "strategic-campaign.mjs": "58b9d68c4b48e3f63b23b8746830d24a359db4c6a733980a2caba4378916c9d5",
       "strategic-combat-assessment.mjs": "b16c0d5f6603b01b41de1b289e263ba1a6a111a0ce9a71f7d6b81582e8aa23cc",
       "strategic-command.mjs": "a33b89d247f37dc997996809e0486959224415b3421838845a181eb8eaa2d3a7",
@@ -3192,6 +3193,7 @@
       "strategic-management-ai.mjs": "52260dc83da5aa139a08cc7f5bd522c19db43cd0fd8ddca707bbd12459ccf960",
       "strategic-map-art.mjs": "976130b6c11ed68974588e7f26b836183496f46e8b4b9b6d8669872839aeb118",
       "strategic-map-camera.mjs": "54107afe5bdf4db57da1942460c5f4242e26c0593b4d9d2cedc5e2e399073d9a",
+      "strategic-map-figures.mjs": "1ff7ef2578bf2781d58f4b8c3cfa7853cd2e2ddf994dee563554d56ec7ff33f0",
       "strategic-movement.mjs": "a8e5df0d74269faaafb246feb11438f5a3ae6a78514ed06f6cbaf4aae6dbb7ff",
       "strategic-opposition.mjs": "c1f056e3af69791580a0b86707b4ac19d15349ce6f097b02dfd68d15bb8a78c8",
       "strategic-order-view.mjs": "cbc40da57a88046b350bbca581a2c88be60248665fef7a7c90e6e51af01f57b2",
@@ -3206,7 +3208,6 @@
       "strategic-retreat.mjs": "402537031d3b2ff220152fbf3e0e403c6e8a8c61c6e61ed03ab32748bcea224d",
       "strategic-roster.mjs": "0dc677fc5e72db9e58336193b03d78aa9a39c803269268fd5a287f89ff686f14",
       "strategic-route-supply.mjs": "88e0f1a8dc1dd0383f8f92ffb0de79bcf68a011525330e09600826c5a7e0ed5e",
-      "strategic-scout-model.mjs": "ffe8747b09d687da064cb46bf7d002509284199754842c26b305f8468d59dde8",
       "strategic-scouting-ai.mjs": "41e322725d1974bf867349bd6c8d9d3e6b4f451c3f2b0f27a2746f96b1706d63",
       "strategic-staffing.mjs": "2d1849a6cd453c80e221f49a22c9b0be6205d160da9804e354f38c368654df5a",
       "strategic-support-ai.mjs": "6e2dab3aeb5d397f465ced3483b51719374076086fef726898c0c4b930a3c4ba",
@@ -3217,7 +3218,7 @@
       "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
       "strategic-view.mjs": "859d4dfaec4b5bc068496aa83654d61b311e54b1494731dfb7b6412742b63fbc",
       "strategic-vision.mjs": "e826f5589bb5b062c142963dc1895d2bd76547ad221226e48f334983cea4b32f",
-      "strategic-workspace.css": "1c74cac180722d3cab9502966946b8a5d9904e99eb59816b6aed4f021686fe72",
+      "strategic-workspace.css": "6297d6efff6e6067af15f9951028f1f8f67c2234319bc12de90893cea4767d15",
       "strategic.css": "a06f083d28baa5fef93659cebecef2e233cdbc2b8205b433c13247ce9bd2a3fc",
       "styles.css": "130910c5b281439175d23edb34935af10a7071144cb897fd7eafd17ffbec763a",
       "submission-settlement.mjs": "546454c3da9d9a9d6066b65235dc317505b678b976ca87c82520646985f4e211",
@@ -3391,12 +3392,12 @@
       "screenshots": "recaptured"
     },
     "action-3": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "7aa4144e034ebae921a1b696bac5533ed386fc91b53be5f20c68d25aba45cef6",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "9708f9f05b4a91be8124b3b783a4e1a1507d1dbd6df9f692d6834938868ab64c",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-4": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -3535,20 +3536,20 @@
       "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "de8dd98105fbdf3e8d0660d60343511300c24f63409307a28a1b60f89fea6e3f",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "16890cdefd5f4d0193c752ae3d9c685d94095d7548d727fcb61a5aab3dcdc3a4",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-22": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "fdc152bfbe1631948ada57206e34d29fe797fe50e1b1ae8588c09fcd6cb2dd2d",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "39f24e7d7e2e367ff35686adb614350673a23d8e661faa264350ba18b00caca7",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-23": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -3559,28 +3560,28 @@
       "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "5ec5357478d9e8717c4b15ba3072b33e795a1bdaf98e40f168dc55e6a302ad16",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "2da85f5db9b53a417e5d846b424421772cf88c28f0cf80909c87e5b6f93b876b",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-25": {
-      "revision": "20cb5e0f518d4571fada621bb6b05205f13fb240671bea1da3024e3969769f65",
-      "bindingHash": "01ca18be827ed3f9b7a9ed477929ecb55c5a0373b27c104f10f8837ede87b380",
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
       "contentHash": "eaf7d15899f6eeb011c0acb47661b628c9f969d1c54ee0b9a5671d873f906fd1",
-      "reviewedAt": "2026-12-30T14:43:10.928Z",
-      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T16:09:48.755Z",
+      "note": "已逐项比对城中编制、主将选择、出征选队与留守预览实拍。模型只影响出发后的地图标记，编制表单、任命与选路步骤和现有画面仍适用。",
+      "screenshots": "unchanged"
     },
     "action-26": {
-      "revision": "20cb5e0f518d4571fada621bb6b05205f13fb240671bea1da3024e3969769f65",
-      "bindingHash": "01ca18be827ed3f9b7a9ed477929ecb55c5a0373b27c104f10f8837ede87b380",
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
       "contentHash": "8b14f7d4d8107e15392ed9713e0ce5209e8beacdf41a0f344db7832b279b7d9c",
-      "reviewedAt": "2026-12-30T14:43:10.928Z",
-      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T16:09:48.755Z",
+      "note": "已逐项比对城中编制、主将选择、出征选队与留守预览实拍。模型只影响出发后的地图标记，编制表单、任命与选路步骤和现有画面仍适用。",
+      "screenshots": "unchanged"
     },
     "action-27": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -3591,20 +3592,20 @@
       "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "20cb5e0f518d4571fada621bb6b05205f13fb240671bea1da3024e3969769f65",
-      "bindingHash": "01ca18be827ed3f9b7a9ed477929ecb55c5a0373b27c104f10f8837ede87b380",
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
       "contentHash": "ea982b9521baa5d08ec96537c450addf6119db2999b603318a41ebfd9a5b68ae",
-      "reviewedAt": "2026-12-30T14:43:10.928Z",
-      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T16:09:48.755Z",
+      "note": "已逐项比对城中编制、主将选择、出征选队与留守预览实拍。模型只影响出发后的地图标记，编制表单、任命与选路步骤和现有画面仍适用。",
+      "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "20cb5e0f518d4571fada621bb6b05205f13fb240671bea1da3024e3969769f65",
-      "bindingHash": "01ca18be827ed3f9b7a9ed477929ecb55c5a0373b27c104f10f8837ede87b380",
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
       "contentHash": "7606c0e71a18de4642175a20b8bd9a12a2acf6cf3ee6c836b5bca4462f86ee52",
-      "reviewedAt": "2026-12-30T14:43:10.928Z",
-      "note": "编制列表核对每队，出征地图展示行军全程，右侧核对留守与兵力，返回可改线。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-30T16:09:48.755Z",
+      "note": "已逐项比对城中编制、主将选择、出征选队与留守预览实拍。模型只影响出发后的地图标记，编制表单、任命与选路步骤和现有画面仍适用。",
+      "screenshots": "unchanged"
     },
     "action-30": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -3631,28 +3632,28 @@
       "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "b0194fc5c929820eb0ef937283d9aa3a5bcd7afd58a77f6192776e0434e2f1e2",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "bd639325f22fd3b4248d8ae05d45c7278a3d8a9d4d986b88d73721d782805efb",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-34": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "4dffc8a766807ac3e892565ac93dfca753c3c80db1d210e8c2125b3b4b4cd793",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "8763b4f30f1e761ddc9e39e0dd4ad23b3c21ae2c966c8d8ce105b793dc3e8eba",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-35": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "3c663637963de661abecf6ce1985b4cafbfe0893ebb5ac89ab4dfe64cafe2dee",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "3a5b20a02e5fb4d7ee895f23daa2dbbe22070fb85dd6f755daa972df9eee8384",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-36": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -4199,12 +4200,12 @@
       "screenshots": "unchanged"
     },
     "action-112": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "14e9abcd4a2b15b32a7e8645a19eb89ebc87b20ffe56bb19b7932302eb35884e",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged"
+      "revision": "991fee6cf5a04a94c1b7ea27c6a58cc66593ab4ee38c591f24bdcfc25e72a180",
+      "bindingHash": "a9b2f4802ab2b8fdd700976c874f32018808eb903592f3c04da7b5fabccfdbef",
+      "contentHash": "df40fa5876585d72d57b6bd18929cd71b97f0c42b492ec2eba3ec331e125d251",
+      "reviewedAt": "2026-12-30T16:09:53.214Z",
+      "note": "核对许昌举旗军团和携弓斥候同图点选、军团详情、途中改令与重置、驻守确认与读档。实拍侦察派遣、任务停止入口、抵达移除和陈留经鄢陵绕行，更新对应说明与画面。",
+      "screenshots": "recaptured"
     },
     "action-114": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",

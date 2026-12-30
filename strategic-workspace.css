@@ -85,7 +85,7 @@ body:has(.strategy-map-first){overflow:hidden}
 .route-itinerary{border-top:1px solid #bca77555;margin-top:16px;padding-top:10px}.route-itinerary h3{color:#f3d998}.route-itinerary ol{padding:0;list-style:none;max-height:240px;overflow:auto}.route-itinerary li{padding:8px 0;border-bottom:1px solid #bca77533;font-size:12px}.route-itinerary li span{display:block;color:#c3b99d;margin-top:3px}.route-comparison{color:#eac68b}
 
 /* Small marching companies keep their feet on the actual road position. */
-.army-march-company{pointer-events:none;fill:var(--army-color);stroke:#fff0c9;stroke-width:1}.army-march-shadow{fill:#18231d66;stroke:none}.army-march-legs,.army-march-pole{fill:none;stroke:#302a21;stroke-width:2}.army-march-flag{fill:var(--army-color);stroke:#ffdf96}.army-map-marker:hover .army-label-bg{stroke:#fff0ad}.army-map-marker:focus{outline:none}.army-map-marker:focus .army-label-bg{stroke:#fff0ad;stroke-width:3}
+.army-map-marker:hover .army-label-bg{stroke:#fff0ad}.army-map-marker:focus{outline:none}.army-map-marker:focus .army-label-bg{stroke:#fff0ad;stroke-width:3}
 
 /* Geography leads; political tint stays translucent and never covers rivers. */
 .strategy-map-first .map-territories{opacity:.18;mix-blend-mode:color}.strategy-map-first .map-overview .map-territories{opacity:.3}.map-territories polygon{stroke:#dfddbb;stroke-opacity:.35;stroke-width:.6}.geography-labels{text-shadow:0 1px 2px #233d36}.national-world .road-water{stroke:#d7eeee;stroke-width:1;opacity:.5;stroke-dasharray:3 4}.national-world .road-land{stroke:#e4d5a2;opacity:.65;stroke-width:1.25}.national-world .road-mountain{stroke:#d3c3a0;opacity:.75}.national-world .strategy-side-road{stroke:#cfca9a;opacity:.5;stroke-width:.8}.national-world .strategy-road:hover{stroke:#ffedb3;opacity:1;stroke-width:3}
@@ -510,60 +510,41 @@ body:has(.strategy-map-first){overflow:hidden}
 .region-watchtower{cursor:pointer}.region-watchtower:is(:hover,:focus-visible) .region-tower-model{filter:drop-shadow(0 0 1px #ffe3a0) brightness(1.2)}.region-watchtower.is-building .region-tower-model{opacity:.5}.region-watchtower:is(.is-damaged,.is-stale) .region-tower-model{filter:saturate(.15);opacity:.6}
 
 /* Road companies: body articulation plays only during an actual position update. */
-.strategy-world .army-map-marker .army-march-company{pointer-events:all}
+.strategy-world .army-map-marker .army-march-company{pointer-events:all;stroke:none}
 .strategy-world .army-map-marker .army-company-hit{fill:transparent;stroke:none}
-.strategy-world .army-map-marker .army-march-company path{stroke:#242e29;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
-.strategy-world .army-map-marker .army-march-company .army-armor{fill:var(--army-color);stroke:#ded5b5}
-.strategy-world .army-map-marker .army-march-company .army-armor-seams{fill:none;stroke:#182c2c;opacity:.65}
-.strategy-world .army-map-marker .army-march-company .army-face{fill:#d8ba8b;stroke:#493d2c;stroke-width:.6}
-.strategy-world .army-map-marker .army-march-company .army-helmet{fill:#aab5aa;stroke:#24312c}
-.strategy-world .army-map-marker .army-march-company .army-shield{fill:#334c46;stroke:#e2c991}
-.strategy-world .army-map-marker .army-march-company .army-spear{fill:none;stroke:#dfd4ad;stroke-width:1.1}
-.strategy-world .army-map-marker .army-march-company .army-leg{fill:none;stroke:#272c25;stroke-width:2.5;transform-box:fill-box;transform-origin:50% 0}
-.strategy-world .army-map-marker .army-march-company .army-march-pole{fill:none;stroke:#d9bd82;stroke-width:1.4}
-.strategy-world .army-map-marker .army-march-company .army-march-flag{fill:var(--army-color);stroke:#f0d092;stroke-width:1;transform-origin:0 -29px}
+.strategy-world .army-map-marker .army-march-shadow{fill:#24221959;stroke:none;pointer-events:none}
+.strategy-world .army-map-marker .figure-placeholder{fill:var(--army-color);stroke:#fff0c9;stroke-width:1;stroke-linejoin:round}
+.strategy-world .army-map-marker .army-ground-link{stroke:var(--army-color);stroke-width:1.25;pointer-events:none}
+.army-march-company.figure-ready .figure-placeholder{display:none}
+.army-march-company .map-figure-frames{
+ width:100%;height:100%;background:var(--figure-image) right top / var(--figure-columns) 200% no-repeat;
+ filter:drop-shadow(0 .65px .65px #1a100fc9);pointer-events:none
+}
+.army-march-company .map-figure-frames::after{
+ content:"";display:block;width:100%;height:100%;background-color:var(--army-color);
+ mask:var(--figure-image) right bottom / var(--figure-columns) 200% no-repeat;
+ animation:inherit
+}
+.army-map-marker:is(:hover,:focus-visible,.selected) .map-figure-frames{filter:drop-shadow(0 .65px .65px #1a100fc9) drop-shadow(0 0 1.25px #fff3b4)}
+@media(prefers-reduced-motion:no-preference){
+ .is-playing-march .figure-ready .map-figure-frames{animation:map-stride .88s steps(var(--figure-steps)) infinite}
+ .is-playing-march .scout-company .map-figure-frames{animation-duration:.64s}
+ .is-playing-march :is([data-map-figure="ship"],[data-map-figure="boat"]) .map-figure-frames{animation-duration:1.2s}
+}
+@keyframes map-stride{
+ from{background-position-x:0%;mask-position:0% 100%}
+ to{background-position-x:100%;mask-position:100% 100%}
+}
 .strategy-world .army-map-marker .army-heading{pointer-events:none}
 .strategy-world .army-map-marker .army-heading path{fill:none;stroke:#fff0bd;stroke-width:2;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 1px 1px #17251d)}
 .strategy-world .army-map-marker .army-map-sigil{font:9px var(--serif);fill:#cfb57d;text-anchor:middle}
 .strategy-world .army-map-marker.is-fighting .army-label-bg{stroke:#efaa72}
-.is-playing-march .army-leg-front{animation:map-leg .48s ease-in-out infinite alternate;animation-delay:var(--step-delay)}
-.is-playing-march .army-leg-back{animation:map-leg .48s ease-in-out infinite alternate-reverse;animation-delay:var(--step-delay)}
-.is-playing-march .army-soldier{animation:map-step .48s ease-in-out infinite;animation-delay:var(--step-delay)}
-.is-playing-march .army-march-flag{animation:map-flag .7s ease-in-out infinite alternate}
-@keyframes map-leg{from{transform:rotate(-20deg)}to{transform:rotate(22deg)}}
-@keyframes map-step{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.3px)}}
-@keyframes map-flag{from{transform:skewY(-3deg) scaleX(.9)}to{transform:skewY(4deg) scaleX(1)}}
 
 /* Scouts use a mounted figure and a compact identity, without a fake officer portrait. */
 .strategy-world .scout-map-marker .army-map-name{text-anchor:middle;font-size:11px}
 .strategy-world .scout-map-marker .scout-map-status{fill:#e4d7b9;font:9px sans-serif;text-anchor:middle;stroke:none;letter-spacing:0}
-.scout-company.mounted .scout-horse{display:none}
 .strategy-world .scout-map-marker .army-location-dot{display:none}
 .strategy-world .scout-map-marker .army-location-line{stroke:#51442e;stroke-width:1;opacity:.8}
-.scout-company .scout-frames{width:100%;height:100%;background-size:auto 100%;filter:drop-shadow(0 1px .6px #2f291a80)}
-@media(prefers-reduced-motion:no-preference){
- .is-playing-march .mounted .scout-frames{animation:scout-gait .64s steps(8) infinite}
-}
-@keyframes scout-gait{from{background-position-x:-34px}to{background-position-x:-306px}}
-.strategy-world .scout-company .scout-horse-body{fill:#997750;stroke:#352f27;stroke-width:1}
-.strategy-world .scout-company .scout-mane,.strategy-world .scout-company .scout-tail{fill:#40382b;stroke:#302b24}
-.strategy-world .scout-company .scout-eye{fill:#191e19;stroke:none}
-.strategy-world .scout-company .scout-leg path{fill:none;stroke:#574534;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.scout-leg{transform-box:fill-box;transform-origin:50% 0}
-.scout-leg-far{opacity:.7}
-.strategy-world .scout-company .scout-saddle{fill:var(--army-color);stroke:#e2c998;stroke-width:1}
-.strategy-world .scout-company .scout-cloak{fill:var(--army-color);stroke:#e6d5ad;stroke-width:.8}
-.strategy-world .scout-company .scout-rider-coat{fill:#bcb499;stroke:#393f32;stroke-width:1}
-.strategy-world .scout-company .scout-hood{fill:var(--army-color);stroke:#e5d5ad;stroke-width:.8}
-.strategy-world .scout-company .scout-rider-boot,.strategy-world .scout-company .scout-arm{fill:none;stroke:#363f34;stroke-width:3;stroke-linecap:round}
-.strategy-world .scout-company .scout-bow,.strategy-world .scout-company .scout-bridle{fill:none;stroke:#dfcca3;stroke-width:.9}
-.is-playing-march .scout-leg-near{animation:scout-stride .42s ease-in-out infinite alternate}
-.is-playing-march .scout-leg-far{animation:scout-stride .42s ease-in-out infinite alternate-reverse}
-.is-playing-march .scout-rider{animation:scout-ride .42s ease-in-out infinite}
-.is-playing-march .scout-cloak{animation:map-flag .6s ease-in-out infinite alternate;transform-origin:0 -32px}
-@keyframes scout-stride{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
-@keyframes scout-ride{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
-@media(prefers-reduced-motion:reduce){.is-playing-march :is(.scout-leg,.scout-rider,.scout-cloak){animation:none}}
 
 /* Encounters have a stable, readable identity at every camera distance. */
 .strategy-world .map-encounter .encounter-shadow{fill:#38271e66;stroke:none}
@@ -582,7 +563,7 @@ body:has(.strategy-map-first){overflow:hidden}
 #app .strategy-map-first.map-running .strategy-world *{pointer-events:none!important;interactivity:inert}
 .strategy-page.map-paused .map-encounter .encounter-sparks,body:has(#overlay-root .modal) .strategy-page .map-encounter .encounter-sparks{animation-play-state:paused}
 @keyframes map-clash{0%,62%,100%{opacity:.25}70%{opacity:1}80%{opacity:.5}}
-@media(prefers-reduced-motion:reduce){.is-playing-march :is(.army-leg-front,.army-leg-back,.army-soldier,.army-march-flag),.strategy-page .map-encounter .encounter-sparks{animation:none}}
+@media(prefers-reduced-motion:reduce){.strategy-page .map-encounter .encounter-sparks{animation:none}}
 
 .finance-detail{display:grid;gap:18px;min-width:0}.finance-detail h3{margin:0 0 10px}.finance-detail p{line-height:1.7}.finance-cities{max-width:100%}
 .decision-context{color:#bfb79d;font-size:14px;margin:0 0 14px}

@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 398,
-  "referenceHash": "355bff37c9b345ba9044e91a42b90f3c8534b0c87503c7ed166b3b5926c6148a",
+  "screenshots": 399,
+  "referenceHash": "104350fe9fc51ac329a839780983b2ea71e72bf0fab9dd15cc3ace0390237d29",
   "items": [
     {
       "id": "action-115",
@@ -169,6 +169,7 @@
       "id": "action-3",
       "name": "查找军团或战线",
       "screenshots": [
+        "map-companies",
         "army-card",
         "army-detail",
         "army-units",
@@ -435,6 +436,7 @@
         "scout-via",
         "scout-legs",
         "scout-running",
+        "map-companies",
         "scout-completed",
         "scout-landscape",
         "player-handoff",
