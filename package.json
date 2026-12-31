@@ -278,6 +278,7 @@
     "test:stratagem-ai": "node --test tests/stratagem-combinations.test.mjs tests/stratagem-ai.test.mjs tests/stratagem-placement-ai.test.mjs tests/proactive-command-ai.test.mjs tests/ai-target-command.test.mjs tests/cleanse-ai.test.mjs",
     "audit:stratagem-ai": "node scripts/audit-stratagem-ai.mjs",
     "test:domestic-staffing": "node --test tests/domestic-staffing.test.mjs tests/domestic-orders.test.mjs tests/strategic-staffing.test.mjs tests/faction-affairs.test.mjs",
+    "verify:direct-interactions-ui": "node scripts/verify-direct-interactions-ui.mjs",
     "verify:domestic-staffing-ui": "node scripts/verify-domestic-staffing-ui.mjs",
     "test:domestic-turn-approval": "node --test tests/domestic-turn-approval.test.mjs",
     "test:domestic-proposals": "node --test tests/domestic-proposals.test.mjs tests/domestic.test.mjs tests/domestic-single-stat.test.mjs tests/domestic-orders.test.mjs tests/city-technology.test.mjs tests/domestic-feedback.test.mjs tests/research-opportunity-expiry.test.mjs",

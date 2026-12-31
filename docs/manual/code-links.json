@@ -27,6 +27,11 @@
   ],
   "groups": [
     {
+      "name": "拖动委任、调序、授予与框选",
+      "sources": ["strategic-gestures.mjs"],
+      "actions": ["委任内政负责人", "改任内政方向", "调整全势力内政优先级", "从现有部队出征", "出征前临时编制", "移除已选部队", "补齐全势力委任", "授予宝物"]
+    },
+    {
       "name": "本旬安排与改派",
       "sources": [
         "council-policy.mjs",

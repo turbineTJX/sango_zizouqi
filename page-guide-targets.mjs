@@ -15,7 +15,7 @@ export const PAGE_GUIDE_TARGETS={
  factions:['.ruler-strip','[data-action="launch-national"]:enabled','.force-numbers'],
  map:[['.strategy-city.selected [data-map-glyph]','.map-metropolis.selected [data-map-glyph]','.self-city-navigation'],action('council-open'),'.turn-seal','.national-map-tools'],
  city:[['.map-object-stats','.strategy-stats','.info-fields'],['.city-command-menu [data-action="city-domestic"]','.domestic-directions'],['.city-command-menu [data-group="military"]','.city-command-menu [data-task="expedition"]','.compiled-units'],['[data-page="收支预算"]','.city-command-menu [data-action="campaign-info-detail"]'],['.governor-slot','[data-task="governor"]','[data-action="map-city-commands"][data-group="personnel"]']],
- domestic:[['.domestic-direction [data-action="domestic-direction-open"]','.domestic-slots .empty:not([disabled])'],['.domestic-slot-person','.domestic-assignee-names .personnel-name','.domestic-slots .empty:not([disabled])'],['.domestic-slot [data-action="domestic-dismiss"]','.domestic-slots','.domestic-directions'],['.domestic-slot-work','.domestic-workbench'],'.domestic-governance [data-action="domestic-governor-approval"]'],
+ domestic:[['.domestic-direction [data-action="domestic-direction-open"]','.domestic-slots .empty:not([disabled])'],['.domestic-direction [data-vacancy]','.domestic-slots .empty:not([disabled])','.domestic-slot-person','.domestic-assignee-names .personnel-name'],['.domestic-direction [data-drag-officer]','.domestic-slot [data-action="domestic-dismiss"]','.domestic-slots','.domestic-directions'],['.domestic-slot-work','.domestic-workbench'],'.domestic-governance [data-action="domestic-governor-approval"]'],
  appoint:[action('campaign-command-direction'),'.task-candidate-list tr:has([data-personnel-choice]:not([disabled]))',actions('campaign-pick-confirm','campaign-command-next')],
  proposals:['.domestic-proposal','.domestic-proposal-actions',['.domestic-governance',action('faction-domestic')]],
  affairs:['[data-action="faction-appoint"]:enabled',together('.modal-header .close-button','.staffing-summary [role="status"]'),['[data-city-focus]','.faction-priorities'],['.domestic-work-overview','.faction-affairs'],'.domestic-governance'],
@@ -49,7 +49,7 @@ export const PAGE_GUIDE_TARGETS={
  battleReport:[['.report-table','.snapshot-tables'],['.growth-report','.battle-appointments'],action('close')],
  replay:[['.replay-controls','#snapshot-day'],['.snapshot-board','.snapshot-tables'],action('close')],
  custom:[['[data-lesson="hefei"]',action('begin-lesson'),'.historical-map-card .history-title'],action('historical-template'),'[data-custom-option="mapId"]','.custom-teams','.custom-reinforcements',actions('launch-custom','scenario-launch-confirm')],
- treasures:['.treasure-table',['[data-treasure-recipient]',action('treasure-select')],['[data-treasure-equip]','.treasure-actions'],action('treasure-confirm')],
+ treasures:[['.treasure-table','.treasure-choices'],['.treasure-grant .task-candidate-list',action('treasure-select')],['.treasure-grant footer','.treasure-actions'],action('treasure-confirm')],
  records:[['.officer-activity-paging','.officer-activity-ledger>.muted'],'.officer-activity-days',action('close')],
  abilities:[['.text-detail-view>nav','.text-detail-view'],'.text-detail-scroll',action('close')],
  saves:[together(action('save'),action('load')),together(action('export'),action('import')),'.page-guide-settings']

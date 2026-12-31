@@ -110,7 +110,7 @@ try{
   assert.ok(await candidate.locator('input').isChecked());
   assert.equal(await saved(),current);
   await action('assignment-picker-cancel').click();
-  await action('close').click();await councilCommand(page,'treasure-open');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const treasureBefore=await saved();await chooseAssignment(page,'#treasure-recipient',o.unit.id);assert.equal(await saved(),treasureBefore);assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),o.unit.id);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-treasure.png`,fullPage:true});await action('treasure-cancel').click();
+  await action('close').click();await councilCommand(page,'treasure-open');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const treasureBefore=await saved();await page.locator('[data-assignment-choice="'+o.unit.id+'"]').check();assert.equal(await saved(),treasureBefore);assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),o.unit.id);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-treasure.png`,fullPage:true});await action('treasure-cancel').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
  }
  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile scouting, diplomacy and treasure tables, working officer, search/sort/detail/cancel, route and immediate handoff');

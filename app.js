@@ -13,6 +13,8 @@ import {CampaignRunner} from './campaign-runner.mjs';
 import {ArchiveReader} from './archive-reader.mjs';
 import {validateGameSave} from './game-save-validation.mjs';
 import {patchMarkup,patchElement,patchStrategicDOM,forgetMarkup} from './strategic-dom.mjs';
+import {installStrategicGestures} from './strategic-gestures.mjs';
+import {domesticAssignmentError,domesticStaffing} from './domestic-staffing.mjs';
 import {appointBattleRoles} from './battle-appointments.mjs';
 import {appointEncounterRoles} from './strategic-campaign.mjs';
 import {pendingCourt,decideCourt} from './succession.mjs';
@@ -160,7 +162,7 @@ function nationalResume(data){
  return {scenarioId:campaign.scenarioId,day:campaign.day,progress:archiveSummary(data).progress,playerFaction:playerFaction(data),allAI:campaign.allAI};
 }
 const validateSave=validateGameSave;
-import {troopCapacity,formedUnitCount} from './troop-capacity.mjs';
+import {troopCapacity,formedUnitCount,MAX_ARMY_UNITS} from './troop-capacity.mjs';
 import {relationshipInfo,setRelationshipType,RELATIONSHIP_TIERS} from './relationships.mjs';
 import {OFFICER_BY_ID,activateOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
 import {rosterMarkup,officerCommandMarkup,officerDetailMarkup,officerProfileMarkup,relationshipEditorMarkup} from './officer-roster.mjs';
@@ -1251,6 +1253,9 @@ function armyModal() {
 }
 const modalScroll=createModalScrollMemory(),mapCommandScroll=createModalScrollMemory();
 const detailPanels=createDetailPanels($('#overlay-root'));
+const cancelStrategicGesture=installStrategicGestures(detailPanels.panelRoot,{
+ appointment:previewAppointment,priority:previewPriority,selection:previewSelection,treasure:previewTreasure,showError:message=>toast(message,'error')
+});
 const detailContext=()=>Object.fromEntries(['modal','domesticDirection','textDetails','textDetailsTab','scenarioInspect','commandInspect','infoView','infoReturn','personnelReturn','militaryReturn','snapshotReturn','inspectionReturn','inspectBattleId'].map(key=>[key,ui[key]]).concat([['infoHistory',[...(ui.infoHistory||[])]]]));
 function restoreDetailSource(context){Object.assign(ui,context);ui.scenarioInspect=!!context.scenarioInspect;}
 for(const kind of ['click','input','change','keydown'])document.addEventListener(kind,event=>{const context=detailPanels.sourceContext(event.target);if(context)restoreDetailSource(context);},true);
@@ -1322,6 +1327,8 @@ function modalScrollKey(){
  name==='campaign-info'?[ui.infoView?.scope,ui.infoView?.type,ui.infoView?.id,ui.infoView?.page,ui.infoView?.query]:null,
  name==='faction-directory'?[ui.factionDirectoryKind,ui.factionDirectories?.[ui.factionDirectoryKind]?.query]:null,
  name==='city-personnel'?ui.personnelCity:null,
+ name==='campaign-picker'?p?.direction:null,
+ name==='treasures'?[ui.treasurePick?.id,ui.treasurePick?.query]:null,
  name==='domestic-direction'?[ui.city,ui.domesticDirection]:null,
  ['officers','custom-person-picker'].includes(name)?[ui.catalogQuery,ui.catalogKind,ui.catalogPage]:null,
  ['unit-stats','unit-officer','tactic-detail'].includes(name)?[ui.inspectUnit,name==='tactic-detail'?ui.inspectSkill:null]:null,
@@ -1353,12 +1360,80 @@ function updateTransferCargo(input){
  const next=template.content.querySelector('[data-action="campaign-command-next"]'),button=document.querySelector('.map-command-footer [data-action="campaign-command-next"]');
  if(button&&next)button.disabled=next.disabled;
 }
+function canAppointHere(direction){
+ return ui.modal==='city-domestic'&&DIRECTIONS[direction]&&isPlanning(state)&&!state.finished&&!state.campaign.allAI&&
+  state.cities.some(c=>c.id===ui.city&&c.owner===playerFaction(state));
+}
+function previewAppointment(id,direction){
+ if(!canAppointHere(direction))return {error:'当前不能委任'};
+ const row=campaignOfficers(state).find(r=>r.unit.id===id);
+ const current=assignmentFor(state,id);
+ if(!row||current?.cityId!==ui.city)return {error:'负责人已离任'};
+ if(current.direction===direction)return {error:'已在此任职'};
+ const error=pickerReason(state,row,newCommand(state,'domestic',ui.city,{direction}));
+ if(error)return {error};
+ return {label:row.unit.name+' → '+DIRECTIONS[direction]+' · 松开核对',apply:()=>openVacancy(direction,id)};
+}
+function openVacancy(direction,id=null){
+ if(!canAppointHere(direction))return;
+ if(id){
+  const {error}=previewAppointment(id,direction);
+  if(error){toast(error,'error');return;}
+ }else if(!domesticStaffing(state,ui.city,direction).remaining)return;
+ const pick=newCommand(state,'domestic',ui.city,{direction});
+ if(id){selectCommandOfficers(pick,[id]);pick.focused=id;}
+ ui.commandReturn='city-domestic';ui.domesticDirection=direction;
+ ui.vacancyReturn={direction,id};
+ ui.personnel={city:ui.city};ui.personnelReturn=null;ui.officerPick=pick;
+ openModal('campaign-picker');
+ if(id)document.querySelector('#modal-panel-root [data-personnel-choice]:checked')?.scrollIntoView({block:'center'});
+ else detailPanels.panelRoot.querySelector('.task-candidate-list')?.scrollTo(0,0);
+}
+function previewPriority(direction,target){
+ const next=domesticPriority(state).indexOf(target);
+ if(direction===target)return {error:'顺位不变'};
+ return {label:DIRECTIONS[direction]+' → 第 '+(next+1)+' 位',apply:()=>movePriority(direction,next)};
+}
+function movePriority(direction,next,action){
+ const order=[...domesticPriority(state)],i=order.indexOf(direction);
+ if(i<0||next<0||next>=order.length)return;
+ if(next!==i){
+  order.splice(next,0,...order.splice(i,1));
+  const error=setDomesticPriority(state,order);
+  if(error){toast(error,'error');return;}
+  saveCurrent();renderModal();
+  if(action!=='faction-priority-first'){
+   const controls=document.querySelector(`.priority-row[data-priority-direction="${CSS.escape(direction)}"]`);
+   (controls?.querySelector(`[data-action="${action}"]:enabled`)||controls?.querySelector('button:enabled'))?.focus({preventScroll:true});
+  }
+ }
+ if(next===0)pageGuides.opening.prioritized();
+}
+function previewSelection(ids,adding){
+ const p=ui.officerPick;
+ if(ui.modal!=='campaign-picker'||!p||state.finished||!isPlanning(state)||state.campaign.allAI)return null;
+ const staffing=p.task==='domestic'&&p.step==='officers';
+ if(!staffing&&!(p.task==='expedition'&&p.step==='unit-select'))return null;
+ if(!ids)return p;
+ const chosen=new Set(p.selected);
+ for(const id of ids){if(adding)chosen.add(id);else chosen.delete(id);}
+ const selected=[...chosen];
+ const error=staffing?domesticAssignmentError(state,p.city,p.direction,selected):selected.length>MAX_ARMY_UNITS?`出征最多 ${MAX_ARMY_UNITS} 队，请缩小范围`:'';
+ if(error)return {error};
+ const count=Math.abs(p.selected.length-selected.length);
+ return {label:(adding?'选入 ':'移除 ')+count+(staffing?' 人':' 队'),apply(){
+  if(!count||previewSelection()!==p)return;
+  if(staffing)p.focused=ids.at(-1);
+  selectCommandOfficers(p,selected);
+  renderModal();
+ }};
+}
 function openAssignmentPicker(kind,direction=''){
  if(!state.campaign||state.campaign.allAI)return;
  const diplomacy=kind.startsWith('diplomacy-');if(diplomacy)captureDiplomacyForm();
  const city=diplomacy?ui.diplomacyForm?.['diplomacy-city-'+direction]:ui.scout?.city;
  const officer=diplomacy?ui.diplomacyForm?.['diplomacy-officer-'+direction]:ui.scout?.officer;
- ui.assignmentPick={kind,direction,city,officer,treasureId:ui.treasurePick?.id,selected:kind==='treasure-officer'?ui.treasurePick?.recipientId:kind.endsWith('city')?city:kind.endsWith('officer')?officer:ui.scout?.target,returnModal:ui.modal};
+ ui.assignmentPick={kind,direction,city,officer,selected:kind.endsWith('city')?city:kind.endsWith('officer')?officer:ui.scout?.target,returnModal:ui.modal};
  if(kind==='scout-target')ui.assignmentPick.draft=ui.scout;
  openModal('assignment-picker');
 }
@@ -1366,12 +1441,11 @@ function finishAssignmentPicker(confirm){
  const p=ui.assignmentPick;if(!p)return;
  if(confirm){
   const row=assignmentCandidates(state,p).find(r=>r.id===p.selected&&!r.reason);if(!row){toast('请选择可用人选或目标');return;}
-  if(p.kind==='treasure-officer'){if(ui.treasurePick.recipientId!==row.id)ui.treasurePick.equip=false;ui.treasurePick.recipientId=row.id;}
-  else if(p.kind.startsWith('scout-'))selectScoutField(ui.scout,p.kind.slice(6),row.id);
+  if(p.kind.startsWith('scout-'))selectScoutField(ui.scout,p.kind.slice(6),row.id);
   else {const key='diplomacy-'+(p.kind.endsWith('city')?'city':'officer')+'-'+p.direction;if(ui.diplomacyForm[key]!==row.id){ui.diplomacyForm[key]=row.id;if(p.kind.endsWith('city'))ui.diplomacyForm['diplomacy-officer-'+p.direction]='';}}
  }
  ui.assignmentPick=null;openModal(p.returnModal);
- document.getElementById(p.kind==='treasure-officer'?'treasure-recipient':p.kind.startsWith('scout-')?p.kind:p.kind+'-'+p.direction+'-button')?.focus({preventScroll:true});
+ document.getElementById(p.kind.startsWith('scout-')?p.kind:p.kind+'-'+p.direction+'-button')?.focus({preventScroll:true});
 }
 // Keep one set of map controls and one renderer for the active world. A
 // command only replaces its form, targets and draft path. Its camera belongs
@@ -1558,6 +1632,7 @@ document.addEventListener('toggle',event=>{
  if(event.target.matches?.('.harvest-strip')&&!ui.modal&&!pageGuides.isOpen)pageGuides.opening.review(event.target);
 },true);
 function renderModal() {
+ cancelStrategicGesture();
  destroyReplayScene();
  if(!ui.modal&&!ui.rewardMapReport)hall=null;
  syncGeneratedPortraits();
@@ -1759,6 +1834,12 @@ function renderModal() {
   if(html){
    if(state.battle)ui.paused=true;
    restoreInteractionFocus(detailPanels.panelRoot,overlay.focus||focusSnapshot);
+   if(ui.modal==='city-domestic'&&!ui.textDetails&&ui.vacancyReturn){
+    const {direction,id}=ui.vacancyReturn;ui.vacancyReturn=null;
+    const panel=detailPanels.panelRoot;
+    const source=id?panel.querySelector(`[data-drag-officer="${CSS.escape(id)}"]`):panel.querySelector(`[data-vacancy="${CSS.escape(direction)}"]`);
+    (source||panel.querySelector(`[data-action="domestic-direction-open"][data-direction="${CSS.escape(direction)}"]`))?.focus();
+   }
    const current=detailPanels.panelRoot.querySelector('.info-object[aria-current="true"]');
    if(current){
     const list=current.parentElement,top=current.getBoundingClientRect().top-list.getBoundingClientRect().top;
@@ -1777,7 +1858,30 @@ function renderMusterChange(el){
 }
 function openModal(name) { cancelCampaignCalculation();ui.mapObject=null;const mapMenu=document.querySelector('.map-object-menu');if(mapMenu){mapMenu.remove();forgetMarkup($('#app'));}if(!['unit-stats','unit-officer','tactic-detail'].includes(name))ui.commandInspect=false;ui.textDetails=null;ui.textDetailsTab=0;ui.modal = name; if (state.battle) ui.paused = true; renderModal(); if (state.battle&&ui.mode!=='lobby') updateBattle(); }
 function canContinueInspection(b){return b&&b===state.battle&&ui.mode!=='lobby'&&!b.result&&!isBattleCouncil(b)&&!battlePortrait.matches&&!ui.deploymentSelection&&!ui.areaDraft&&!detailPanels.hasSource&&!ui.militaryReturn;}
+function previewTreasure(id){
+ const candidates=assignmentCandidates(state,{kind:'treasure-officer',treasureId:id});
+ const item=treasureDesign(id,state);
+ return recipientId=>{
+  const row=candidates.find(r=>r.id===recipientId);
+  if(!row||row.reason)return {error:row?.reason||'无法授予该武将'};
+  const label=item.name+' → '+row.name+(row.equipment?' · 将替换'+row.equipment:' · 松开核对');
+  return {label,apply(){
+   const error=grantTreasure(state,id,recipientId,{checkOnly:true});
+   if(error){toast(error,'error');return;}
+   Object.assign(ui.treasurePick,{id,recipientId});
+   renderModal();
+   detailPanels.panelRoot.querySelector('[data-assignment-choice]:checked')?.scrollIntoView({block:'nearest'});
+  }};
+ };
+}
+function finishTreasureGrant(){
+ const {id,officerId,filter,category}=ui.treasurePick;
+ ui.treasurePick={officerId,filter,category};renderModal();
+ const button=detailPanels.panelRoot.querySelector(`[data-action="treasure-select"][data-id="${CSS.escape(id)}"]`);
+ (button||detailPanels.panelRoot.querySelector('[data-treasure-category]'))?.focus({preventScroll:true});
+}
 function closeModal() {
+ if(ui.modal==='treasures'&&ui.treasurePick?.id&&!ui.textDetails){finishTreasureGrant();return;}
  if(ui.modal==='campaign-report'&&!ui.textDetails){
   const target=ui.reportReturn;ui.reportReturn=null;ui.modal=null;
   if(target)openModal(target);
@@ -1957,10 +2061,27 @@ async function act(action, el) {
  if(action==='treasure-select'){
   const id=el.dataset.id,officerId=ui.treasurePick?.officerId;
   const recipientId=officerId&&!grantTreasure(state,id,officerId,{checkOnly:true})?officerId:null;
-  ui.treasurePick={...ui.treasurePick,id,recipientId,equip:false};renderModal();return;
+  if(ui.treasurePick?.id===id)return;
+  ui.treasurePick={...ui.treasurePick,id,recipientId,query:'',sort:null,order:null};renderModal();
+  const root=detailPanels.panelRoot;
+  root.querySelector('.treasure-choices [aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  root.querySelector('[data-assignment-query]')?.focus({preventScroll:true});
+  root.querySelector('[data-assignment-choice]:checked')?.scrollIntoView({block:'center'});
+  return;
  }
- if(action==='treasure-cancel'){ui.treasurePick={officerId:ui.treasurePick?.officerId,filter:ui.treasurePick?.filter};renderModal();return;}
- if(action==='treasure-confirm'||action==='treasure-store'){const p=ui.treasurePick||{},error=action==='treasure-confirm'?grantTreasure(state,p.id,p.recipientId,{replace:true}):storeTreasure(state,el.dataset.id);if(error)return toast(error,'error');ui.treasurePick={officerId:p.officerId,filter:p.filter,category:p.category};save();renderModal();return;}
+ if(action==='treasure-cancel'){finishTreasureGrant();return;}
+ if(action==='treasure-confirm'){
+  const p=ui.treasurePick;
+  if(!p?.id||!p.recipientId)return;
+  const error=grantTreasure(state,p.id,p.recipientId,{replace:true});
+  if(error)return toast(error,'error');
+  save();finishTreasureGrant();return;
+ }
+ if(action==='treasure-store'){
+  const error=storeTreasure(state,el.dataset.id);
+  if(error)return toast(error,'error');
+  save();renderModal();return;
+ }
  if(action==='text-details'){ui.textDetails=JSON.parse(el.dataset.details);ui.textDetailsTab=0;renderModal();return;}
  if(action==='text-details-tab'){ui.textDetailsTab=Number(el.dataset.index);renderModal();return;}
  if(action==='map-city-inspect'){if(!cityVisible(state,el.dataset.town||ui.city)){ui.infoView={type:'city',id:el.dataset.town||ui.city,objectOnly:true};openModal('campaign-info');return;}ui.city=el.dataset.town||ui.city;ui.strategyTab=isJunction(state,ui.city)?'node':'city';ui.modal=null;ui.mapObject=null;ui.mapPanelOpen=false;renderMapUI();$('#app .national-world')?.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id:ui.city}}));return;}
@@ -2333,7 +2454,7 @@ document.addEventListener('click', event => {
   if(sortField){
     event.preventDefault();
     const key=sortField.dataset.sortKey,direction=sortField.dataset.sortCurrent==='asc'?'desc':'asc',scope=sortField.dataset.fieldSort;
-    if(scope==='assignment'){ui.assignmentPick.sort=key;ui.assignmentPick.order=direction;}
+    if(scope==='assignment'){const pick=ui.modal==='treasures'?ui.treasurePick:ui.assignmentPick;pick.sort=key;pick.order=direction;}
     else if(scope==='national'){ui.nationalDetail.sort=key;ui.nationalDetail.direction=direction;}
     else if(scope==='catalog'){ui.catalogSort=key;ui.catalogDirection=direction;ui.catalogPage=0;}
     else {const target=scope==='faction-directory'?ui.factionDirectories[ui.factionDirectoryKind]:scope==='scenario'?ui.scenarioSetup.filter:scope==='info'?(ui.infoView??={}):scope==='army'?(ui.armySort??={}):scope==='owned'?(ui.ownedSort??={}):scope==='snapshot'?(ui.snapshotSort??={}):(ui.personnel??={});target.sort=key;target.direction=direction;if(scope==='scenario')target.page=0;}
@@ -2601,7 +2722,7 @@ function updateSearchQuery(input){
  if(input.id==='national-query'){ui.nationalDetail.query=input.value;deferSearch(input,'#national-query');return;}
  if(input.id==='faction-directory-query'){ui.factionDirectories[ui.factionDirectoryKind].query=input.value;deferSearch(input,'#faction-directory-query');return;}
  if(input.id==='campaign-info-query'||input.id==='officer-relationship-query'){ui.infoView.query=input.value;deferSearch(input,'#'+input.id);return;}
- if(input.hasAttribute('data-assignment-query')){ui.assignmentPick.query=input.value;deferSearch(input,'[data-assignment-query]');return;}
+ if(input.hasAttribute('data-assignment-query')){(ui.modal==='treasures'?ui.treasurePick:ui.assignmentPick).query=input.value;deferSearch(input,'[data-assignment-query]');return;}
  if(input.dataset.personnelFilter==='query'){ui.personnel.query=input.value;deferSearch(input,'[data-personnel-filter="query"]');return;}
  if(input.id==='catalog-query'){ui.catalogQuery=input.value;ui.catalogPage=0;deferSearch(input,'#catalog-query');}
 }
@@ -2712,8 +2833,7 @@ document.addEventListener('change', async event => {
   const el = event.target, army = selectedArmy();
   if(el.hasAttribute('data-treasure-category')){ui.treasurePick.category=el.value;renderModal();return;}
   if(el.hasAttribute('data-treasure-filter')){ui.treasurePick.filter=el.value;renderModal();return;}
- if(el.hasAttribute('data-treasure-recipient')){if(ui.treasurePick.recipientId!==(el.value||null))ui.treasurePick.equip=false;ui.treasurePick.recipientId=el.value||null;renderModal();return;}
- if(el.hasAttribute('data-treasure-equip')){ui.treasurePick.equip=el.checked;renderModal();return;}
+
  if(el.dataset.scenarioTreasure){changeScenarioSetup(ui.scenarioSetup,'treasureIds',el.dataset.scenarioTreasure,{slot:el.dataset.treasureSlot,id:el.value||null});renderModal();return;}
  if(el.hasAttribute('data-troop-range')){el.closest('.troop-slider').querySelector('input[type="number"]').dispatchEvent(new Event('change',{bubbles:true}));return;}
   if(ui.modal==='scenario-setup'){
@@ -2755,7 +2875,11 @@ document.addEventListener('change', async event => {
   if(el.dataset.commandSiege||el.dataset.commandShip){changeCommandUnit(state,ui.officerPick,el.dataset.commandSiege||el.dataset.commandShip,el.dataset.commandSiege?'siege':'ship',el.value);renderMusterChange(el);return;}
   if(el.dataset.commandType){if(el.closest('.unit-muster'))changeCommandUnit(state,ui.officerPick,el.dataset.commandType,'type',el.value);else ui.officerPick.types[el.dataset.commandType]=el.value;renderMusterChange(el);return;}
   if(el.dataset.personnelFilter){if(ui.personnel[el.dataset.personnelFilter]===el.value)return;ui.personnel[el.dataset.personnelFilter]=el.value;renderModal();return;}
-  if(el.dataset.assignmentChoice){ui.assignmentPick.selected=el.dataset.assignmentChoice;renderModal();return;}
+  if(el.dataset.assignmentChoice){
+   if(ui.modal==='treasures')ui.treasurePick.recipientId=el.dataset.assignmentChoice;
+   else ui.assignmentPick.selected=el.dataset.assignmentChoice;
+   renderModal();return;
+  }
   if(el.dataset.personnelChoice){const p=ui.officerPick,id=el.dataset.personnelChoice;p.focused=id;if(p.choosingMain){p.unitOfficer=id;(p.troops??={})[id]??=Math.max(1000,campaignOfficers(state).find(r=>r.unit.id===id)?.unit.troops||0);p.choosingMain=false;renderModal();return;}selectCommandOfficers(p,['draft','domestic','expedition','defense'].includes(p.task)?(el.checked?[...p.selected,id]:p.selected.filter(x=>x!==id)):[id]);renderModal();return;}
   if(el.dataset.customReinforcement){
    const a=ui.customBattle.reinforcements[Number(el.dataset.index)],field=el.dataset.customReinforcement;
@@ -3350,6 +3474,7 @@ function handleCampaignAction(action,el){
    ui.army=a.id;ui.mapObject=null;submitStrategicOrder({kind:'hold',armyId:a.id});return true;
   }
   if(action==='campaign-pick'||action==='campaign-order'){
+   if(el.dataset.vacancy){openVacancy(el.dataset.vacancy);return true;}
    if(el.dataset.task==='domestic'&&el.dataset.direction&&ui.modal!=='domestic-direction'){ui.city=el.dataset.town;ui.domesticDirection=el.dataset.direction;openModal('domestic-direction');return true;}
    ui.commandReturn=['city-domestic','domestic-direction','assignment-picker','office-review'].includes(ui.modal)?ui.modal:null;ui.mapObject=null;
    if(action==='campaign-order'&&el.dataset.army)ui.army=el.dataset.army;
@@ -3460,14 +3585,8 @@ function handleCampaignAction(action,el){
    return true;
   }
   if(['faction-priority-first','faction-priority-up','faction-priority-down'].includes(action)){
-   const p=[...domesticPriority(state)],i=p.indexOf(el.dataset.direction);
-   const next=action==='faction-priority-first'?0:i+(action==='faction-priority-up'?-1:1);
-   if(i>=0&&next>=0&&next<p.length&&next!==i){
-    p.splice(next,0,...p.splice(i,1));
-    const error=setDomesticPriority(state,p);if(error)toast(error,'error');else saveCurrent();
-    renderModal();
-   }
-   if(i>=0&&domesticPriority(state)[0]===el.dataset.direction)pageGuides.opening.prioritized();
+   const direction=el.dataset.direction,i=domesticPriority(state).indexOf(direction);
+   movePriority(direction,action==='faction-priority-first'?0:i+(action==='faction-priority-up'?-1:1),action);
    return true;
   }
   if(action==='faction-appoint'){

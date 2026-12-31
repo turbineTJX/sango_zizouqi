@@ -125,6 +125,7 @@ if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','ba
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
 if(['battleHelp','officerInspection'].includes(group))files.push('battle-help.mjs','status-inspection.mjs','data/design/tactics.mjs');
 if(['tacticPowers','areaOrders','reserveOrder','abilityOverview'].includes(group))files.push('ability-reference.mjs','bond-reference.mjs','ui-detail-table.mjs','data/design/bond-assignments.mjs','data/design/stratagems.mjs','strategic.css','data/design/tactics.mjs','data/design/assignments.mjs','data/design/tactic-selection.mjs','tactics.mjs','tactic-learning.mjs','tactic-power.mjs','tactic-tempo.mjs','engine.mjs');
+if(group==='directInteraction')files.push('strategic-gestures.mjs','strategic-view.mjs','strategic-roster.mjs','treasure-view.mjs','domestic-staffing.mjs');
 const hash=createHash('sha256');
 if(showsCompany)hash.update(JSON.stringify(JSON.parse(await readFile('assets/manifest.json','utf8')).mapFigures));
 for(const f of [...files,'decision-items.mjs','column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
@@ -1386,6 +1387,55 @@ const groups={
   await duties.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await choice.isChecked());assert.deepEqual(await save(),before);
  },
+ async directInteraction(){
+  async function drag(from,to,id,title){
+   const src=await from.boundingBox(),dst=await to.boundingBox();
+   await page.mouse.move(src.x+src.width/2,src.y+src.height/2);await page.mouse.down();
+   await page.mouse.move(dst.x+dst.width/2,dst.y+dst.height/2,{steps:8});
+   await page.locator('.strategic-drag-tip:not(.invalid)').waitFor();
+   await shot(id,title,null,{keepPointer:true});await page.mouse.up();
+  }
+  const s=newCampaign(203,'guandu-200');
+  assert.equal(assignDomestic(s,'xuchang','commerce','cao'),null);
+  await load(s,'官渡剧本，曹操在许昌负责商业');await city();await click('city-domestic');
+  await shot('domestic','本城六个方向的负责人和空缺');
+  await drag(page.locator('[data-drag-officer=cao]'),page.locator('.domestic-direction[data-direction=agriculture]'),'direct-appointment','把曹操从商业拖到农业，松开后核对改任');
+  assert.ok(await page.locator('[data-personnel-choice=cao]').isChecked());await click('campaign-command-cancel');
+  await page.locator('[data-vacancy=agriculture]').click();await shot('appointment','从农业的空位直接比较人选');
+  const people=page.locator('[data-personnel-choice]:enabled');
+  await drag(people.first(),people.nth(1),'appointment-range','沿任用列框选两位负责人');
+  assert.equal(await page.locator('[data-personnel-choice]:checked').count(),2);
+  const {damagedCity}=await import('../tests/helpers/war-damage.mjs');
+  await load(damagedCity(),'战后许昌，四个重建方向与可委任岗位');await city();await click('city-domestic');
+  await page.locator('.war-recovery').waitFor();await shot('recovery-city','战后损失、受损设施和重建方向');
+  await load();await command('expedition','chenliu');
+  const units=page.locator('[data-command-army-unit]:enabled');
+  await drag(units.first(),units.nth(2),'expedition-range','沿选择列框选三队');
+  assert.equal(await page.locator('.selected-unit-chip').count(),3);await shot('expedition-select','核对已选部队与兵力');
+  await load();await click('faction-domestic');
+  await shot('affairs-focus','补缺优先、统一委任和城市重心','.staffing-summary');
+  const rows=page.locator('.priority-row'),last=await rows.nth(5).getAttribute('data-priority-direction');
+  await page.locator('.priority-ledger').scrollIntoViewIfNeeded();
+  await drag(rows.nth(5).locator('b'),rows.nth(1).locator('b'),'affairs','拖动第六行调到第二位，松开即保存');
+  assert.equal((await save()).campaign.domestic.priorities.cao[1],last);
+  await load(newCampaign(7),'曹操势力，核对孙子略解的接收人');await click('treasure-open');
+  await page.locator('[data-treasure-category]').selectOption('other');
+  await shot('treasures','筛选其它宝物，从孙子略解旁点授予');
+  const book=page.locator('[data-action=treasure-select][data-id=sunZiNotes]');
+  await book.click();await shot('treasure-recipients','同窗查找和比较接收武将');
+  const recipient=page.locator('[data-assignment-choice=cao]');
+  await recipient.scrollIntoViewIfNeeded();
+  await drag(book,recipient,'treasure-drag','把宝物拖到接收人，只预选不授予');
+  assert.ok(await recipient.isChecked());await shot('treasure-grant','核对接收人和同类宝物去向');
+  await click('treasure-confirm');await page.locator('[data-action=treasure-store][data-id=sunZiNotes]').waitFor();
+  assert.equal(treasureRecord(await save(),'sunZiNotes').holderId,'cao');
+  await page.locator('[data-treasure-filter]').selectOption('person');
+  const store=page.locator('[data-action=treasure-store][data-id=sunZiNotes]');
+  await shot('treasure-equipped','装备与收回势力国库入口','[data-action=treasure-store][data-id=sunZiNotes]');
+  await store.click();assert.equal(treasureRecord(await save(),'sunZiNotes').state,'treasury');
+  await page.locator('[data-treasure-filter]').selectOption('treasury');
+  await shot('treasure-returned','收回后筛选国库，核对孙子略解','[data-action=treasure-select][data-id=sunZiNotes]');
+ },
  async affairs(){
   await load();await click('faction-domestic');const before=await save(),second=page.locator('.priority-row').nth(1),direction=await second.getAttribute('data-priority-direction');
   await second.locator('[data-action="faction-priority-up"]').click();assert.equal((await save()).campaign.domestic.priorities.cao[0],direction);
@@ -2181,8 +2231,8 @@ const groups={
   await load(t,'开局曹操本人的孙子略解');await click('treasure-open');await shot('treasures','武器、坐骑、其它和势力国库');
   await page.locator('.treasure-table .treasure-name').filter({hasText:'孙子略解'}).click();
   await page.locator('.treasure-detail-art img').waitFor();await shot('treasure-effect','宝物效果');
-  await load(t,'开局曹操本人的孙子略解');await click('treasure-open');await page.locator('[data-action="treasure-select"][data-id="sunZiNotes"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
-  const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="sunZiNotes"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
+  await load(t,'开局曹操本人的孙子略解');await click('treasure-open');await page.locator('[data-action="treasure-select"][data-id="sunZiNotes"]').click();await shot('treasure-recipients','宝物接收武将表');
+  const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="sunZiNotes"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
   await load(newCampaign(7),'武将开局装备');await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();await page.locator('.personal-links [data-kind="treasures"]').click();await shot('treasure-slots','武器坐骑其它三栏同时装备','.unit-treasure');
  },
  async submission(){
@@ -2246,7 +2296,7 @@ const groups={
  },
  async diplomacy(){
   await groups.diplomacyOverview();
-  const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
+  const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await page.locator('[data-assignment-choice="'+receiver+'"]').check();await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
  },
  async teamwork(){
   const home='xuchang';
@@ -2529,8 +2579,8 @@ const groups={
  },
  async assignment(){
   const s=newCampaign(7);for(const o of treasureOfficerRows(s))if(o.unit.treasureId==='brightArmor')delete o.unit.treasureId;Object.assign(treasureRecord(s,'brightArmor'),{state:'treasury',cityId:null,factionId:'cao',holderId:null});
-  await load(s,'宝物授予表格选择');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
-  const receiver=s.cities.find(c=>c.id==='chenliu').units[0].id;await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
+  await load(s,'宝物授予表格选择');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();await shot('treasure-recipients','宝物接收武将表');
+  const receiver=s.cities.find(c=>c.id==='chenliu').units[0].id;await page.locator('[data-assignment-choice="'+receiver+'"]').check();await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
  },
  async logistics(){
   const s=await load();await click('scout-open');await shot('scout-source','侦察先确定派出城市');await page.locator('#scout-city').click();await shot('scout-cities','侦察派出城市表');await page.locator('[data-assignment-choice="town-8"]').check();await click('assignment-picker-confirm');await page.locator('#scout-officer').click();await shot('scout-officers','侦察执行人表');await page.locator('[data-assignment-choice="'+scoutCandidates(s,'town-8')[0].unit.id+'"]').check();await click('assignment-picker-confirm');await chooseAssignment(page,'#scout-target','town-5');await shot('scout-route','侦察终点路线及视野期限');await page.setViewportSize({width:844,height:390});await shot('scout-landscape','手机横屏侦察与固定派遣按钮');await page.setViewportSize({width:1440,height:900});await click('scout-dispatch');await shot('scout-running','侦察任务与停止入口');

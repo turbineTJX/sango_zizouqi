@@ -1090,3 +1090,111 @@ body:has(.strategy-map-first){overflow:hidden}
 .command-highlights .command-total>.icon{grid-row:auto}
 .command-total dt{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .command-total:focus dt{clip-path:none;width:auto;height:auto;top:100%;z-index:2;background:var(--ui-ink);padding:var(--ui-space-1)}
+
+/* City appointments, priority order and selection ranges share the same
+   gesture feedback. Only handles and the selection gutter capture touch. */
+#overlay-root .domestic-workbench .domestic-direction {align-content:start}
+#overlay-root .domestic-direction h3 button {
+ display:inline-flex;align-items:center;min-height:var(--ui-control-height);
+ color:var(--ui-text);font-size:var(--ui-text-section);padding:0;background:none;border:0;
+}
+#overlay-root .domestic-direction h3 button:hover {color:var(--ui-accent);text-decoration:underline}
+#overlay-root .domestic-direction .domestic-assignee-names {gap:var(--ui-space-1) var(--ui-space-3)}
+#overlay-root .domestic-assignee-names .personnel-name {
+ display:inline-flex;align-items:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);
+ font-size:var(--ui-text-base);padding-inline:var(--ui-space-1);
+}
+[data-drag-officer],.priority-row[data-reorder] {touch-action:none;user-select:none;cursor:grab}
+[data-drag-officer]::before,.priority-row[data-reorder] .priority-rank::before {
+ content:"";display:inline-block;width:10px;height:16px;vertical-align:middle;color:var(--ui-muted);
+ background:radial-gradient(circle,currentColor 1.3px,transparent 1.5px) 0 0 / 5px 5px;
+}
+.priority-row[data-reorder] .priority-rank::before {margin-right:var(--ui-space-3)}
+#overlay-root .management-window .faction-priorities :is(.priority-table-head,.priority-row,.priority-row b,.priority-rank,.column-help) {font-size:var(--ui-text-base)}
+#overlay-root .management-window .priority-controls .priority-move {width:var(--ui-control-height);height:var(--ui-control-height)}
+#overlay-root .management-window .priority-ledger h3 {font-size:var(--ui-text-section)}
+#overlay-root .management-window .faction-priorities>div {grid-template-columns:76px 1fr auto;min-height:var(--ui-control-height)}
+#overlay-root .management-window .faction-priorities>div>:last-child {min-width:calc(2 * var(--ui-control-height) + 6px)}
+#overlay-root [data-range-selection] .task-personnel-heading {flex-wrap:nowrap}
+#overlay-root [data-range-selection] .appointment-note {flex-basis:auto}
+#overlay-root [data-range-selection] td:first-child:has(input[type=checkbox]) {touch-action:none;user-select:none;cursor:crosshair}
+#overlay-root [data-range-selection] td:first-child input:enabled {cursor:crosshair;touch-action:none}
+#overlay-root [data-range-selection] td:first-child input:disabled {cursor:not-allowed}
+#overlay-root .gesture-source {cursor:grabbing;opacity:.72}
+#overlay-root .drop-allowed {outline:1px dashed var(--ui-success);outline-offset:-2px}
+#overlay-root .drop-here {outline:2px solid var(--ui-success);outline-offset:-2px}
+#overlay-root .drop-blocked.drop-here {outline:2px dashed var(--ui-danger)}
+#overlay-root .insert-before {box-shadow:inset 0 4px var(--ui-accent)}
+#overlay-root .insert-after {box-shadow:inset 0 -4px var(--ui-accent)}
+#overlay-root [data-range-selection] tr:is(.range-add,.range-remove,.range-invalid)>td {
+ background:var(--ui-panel-raised);box-shadow:inset 0 2px var(--ui-success),inset 0 -2px var(--ui-success);
+}
+#overlay-root [data-range-selection] tr:is(.range-remove,.range-invalid)>td {
+ box-shadow:inset 0 2px var(--ui-danger),inset 0 -2px var(--ui-danger);
+}
+.strategic-drag-tip {
+ position:fixed;pointer-events:none;z-index:10000;padding:var(--ui-space-2) var(--ui-space-3);
+ font-size:var(--ui-text-base);max-width:24em;color:var(--ui-text);background:var(--ui-panel-fill);
+ border:2px solid var(--ui-success);box-shadow:var(--ui-control-shadow);
+}
+.strategic-drag-tip.invalid {border-color:var(--ui-danger)}
+
+
+/* The treasury and the comparison table scroll independently. The exchange
+   and its only commitment stay next to the candidate list. */
+#overlay-root .treasure-panel>label {
+ display:inline-flex;align-items:center;gap:var(--ui-space-2);margin-right:var(--ui-space-4);
+}
+#overlay-root .treasure-actions button {min-height:var(--ui-control-height);font-size:var(--ui-text-base)}
+#overlay-root .treasure-panel.distributing {
+ display:grid;grid-template-columns:minmax(200px,19%) minmax(0,1fr);
+ gap:var(--ui-space-4);height:min(72dvh,calc(100dvh - 180px));min-height:320px;
+ grid-template-rows:minmax(0,1fr);
+}
+#overlay-root .treasure-choices {
+ display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ border-right:1px solid var(--ui-line);padding-right:var(--ui-space-2);
+}
+#overlay-root .treasure-choices button {
+ flex:none;display:flex;align-items:center;text-align:left;font-size:var(--ui-text-base);
+ background:var(--ui-row);color:var(--ui-text);gap:var(--ui-space-3);
+ border:0;border-bottom:1px solid var(--ui-line-soft);padding:var(--ui-space-2);
+}
+#overlay-root .treasure-choices button:is(:hover,:focus-visible,[aria-pressed=true]) {background:var(--ui-control-hover)}
+#overlay-root .treasure-choices button[aria-pressed=true] {box-shadow:inset 4px 0 var(--ui-success);color:var(--ui-success)}
+#overlay-root .treasure-choices button small {display:block;color:var(--ui-muted);font-size:var(--ui-text-sm)}
+#overlay-root .treasure-choices [data-art-treasure] {width:48px;height:48px;flex:none}
+#overlay-root .distributing .treasure-grant {
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--ui-space-2);
+ margin:0;border:0;padding:0;min-width:0;
+}
+#overlay-root .treasure-grant :is(header,footer) {display:flex;align-items:center;gap:var(--ui-space-3)}
+#overlay-root .treasure-grant header {font-size:var(--ui-text-section)}
+#overlay-root .treasure-grant header b {color:var(--ui-success)}
+#overlay-root .treasure-grant .task-personnel {display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--ui-space-2);min-height:0;min-width:0}
+#overlay-root .treasure-grant .task-personnel-tools {margin:0}
+#overlay-root .treasure-grant .task-personnel-tools label {display:flex;gap:var(--ui-space-2);align-items:center;margin:0}
+#overlay-root .treasure-grant .task-candidate-list {min-height:0;min-width:0;max-height:none;overflow:auto}
+#overlay-root .treasure-grant footer {border-top:1px solid var(--ui-line);padding-top:var(--ui-space-2);min-height:calc(var(--ui-control-height) + var(--ui-space-4))}
+#overlay-root .treasure-grant footer [role=status] {flex:1;display:grid;font-size:var(--ui-text-base);line-height:1.5}
+#overlay-root .treasure-grant .treasure-replacement {color:var(--ui-accent)}
+#overlay-root .treasure-grant footer button {flex:none}
+#overlay-root .treasure-choices button:enabled {cursor:grab;touch-action:pan-y;user-select:none}
+#overlay-root .treasure-choices button:enabled::after {
+ content:"";flex:none;width:10px;height:16px;margin-left:auto;color:var(--ui-muted);
+ background:radial-gradient(circle,currentColor 1.3px,transparent 1.5px) 0 0 / 5px 5px;
+}
+#overlay-root .treasure-grant tr.drop-allowed td:first-child {box-shadow:inset 4px 0 var(--ui-success)}
+#overlay-root .treasure-grant tr.drop-blocked {opacity:.7}
+#overlay-root .treasure-grant tr.drop-here {opacity:1}
+#overlay-root .treasure-grant tr.drop-here td {box-shadow:inset 0 2px var(--ui-success),inset 0 -2px var(--ui-success)}
+#overlay-root .treasure-grant tr.drop-blocked.drop-here td {box-shadow:inset 0 2px var(--ui-danger),inset 0 -2px var(--ui-danger)}
+#overlay-root .personnel-table td:has(>.range-hit){padding-block:var(--ui-space-1)}
+#overlay-root .personnel-table td>label.range-hit {
+ display:inline-grid;place-items:center;margin:0;min-width:var(--ui-control-height);min-height:var(--ui-control-height);
+ cursor:pointer;vertical-align:middle;
+}
+#overlay-root [data-range-selection] td>label.range-hit {cursor:crosshair;touch-action:none}
+#overlay-root .personnel-table .range-hit input {margin:0}
+#overlay-root [data-range-selection] tr.range-add .range-hit {outline:2px solid var(--ui-success);outline-offset:-3px}
+#overlay-root [data-range-selection] tr:is(.range-remove,.range-invalid) .range-hit {outline:2px dashed var(--ui-danger);outline-offset:-3px}

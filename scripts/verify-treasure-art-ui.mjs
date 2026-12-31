@@ -1,4 +1,4 @@
-import {councilCommand} from './council-ui-helpers.mjs';
+import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -12,7 +12,6 @@ import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {lockDeployment} from '../engine.mjs';
-import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 const out=process.env.TREASURE_ART_UI_OUT||'outputs/treasure-expansion/ui',port=4328;await mkdir(out,{recursive:true});
 const s=newCampaign(7);for(const r of treasureOfficerRows(s)){r.unit.treasureIds=[];delete r.unit.treasureId;}for(const t of s.campaign.treasures.items)Object.assign(t,{state:'treasury',holderId:null,cityId:null,factionId:'cao'});
 for(const id of ['skyHalberd','redHare','brightArmor'])assert.equal(grantTreasure(s,id,'cao'),null);
@@ -33,10 +32,10 @@ try{
   assert.ok(await page.locator('.treasure-table img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth===256&&img.naturalHeight===256&&img.getBoundingClientRect().width<=64)));
   for(const category of ['weapon','mount','other']){await page.locator('[data-treasure-category]').selectOption(category);assert.equal(await page.locator('.treasure-table tbody tr').count(),TREASURE_IDS.filter(id=>treasureSlot(id)===category).length);}
   await page.locator('[data-treasure-category]').selectOption('all');await page.screenshot({path:`${out}/${name}-treasury.png`,animations:'disabled'});
-  await page.locator('[data-action="treasure-select"][data-id="heavenSword"]').click();await chooseAssignment(page,'#treasure-recipient','cao');assert.match(await page.locator('.treasure-grant').innerText(),/将替换 方天画戟.*国库/s);const before=await saved();await action('treasure-cancel').click();assert.deepEqual(await saved(),before);
-  await page.locator('[data-action="treasure-select"][data-id="heavenSword"]').click();await chooseAssignment(page,'#treasure-recipient','cao');await page.screenshot({path:`${out}/${name}-replace.png`,animations:'disabled'});await action('treasure-confirm').click();
+  await page.locator('[data-action="treasure-select"][data-id="heavenSword"]').click();await page.locator('[data-assignment-choice="cao"]').check();assert.match(await page.locator('.treasure-grant').innerText(),/将替换 方天画戟.*国库/s);const before=await saved();await action('treasure-cancel').click();assert.deepEqual(await saved(),before);
+  await page.locator('[data-action="treasure-select"][data-id="heavenSword"]').click();await page.locator('[data-assignment-choice="cao"]').check();await page.screenshot({path:`${out}/${name}-replace.png`,animations:'disabled'});await action('treasure-confirm').click();
   const changed=await saved(),u=changed.cities.flatMap(c=>c.units).find(u=>u.id==='cao');assert.deepEqual(equippedTreasureIds(u),['heavenSword','redHare','brightArmor']);assert.equal(changed.campaign.treasures.items.find(t=>t.id==='skyHalberd').state,'treasury');
-  await action('close').last().click();await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await action('map-city-commands').filter({hasText:'人事'}).click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();
+  await action('close').last().click();await closeCouncil(page);await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await action('map-city-commands').filter({hasText:'人事'}).click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();
   await page.locator('.personal-links [data-kind="treasures"]').click();
   await page.locator('.unit-treasure').waitFor();assert.equal(await page.locator('.unit-treasure .treasure-slots article').count(),3);assert.match(await page.locator('.unit-treasure').innerText(),/倚天剑/);assert.match(await page.locator('.unit-treasure').innerText(),/赤兔/);assert.match(await page.locator('.unit-treasure').innerText(),/明光铠/);await page.locator('.unit-treasure').scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/${name}-officer.png`,animations:'disabled'});
   await page.locator('.unit-treasure [data-action="text-details"]').first().click();await page.locator('.treasure-detail-art img').waitFor();assert.match(await page.locator('#modal-panel-root').innerText(),/攻击提高8%/);await page.locator('.treasure-detail-art img').evaluate(img=>img.decode());assert.ok((await page.locator('.treasure-detail-art img').boundingBox()).width<=192);await page.screenshot({path:`${out}/${name}-treasure.png`,animations:'disabled'});

@@ -24,16 +24,16 @@
     "sourceHash": "dc03e97e477749b807949d698d1f9ec6daf9dc0c30fdb442439188d111614ce8"
   },
   "domestic": {
-    "title": "城市委任的六个方向与岗位",
+    "title": "本城六个方向的负责人和空缺",
     "file": "images/player-actions/domestic.webp",
-    "group": "appointments",
-    "sample": "官渡剧本演示开局",
+    "group": "directInteraction",
+    "sample": "官渡剧本，曹操在许昌负责商业",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:46.596Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-31T09:51:50.028Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "direction": {
     "title": "方向岗位与当前负责人",
@@ -48,16 +48,16 @@
     "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
   },
   "appointment": {
-    "title": "比较人选预计办理的事务与工期",
+    "title": "从农业的空位直接比较人选",
     "file": "images/player-actions/appointment.webp",
-    "group": "appointments",
-    "sample": "官渡剧本演示开局",
+    "group": "directInteraction",
+    "sample": "官渡剧本，曹操在许昌负责商业",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T11:20:36.476Z",
-    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
+    "capturedAt": "2026-12-31T09:51:51.481Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -120,16 +120,16 @@
     "sourceHash": "2ef8830d5ed701b6ba4b3fe1ee19c13da077062c2c6a8d222c3014f5031b0abe"
   },
   "affairs": {
-    "title": "全势力委任、城市审批与方向优先级",
+    "title": "拖动第六行调到第二位，松开即保存",
     "file": "images/player-actions/affairs.webp",
-    "group": "information",
+    "group": "directInteraction",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:51.019Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-31T09:52:02.974Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "personnel": {
     "title": "人才名册查看所在、任职和事务",
@@ -372,16 +372,16 @@
     "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
   },
   "expedition-select": {
-    "title": "出征选队与已选移除",
+    "title": "核对已选部队与兵力",
     "file": "images/player-actions/expedition-select.webp",
-    "group": "formation",
+    "group": "directInteraction",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T14:16:58.613Z",
-    "sourceHash": "b3d4e7ad646945d0cc1905938433f8dacfdd90622deb8508844e7c5daba660a1"
+    "capturedAt": "2026-12-31T09:51:58.516Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -636,40 +636,40 @@
     "sourceHash": "e46a3ae124f0d45d92d017e83e0e833b3787e286c0b7bed10c7a1f4b2723e5c6"
   },
   "treasures": {
-    "title": "势力国库与已授予宝物",
+    "title": "筛选其它宝物，从孙子略解旁点授予",
     "file": "images/player-actions/treasures.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:18:43.630Z",
-    "sourceHash": "49e8afcb815912a71ec7bb3d1b43bc31b416908c4388a8016a205289ea1e51aa"
+    "capturedAt": "2026-12-31T09:52:05.845Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "treasure-grant": {
-    "title": "立即授予并装备",
+    "title": "核对接收人和同类宝物去向",
     "file": "images/player-actions/treasure-grant.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:18:44.164Z",
-    "sourceHash": "49e8afcb815912a71ec7bb3d1b43bc31b416908c4388a8016a205289ea1e51aa"
+    "capturedAt": "2026-12-31T09:52:07.029Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "treasure-equipped": {
-    "title": "已装备宝物与收回国库入口",
+    "title": "装备与收回势力国库入口",
     "file": "images/player-actions/treasure-equipped.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:18:44.580Z",
-    "sourceHash": "49e8afcb815912a71ec7bb3d1b43bc31b416908c4388a8016a205289ea1e51aa"
+    "capturedAt": "2026-12-31T09:52:07.717Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1968,16 +1968,16 @@
     "sourceHash": "660766d0e27295da1e2b8bb0e6dfebd2711173a3cc4dfc636d50f5c240eeed1b"
   },
   "treasure-recipients": {
-    "title": "宝物接收武将表",
+    "title": "同窗查找和比较接收武将",
     "file": "images/player-actions/treasure-recipients.webp",
-    "group": "treasures",
-    "sample": "开局曹操本人的孙子略解",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:35:17.290Z",
-    "sourceHash": "e9a4494080be68245fd21f4e05aa552353dd96d0ebc60fba103f8525af25df9e"
+    "capturedAt": "2026-12-31T09:52:06.228Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2292,16 +2292,16 @@
     "sourceHash": "3df964c3c755b6ac5c70e5158d9cd3111e5ae496c5cbc429e0a5bede67cb1597"
   },
   "treasure-returned": {
-    "title": "原物收回势力国库",
+    "title": "收回后筛选国库，核对孙子略解",
     "file": "images/player-actions/treasure-returned.webp",
-    "group": "treasures",
-    "sample": "开局曹操本人的孙子略解",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:30.867Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-31T09:52:08.385Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -3072,16 +3072,16 @@
     "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "affairs-focus": {
-    "title": "补缺优先方向、统一委任和城市重心",
+    "title": "补缺优先、统一委任和城市重心",
     "file": "images/player-actions/affairs-focus.webp",
-    "group": "affairs",
+    "group": "directInteraction",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:46:53.418Z",
-    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+    "capturedAt": "2026-12-31T09:52:02.378Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "affairs-pin": {
     "title": "从本城军务岗位将自动人选转为手动",
@@ -4596,16 +4596,16 @@
     "sourceHash": "650ba5701cd9b4596e41c67eb2f312c6f7be343cac35404571489c3fe7758df4"
   },
   "recovery-city": {
-    "title": "许昌的战后损失、受损设施与四个重建方向",
+    "title": "战后损失、受损设施和重建方向",
     "file": "images/player-actions/recovery-city.webp",
-    "group": "warRecovery",
-    "sample": "演示局，许昌受过战火，市场剩余一半耐久，城防受损。",
+    "group": "directInteraction",
+    "sample": "战后许昌，四个重建方向与可委任岗位",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T11:53:13.283Z",
-    "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
+    "capturedAt": "2026-12-31T09:51:53.851Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   },
   "recovery-mobile": {
     "title": "在手机横屏上比较复耕、复市、巡防和安置所需人手",
@@ -5266,5 +5266,53 @@
     },
     "capturedAt": "2026-12-31T08:08:15.372Z",
     "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
+  },
+  "direct-appointment": {
+    "title": "把曹操从商业拖到农业，松开后核对改任",
+    "file": "images/player-actions/direct-appointment.webp",
+    "group": "directInteraction",
+    "sample": "官渡剧本，曹操在许昌负责商业",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-31T09:51:50.757Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
+  },
+  "appointment-range": {
+    "title": "沿任用列框选两位负责人",
+    "file": "images/player-actions/appointment-range.webp",
+    "group": "directInteraction",
+    "sample": "官渡剧本，曹操在许昌负责商业",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-31T09:51:52.092Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
+  },
+  "expedition-range": {
+    "title": "沿选择列框选三队",
+    "file": "images/player-actions/expedition-range.webp",
+    "group": "directInteraction",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-31T09:51:58.009Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
+  },
+  "treasure-drag": {
+    "title": "把宝物拖到接收人，只预选不授予",
+    "file": "images/player-actions/treasure-drag.webp",
+    "group": "directInteraction",
+    "sample": "曹操势力，核对孙子略解的接收人",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-31T09:52:06.650Z",
+    "sourceHash": "555f8e90c1299fa6788b17657ff695d9006b11654ec462a0c0333df0cc7788c6"
   }
 }

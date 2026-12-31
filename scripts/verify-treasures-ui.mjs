@@ -1,6 +1,5 @@
 import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
-import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -46,7 +45,7 @@ async function verifySelfGrant(){
  assert.deepEqual(initial.history,[]);
  for(let attempt=0;attempt<2;attempt++){
   await sword.click();
-  await page.locator('#treasure-recipient').click();
+  assert.equal(await action('assignment-picker-confirm').count(),0);
   await page.locator('[data-assignment-query]').fill('曹操');
   await page.locator('[data-assignment-choice="dun"]').waitFor({state:'detached'});
   await page.getByText('该武将已持有此宝物',{exact:true}).waitFor();
@@ -54,15 +53,13 @@ async function verifySelfGrant(){
   assert.ok(await owner.isDisabled());
   await owner.click({force:true});
   assert.equal(await owner.isChecked(),false);
-  assert.ok(await action('assignment-picker-confirm').isDisabled());
-  if(attempt===0)await page.screenshot({path:out+'/self-grant.png',animations:'disabled'});
-  await action('assignment-picker-cancel').click();
   assert.ok(await action('treasure-confirm').isDisabled());
+  if(attempt===0)await page.screenshot({path:out+'/self-grant.png',animations:'disabled'});
   await action('treasure-cancel').click();
   assert.deepEqual(await record(),initial);
  }
  await sword.click();
- await chooseAssignment(page,'#treasure-recipient','dun');
+ await page.locator('[data-assignment-choice="dun"]').check();
  await action('treasure-confirm').click();
  const transferred=await record();
  assert.equal(transferred.holder,'dun');
@@ -75,15 +72,14 @@ try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  const {s,id}=fixture();await addSaveFixture(context, (raw, seedSave)=>{if(!localStorage.getItem('treasure-ui-fixture')){seedSave('sango-sovereign-v2',raw);localStorage.setItem('treasure-ui-fixture','1');}},serializeCampaign(s));await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();await councilCommand(page,'treasure-open');await page.locator('.treasure-panel').waitFor();
  await page.locator('[data-action="treasure-select"][data-id="sunZiNotes"]').click();
- await page.locator('#treasure-recipient').click();
  const cao=page.locator('tr').filter({has:page.locator('[data-assignment-choice="cao"]')});
  assert.match(await cao.innerText(),/谋主 2 → 3/);
- await cao.locator('[data-assignment-choice]').check();await action('assignment-picker-confirm').click();
+ await cao.locator('[data-assignment-choice]').check();
  assert.match(await page.locator('.treasure-grant').innerText(),/个人羁绊合计 7 → 8 点/);
  await action('treasure-cancel').click();
- assert.doesNotMatch(await page.locator('.treasure-panel').innerText(),/青龙偃月刀/);await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();await chooseAssignment(page,'#treasure-recipient',id);assert.equal(await page.locator('[data-treasure-courier]').count(),0);assert.match(await page.locator('#treasure-recipient').innerText(),new RegExp(treasureOfficerRows(s).find(o=>o.unit.id===id).unit.name));await page.screenshot({path:out+'/grant-desktop.png',fullPage:true,animations:'disabled'});await action('treasure-confirm').click();
+ assert.doesNotMatch(await page.locator('.treasure-panel').innerText(),/青龙偃月刀/);await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();await page.locator('[data-assignment-choice="'+id+'"]').check();assert.equal(await page.locator('[data-treasure-courier]').count(),0);assert.match(await page.locator('#treasure-recipient').innerText(),new RegExp(treasureOfficerRows(s).find(o=>o.unit.id===id).unit.name));await page.screenshot({path:out+'/grant-desktop.png',fullPage:true,animations:'disabled'});await action('treasure-confirm').click();
  let raw=await saved();assert.equal(raw.campaign.treasures.items.find(t=>t.id==='brightArmor').holderId,id);assert.equal(raw.cities.flatMap(c=>c.units).find(u=>u.id===id).treasureIds.includes('brightArmor'),true);
- await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();await chooseAssignment(page,'#treasure-recipient',id);assert.match(await page.locator('.treasure-grant').innerText(),/将替换 明光铠/);await action('treasure-cancel').click();assert.equal((await saved()).cities.flatMap(c=>c.units).find(u=>u.id===id).treasureIds.includes('brightArmor'),true);
+ await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();await page.locator('[data-assignment-choice="'+id+'"]').check();assert.match(await page.locator('.treasure-grant').innerText(),/将替换 明光铠/);await action('treasure-cancel').click();assert.equal((await saved()).cities.flatMap(c=>c.units).find(u=>u.id===id).treasureIds.includes('brightArmor'),true);
  await action('close').last().click();await closeCouncil(page);await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="chenliu"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="'+id+'"]').click();await page.locator('.personal-links [data-kind="treasures"]').click();await page.locator('[data-action="treasure-open"][data-officer="'+id+'"]').click();await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();assert.match(await page.locator('#treasure-recipient').innerText(),new RegExp(treasureOfficerRows(s).find(o=>o.unit.id===id).unit.name));await action('treasure-cancel').click();
  await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();
  assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),'');

@@ -2,7 +2,7 @@
 
 **审计对象**　sango_zizouqi 的网页与 Windows Electron 客户端。网页和客户端复用 [index.html](../../index.html) 与 [app.js](../../app.js)。当前项目没有 Godot 场景和 Control 节点。按用户确认，以下以 DOM、Canvas、SVG、原生窗口及其状态为单位。只评估桌面，不改运行时代码，也不纳入手机验收。
 
-**如何使用**　先在此处按编号找界面，再查同编号的[路径](UI_NAVIGATION_MAP.md)和[字段取舍](UI_INFORMATION_HIERARCHY.md)。[删减依据](UI_REDUNDANCY_REPORT.md)、[十一类样板](UI_DESIGN_PROPOSAL.md)、[待确认项](UI_REVIEW_QUEUE.md)供评审。编号是文档索引，不能显示给玩家。
+**如何使用**　先在此处按编号找界面，再查同编号的[路径](UI_NAVIGATION_MAP.md)和[字段取舍](UI_INFORMATION_HIERARCHY.md)。操作路径和改造顺序见[交互审查](INTERACTION_AUDIT.md)。[删减依据](UI_REDUNDANCY_REPORT.md)、[十一类样板](UI_DESIGN_PROPOSAL.md)、[待确认项](UI_REVIEW_QUEUE.md)供评审。编号是文档索引，不能显示给玩家。
 
 ## 范围与证据
 
@@ -46,7 +46,7 @@
 |---|---|---|---|---|
 |L01 本势力名册|`faction-directory`|[faction-directory.mjs](../../faction-directory.mjs) · `factionDirectoryRows`|factionDirectoryRows 与筛选|查 D02/D06/L07/G07，返回名册|
 |L02 情报范围|`info-menu`|[campaign-info.mjs](../../campaign-info.mjs) · `campaignInfoMenu`|infoScope 和典籍类别|对象索引 D02 或典籍 D01，关回图|
-|L03 事务选人|`assignment-picker`|[assignment-picker.mjs](../../assignment-picker.mjs) · `assignmentPickerMarkup`|assignmentPick、候选与现任差事|筛选勾选、确认交回调用方，取消不派遣|
+|L03 事务选人|`assignment-picker`|[assignment-picker.mjs](../../assignment-picker.mjs) · `assignmentPickerMarkup`|assignmentPick、候选与现任差事|侦察、外交筛选后交回调用方。G08 仅复用选人表，不另开 L03|
 |L04 据点武将|`city-personnel`|[app.js](../../app.js) · `cityRosterMarkup`|personnelCity、城内人员筛选|查武将后回本城名单|
 |L05 麾下武将|`campaign-personnel`|[app.js](../../app.js) · `campaignRosterMarkup`|势力武将与人员筛选|查人→返回，常驻入口待核|
 |L06 战役与战线|`campaign-battles`|[strategic-view.mjs](../../strategic-view.mjs) · `battlesPanel`|可见在战记录及归档|准备 B05、切换 B06、看 R08/R09|
@@ -78,12 +78,12 @@
 |---|---|---|---|---|
 |G01 议事厅|`council`|[council-view.mjs](../../council-view.mjs) · `councilMarkup`|hall 临时方案、reports 与实际现令|改五类方针、开议裁决、批准回图或重新拟定，重要奏报可下钻|
 |G02 本旬安排|`turn-plan`|[turn-plan-view.mjs](../../turn-plan-view.mjs) · `turnPlanMarkup`|turnPlan 的各类待办计数|办事或选方向进 P01，按来源回计划，现行入口待核|
-|G03 势力内政与外交|`campaign-affairs`|[strategic-view.mjs](../../strategic-view.mjs) · `factionAffairsMarkup`|affairsTab、draft、筹划权限|排序、委任、提案或答复，进 G04/Q03，可回来源报告|
-|G04 城内委任|`city-domestic`|[strategic-view.mjs](../../strategic-view.mjs) · `cityDomesticMarkup`|city、委任现状和编辑权限|选方向、人员或看工程，关闭按 affairsReturn 回来源|
-|G05 内政方向|`domestic-direction`|[domestic-direction-view.mjs](../../domestic-direction-view.mjs) · `domesticDirectionMarkup`|cityId、direction 与工作进度|查方向与相关人选→关回 G04|
+|G03 势力内政与外交|`campaign-affairs`|[strategic-view.mjs](../../strategic-view.mjs) · `factionAffairsMarkup`|affairsTab、draft、筹划权限|拖动调序、置顶或逐格移动，委任、提案或答复进 G04/Q03，可回来源报告|
+|G04 城内委任|`city-domestic`|[strategic-view.mjs](../../strategic-view.mjs) · `cityDomesticMarkup`|city、委任现状和编辑权限|点空缺或拖负责人到其他方向进 P01，点方向查 G05，关闭按 affairsReturn 回来源|
+|G05 内政方向|`domestic-direction`|[domestic-direction-view.mjs](../../domestic-direction-view.mjs) · `domesticDirectionMarkup`|cityId、direction 与工作进度|查进度、解除或从空位选人。关闭回 G04|
 |G06 内政提案|`domestic-proposals`|[domestic-proposal-view.mjs](../../domestic-proposal-view.mjs) · `domesticApprovalMarkup`|待批提案及 actionKey|审议→返来源，有余项可保持暂停|
 |G07 俘虏处置|`prisoners`|[court-view.mjs](../../court-view.mjs) · `prisonerPanel`|本势力俘虏与处置资格|选处置进确认→按 prisonerReturn 回厅或名册|
-|G08 宝物与授予|`treasures`|[treasure-view.mjs](../../treasure-view.mjs) · `treasuresMarkup`|treasurePick、归属及持有人|选宝、看 D01、授予或入库，取消选人回库|
+|G08 宝物与授予|`treasures`|[treasure-view.mjs](../../treasure-view.mjs) · `treasuresMarkup`|treasurePick、归属及持有人|看 D01，同窗勾选或拖宝物到人选，确认授予或替换。取消回原筛选|
 |G09 收支预算内页|`budget`|[city-budget.mjs](../../city-budget.mjs) · `cityBudgetMarkup`|cityBudget 与 cityBudgetDrafts|有权限时改值保存，切换前核对草稿|
 |G10 城市科技折叠区|`technology`|[technology-view.mjs](../../technology-view.mjs) · `technologyMarkup`|城市研究状态与技术分支|展开详情，再收起|
 |G11 外交办理区|`envoy`|[diplomacy-view.mjs](../../diplomacy-view.mjs) · `diplomacyMarkup`|diplomacyForm、提案版本、在途与合约|答复或安排出使、查履约→返回，可进 M06/Q03|
@@ -93,7 +93,7 @@
 
 |编号与界面|代码键或状态|定位文件与检索词|业务数据|主要操作|
 |---|---|---|---|---|
-|P01 战略命令向导|`campaign-picker`|[strategic-command.mjs](../../strategic-command.mjs) · `commandSteps`|officerPick、commandRoute、编成预演|按任务选人编队、选路、复核→提交或退上步，冲突到 Q01/Q02|
+|P01 战略命令向导|`campaign-picker`|[strategic-command.mjs](../../strategic-command.mjs) · `commandSteps`|officerPick、commandRoute、编成预演|按任务选人编队，委任及出征可框选。选路、复核→提交或退上步，冲突到 Q01/Q02|
 |P02 整军|`military-flow`|[military-flow.mjs](../../military-flow.mjs) · `militaryFlowMarkup`|militaryFlow、当前军团与调整预演|选用途、配置、任职及复核→确认或撤回，节点选项受限|
 |P03 行军方式|`march-mode`|[app.js](../../app.js) · `marchArmy`|marchArmy、士气和行程|比较、选择并确认，关闭不换方式|
 |P04 迎战步骤|`encounter-flow`|[military-flow.mjs](../../military-flow.mjs) · `encounterFlowMarkup`|对应战斗记录与守城候选|对阵、部队、控制权→接战或交托，可逐步退回|

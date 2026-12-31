@@ -164,10 +164,14 @@ function metropolitanMarkup(s,c){
  return `<details class="metropolitan-summary"><summary>都市圈</summary><div class="metropolitan-members">${members.map(n=>`<button data-action="map-city-inspect" data-town="${esc(n.id)}">${esc(n.name)}<small>${metropolitanSiteName(n,center)}${constructionSiteAvailable(s,center,n.id)?'':' · 暂不可建设'}</small></button>`).join('')}</div></details>`;
 }
 function domesticDirections(s,c){
+ const editable=isPlayerControlled(s,c.owner)&&isPlanning(s)&&!s.finished;
  return '<div class="domestic-directions">'+Object.entries(DIRECTIONS).map(([direction,name])=>{
   const slots=domesticStaffing(s,c.id,direction),assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction===direction);
-  const only=assignments.length===1?assignments[0].officerId:null;
-  return '<article class="domestic-direction" data-direction="'+direction+'"><h3>'+name+'<small class="duty-badge '+(assignments.length?'staffed':'vacant')+'">'+assignments.length+' / '+slots.limit+' 人'+(slots.reserved?' · 待任'+slots.reserved+'人':'')+'</small></h3>'+(only?`<button class="personnel-name" data-domestic-officer="${esc(only)}" data-action="campaign-person-detail" data-officer="${esc(only)}">${esc(OFFICER_BY_ID[only].name)}</button>`:'')+button('domestic-direction-open',assignments.length||slots.reserved?'查看':'委任',false,'data-town="'+c.id+'" data-direction="'+direction+'"')+'</article>';
+  const people=assignments.map(({officerId:id})=>`<button type="button" class="personnel-name" data-domestic-officer="${esc(id)}" data-action="campaign-person-detail" data-officer="${esc(id)}" ${editable?`data-drag-officer="${esc(id)}" title="点按查看，拖至其他方向改任"`:''}>${esc(OFFICER_BY_ID[id].name)}</button>`).join('');
+  const vacancy=editable&&slots.remaining?button('campaign-pick','＋ 委任',false,`data-task="domestic" data-town="${esc(c.id)}" data-vacancy="${direction}" aria-label="为${name}委任负责人"`):'';
+  return `<article class="domestic-direction" data-direction="${direction}">
+   <h3><button type="button" data-action="domestic-direction-open" data-town="${esc(c.id)}" data-direction="${direction}" aria-label="查看${name}岗位">${name} ›</button><small class="duty-badge ${assignments.length?'staffed':'vacant'}">${assignments.length} / ${slots.limit} 人${slots.reserved?' · 待任'+slots.reserved+'人':''}</small></h3>
+   ${vacancy}${people?`<div class="domestic-assignee-names">${people}</div>`:''}</article>`;
  }).join('')+'</div>';
 }
 export function cityDomesticMarkup(s,id,ui={}){
@@ -213,7 +217,7 @@ export function factionAffairsMarkup(s,tab='domestic',draft={},proposalOptions={
  const incidents=s.cities.filter(c=>c.owner===playerFaction(s)).map(c=>{const html=cityIncidentMarkup(s,c);return html?`<section class="domestic-events"><h3>${esc(c.name)}</h3>${html}</section>`:'';}).join('');
  const move=(d,step,disabled)=>`<button class="priority-move" data-action="faction-priority-${step}" data-direction="${d}" title="${DIRECTIONS[d]}${step==='up'?'上移':'下移'}" aria-label="${DIRECTIONS[d]}${step==='up'?'上移':'下移'}" ${disabled?'disabled':''}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${step==='up'?'m5 12 5-5 5 5':'m5 8 5 5 5-5'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
  return `<section class="faction-affairs domestic-ledger">${staffingSummary(s,priorities,editable)}${domesticApprovalMarkup(s,proposalOptions)}${recoveryNotice(s)}${cityEventMarkup(s)}${domesticGovernanceMarkup(s,{query:proposalOptions.query})}
- <section class="priority-ledger" aria-labelledby="priority-heading"><header><h3 id="priority-heading">委任优先级</h3></header><div class="faction-priorities"><div class="priority-table-head"><span>${columnHelp('顺位','数字越小越优先。人手不足时，先为靠前的内政方向安排负责人。')}</span><span>${columnHelp('方向','统一委任时要安排人手的内政方向。具体事务由负责人按城况选择。')}</span><span>${columnHelp('调整','上移可提高优先级，下移可降低。排序本身不会把现任武将撤职。')}</span></div>${priorities.map((d,i)=>`<div class="priority-row" data-priority-direction="${d}"><span class="priority-rank">${i+1}</span><b>${DIRECTIONS[d]}</b><span class="priority-controls">${move(d,'up',!editable||i===0)}${move(d,'down',!editable||i===priorities.length-1)}</span></div>`).join('')}</div></section>
+ <section class="priority-ledger" aria-labelledby="priority-heading"><header><h3 id="priority-heading">委任优先级</h3></header><div class="faction-priorities"><div class="priority-table-head"><span>${columnHelp('顺位','数字越小越优先。人手不足时，先为靠前的内政方向安排负责人。')}</span><span>${columnHelp('方向','统一委任时要安排人手的内政方向。具体事务由负责人按城况选择。')}</span><span>${columnHelp('调整','拖到目标顺位或用箭头逐项移动。调整即保存，不立即派人。')}</span></div>${priorities.map((d,i)=>`<div class="priority-row" data-priority-direction="${d}" ${editable?'data-reorder title="拖至目标顺位，松开保存"':''}><span class="priority-rank">${i+1}</span><b>${DIRECTIONS[d]}</b><span class="priority-controls">${move(d,'up',!editable||i===0)}${move(d,'down',!editable||i===priorities.length-1)}</span></div>`).join('')}</div></section>
  ${domesticWorkMarkup(s)}${incidents}</section>`;
 }
 function armyPanel(s,a){
