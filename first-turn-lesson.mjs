@@ -64,9 +64,13 @@ export function lessonAdvice(card,cue,independent){
  const [key,,stage,title,instruction,why,detail]=cue;
  card.classList.add('turn-lesson');
  card.innerHTML='<header><span></span><div aria-hidden="true"></div></header><strong></strong><b></b><p role="status"></p><section hidden></section><footer><button type="button" data-guide-action="reason" aria-expanded="false">为什么</button><button type="button" data-guide-action="guidance"></button><button type="button" data-guide-action="skip"></button></footer>';
- card.querySelector('header span').textContent='首旬实习 · '+stage+'/4';
+ const field=key.startsWith('field-')||card.parentElement.hasAttribute('data-field');
+ card.querySelector('header span').textContent=(field?'军事实习':'首旬实习')+' · '+stage+'/4';
  card.querySelector('header div').innerHTML=[1,2,3,4].map(n=>'<i'+(n<=stage?' class="filled"':'')+'></i>').join('');
  card.querySelector('strong').textContent=title;
+ if(card.parentElement.hasAttribute('data-map-coach')){
+  card.querySelector('header').insertAdjacentHTML('beforeend','<button type="button" data-guide-action="move" aria-label="移动实习提示">移开</button>');
+ }
  const line=card.querySelector('b');
  line.hidden=!detail;line.textContent=detail||'';
  const text=card.querySelector('p');
@@ -74,7 +78,12 @@ export function lessonAdvice(card,cue,independent){
  card.querySelector('section').textContent=why;
  card.querySelector('[data-guide-action=skip]').textContent=key==='result'?'自由执政':'结束实习';
  const control=card.querySelector('[data-guide-action=guidance]');
- control.hidden=['begin','observer','result'].includes(key);
+ const branch={result:['field','军事实习'],'field-start':['army','直接练出征'],'field-report':['army','筹划出征'],'field-done':['army','再练一次']}[key];
+ if(branch){
+  control.dataset.guideAction=branch[0];control.textContent=branch[1];
+  card.parentElement.removeAttribute('data-solo');return;
+ }
+ control.hidden=['begin','observer'].includes(key);
  control.textContent=independent?'给我指路':'自己试试';
  const solo=independent&&!control.hidden;
  text.hidden=solo;

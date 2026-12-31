@@ -1,3 +1,4 @@
+import {createFieldLesson} from './field-lesson.mjs';
 import {firstTurnCue,lessonAdvice} from './first-turn-lesson.mjs';
 import {PAGE_GUIDE_STORAGE_KEY} from './page-guides.mjs';
 import {visibleGuideRect,placeGuideCard} from './page-guide-targets.mjs';
@@ -81,12 +82,13 @@ function hintPosition(key,r,size,viewport,doc){
  return placeGuideCard([r],size,viewport);
 }
 
-export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBattleGuide}={}){
+export function createOpeningGuide(root,storage,hasSaves,{fieldContext,battleGuideCue,skipBattleGuide}={}){
  const doc=root.ownerDocument,win=doc.defaultView,progress=openingProgress(storage,hasSaves);
- let lesson=false,chosen=false,independent=false,lastCue,receipt=null;
+ let field=null,lesson=false,chosen=false,independent=false,lastCue,receipt=null;
  let mode=null,assigned=false,readyAt=0,tip=null,frame=0,anchor=null,positionKey='';
  const menu=[['strategy','经营城池'],['campaign-lobby','单场作战']];
  function hide(){
+  if(tip?.hasAttribute('data-command-lesson'))doc.documentElement.style.removeProperty('--lesson-offset');
   win.cancelAnimationFrame(frame);tip?.remove();tip=null;positionKey='';anchor=null;readyAt=0;
   for(const el of doc.querySelectorAll('.main-menu [aria-description]'))el.removeAttribute('aria-description');
  }
@@ -114,6 +116,8 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
    const key=[viewport.width,viewport.height,r.left,r.top,r.width,r.height,size.width,size.height].join();
    if(key!==positionKey){
     positionKey=key;
+    if(tip.hasAttribute('data-command-lesson'))doc.documentElement.style.setProperty('--lesson-offset',(size.height+16)+'px');
+    tip.toggleAttribute('data-arrow-above',r.top>32);
     const ring=tip.firstElementChild;
     Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
     const {left,top}=lesson&&!tip.hasAttribute('data-battle-guide')
@@ -132,6 +136,14 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
   const right=viewport.width-width-16;
   const bottom=viewport.height-height-16;
   const leftOfTarget=r.left-width-28;
+  if(key.startsWith('field-')){
+   if(key==='field-report'||key==='field-done'||key==='field-start'&&doc.querySelector('.harvest-strip[open]'))return {left:16,top:bottom-84};
+   if(['field-policy','field-open','field-orders','field-leave'].includes(key))return {left:24,top:112};
+   if(['field-units','field-roles','field-empty','field-build','field-formation'].includes(key))return {left:16,top:8};
+   if(tip.hasAttribute('data-moved'))return {left:Math.max(16,right-380),top:bottom-84};
+   if(['field-city','field-officer','field-target','field-send','field-sent','field-return','field-blocked','field-route','field-review'].includes(key))return {left:16,top:116};
+   return {left:r.left<viewport.width/2?right:16,top:Math.max(96,bottom-84)};
+  }
   if(['policy','staff','orders','hall-close'].includes(key))return {left:24,top:Math.min(bottom,112)};
   if(['priority','appoint','staff-close'].includes(key))return {left:12,top:Math.min(116,bottom)};
   if(key==='scenario')return {left:right,top:96};
@@ -140,18 +152,18 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
   return {left:r.left+r.width+32,top:Math.min(bottom,Math.max(16,r.top))};
  }
  function endLesson(){
-  lesson=false;receipt=null;
+  field=null;lesson=false;receipt=null;
   if(mode==='strategy')progress.finish(mode);
   mode=null;hide();
  }
  function sync(id){
-  if(id==='modes'){mode=null;lesson=false;}
+  if(id==='modes'){mode=null;lesson=false;field=null;}
   if(id==='modes'&&!progress.replay&&progress.offer('strategy')&&progress.offer('hefei')){
    if(tip)hide();
    for(const [action,text]of menu)doc.querySelector('.main-menu [data-action="'+action+'"]')?.setAttribute('aria-description',text);
    return;
   }
-  if(mode==='strategy'&&id==='map'){
+  if(!field&&mode==='strategy'&&id==='map'){
    const strip=doc.querySelector('.harvest-strip');
    if(strip&&!lesson){progress.finish(mode);mode=null;}
    if(lesson&&receipt!==null&&strip?.dataset.harvestTurn!==receipt){endLesson();return;}
@@ -159,12 +171,12 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
   }
   const battle=battleGuideCue?.(id);
   const base=nextHint(doc,id,mode,progress,assigned);
-  const training=lesson&&!battle&&firstTurnCue(doc,id,base,chosen);
+  const training=lesson&&!battle&&(field&&mode==='strategy'?field.cue(doc,fieldContext()):firstTurnCue(doc,id,base,chosen));
   const cue=battle||(lesson?training:base);
   const target=cue&&doc.querySelector(cue[1]);
   if(!target){if(tip||id==='saves')hide();return;}
   const [key,,text]=cue;
-  if(tip?.dataset.openingHint===key&&anchor===target)return;
+  if(tip?.dataset.openingHint===key&&anchor===target&&(!training||cue.every((value,i)=>value===lastCue[i])))return;
   hide();anchor=target;lastCue=cue;
   tip=doc.createElement('div');tip.className='opening-hint';tip.dataset.openingHint=key;
   tip.toggleAttribute('data-battle-guide',!!battle);
@@ -174,14 +186,28 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
   tip.querySelector('p').textContent=text;
   if(training){
    tip.classList.add('turn-training');
+   tip.toggleAttribute('data-field',!!field);
+   tip.toggleAttribute('data-map-coach',!!field&&!!doc.querySelector('.map-command-screen'));
+   tip.toggleAttribute('data-command-lesson',['field-units','field-roles','field-empty','field-build','field-formation'].includes(key));
    lessonAdvice(tip.lastElementChild,cue,independent);
   }
   tip.hidden=true;root.append(tip);track(win.performance.now());
  }
  return {
   sync,hide,get replay(){return lesson||progress.replay;},get visible(){return !!tip&&!tip.hidden;},
-  train(){receipt=null;lesson=true;chosen=false;independent=false;assigned=false;mode=null;hide();},
-  prioritized(){if(lesson){chosen=true;hide();sync('affairs');}},
+  cancelled(p){field?.cancel(p);},
+  ordered(command,task){field?.ordered(command,task);},
+  extend(action){
+   field??=createFieldLesson();
+   if(action==='army')field.army();
+   independent=false;receipt=null;hide();sync('map');
+  },
+  train(military=false){field=military?createFieldLesson():null;receipt=null;lesson=true;chosen=false;independent=false;assigned=false;mode=null;hide();},
+  prioritized(){if(lesson&&!field){chosen=true;hide();sync('affairs');}},
+  move(){
+   tip.toggleAttribute('data-moved');
+   positionKey='';
+  },
   explain(){
    const body=tip.querySelector('section');
    body.hidden=!body.hidden;
@@ -193,7 +219,7 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
    tip.querySelector('[data-guide-action=guidance]').focus({preventScroll:true});
   },
   review(strip){
-   if(!lesson||mode!=='strategy'||!strip.isConnected)return;
+   if(field||!lesson||mode!=='strategy'||!strip.isConnected)return;
    if(!strip.open&&tip?.dataset.openingHint==='result')endLesson();
    else sync('map');
   },
@@ -203,7 +229,7 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
    if(lesson)return endLesson();
    mode=null;progress.finish('skip');hide();
   },
-  enter(game){lesson=lesson&&game==='strategy';mode=game&&(lesson||progress.offer(game))?game:null;assigned=false;hide();},
+  enter(game){lesson=lesson&&game==='strategy';if(!lesson)field=null;mode=game&&(lesson||progress.offer(game))?game:null;assigned=false;hide();},
   appointed(){if(mode==='strategy')assigned=true;},
   deployed(){if(mode==='hefei'){progress.finish(mode);mode=null;hide();}}
  };

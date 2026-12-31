@@ -59,7 +59,27 @@ body:has(.turn-training:is([data-opening-hint=priority],[data-opening-hint=appoi
 .turn-lesson section{color:var(--ui-muted)}
 .turn-lesson footer{border-top:1px solid var(--ui-hairline);margin-top:var(--ui-space-2);justify-content:space-between}
 #page-guide-root .turn-lesson button{background:none;padding:0 var(--ui-space-1);color:var(--ui-text)}
+#page-guide-root .turn-lesson header button{font-size:var(--ui-text-base);min-width:48px}
 #page-guide-root .turn-lesson button[aria-expanded=true]{color:var(--ui-hot-gold)}
+#page-guide-root [data-command-lesson] .turn-lesson{
+ width:calc(100vw - 32px);display:grid;grid-template-columns:200px auto 1fr auto;
+ align-items:center;gap:0 var(--ui-space-4);padding:var(--ui-space-2) var(--ui-space-4);
+}
+[data-command-lesson] .turn-lesson header{grid-column:1;grid-row:1;margin:0}
+[data-command-lesson] .turn-lesson strong{grid-column:1;grid-row:2}
+[data-command-lesson] .turn-lesson b{grid-column:2;grid-row:1/3}
+[data-command-lesson] .turn-lesson p{grid-column:3;grid-row:1/3}
+[data-command-lesson] .turn-lesson footer{grid-column:4;grid-row:1/3;margin:0;border:none}
+[data-command-lesson] .turn-lesson section{grid-column:1/-1}
+body:has([data-command-lesson]) #modal-panel-root .modal-backdrop:has(.command-flow){
+ top:var(--lesson-offset,88px);
+}
+body:has([data-command-lesson]) #modal-panel-root .modal:has(.command-flow){
+ max-height:calc(100dvh - var(--lesson-offset,88px) - 48px);
+}
+.turn-training[data-field] .opening-ring::after{top:calc(100% + 6px);transform:translateX(-50%) rotate(180deg)}
+.turn-training[data-field][data-arrow-above] .opening-ring::after{top:-25px;transform:translateX(-50%)}
+
 
 .opening-hint[data-opening-hint=policy] .opening-ring::before{right:calc(100% + 4px);top:50%;transform:translateY(-50%)}
 .opening-hint[data-opening-hint=policy] .opening-ring::before,

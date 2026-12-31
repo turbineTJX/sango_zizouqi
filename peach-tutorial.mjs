@@ -86,9 +86,9 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
  }
  function markup(){
   const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${[town?.advanced,matched===3,drill.might().active][i]?'✓':'一二三四'[i]}</span>${name}</button>`).join('');
-  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','首旬实习')}${button('guides','开局提示')}</header>
+  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','首旬实习')}${button('field','军事实习')}${button('guides','开局提示')}</header>
     <div class="peach-book"><nav aria-label="教学章节">${nav}</nav>${[affairs,troops,bonds][chapter]()}</div>
-    <footer>桃园练习不写存档　·　首旬实习从普通模式正式开局</footer></main>`;
+    <footer>桃园练习不写存档　·　两项实习均从普通模式正式开局</footer></main>`;
  }
  function battle(retry=false){
   stopWorker();

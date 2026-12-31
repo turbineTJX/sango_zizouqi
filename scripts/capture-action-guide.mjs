@@ -79,7 +79,7 @@ if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign
 if(group==='navalRoster')files.push('combat-comparison.mjs','data/design/battle-maps.mjs','unit-stats.mjs','data/design/troops.mjs','aptitude-display.mjs','tactic-learning.mjs','data/design/officers.mjs','data/design/han-regional.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
-if(group==='peach')files.push('first-turn-lesson.mjs','opening-guide.mjs','page-guides.css','peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
+if(group==='peach')files.push('field-lesson.mjs','first-turn-lesson.mjs','opening-guide.mjs','page-guides.css','peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
 if(group==='quickStart')files.push('opening-guide.mjs','page-guide-targets.mjs','page-guides.css','campaign-lobby.mjs','national-lobby.mjs','historical-battle-library.mjs','campaign-lessons.mjs','strategic-hud.mjs','domestic-governance-view.mjs','reward-presentation.mjs');
 if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
@@ -346,6 +346,37 @@ const groups={
   await page.locator('.harvest-strip>summary').click({timeout:90000});
   await page.locator('[data-opening-hint="result"] .turn-lesson').waitFor();
   await shot('training-result','核对入库和净变化，决定下一旬的重心');
+  await page.locator('[data-guide-action="field"]').click();
+  await page.locator('[data-opening-hint="field-start"]').waitFor();
+  await shot('field-start','首旬结算后可接着探路，也可直接练出征');
+  await page.locator('[data-guide-action="army"]').click();
+  await command('expedition','chenliu');
+  await page.locator('[data-command-army-unit]:enabled').first().check();
+  await shot('field-units','选一支队伍，核对出征与留守人数');
+  await click('campaign-command-next');await click('campaign-command-next');
+  await chooseCommandTarget(page,'runan');await click('campaign-command-next');
+  await page.locator('[data-opening-hint="field-review"]').waitFor();
+  await shot('field-review','核对目的地情报时效和路线，只演练可取消');
+  await click('campaign-command-cancel');
+  await load(null,'从桃园进入军事实习，官渡曹操从许昌派斥候探汝南');
+  await page.getByRole('button',{name:'新手指引'}).click();await click('peach-field');
+  await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
+  await page.locator('.ruler-strip [data-faction="cao"]').click();await click('launch-national');
+  await a('council-open').waitFor({timeout:60000});
+  await page.locator('.scene-loading[open]').waitFor({state:'hidden'});
+  await click('scout-open');await chooseAssignment(page,'#scout-city','xuchang');
+  await page.locator('.scout-option[data-field="officer"]').first().click();
+  await chooseAssignment(page,'#scout-target','runan');
+  await shot('field-send','从许昌探汝南，派遣前核对行程和金');
+  await click('scout-dispatch');await a('scout-recall').first().waitFor();
+  await page.locator('.scouting-screen [data-action="close"]').click();
+  await closeCouncil(page);await click('campaign-begin');
+  await page.locator('.harvest-strip').waitFor({timeout:90000});
+  await page.locator('[data-opening-hint="field-advance"]').waitFor();
+  await shot('field-journey','跨旬侦察仍在继续，不必再付费');
+  await click('campaign-begin');
+  await page.locator('[data-opening-hint="field-report"]').waitFor({timeout:90000});
+  await shot('field-report','探报送达后对照视野剩余时间');
  },
  async quickStart(){
   const guided=async key=>page.locator('[data-opening-hint="'+key+'"]').waitFor();

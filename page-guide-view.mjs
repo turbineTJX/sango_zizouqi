@@ -48,9 +48,9 @@ export function guideCatalogueMarkup(preferences,{manual=false}={}){
  return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
-export function createPageGuideView({root,battleGuideCue,skipBattleGuide,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
+export function createPageGuideView({root,fieldContext,battleGuideCue,skipBattleGuide,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
  const preferences=createGuidePreferences(storage),doc=root.ownerDocument,win=doc.defaultView;
- const opening=createOpeningGuide(root,storage,hasSavedGames,{battleGuideCue,skipBattleGuide});
+ const opening=createOpeningGuide(root,storage,hasSavedGames,{fieldContext,battleGuideCue,skipBattleGuide});
  let active=null,originFocus=null,previousInert=[],queued=false,frame=0,targets=[],resolveAt=0,layoutKey='';
  const persist=result=>{if(!result)onStorageError();};
  function keepBackgroundInert(){for(const el of [doc.getElementById('app'),doc.getElementById('overlay-root')])el?.setAttribute('inert','');}
@@ -173,6 +173,8 @@ export function createPageGuideView({root,battleGuideCue,skipBattleGuide,storage
   const action=button.dataset.guideAction;
   if(action==='intro'){close();onIntro();}
   else if(action==='skip')opening.skip();
+  else if(action==='field'||action==='army')opening.extend(action);
+  else if(action==='move')opening.move();
   else if(action==='reason')opening.explain();
   else if(action==='guidance')opening.guidance();
   else if(action==='open')show(button.dataset.guideId||getTopic());
@@ -187,7 +189,7 @@ export function createPageGuideView({root,battleGuideCue,skipBattleGuide,storage
   else if(action==='reset'){persist(preferences.reset());onPreferences();}
  }
  function keydown(event){
-  if(!active&&event.key==='Escape'&&opening.visible){event.preventDefault();event.stopImmediatePropagation();opening.skip();return;}
+  if(!active&&event.key==='Escape'&&opening.visible&&!doc.querySelector('dialog[open]')){event.preventDefault();event.stopImmediatePropagation();opening.skip();return;}
   if(!active){if(event.key==='F1'){event.preventDefault();event.stopImmediatePropagation();show(getTopic());}return;}
   if(event.key==='F1'){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();close();return;}

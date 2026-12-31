@@ -352,7 +352,7 @@ const tutorial=createPeachTutorial({render,esc,
   if(guides)pageGuides.opening.start();
  }
 });
-const pageGuides=createPageGuideView({battleGuideCue,skipBattleGuide:()=>battleOnboarding.skip(),hasSavedGames,onIntro:()=>showLobby('tutorial'),root:document.getElementById('page-guide-root'),storage:guideStorage,getTopic:()=>pageGuideId(ui,state),decorate:root=>art.decorate(root),allowAutomatic:()=>!practice&&ui.lobbyPage!=='tutorial'&&!state.battle&&!ui.observedBattleId,openManual:globalThis.sangoDesktop?.openManual?openPlayerManual:null,
+const pageGuides=createPageGuideView({fieldContext:()=>({state,ui}),battleGuideCue,skipBattleGuide:()=>battleOnboarding.skip(),hasSavedGames,onIntro:()=>showLobby('tutorial'),root:document.getElementById('page-guide-root'),storage:guideStorage,getTopic:()=>pageGuideId(ui,state),decorate:root=>art.decorate(root),allowAutomatic:()=>!practice&&ui.lobbyPage!=='tutorial'&&!state.battle&&!ui.observedBattleId,openManual:globalThis.sangoDesktop?.openManual?openPlayerManual:null,
  onOpen(){guideWasPaused=ui.paused;cancelCampaignCalculation();ui.paused=true;syncAudioScene();},
  onClose(){ui.paused=guideWasPaused;ui.lastTime=performance.now();pageGuides.schedule();syncAudioScene();},
  onPreferences(){renderModal();},
@@ -1889,9 +1889,9 @@ async function act(action, el) {
   if(sceneLoading.busy)return;
   if(ui.archiveBusy)return;
   if(ui.modal==='court'&&action!=='court-decide')return;
-  if(action==='peach-training'){
+  if(action==='peach-training'||action==='peach-field'){
    await showLobby('national');
-   if(ui.mode==='lobby'&&ui.lobbyPage==='national'){pageGuides.opening.train();pageGuides.schedule();}
+   if(ui.mode==='lobby'&&ui.lobbyPage==='national'){pageGuides.opening.train(action==='peach-field');pageGuides.schedule();}
    return;
   }
   if(action?.startsWith('peach-'))return tutorial.handle(action,el);
@@ -2968,8 +2968,10 @@ function submitStrategicOrder(command,choice=null){
  if(result.confirmation){ui.interruption=result.confirmation;openModal('domestic-interruption');return;}
  if(command.kind==='scout'){
   const task=scoutAssignments(state).find(t=>t.officerId===command.officerIds[0]);
+  pageGuides.opening.ordered(command,task);
   ui.scout={city:command.cityId,mapUI:ui.scout.mapUI,dispatched:task?.id};
  }
+ if(command.kind==='expedition')pageGuides.opening.ordered(command);
  ui.modal=ui.commandReturn||(ui.modal==='city-domestic'?'city-domestic':null);ui.commandReturn=null;ui.officerPick=null;ui.interruption=null;ui.personnelReturn=null;toast(`${subject}：${result.queued?'办完后'+orderLabel:'已下令'+orderLabel}`,'order');
  const appointmentWindow=staffing&&['city-domestic','domestic-direction','turn-plan'].includes(ui.modal);
  if(staffOnly&&result.applied)saveStaffChange(command.cityId,appointmentWindow);
@@ -3365,7 +3367,7 @@ function handleCampaignAction(action,el){
   if(action==='campaign-unit-disband'){const error=removeCommandUnit(state,ui.officerPick,el.dataset.id);if(error)toast(error,'error');renderModal();return true;}
   if(action==='campaign-unit-edit'||action==='campaign-unit-list'){const p=ui.officerPick;if(p.task==='expedition'&&p.step==='unit-select'){p.armySelection=[...p.selected];p.selected=[...(p.formationPool||[])];}Object.assign(p,{step:action==='campaign-unit-edit'?'formation':'unit-review',unitOfficer:el.dataset.id||null,choosingMain:false});renderModal();return true;}
   if(action==='campaign-unit-new'){const p=ui.officerPick;if(['unit-select','commanders','target','review'].includes(p.step)){p.armySelection=[...p.selected];if(p.formationPool)p.selected=[...p.formationPool];}Object.assign(p,{step:'formation',unitOfficer:null,choosingMain:false});renderModal();return true;}
-  if(action==='campaign-command-cancel'){if(returnToPlanDirections())return true;ui.officerPick=null;ui.personnelReturn=null;ui.interruption=null;closeModal();return true;}
+  if(action==='campaign-command-cancel'){if(returnToPlanDirections())return true;pageGuides.opening.cancelled(ui.officerPick);ui.officerPick=null;ui.personnelReturn=null;ui.interruption=null;closeModal();return true;}
   if(action==='campaign-command-return'){ui.interruption=null;if(ui.officerPick)openModal('campaign-picker');else closeModal();return true;}
   if(action==='campaign-command-army'){const error=selectCommandArmy(state,ui.officerPick,el.dataset.army);if(error)toast(error,'error');renderModal();return true;}
   if(action==='campaign-command-direction'){

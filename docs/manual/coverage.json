@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 403,
-  "referenceHash": "c965484e2ddb0a3267ab0b1ca29b6cd24263e7a49fdd8b7135eb52e77b710990",
+  "screenshots": 409,
+  "referenceHash": "5865e6e582cca75c31aef7040a92f7c6c287db7dec3e4ea1e99d1e7eb7ae9bdf",
   "items": [
     {
       "id": "action-115",
@@ -23,7 +23,13 @@
         "peach-win",
         "training-launch",
         "training-appoint",
-        "training-result"
+        "training-result",
+        "field-start",
+        "field-send",
+        "field-journey",
+        "field-report",
+        "field-units",
+        "field-review"
       ]
     },
     {

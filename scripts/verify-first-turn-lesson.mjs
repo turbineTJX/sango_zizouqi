@@ -1,7 +1,10 @@
+import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
+import {chooseCommandTarget} from './map-target-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
+const military=process.argv.includes('--military');
 const out='outputs/first-turn',port=4487;
 await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'off'},windowsHide:true,stdio:'pipe'});
@@ -31,13 +34,69 @@ try{
   };
   await page.goto('http://127.0.0.1:'+port);
   await page.getByRole('button',{name:'新手指引'}).click();
-  await click('[data-action=peach-training]');
+  await click(military?'[data-action=peach-field]':'[data-action=peach-training]');
   await step('scenario','.scenario-ribbon[data-scenario=guandu-200]');
   await click('#national-observer');
   await step('observer','#national-observer');
   await step('ruler','.ruler-strip [data-faction=cao]');
   await step('begin','[data-action=launch-national]');
   await page.locator('[data-action=council-open]').waitFor({timeout:60000});
+  if(military){
+   const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
+   await step('field-start','[data-action=council-open]');
+   if(await page.locator('.hall-reports').count())await click('.hall>header [data-action=council-orders]');
+   await step('field-policy','[data-action=council-section][data-value=scout]');
+   await step('field-open','.hall [data-action=scout-open]');
+   await step('field-city');
+   await chooseAssignment(page,'#scout-city','xuchang');
+   await step('field-officer','.scout-option[data-field=officer]');
+   await step('field-target');
+   await chooseAssignment(page,'#scout-target','chenliu');
+   const originGold=s=>s.cities.find(c=>c.id==='xuchang').gold;
+   const gold=originGold(await saved());
+   const fee=parseInt(await page.locator('.scout-cost').innerText());
+   await step('field-send','[data-action=scout-dispatch]');
+   await step('field-sent','.scouting-screen [data-action=close]');
+   assert.equal(originGold(await saved()),gold-fee);
+   if(await page.locator('.hall').count())await click('.hall>header [data-action=close]');
+   await step('field-advance','[data-action=campaign-begin]');
+   await page.locator('.harvest-strip').waitFor({timeout:90000});
+   if(await page.locator('[data-opening-hint=field-advance]').count()){
+    await click('[data-action=campaign-begin]');
+   }
+   await page.locator('[data-opening-hint=field-report]').waitFor({timeout:35000});
+   await step('field-report');
+   await click('.scout-turn-summary [data-list-detail]');
+   await page.locator('dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await click('[data-guide-action=army]');
+   await step('field-cities','.faction-navigation [data-action=map-quick-open][data-kind=city]');
+   await step('field-base','[data-action=map-quick-select][data-kind=city][data-id=chenliu]');
+   await step('field-military','[data-action=map-city-commands][data-group=military]');
+   await step('field-dispatch','.city-command-grid [data-task=expedition]');
+   const before=await saved();
+   await step('field-units');
+   await click('[data-guide-action=reason]');
+   await page.waitForTimeout(200);
+   assert.ok((await page.locator('.turn-lesson').boundingBox()).y+(await page.locator('.turn-lesson').boundingBox()).height<=(await page.locator('.modal:has(.command-flow)').boundingBox()).y);
+   await click('[data-guide-action=reason]');
+   await page.locator('[data-command-army-unit]:enabled').first().check();
+   await click('[data-action=campaign-command-next]');
+   await step('field-roles','[data-action=campaign-command-next]');
+   await step('field-route');
+   const card=page.locator('.turn-lesson');
+   const left=(await card.boundingBox()).x;
+   await click('[data-guide-action=move]');await page.waitForTimeout(150);
+   assert.notEqual((await card.boundingBox()).x,left);
+   await click('[data-guide-action=move]');
+   await chooseCommandTarget(page,'runan');
+   await click('[data-action=campaign-command-next]');
+   await step('field-review','[data-action=campaign-command-cancel]');
+   await step('field-done');
+   assert.deepEqual(await saved(),before);
+   assert.deepEqual(errors,[]);
+   await page.close();console.log('PASS military',width);continue;
+  }
   await step('domestic');
   await click('[data-guide-action=reason]');
   await page.locator('.turn-lesson section:visible').waitFor();
@@ -60,7 +119,12 @@ try{
   const report=await page.locator('.turn-lesson b').innerText();
   const loss=await page.locator('.harvest-net dd').evaluateAll(list=>Math.max(0,list.findIndex(el=>el.classList.contains('is-negative'))));
   for(const selector of ['.harvest-net dd','.harvest-totals b'])assert.ok(report.includes(await page.locator(selector).nth(loss).innerText()));
-  if(width===1280)await click('.turn-lesson [data-guide-action=skip]');
+  if(width===1280){
+   await click('[data-guide-action=field]');
+   await step('field-start','[data-guide-action=army]');
+   await step('field-cities');
+   await click('.turn-lesson [data-guide-action=skip]');
+  }
   else {
    await click('.harvest-strip>summary');
    await page.locator('.turn-lesson').waitFor({state:'hidden'});
@@ -70,5 +134,5 @@ try{
   console.log('PASS',width,report);
   await page.close();
  }
-}catch(e){await page?.screenshot({path:out+'/failure.png'});throw e;}
+}catch(e){console.error(await page?.locator('.turn-lesson').allTextContents(),await page?.locator('.turn-lesson').evaluateAll(els=>els.map(el=>el.parentElement.dataset.openingHint)));await page?.screenshot({path:out+'/failure.png'});throw e;}
 finally{await browser?.close();server.kill();}
