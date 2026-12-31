@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const setup = ['scripts/setup-dev.mjs'];
 const sync = ['scripts/sync-dev.mjs'];
+const trees = ['scripts/dev-worktrees.mjs'];
 const node = process.execPath;
 
 function run(cwd, command, args, failure) {
@@ -38,13 +39,89 @@ function sample(t) {
   git(base, 'init', '--bare', '-b', 'main', origin);
   git(base, 'init', '-b', 'main', a);
   git(a, 'remote', 'add', 'origin', origin);
-  for (const path of ['.gitignore', '.agents/skills', ...setup, ...sync, 'scripts/git-upload-guard.mjs']) {
+  for (const path of ['.gitignore', '.agents/skills', ...setup, ...sync, ...trees, 'scripts/git-upload-guard.mjs']) {
     cpSync(join(root, path), join(a, path), {recursive: true});
   }
   write(a, 'package.json', '{}');
   write(a, 'package-lock.json', '{"packages":{}}');
   return {a, b, origin, base};
 }
+
+function parallel(t) {
+  const {a, origin} = sample(t);
+  git(a, 'add', '.');
+  git(a, 'commit', '-m', 'start');
+  git(a, 'push', '-u', 'origin', 'main');
+  const operate = (args, error) => run(a, node, [...trees, ...args], error);
+  const tree = join(a, '.local/agent-worktree');
+  operate(['open', 'review']);
+  return {a, origin, tree, operate};
+}
+
+test('只开一个并行工作树，离线或未合入远端不能回收，交付后只移除本任务并保留产物', t => {
+  const {a, tree, origin, operate} = parallel(t);
+  operate(['open', 'another'], /已有并行任务/);
+  assert.match(run(a, node, sync), /另有 1 个工作树/);
+  write(a, '主目录草稿.txt', 'draft');
+  write(tree, '新内容.txt', 'change');
+  git(tree, 'add', '新内容.txt');
+  git(tree, 'commit', '-m', 'review');
+  const head = git(tree, 'rev-parse', 'HEAD');
+  const close = ['close', 'review', head];
+  assert.match(operate([]), /codex\/parallel\/review .*未合入/);
+  operate(close, /尚未合入/);
+  git(tree, 'push', 'origin', 'HEAD:main');
+  git(a, 'remote', 'set-url', 'origin', join(a, 'missing-remote'));
+  operate(close, /fetch/);
+  git(a, 'remote', 'set-url', 'origin', origin);
+  write(tree, 'outputs/报告.txt', 'evidence');
+  write(tree, '.local/notes.txt', 'notes');
+  assert.match(operate([]), /已合入 有忽略文件/);
+  const result = operate(close);
+  const archive = result.match(/本地产物保留在 ([^\r\n]+)/)[1];
+  assert.equal(readFileSync(join(archive, 'outputs/报告.txt'), 'utf8'), 'evidence');
+  assert.equal(readFileSync(join(archive, '.local/notes.txt'), 'utf8'), 'notes');
+  assert.equal(readFileSync(join(a, '主目录草稿.txt'), 'utf8'), 'draft');
+  assert.equal(git(a, 'branch', '--list', 'codex/*'), '');
+  assert.equal(git(origin, 'rev-parse', 'main'), head);
+  assert.ok(!existsSync(tree));
+  operate(close, /不匹配/);
+});
+
+test('错误任务、过期提交、锁、未提交内容和未知忽略文件均阻止删除，分离工作树也能查到', t => {
+  const {a, tree, operate} = parallel(t);
+  const head = git(tree, 'rev-parse', 'HEAD');
+  const close = ['close', 'review', head];
+  operate(['close', 'other', head], /不匹配/);
+  operate(['close', 'review', head.slice(0, 8)], /不匹配/);
+  git(a, 'worktree', 'lock', tree);
+  operate(close, /不匹配/);
+  git(a, 'worktree', 'unlock', tree);
+  write(tree, '.env', 'keep');
+  operate(close, /妥善保留/);
+  write(tree, '草稿.txt', 'draft');
+  operate(close, /未提交/);
+  git(tree, 'add', '草稿.txt');
+  operate(close, /未提交/);
+  git(tree, 'switch', '--detach');
+  operate(close, /不匹配/);
+  assert.match(operate([]), /分离 HEAD .*有未提交文件/);
+  assert.equal(readFileSync(join(tree, '.env'), 'utf8'), 'keep');
+  assert.equal(readFileSync(join(tree, '草稿.txt'), 'utf8'), 'draft');
+});
+
+test('受管目录内有其他工作树或 Git 隐藏改动时保留现场', t => {
+  const {a, tree, operate} = parallel(t);
+  const close = ['close', 'review', git(tree, 'rev-parse', 'HEAD')];
+  git(tree, 'update-index', '--assume-unchanged', 'package.json');
+  write(tree, 'package.json', '{"draft":true}');
+  operate(close, /隐藏的索引改动/);
+  const nested = join(tree, '.local/another');
+  git(a, 'worktree', 'add', '--detach', nested, 'HEAD');
+  operate(close, /不匹配/);
+  assert.ok(existsSync(join(nested, '.git')));
+  assert.equal(readFileSync(join(tree, 'package.json'), 'utf8'), '{"draft":true}');
+});
 
 test('lint 按运行环境检查源码，跳过第三方库、离线清单和本地输出', t => {
   const dir = mkdtempSync(join(tmpdir(), 'sango lint '));

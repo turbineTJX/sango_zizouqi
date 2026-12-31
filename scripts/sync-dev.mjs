@@ -1,12 +1,14 @@
 // Only advance a clean main. Never stash, rebase, switch branches or push.
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {reportWorktrees} from './dev-worktrees.mjs';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const git = (...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim();
 
 try {
   if (git('rev-parse', '--show-prefix')) throw new Error('请在独立的游戏 Git 仓库中运行。');
+  reportWorktrees();
   git('fetch', 'origin', 'refs/heads/main:refs/remotes/origin/main');
   if (git('branch', '--show-current') !== 'main') {
     throw new Error('已取回 origin/main。当前不在 main，保留原分支和工作区。');
