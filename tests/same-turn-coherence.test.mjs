@@ -7,8 +7,8 @@ import {serializeCampaign,transferOfficer} from '../strategic-campaign.mjs';
 import {assignmentFor,beginDomesticTurn,finishDomesticDay,ACTIONS} from '../domestic.mjs';
 import {progressStrategicStaffing,staffingOfficer} from '../strategic-staffing.mjs';
 
-test('same-turn staffing and food relief preserve real commitments and resource totals',()=>{
- for(const [name,passed]of Object.entries(exerciseSameTurnCoherence()))assert.equal(passed,true,name);
+test('same-turn staffing and food relief preserve real commitments and resource totals',async t=>{
+ for(const [name,passed]of Object.entries(exerciseSameTurnCoherence()))await t.test(name,()=>assert.equal(passed,true));
 });
 
 test('an arrived staffing officer starts the promised real work before ordinary priority reassignment',()=>{

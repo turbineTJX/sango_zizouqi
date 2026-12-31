@@ -24,6 +24,16 @@ test('repair promotion proves the registered defect without claiming global impr
  assert.equal(d.promotable,true);assert.equal(d.status,'behavior-repaired');
  for(const k of ['globalImprovement','playability','unification'])assert.equal(d[k],'not-assessed');
 });
+test('a repaired case must still run each original check and the complete registered list',()=>{
+ for(const replace of [checks=>delete checks.arrival,checks=>delete checks.deadline,checks=>checks.substitute=true]){
+  const {tasks,results}=evidence();
+  replace(results['reproduction-candidate'].checks);
+  assert.ok(decideRepair(tasks,results).reasons.includes('reproduction-check-set-changed'));
+ }
+ const {tasks,results}=evidence();
+ for(const task of tasks.filter(t=>t.kind==='reproduction'))task.checkNames=['arrival','deadline','inventory'];
+ assert.equal(decideRepair(tasks,results).promotable,false);
+});
 test('empty, failed, skipped, missing and wrong-source evidence cannot promote a repair',()=>{
  assert.equal(decideRepair([],{}).promotable,false);
  for(const mutate of [r=>delete r['reproduction-baseline'],r=>r['reproduction-baseline'].checks.arrival=true,
@@ -47,12 +57,13 @@ test('different initial states cannot be compared even when both worker records 
 
 async function registrationFixture(){
  const root=await mkdtemp(join(tmpdir(),'sango-repair-')),caseFile='scripts/ai-validation/cases/fixture.mjs';
- const s={judge:{hashes:Object.fromEntries([caseFile,...RULES.repair.requiredTests].map(f=>[f,'hash']))}};
+ const s={judge:{root,hashes:Object.fromEntries([caseFile,...RULES.repair.requiredTests].map(f=>[f,'hash']))}};
+ await writeFile(join(root,'strategic-campaign.mjs'),"export function validateCampaign(s){if(s.version!==8)throw Error('Old save');return s}");
  const directories=[];
  for(let i=0;i<3;i++){
   const directory=join(root,'origin-'+i),scenario=RULES.scenarios[i===2?1:0],seed=700+i;
-  const task={kind:'campaign',scenario,seed,sourceHash:'source'},result={status:'passed',kind:'campaign',freshOrigin:true,scenario,seed};
-  const save={campaign:{allAI:true,scenarioId:scenario}},resultBytes=JSON.stringify(result),saveBytes=JSON.stringify(save);
+  const task={kind:'campaign',scenario,seed,sourceHash:'source'},result={status:'passed',kind:'campaign',freshOrigin:true,scenario,seed,turns:1};
+  const save={version:8,seed,campaign:{allAI:true,scenarioId:scenario,day:11,domestic:{incidents:{enabled:true}}}},resultBytes=JSON.stringify(result),saveBytes=JSON.stringify(save);
   await mkdir(directory);await writeJSON(join(directory,'task.json'),task);
   await writeFile(join(directory,'result.json'),resultBytes);await writeFile(join(directory,'campaign-save.json'),saveBytes);
   await writeJSON(join(directory,'receipt.json'),{status:'passed',sourceHash:'source',taskHash:sha(JSON.stringify(task)),evidenceHashes:{'result.json':sha(resultBytes),'campaign-save.json':sha(saveBytes)}});
@@ -79,7 +90,8 @@ test('CLI seals the repair tier and refuses adoption without its independent evi
  const {session}=await initialize({root,out:join(root,'.local','session')});
  const manifest=join(root,'.local','repair.json');await writeJSON(manifest,spec);
  await main(['register-repair','--session='+session,'--file='+manifest]);
- const proposal=await main(['propose','--session='+session,'--id=arrival-v1','--tier=repair','--repair=arrival','--metric=planCompletion','--hypothesis=Arrived troops must complete preparation']);
+ const proposal=await main(['propose','--session='+session,'--id=arrival-v1','--tier=repair','--repair=arrival','--hypothesis=Arrived troops must complete preparation']);
+ assert.equal(proposal.objective,'behavior');
  assert.equal((await readJSON(join(session,'candidates','arrival-v1','proposal.json'))).repair.id,'arrival');
  await writeFile(join(proposal.editRoot,'strategic-concentration.mjs'),'// repaired fixture\n');
  await main(['seal','--session='+session,'--id=arrival-v1','--review=Only preparation policy changed']);
@@ -87,6 +99,17 @@ test('CLI seals the repair tier and refuses adoption without its independent evi
  assert.equal(report.decision.promotable,false);
  await assert.rejects(main(['adopt','--session='+session,'--id=arrival-v1']),/not earned promotion/);
  assert.equal(await readFile(join(root,'strategic-concentration.mjs'),'utf8'),'// fixture\n');
+});
+test('registration rejects a correctly sealed but incompatible or incorrectly attributed save before editing',async()=>{
+ for(const change of [s=>s.version=7,s=>s.seed++,s=>s.campaign.day++,s=>s.finished='victory',s=>s.campaign.domestic.incidents.enabled=false]){
+  const {root,s,spec}=await registrationFixture();
+  const origin=spec.windows[0].directory,file=join(origin,'campaign-save.json'),receipt=join(origin,'receipt.json');
+  const value=await readJSON(file),r=await readJSON(receipt);
+  change(value);await writeJSON(file,value);
+  r.evidenceHashes['campaign-save.json']=sha(await readFile(file));await writeJSON(receipt,r);
+  await assert.rejects(registerRepair(root,s,spec));
+  assert.equal(await exists(join(root,'repair-inputs')),false);
+ }
 });
 test('actual repair worker cannot hide skipped tests behind a successful Node exit',async()=>{
  const root=await mkdtemp(join(tmpdir(),'sango-repair-worker-')),file='check.test.mjs';

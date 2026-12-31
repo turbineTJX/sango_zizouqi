@@ -44,8 +44,10 @@ test('same city/direction retains multiple officers, reassigns only the selected
 
 test('compatibility uses circular distance including zero, and relation/affinity independently affect cooperation',()=>{
  assert.equal(compatibilityInfo({compatibility:149},{compatibility:0}).distance,1);assert.equal(compatibilityInfo({compatibility:75},{compatibility:0}).distance,75);assert.equal(compatibilityInfo({compatibility:null},{compatibility:0}).distance,null);
- const {s,officers}=setup(),a={...officers[0].unit,compatibility:75},b={...officers[1].unit,compatibility:75};setRelationshipType(s,a.id,b.id,'liked',70);
+ const stat=ACTIONS.fair.stat;
+ const {s,officers}=setup(),a={...officers[0].unit,compatibility:75,[stat]:90},b={...officers[1].unit,compatibility:75,[stat]:79};setRelationshipType(s,a.id,b.id,'liked',70);
  const strong=cooperationProfile(s,a,b,ACTIONS.fair);assert.equal(strong.chance,.8);assert.equal(strong.gain,2);
+ const excellent=cooperationProfile(s,a,{...b,[stat]:80},ACTIONS.fair);assert.equal(excellent.chance,.9);assert.equal(excellent.gain,4);
  assert.ok(cooperationProfile(s,a,{...b,compatibility:0},ACTIONS.fair).chance<strong.chance);
  setRelationshipType(s,a.id,b.id,'disliked',0);assert.equal(cooperationProfile(s,a,{...b,compatibility:0},ACTIONS.fair).chance,.05);
  const nulls=cooperationProfile(s,{...a,compatibility:null},{...b,compatibility:null},ACTIONS.fair);assert.equal(nulls.chance,.05);

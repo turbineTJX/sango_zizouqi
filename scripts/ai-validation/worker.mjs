@@ -5,8 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { run } from 'node:test';
 import { readJSON, writeJSON, atomic, exists } from './storage.mjs';
-import { BATTLE_CASES } from './rules.mjs';
-import { warTempoReport, observedJointParticipation } from '../war-tempo-report.mjs';
+import { BATTLE_CASES, RULES } from './rules.mjs';
+import { warTempoReport, observedJointParticipation, observedOffensiveBattle } from '../war-tempo-report.mjs';
+import { retainedCities, observeDay, dailySummary } from './observations.mjs';
 
 const task = await readJSON(process.argv[2]);
 const load = file => import(pathToFileURL(join(task.source, file)));
@@ -19,7 +20,7 @@ async function mechanisms() {
   assert.deepEqual(Object.keys(AI_DECISION_TESTS).sort(), Object.keys(PLAYER_AI_DECISIONS).sort());
   let expected = Object.values(AI_DECISION_TESTS).flat();
   assert.ok(expected.length && Object.values(AI_DECISION_TESTS).every(cases => cases.length));
-  const extra = ['tests/ai-bond-blind.test.mjs', 'tests/talent-intelligence.test.mjs', 'tests/geographic-roads.test.mjs', 'tests/opening-formations.test.mjs'];
+  const extra = [...RULES.repair.requiredTests, ...RULES.daily.probes.map(p => 'tests/' + p.test + '.test.mjs'), 'tests/opening-formations.test.mjs'];
   const files = task.smoke ? ['tests/war-tempo-audit.test.mjs'] : [...new Set([...expected.map(c => c.file), ...extra])];
   if (task.smoke) expected = [];
   const passed = new Set(), failures = [], skipped = [], diagnostics = [];
@@ -28,10 +29,12 @@ async function mechanisms() {
     if (!['test:pass', 'test:fail'].includes(event.type)) continue;
     const d = event.data, file = d.file ? relative(task.source, d.file).replaceAll('\\', '/') : '', row = { file, name: d.name };
     if (d.skip || d.todo) skipped.push(row);
-    else if (event.type === 'test:fail') failures.push({ ...row, error: String(d.details?.error?.stack || d.details?.error) });
+    else if (event.type === 'test:fail') failures.push({ ...row, failureType:d.details?.error?.failureType,
+      causeCode:d.details?.error?.cause?.code, error: String(d.details?.error?.stack || d.details?.error) });
     else passed.add(file + '\0' + d.name);
   }
   const missing = expected.filter(c => !passed.has(c.file + '\0' + c.name));
+  for (const file of files) if (![...passed].some(name => name.startsWith(file + '\0'))) missing.push({ file, name: '*' });
   return { status: failures.length || skipped.length || missing.length ? 'failed' : 'passed', kind: 'mechanisms',
     passed: passed.size, domains: task.smoke ? 0 : Object.keys(AI_DECISION_TESTS).length, smoke: !!task.smoke, failures, skipped, missing, diagnostics };
 }
@@ -99,6 +102,7 @@ async function campaign() {
     assert.equal(s.campaign.day, 1);
     acc = { scenario: task.scenario, seed: task.seed, sourceHash: task.sourceHash, freshOrigin: true,
       startDay: 1, completedDay: 1, hunger: 0, exposure: 0, troopExposure: 0, checkpoints: 0,
+      trace: { reviews:[], arrears:{}, hunger:[], planTrace:[], departures:Object.fromEntries(s.armies.map(a => [a.id,{id:a.id,existingAtStart:true}])) },
       owners: Object.fromEntries(s.cities.map(c => [c.id, c.owner])), captures: [], plans: {}, battles: {}, joint: {}, dayMs: [] };
   }
   const end = task.throughTurn * 10 + 1;
@@ -117,10 +121,12 @@ async function campaign() {
     for (const a of armies) assert.ok(Number.isSafeInteger(a.supply) && a.supply >= 0);
     for (const c of s.cities) assert.ok(Number.isSafeInteger(c.wounded) && c.wounded>=0);
     for (const holder of [...s.cities, ...armies]) for (const u of holder.units) assert.ok(Number.isSafeInteger(u.troops) && u.troops >= 0 && Number.isSafeInteger(u.wounded) && u.wounded >= 0);
-    for (const p of s.campaign.ai.plans) acc.plans[p.id] = { phase: p.phase, createdDay: p.createdDay, deadline: p.deadline, target: p.target, faction: p.faction };
+    observeDay(acc, s, s.campaign.day - 1);
     for (const record of [...s.campaign.battles, ...s.campaign.archive]) {
       const prior = acc.battles[record.id] || {};
       if (Number.isFinite(record.startedDay)) acc.battles[record.id] = { ...prior, id: record.id, startedDay: record.startedDay,
+        ...(record.battle && record.armies ? { offensive:prior.offensive || observedOffensiveBattle(record), attackSide:record.attackSide } : {}),
+        ...(record.report ? {report:{winner:record.report.winner}} : {}),
         ...(record.endedDay != null ? { endedDay: record.endedDay } : {}), banditCampId: record.banditCampId ?? prior.banditCampId ?? null };
     }
     for (const b of activeBattles(s)) {
@@ -141,20 +147,20 @@ async function campaign() {
     if (s.finished) { assert.equal(s.finished, 'victory'); assert.ok(s.cities.every(c => c.owner !== 'neutral' && c.owner === s.cities[0].owner)); }
     await atomic(join(task.out, 'campaign-save.json'), saved); await writeJSON(join(task.out, 'accumulator.json'), acc);
     const battleStarts = Object.values(acc.battles), tempo = warTempoReport({ metrics: { startDay: 1, completedDay: s.campaign.day },
-      battleStarts, battles: battleStarts.filter(b => b.endedDay != null), departures: [], captures: acc.captures,
-      hunger: [], planTrace: [], jointParticipation: Object.values(acc.joint) });
+      battleStarts, battles: battleStarts.filter(b => b.endedDay != null), departures: Object.values(acc.trace.departures), captures: acc.captures,
+      hunger: acc.trace.hunger, planTrace: acc.trace.planTrace, jointParticipation: Object.values(acc.joint) });
     const plans = Object.values(acc.plans), completed = plans.filter(p => p.phase === 'complete').length;
     const mature = plans.filter(p => ['complete', 'cancelled'].includes(p.phase) || p.deadline < s.campaign.day);
-    const retained = new Set(acc.captures.filter(c => c.from !== 'neutral' && c.to !== 'neutral' && c.to === acc.owners[c.city] && s.campaign.day - c.day >= 10).map(c => c.city));
+    const retained = retainedCities(acc.captures, acc.owners, s.campaign.day);
     return { status: 'passed', kind: 'campaign', key: `campaign:${task.scenario}:${task.seed}`, seed: task.seed,
       scenario: task.scenario, turns: (s.campaign.day - 1) / 10, freshOrigin: true, unified: !!s.finished,
       checkpoints: acc.checkpoints, plans: { total: plans.length, complete: completed, resolved: mature.length },
-      troopExposure: acc.troopExposure, dayP95Ms: quantile(acc.dayMs, 0.95), phases: tempo.phases,
+      troopExposure: acc.troopExposure, dayP95Ms: quantile(acc.dayMs, 0.95), phases: tempo.phases, daily:dailySummary(acc.trace),
       actualBattles: battleStarts.filter(b => !b.banditCampId && b.endedDay != null).length,
       actualJointBattles: Object.keys(acc.joint).length,
       metrics: { middleQuietTurns: tempo.phases[1].observedTurns === 40 ? tempo.phases[1].longestQuietTurns : null,
         hungerExposure: acc.exposure ? acc.hunger / acc.exposure : null,
-        planCompletion: mature.length ? completed / mature.length : null, hostileCitiesRetained: retained.size } };
+        planCompletion: mature.length ? completed / mature.length : null, hostileCitiesRetained: retained.length } };
   } catch (error) { await atomic(join(task.out, 'failed-save.json'), serializeCampaign(s)); throw error; }
 }
 

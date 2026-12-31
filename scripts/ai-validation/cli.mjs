@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { RULES, BATTLE_CASES } from './rules.mjs';
 import { decide, assessPlayability } from './judge.mjs';
 import { registerRepair, reportRepair, executeRepair } from './repair.mjs';
+import { agent } from './agent.mjs';
 import { readJSON, writeJSON, exists, sha, inside, snapshot, fingerprint, verifySnapshot, assertPolicyChanges, promoteFiles, recoverPromotion } from './storage.mjs';
 
 const PROJECT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -45,18 +46,20 @@ export async function initialize({ root = PROJECT, out, continueBudget }) {
   const path = out ? resolve(out) : join(root, '.local/ai-iterations', new Date().toISOString().replaceAll(/[:.]/g, '-'));
   inside(join(root, '.local'), path);
   assert.ok(!await exists(path), 'Use a fresh session directory');
-  await mkdir(path, { recursive: true });
   // Re-freezing a newly registered repair must not create another eight-hour
   // authorization or reset candidate/rejection limits within the same request.
   const parent = continueBudget ? await readJSON(join(resolve(continueBudget),'session.json')) : null;
   if(parent){
    assert.equal(parent.format,'sango-ai-iteration');
+   assert.equal(parent.workspace,resolve(root),'Budget must belong to this workspace');
    assert.equal(parent.rulesHash,sha(JSON.stringify(parent.rules)),'Parent validation contract changed');
    await verifySnapshot(parent.judge);
    assert.ok(Date.now()<parent.round.deadline,'Original authorization budget exhausted');
   }
+  const startedAt = Date.now();
+  await mkdir(path, { recursive: true });
   const baseline = await snapshot(root, join(path, 'baseline'));
-  const startedAt = Date.now(), state = { format: 'sango-ai-iteration', version: 1, workspace: resolve(root),
+  const state = { format: 'sango-ai-iteration', version: 1, workspace: resolve(root),
     rulesHash: sha(JSON.stringify(RULES)), rules: RULES, judge: baseline, champion: baseline,
     round: { number: 1, startedAt, deadline: startedAt + RULES.budgetHours * 3600000, candidates: 0, rejections: 0 },
     candidates: [], corpus: [], adoptions: [] };
@@ -70,22 +73,23 @@ async function propose(path, args) {
   assert.ok(Date.now() < s.round.deadline, 'Round budget exhausted; explicitly start a new round');
   assert.ok(s.round.candidates < RULES.maximumCandidatesPerRound, 'Candidate budget exhausted');
   assert.ok(s.round.rejections < RULES.consecutiveRejectionsBeforeStop, 'Repeated non-improvement: review the failure evidence before a new round');
-  assert.ok(RULES.objectiveMetrics.includes(args.metric), 'Choose a strategic metric: ' + RULES.objectiveMetrics.join(', '));
   assert.ok(args.hypothesis?.trim(), 'Register a falsifiable hypothesis before editing');
   const tier = args.tier || 'strategy'; assert.ok(['strategy', 'repair'].includes(tier));
+  const metric = tier === 'repair' ? 'behavior' : args.metric;
+  if (tier !== 'repair') assert.ok(RULES.objectiveMetrics.includes(metric), 'Choose a strategic metric: ' + RULES.objectiveMetrics.join(', '));
   const repair = tier === 'repair' ? (s.repairs || []).find(r => r.id === args.repair) : null;
   assert.ok(tier !== 'repair' || repair, 'Register the repair case and independent windows before proposing');
   assert.equal((await fingerprint(s.workspace)).hash, s.champion.hash, 'Workspace differs from the champion; create a fresh baseline session');
   const directory = candidatePath(path, id); assert.ok(!await exists(directory), 'Candidate IDs are immutable');
   const editable = await snapshot(s.champion.root, join(directory, 'edit'));
-  const proposal = { id, metric: args.metric, hypothesis: args.hypothesis, createdAt: new Date().toISOString(),
+  const proposal = { id, metric, hypothesis: args.hypothesis, createdAt: new Date().toISOString(),
     tier, ...(repair ? { repair: structuredClone(repair) } : {}),
     round: s.round.number, baseline: s.champion, editRoot: editable.root, rulesHash: s.rulesHash,
     validationSeeds: seeds(), developmentSeeds: RULES.developmentSeeds, corpus: structuredClone(s.corpus) };
   await writeJSON(join(directory, 'proposal.json'), proposal);
   await writeJSON(join(directory, 'proposal-seal.json'), { hash: sha(JSON.stringify(proposal)) });
   s.candidates.push(id); s.round.candidates++; await writeJSON(join(path, 'session.json'), s);
-  return { candidate: id, editRoot: editable.root, objective: args.metric, next: 'Edit policy code in editRoot, review the diff, then seal.' };
+  return { candidate: id, editRoot: editable.root, objective: metric, next: 'Edit policy code in editRoot, review the diff, then seal.' };
 }
 
 async function readProposal(path, id) {
@@ -161,6 +165,7 @@ async function receipt(task) {
   const file = join(task.out, 'receipt.json'); if (!await exists(file)) return null;
   const r = await readJSON(file);
   assert.equal(r.taskHash, sha(JSON.stringify(task)), 'Task registration changed');
+  assert.equal(r.sourceHash, task.sourceHash);
   for (const [file, hash] of Object.entries(r.evidenceHashes || {})) assert.equal(sha(await readFile(inside(task.out, join(task.out, file)))), hash, 'Evidence changed after observation: ' + file);
   if (r.status === 'passed') assert.ok(r.evidenceHashes?.['result.json'], 'Missing sealed evidence');
   return r;
@@ -237,6 +242,52 @@ async function adopt(path, id) {
   return { status: 'adopted', id, sourceHash: c.hash, changedFiles: c.changedFiles, pushed: false, published: false };
 }
 
+// All three paths use the same evidence seals, timeout and retry semantics.
+export async function runTask({task, judge, source, deadline, worker = 'worker.mjs', progress = console.log}) {
+  assert.equal(task.sourceHash, source.hash);
+  assert.equal(task.source, source.root);
+  if (task.input) assert.equal(sha(await readFile(task.input.path)), task.input.sha256, 'Registered input changed');
+  const old = await receipt(task);
+  if (old) {
+    assert.equal(old.judgeHash, judge.hash, 'Wrong judge');
+    if (['passed','failed'].includes(old.status)) return old;
+  }
+  if (Date.now() >= deadline) return { status: 'pending' };
+  const taskFile = join(task.out, 'task.json');
+  await mkdir(task.out, { recursive:true });
+  if (old || await exists(taskFile)) {
+    const attempt = join(task.out, 'attempts', Date.now().toString());
+    await mkdir(attempt, { recursive:true });
+    for (const file of await readdir(task.out)) if (file.endsWith('.json') || file === 'run.log')
+      await writeFile(join(attempt, file), await readFile(join(task.out, file)));
+    // A retry must produce its own output. Archive receipts before replacing
+    // any observed bytes so a hard stop here leaves an unsealed task.
+    if (old) await unlink(join(task.out,'receipt.json'));
+    // In particular, a worker exiting early must not inherit a previous result.
+    if (await exists(join(task.out,'result.json'))) await unlink(join(task.out,'result.json'));
+  }
+  const verify = async () => {
+    await verifySnapshot(judge);
+    if (source.root !== judge.root) await verifySnapshot(source);
+  };
+  await verify();
+  if (Date.now() >= deadline) return { status:'pending' };
+  await writeJSON(taskFile, task);
+  progress(JSON.stringify({ event:'start', job:task.id, secondsRemaining:Math.floor((deadline-Date.now())/1000) }));
+  const outcome = await runWorker({ worker:join(judge.root,'scripts/ai-validation',worker), taskFile, cwd:judge.root,
+    timeoutMs:Math.max(1,deadline-Date.now()), logPath:join(task.out,'run.log') });
+  await verify();
+  const evidenceHashes = {};
+  for (const file of await readdir(task.out)) if (file.endsWith('.json') && !['task.json','receipt.json'].includes(file))
+    evidenceHashes[file] = sha(await readFile(join(task.out,file)));
+  assert.ok(outcome.status !== 'passed' || evidenceHashes['result.json'], 'Worker exited without evidence');
+  const record = { ...outcome, taskHash:sha(JSON.stringify(task)), evidenceHashes, sourceHash:source.hash,
+    judgeHash:judge.hash, finishedAt:new Date().toISOString() };
+  await writeJSON(join(task.out,'receipt.json'), record);
+  progress(JSON.stringify({ event:'finish', job:task.id, status:outcome.status }));
+  return record;
+}
+
 async function execute(path, args) {
   const s = await loadSession(path), id = identifier(args.id), stage = args.stage || 'smoke';
   const directory = candidatePath(path, id), p = await readProposal(path, id), c = await readJSON(join(directory, 'candidate.json'));
@@ -247,28 +298,8 @@ async function execute(path, args) {
   assert.ok(requestedSeconds > 0 && (Number.isFinite(requestedSeconds) || requestedSeconds === Infinity));
   const deadline = Math.min(s.round.deadline, Date.now() + requestedSeconds * 1000);
   for (const task of tasks) {
-    const old = await receipt(task);
-    if (old?.status === 'passed') continue;
-    if (old?.status === 'failed') break;
-    if (Date.now() >= deadline) break;
-    // Interrupted attempts are retained before retrying the same registered job.
-    if (old) {
-      const attempt = join(task.out, 'attempts', Date.now().toString()); await mkdir(attempt, { recursive: true });
-      for (const file of ['receipt.json', 'result.json', 'run.log']) if (await exists(join(task.out, file))) await writeFile(join(attempt, file), await readFile(join(task.out, file)));
-    }
-    await mkdir(task.out, { recursive: true }); const taskFile = join(task.out, 'task.json'); await writeJSON(taskFile, task);
-    await verifySnapshot(s.judge); await verifySnapshot(task.side === 'baseline' ? p.baseline : c);
-    console.log(JSON.stringify({ event: 'start', job: task.id, secondsRemaining: Math.floor((deadline - Date.now()) / 1000) }));
-    const outcome = await runWorker({ worker: join(s.judge.root, 'scripts/ai-validation/worker.mjs'), taskFile, cwd: s.judge.root,
-      timeoutMs: Math.max(1, deadline - Date.now()), logPath: join(task.out, 'run.log') });
-    await verifySnapshot(s.judge); await verifySnapshot(task.side === 'baseline' ? p.baseline : c);
-    const evidenceHashes = {};
-    for (const file of await readdir(task.out)) if (file.endsWith('.json') && !['task.json', 'receipt.json'].includes(file)) evidenceHashes[file] = sha(await readFile(join(task.out, file)));
-    assert.ok(outcome.status !== 'passed' || evidenceHashes['result.json'], 'Worker exited without evidence');
-    await writeJSON(join(task.out, 'receipt.json'), { ...outcome, taskHash: sha(JSON.stringify(task)), evidenceHashes,
-      sourceHash: task.sourceHash, judgeHash: s.judge.hash, finishedAt: new Date().toISOString() });
-    console.log(JSON.stringify({ event: 'finish', job: task.id, status: outcome.status }));
-    if (outcome.status !== 'passed') break;
+    const result = await runTask({task, judge:s.judge, source:task.side === 'baseline' ? p.baseline : c, deadline});
+    if (result.status !== 'passed') break;
   }
   const report = await summarize(path, id, stage);
   if (report.decision.promotable) {
@@ -282,12 +313,47 @@ async function execute(path, args) {
     playability: report.decision.playability.status, adoption: report.adoption || null, budgetExpired: Date.now() >= deadline };
 }
 
+async function lockStatus(path) {
+  let owner;
+  try { owner = await readJSON(join(path, 'active.lock')); }
+  catch (error) {
+    if (error.code === 'ENOENT') return {running:false,staleLock:false};
+    if (error instanceof SyntaxError) return {running:null,staleLock:null};
+    throw error;
+  }
+  assert.ok(Number.isSafeInteger(owner.pid) && owner.pid > 0);
+  try { process.kill(owner.pid,0); }
+  catch (error) {
+    if(error.code === 'ESRCH') return {running:false,staleLock:true};
+    if(error.code !== 'EPERM') throw error;
+  }
+  return {running:true,staleLock:false};
+}
+
+// Discovery is read-only. A new chat can find a previous run without starting a new budget.
+export async function listAgentSessions(root=PROJECT) {
+  const directory=join(root,'.local','ai-iterations'), sessions=[];
+  if(await exists(directory)) for(const entry of await readdir(directory,{withFileTypes:true})){
+    if(!entry.isDirectory())continue;
+    const path=join(directory,entry.name),file=join(path,'agent.json');
+    if(!await exists(file))continue;
+    const {state,next,version,updatedAt,deadline,candidates}=await readJSON(file);
+    sessions.push({name:entry.name,path,state,next,version,updatedAt,deadline,candidates,...await lockStatus(path)});
+  }
+  sessions.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  return {sessions,start:'npm run --silent ai:agent -- --name=<session-id>',status:'npm run --silent ai:iterate -- status --name=<session-id>'};
+}
+
 export async function main(argv) {
   const { command, args } = parseArguments(argv);
   if (command === 'help') return { commands: [
-    'init [--out=<fresh .local directory>]',
+    'agent (list local agent checkpoints without starting work)',
+    'agent --name=<session-id> [--seconds=N] [--continue-budget=<parent session>] [--case=<extra probe> --test=<test stem>] [--scenario=id --seed=N --turns=1..6]',
+    'agent --name=<same id> [--target=<failed probe> --hypothesis=<hypothesis> | --review=<review after editing>]',
+    'status --name=<session-id>',
+    'init [--out=<fresh .local directory>] [--continue-budget=<parent session>]',
     'register-repair --session=<directory> --file=<repair manifest JSON>',
-    'propose --session=<directory> --id=<name> --metric=<registered metric> --hypothesis=<explanation> [--tier=repair --repair=<registered repair id>]',
+    'propose --session=<directory> --id=<name> --hypothesis=<explanation> (--metric=<registered metric> | --tier=repair --repair=<registered repair id>)',
     'seal --session=<directory> --id=<name> --review=<policy boundary review>',
     'run --session=<directory> --id=<name> --stage=smoke|validation|repair [--seconds=<shorter budget>]',
     'report --session=<directory> --id=<name> --stage=smoke|validation|repair',
@@ -298,16 +364,35 @@ export async function main(argv) {
     'attest --session=<directory> --id=<name> --file=<source-bound evidence record JSON>',
   ], metrics: RULES.metrics };
   if (command === 'init') return initialize({ out: args.out, continueBudget:args['continue-budget'] });
-  const path = sessionPath(args);
+  if (command === 'agent' && !Object.keys(args).length) return listAgentSessions();
+  const started=Date.now();
+  assert.ok(!(args.name && args.session),'Use --name or --session');
+  const path = args.name ? join(PROJECT,'.local','ai-iterations',identifier(args.name)) : sessionPath(args);
+  if(command==='agent'){
+    const allowed=['name','session','continue-budget','seconds','case','test','scenario','seed','turns','target','hypothesis','review'];
+    for(const key of Object.keys(args))assert.ok(allowed.includes(key),'Unknown agent option: '+key);
+    inside(join(PROJECT,'.local'),path);
+    const parent=args['continue-budget'];
+    if(!await exists(path))await initialize({out:path,continueBudget:parent});
+    else if(parent)assert.equal((await readJSON(join(path,'session.json'))).budgetParent,resolve(parent),'Cannot change budget parent');
+  }
+  assert.ok(await exists(join(path,'session.json')),'Unknown session');
+  if (command === 'status') {
+    const s=await loadSession(path);
+    return { champion:s.champion.hash,round:s.round,candidates:s.candidates,adoptions:s.adoptions,
+      ...await lockStatus(path),remainingSeconds:Math.max(0,Math.floor((s.round.deadline-Date.now())/1000)),
+      agent:await exists(join(path,'agent.json'))?await readJSON(join(path,'agent.json')):null };
+  }
   if (command === 'unlock') {
     const lock = join(path, 'active.lock'), state = await readJSON(lock); let alive = true;
     try { process.kill(state.pid, 0); } catch (error) { if (error.code === 'ESRCH') alive = false; else throw error; }
     assert.ok(!alive, 'The lock owner is still running'); await unlink(lock); return { unlocked: true };
   }
   return withLock(path, async () => {
+    if (command === 'agent') return agent(path,args,{loadSession,readProposal,runTask,propose,seal,adopt},started);
     if (command === 'propose') return propose(path, args);
     if (command === 'seal') return seal(path, args);
-    if (command === 'run') return args.stage === 'repair' ? executeRepair(path, args, { loadSession, readProposal, runWorker, adopt }) : execute(path, args);
+    if (command === 'run') return args.stage === 'repair' ? executeRepair(path, args, { loadSession, readProposal, runTask, adopt }) : execute(path, args);
     if (command === 'report') return args.stage === 'repair' ? reportRepair(path, args.id, { loadSession, readProposal }) : summarize(path, args.id, args.stage || 'validation');
     if (command === 'adopt') return adopt(path, args.id);
     if (command === 'recover') {
@@ -323,7 +408,6 @@ export async function main(argv) {
     }
     const s = await loadSession(path);
     if (command === 'register-repair') return registerRepair(path, s, await readJSON(resolve(args.file)));
-    if (command === 'status') return { champion: s.champion.hash, round: s.round, candidates: s.candidates, adoptions: s.adoptions };
     if (command === 'attest') {
       const directory = candidatePath(path, args.id), c = await readJSON(join(directory, 'candidate.json')), record = await readJSON(resolve(args.file));
       assert.ok(['challenge', 'battle', 'player'].includes(record.kind));

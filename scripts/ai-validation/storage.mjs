@@ -33,7 +33,8 @@ export async function sourceFiles(root) {
   for (const entry of await readdir(root, { withFileTypes: true })) {
     if (entry.isFile() && /\.(mjs|js|json|html|css|md)$/.test(entry.name)) files.push(entry.name);
   }
-  for (const folder of ['data', 'scripts', 'tests', 'docs', 'ai-policy']) if (await exists(join(root, folder))) {
+  // Several required decision tests also import strategic-view via the shared map renderer.
+  for (const folder of ['data', 'scripts', 'tests', 'docs', 'ai-policy', 'vendor/pixi']) if (await exists(join(root, folder))) {
     assert.ok(!(await lstat(join(root, folder))).isSymbolicLink(), 'Source directory symlinks are not supported: ' + folder);
     await walk(folder);
   }

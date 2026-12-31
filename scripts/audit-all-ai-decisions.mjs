@@ -81,7 +81,7 @@ function inspect(eventDay=s.campaign.day){
   staffing:{role:c.owner==='neutral'?null:personnelCityProfile(s,c).role,residents:cityPersonnel(s,c.id).length,idle:cityStaffStatus(s,c).idle.map(o=>({id:o.unit.id,name:o.unit.name,prepared:!!o.cityUnit,idleDays:s.campaign.talent.records[o.unit.id]?.idleDays||0})),incoming:s.campaign.ai.staffing.filter(p=>p.cityId===c.id).map(p=>({...p}))},
   work:s.campaign.domestic.assignments.filter(a=>a.cityId===c.id).map(a=>({officerId:a.officerId,direction:a.direction,key:a.action?.key,remaining:a.action?.remaining}))});
  for(const o of s.campaign.idle){assert.ok(Number.isSafeInteger(o.unit.troops)&&Number.isSafeInteger(o.unit.wounded));for(const key of ['gold','grain','manpower'])if(o.cargo&&Object.hasOwn(o.cargo,key))assert.ok(Number.isSafeInteger(o.cargo[key])&&o.cargo[key]>=0,'Cargo quantities must be whole units');}
- daily.push({day:s.campaign.day,armies:s.armies.filter(a=>!a.disbanded).length,activeBattles:activeBattles(s).length,settledBattles:battles.size,plans:s.campaign.ai.plans.length,assignments:s.campaign.domestic.assignments.length,transports:s.campaign.idle.filter(o=>o.destination&&o.cargo).length});
+ daily.push({day:s.campaign.day,armies:s.armies.filter(a=>!a.disbanded).length,activeBattles:activeBattles(s).length,settledBattles:battles.size,plans:s.campaign.ai.plans.length,assignments:s.campaign.domestic.assignments.length,transports:s.campaign.idle.filter(o=>o.destination&&Object.values(o.cargo||{}).some(n=>n>0)).length});
 }
 try{
  inspect();console.log(JSON.stringify({event:'start',scenario,seed,turns:days/10,firstTurn:strategicTurn(startDay),days,factions:spec.factions.length,source:root}));

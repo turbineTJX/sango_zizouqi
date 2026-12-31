@@ -88,7 +88,8 @@ export function assessPlayability(rows, { hardPassed = false, challengeEvidence 
     if (new Set(samples.map(r => r.seed)).size < RULES.independentSeeds) missing.push('independent-natural-cases:' + scenario);
     for (const row of samples) {
       if (!row.freshOrigin || row.turns < RULES.validationTurns) missing.push('complete-phases:' + row.key);
-      if (row.metrics.middleQuietTurns > RULES.acceptance.maximumMiddleQuietTurns) failures.push('middle-quiet:' + row.key);
+      if (!Number.isFinite(row.metrics.middleQuietTurns)) missing.push('middle-quiet:' + row.key);
+      else if (row.metrics.middleQuietTurns > RULES.acceptance.maximumMiddleQuietTurns) failures.push('middle-quiet:' + row.key);
     }
   }
   if (challengeEvidence?.passed !== true) missing.push('reviewed-exploit-challenges');

@@ -67,7 +67,11 @@ export async function exercise({source,save}) {
  const checks={
   wallsCannotHoldEmptyCity:waiting,
   mannedWallCountsOnce:review({gate:600,guards:100})==='consolidate',
-  adequateMannedWallCompletes:review({gate:900,guards:100})==='complete',
+  // Current roster: 104.31 field strength against 254.39 required. Check both
+  // sides of the unrounded gate/6 boundary as well as a well-funded defense.
+  marginalMannedWallWaits:review({gate:900,guards:100})==='consolidate',
+  marginalMannedWallCompletes:review({gate:901,guards:100})==='complete',
+  adequateMannedWallCompletes:review({gate:1200,guards:100})==='complete',
   departingArmyCannotHoldCity:review({gate:0,guards:3000,departing:true})==='consolidate',
   sufficientRealGuardCompletes:review({gate:0,guards:3000})==='complete',
   safeCityCanComplete:review({gate:0,enemy:0})==='complete',

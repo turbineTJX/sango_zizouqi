@@ -5,7 +5,7 @@ const freeze = value => {
 };
 
 export const RULES = freeze({
-  version: 7,
+  version: 8,
   budgetHours: 8,
   maximumCandidatesPerRound: 8,
   consecutiveRejectionsBeforeStop: 3,
@@ -31,8 +31,22 @@ export const RULES = freeze({
   guardrails: ['middleQuietTurns', 'hungerExposure', 'planCompletion', 'hostileCitiesRetained'],
   acceptance: { maximumMiddleQuietTurns: 12, minimumLateTurns: 40 },
   costGuards: { minimumTroopExposureRatio: 0.9, maximumDayP95Ms: 8000 },
+  // Controlled probes never count as events in a natural campaign.
+  daily: {
+    origin: { scenario: 'guandu-200', seed: 417, turns: 1 },
+    probes: [
+      { id: 'daily-priorities', label: '保境、粮荒与战机取舍', test: 'daily-priorities', signal: 'departure' },
+      { id: 'same-turn-coherence', label: '任职与缺粮救急', test: 'same-turn-coherence', signal: 'hunger' },
+      { id: 'convoy-balance', label: '押运口粮与补仓', test: 'convoy-balance', signal: 'transport' },
+      { id: 'macro-defense', label: '守城与护路', test: 'macro-defense', signal: 'battle' },
+      { id: 'assembly-transport', label: '前线集结与调运', test: 'assembly-transport', signal: 'transport' },
+      { id: 'faction-authorization', label: '军令授权与出发', test: 'faction-authorization', signal: 'departure' },
+      { id: 'captured-city-defense', label: '占后接防与留粮', test: 'captured-city-defense', signal: 'capture' },
+    ],
+  },
   repair: { minimumWindows: 2, minimumDays: 20, maximumAddedHungerDays: 1, minimumRemainingTroopsRatio: 0.9,
-    requiredTests: ['tests/ai-bond-blind.test.mjs', 'tests/talent-intelligence.test.mjs', 'tests/geographic-roads.test.mjs'] },
+    requiredTests: ['tests/ai-bond-blind.test.mjs', 'tests/talent-intelligence.test.mjs', 'tests/geographic-roads.test.mjs',
+      'tests/ai-turn-decisions.test.mjs', 'tests/daily-priorities.test.mjs', 'tests/ai-city-budget.test.mjs'] },
   // Curated starting search surface. New policy modules can be added freely.
   // Common rules, tests, datasets, evaluator and manifests remain protected.
   editableFiles: [
