@@ -1,4 +1,4 @@
-import {metricLabel} from './visual-metrics.mjs';
+import {metricLabel,factionFlag} from './visual-metrics.mjs';
 import {cityLeadUse} from './technology-opportunities.mjs';
 import {orderWarning} from './strategic-order-view.mjs';
 import {TECHS} from './city-technology.mjs';
@@ -110,8 +110,8 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
   if(!officer)return candidates.length?'请选择执行人':'本城暂无可用武将';
   if(!target)return '请选择侦察终点';
   if(!route?.length)return '当前路线不可达';
-  if(city.gold<trip.gold)return `本城金不足，需 ${trip.gold} 金`;
-  return `${trip.days} 天 · ${trip.gold} 金`;
+  if(city.gold<trip.gold)return `本城金不足，还差 ${number(trip.gold-city.gold)} 金`;
+  return '';
  }
  let finding='',outlook='';
  if(officer&&target&&trip){
@@ -139,7 +139,9 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
   }else finding=listDetail('抵达时的视野',['情况','结果'],[['原视野预计剩余超过10天','只更新情报']],'项','仅更新情报');
  }
  const method=officer&&scoutMethod(officer.unit),normal=range&&range.min+'–'+range.max;
- const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>${metricLabel('预计用时','预计用时')}</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>${metricLabel('金','费用')}</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>${metricLabel('本城金','本城金')}</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>方式</dt><dd>${scoutMethodName(officer.unit)}</dd></div><div><dt>${metricLabel('视野半径','据点视野')}</dt><dd>${method==='road'?normal:range.max} 天</dd></div><div><dt>${metricLabel('行程','道路视野')}</dt><dd class="scout-duration">${method==='site'?normal:range.max} 天</dd></div></dl>`:'';
+ const quote=trip&&officer?`<span class="scout-quote"><span>${metricLabel('预计用时')}<span class="scout-route">${trip.days} 天</span></span><span title="派遣费用">${metricLabel('金')} <span class="scout-cost">${trip.gold} 金</span></span></span>`:'';
+ const balance=trip&&officer?`<div class="scout-balance"><dt>${metricLabel('本城金')}</dt><dd>${number(city.gold)}${allowed?' → '+number(city.gold-trip.gold):''}</dd></div>`:'';
+ const preview=officer?`<dl class="scout-preview">${balance}<div><dt>方式</dt><dd>${scoutMethodName(officer.unit)}</dd></div><div><dt>${metricLabel('视野半径','据点视野')}</dt><dd>${method==='road'?normal:range.max} 天</dd></div><div><dt>${metricLabel('行程','道路视野')}</dt><dd class="scout-duration">${method==='site'?normal:range.max} 天</dd></div></dl>`:'';
  const shortlist=canRecall&&!target&&!besieged?scoutShortlist(s,selected):'';
  const current=tasks.length?`<h3>侦察中 ${tasks.length}</h3><div class="scout-missions">${missions}</div>`:'';
  const dispatched=canRecall&&!officer&&tasks.some(t=>t.id===selection.dispatched);
@@ -148,7 +150,7 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
  return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>
   ${dispatched?current:''}${fields}${officer?orderWarning(s,{kind:'scout',cityId:city.id,officerIds:[officer.unit.id]}):''}${shortlist}${itinerary?`<div class="scout-trip" role="status"><span class="scout-itinerary">${metricLabel('行程','路线')} ${itinerary}</span>${finding?`<span class="scout-finding">预计收获 ${finding}</span>`:''}</div>`:''}
   ${outlook}${preview}${scoutDetours(s,selection,selected)}
-  ${dispatched?'':current}</aside></section><footer class="map-command-footer"><span class="command-selection-status" id="scout-readiness" role="status">${esc(dispatched?'斥候待出发':readiness)}</span>${scoutRouteControls(selection)}${submit}</footer>`;
+  ${dispatched?'':current}</aside></section><footer class="map-command-footer">${scoutRouteControls(selection)}<span class="command-selection-status" id="scout-readiness" role="status">${dispatched?'斥候待出发':quote+(readiness?`<span class="scout-reason">${esc(readiness)}</span>`:'')}</span>${submit}</footer>`;
 }
 export function scoutingReportMarkup(s,selection={}){
  const t=scoutAssignments(s).find(t=>t.id===selection.task&&t.faction===playerFaction(s)),c=t?.contacts.find(c=>c.key===selection.key);
@@ -156,5 +158,5 @@ export function scoutingReportMarkup(s,selection={}){
  const d=c.report.data,fields=c.kind==='city'?[['势力',FACTIONS[d.owner]?.name||'无主'],['本城金',number(d.gold)],['存粮',number(d.grain)],['预备兵',number(d.manpower)],['城门耐久',number(gateDurability(d).hp)],['主将在城兵力',number(reportedCityMilitary(d).troops)]]:c.kind==='army'?[['势力',FACTIONS[d.faction]?.name||'无主'],['兵力',number(d.units.reduce((n,u)=>n+u.troops,0))],['士气',number(d.morale)],['携粮',number(d.supply)],['观察位置',d.travel?mapNode(s,d.travel.from).name+' → '+mapNode(s,d.travel.to).name:mapNode(s,d.location).name]]:[['类型',nodeKindName(d)],['地域',d.province]];
  if(c.kind==='bandit')fields.splice(0,fields.length,['类型','固定贼寨'],['所在',mapNode(s,d.nodeId).name],['兵力',number(d.units.reduce((n,u)=>n+u.troops,0))],['贼将',d.units.length]);
  const troopsHeading={army:'所属部队',bandit:'贼寨守军',city:'驻城部队（主将在城）'}[c.kind];
- return {title:c.name,body:`<p>${campaignDate(s,{day:c.report.day})} · ${esc(scoutOperator(s,t)?.unit.name)}</p><dl class="info-fields">${fields.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${d.units?`<h3>${troopsHeading}</h3><div class="personnel-table-wrap"><table><thead><tr><th>武将</th><th>兵种</th><th>士兵</th></tr></thead><tbody>${d.units.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(TROOP_DESIGNS[u.type]?.name)}</td><td>${number(u.troops)}</td></tr>`).join('')||'<tr><td colspan="3">未发现驻军</td></tr>'}</tbody></table></div>`:''}`};
+ return {title:c.name,body:`<p>${campaignDate(s,{day:c.report.day})} · ${esc(scoutOperator(s,t)?.unit.name)}</p><dl class="info-fields">${fields.map(([k,v])=>`<div><dt>${metricLabel(k,esc(k))}</dt><dd>${k==='势力'?factionFlag(FACTIONS[c.kind==='city'?d.owner:d.faction]):''}${esc(v)}</dd></div>`).join('')}</dl>${d.units?`<h3>${troopsHeading}</h3><div class="personnel-table-wrap"><table><thead><tr><th>武将</th><th>兵种</th><th>士兵</th></tr></thead><tbody>${d.units.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(TROOP_DESIGNS[u.type]?.name)}</td><td>${number(u.troops)}</td></tr>`).join('')||'<tr><td colspan="3">未发现驻军</td></tr>'}</tbody></table></div>`:''}`};
 }

@@ -1,3 +1,4 @@
+import {factionFlag} from './visual-metrics.mjs';
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {assetCatalog} from './asset-catalog.mjs';
 import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,nationalWorld,nationalRoster,nationalPersonnel,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
@@ -165,8 +166,8 @@ function nationalLobbyInCatalog(resume,draft,spec,custom){
   <section class="force-stage">
    <div class="force-showcase">${selected?`
     <div class="ruler-portrait" data-art-portrait="${esc(leader(selected))}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
-    <div class="force-summary"><h2>${esc(f.name)}</h2>
-     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${icon(key==='cities'?'city':'people')}${label}<b>${count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
+    <div class="force-summary"><h2>${factionFlag(f)}${esc(f.name)}</h2>
+     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog" title="${label}" aria-label="${label} ${count}">${icon(key==='cities'?'city':'people')}<b>${count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
     </div>`:`<div class="scenario-scene">${portraits(spec)}</div>${scenarioStory(spec,world)}`}
    </div>
    <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 小城</small></div>

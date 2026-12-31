@@ -49,6 +49,12 @@ try{
   const readFields=locator=>locator.locator('dl>div').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('dt')?.textContent,row.querySelector('dd')?.textContent])));
   assert.equal(await card.locator('dt .icon').count(),6);
   assert.equal(await card.locator('.capacity-line').count(),1);
+  assert.equal(await card.locator('.metric-key').count(),6);
+  assert.equal(await card.locator('.force-emblem').count(),1);
+  const firstKey=card.getByRole('img',{name:'现役兵',exact:true});
+  assert.ok(!await firstKey.locator('.metric-name').isVisible());
+  await firstKey.focus();assert.ok(await firstKey.locator('.metric-name').isVisible());
+  await firstKey.evaluate(el=>el.blur());
   const cityFields=await readFields(card);for(const [key,value]of Object.entries(expectedCity))assert.equal(cityFields[key],value);
   const clipped=await card.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.map-object-stats dd,.city-command-grid button')].filter(n=>{const b=n.getBoundingClientRect();return b.bottom>r.bottom||b.right>r.right||n.scrollWidth>n.clientWidth+1;}).map(n=>n.textContent);});assert.deepEqual(clipped,[],'important city quantities and commands remain visible');
   await locate(node.id);await inspect('node',node.id);assert.match(await card.innerText(),/隶属陈留/);
@@ -78,7 +84,7 @@ try{
   const detailFields=await readFields(page.locator('.modal [data-info-section="resources"]'));for(const [key,value]of Object.entries(expectedCity))assert.equal(detailFields[key],value);await page.screenshot({path:`${out}/${name}-city-detail.png`,animations:'disabled'});
   await page.locator('.modal-header [data-action="close"]').click();
   const unknown=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id));
-  await locate(unknown.id);assert.equal(await card.locator('.map-object-stats').count(),0);assert.equal(await card.locator('[data-action="city-domestic"]').count(),0);assert.doesNotMatch(await card.innerText(),/未侦察/);
+  await locate(unknown.id);assert.equal(await card.locator('.force-emblem,.metric-key').count(),0);assert.equal(await card.locator('.map-object-stats').count(),0);assert.equal(await card.locator('[data-action="city-domestic"]').count(),0);assert.doesNotMatch(await card.innerText(),/未侦察/);
   await card.locator('[data-action="map-object-close"]').click();
   const after=await saved(),differences=[];const compare=(a,b,path='')=>{if(a===b||differences.length>=12)return;if(a&&b&&typeof a==='object'&&typeof b==='object'){for(const key of new Set([...Object.keys(a),...Object.keys(b)]))compare(a[key],b[key],path+'.'+key);}else differences.push({path,before:a,after:b});};compare(JSON.parse(before),JSON.parse(after));
   assert.equal(after===before,true,'Read-only selection changed save: '+JSON.stringify(differences));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);

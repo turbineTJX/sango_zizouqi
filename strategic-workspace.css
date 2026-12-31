@@ -316,7 +316,10 @@ body:has(.strategy-map-first){overflow:hidden}
 .map-object-menu.map-selection-card:is([data-map-object-kind="city"],[data-map-object-kind="army"]){width:360px;left:clamp(12px,var(--menu-x),max(12px,calc(100vw - 372px)));top:clamp(12px,var(--menu-y),max(12px,calc(100dvh - 380px)))}
 .map-selection-card header h3{min-width:0;overflow-wrap:anywhere}
 .map-selection-card .map-object-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-2);margin:var(--ui-space-3) 0}
-.map-selection-card:is([data-map-object-kind="city"],[data-map-object-kind="army"]) .map-object-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(132px,1.4fr)}
+.map-selection-card:is([data-map-object-kind="city"],[data-map-object-kind="army"]) .map-object-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.map-selection-card .map-object-stats>div{grid-column:span 2}
+.map-selection-card .map-object-stats>div:nth-child(n+4){grid-column:span 3}
+.map-selection-card .map-object-stats>div:last-child{grid-column:1/-1}
 .map-selection-card:is([data-map-object-kind="city"],[data-map-object-kind="army"]) header{margin-bottom:var(--ui-space-2);padding-bottom:var(--ui-space-2)}
 .map-selection-card:is([data-map-object-kind="city"],[data-map-object-kind="army"]) .map-object-stats dd{white-space:nowrap}
 .map-selection-card .map-object-stats dd{overflow-wrap:anywhere}
@@ -1042,3 +1045,48 @@ body:has(.strategy-map-first){overflow:hidden}
 .strategy-page .strategy-stats>span{background:none;border:none;border-bottom:1px solid var(--ui-hairline);padding:var(--ui-space-2) 0;font-size:var(--ui-text-sm)}
 .strategy-page .strategy-stats>span b{font-variant-numeric:tabular-nums}
 .technology-tree .technology-node .metric-label,.technology-tree .technology-node .metric-caption{background:none;border:0;padding:0}
+
+/* Keep the name available on demand without reserving a second row. */
+.metric-key,.force-emblem{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
+.metric-key{position:relative;color:var(--ui-gilding);cursor:help;outline-offset:2px}
+.metric-key>.icon,.force-emblem>.icon{width:20px;height:20px}
+.metric-key:focus-visible{outline:var(--ui-focus)}
+.metric-key .metric-name{display:none}
+.metric-key:is(:hover,:focus)>.metric-name{
+ display:block;position:absolute;left:0;top:100%;z-index:5;background:var(--ui-ink);color:var(--ui-text);
+ border:1px solid var(--ui-hairline);padding:var(--ui-space-1) var(--ui-space-2);white-space:nowrap;
+ font:500 var(--ui-text-sm)/1.4 var(--ui-font-body);pointer-events:none
+}
+.force-emblem{margin-right:var(--ui-space-1);color:var(--ui-porcelain)}
+.force-emblem path{fill:var(--force-color);stroke-width:1.2}
+.flow-change{display:inline-flex;align-items:center;gap:var(--ui-space-1);margin-left:var(--ui-space-2);font-variant-numeric:tabular-nums}
+.flow-change.gain{color:var(--ui-success)}
+.flow-change.loss{color:var(--ui-danger)}
+.metric-trend{font-family:system-ui,sans-serif}
+#app .map-object-stats>div,#overlay-root .info-fields>div:has(>.metric-key,>dt>.metric-key),
+.decision-facts>div:has(.metric-key),.scout-preview>div:has(.metric-key),.strategy-stats>span:has(.metric-key){
+ display:flex;align-items:center;justify-content:flex-start;gap:var(--ui-space-2);flex-wrap:nowrap;min-width:0
+}
+#app .map-object-stats :is(dt,dd),#overlay-root .info-fields dt:has(.metric-key),
+.decision-facts dt:has(.metric-key),.scout-preview dt:has(.metric-key),.strategy-stats>span:has(.metric-key) b{margin:0}
+#app .map-object-stats dt,#overlay-root .info-fields dt:has(.metric-key){display:flex;align-items:center;flex:none}
+#app .map-object-stats dd,#overlay-root .info-fields dt:has(.metric-key)+dd{min-width:0;flex:1;text-align:left;font-variant-numeric:tabular-nums}
+#app .map-object-stats>div{min-height:32px}
+#app .map-object-stats>div:nth-child(n+4){padding-top:var(--ui-space-2);border-top:1px solid var(--ui-hairline)}
+#app .map-object-stats>div:last-child dd{display:flex;gap:var(--ui-space-3);align-items:center}
+#app .map-object-stats>div:last-child .capacity-line{flex:1;margin:0;height:6px}
+.strategy-page .strategy-stats>span:has(.metric-key){display:grid;grid-template-columns:auto minmax(0,1fr)}
+.strategy-page .strategy-stats>span:has(.metric-key)>:is(small,.capacity-line){grid-column:1/-1}
+
+.movement-mark{color:var(--ui-gilding);vertical-align:middle;margin-right:var(--ui-space-1)}
+.scout-preview .scout-balance{grid-column:1/-1}
+.scout-quote,.scout-quote>span{display:inline-flex;align-items:center;gap:var(--ui-space-2);font-variant-numeric:tabular-nums}
+.scout-quote{gap:var(--ui-space-4);vertical-align:middle}
+#scout-readiness{margin-right:0;font-size:var(--ui-text-base)}
+.scout-quote .scout-route{border:none;margin:0;padding:0;background:none}
+.scout-quote .metric-name{top:auto;bottom:100%}
+.scout-reason{margin-inline-start:var(--ui-space-2);color:var(--ui-danger)}
+.command-highlights .command-total{position:relative}
+.command-highlights .command-total>.icon{grid-row:auto}
+.command-total dt{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.command-total:focus dt{clip-path:none;width:auto;height:auto;top:100%;z-index:2;background:var(--ui-ink);padding:var(--ui-space-1)}

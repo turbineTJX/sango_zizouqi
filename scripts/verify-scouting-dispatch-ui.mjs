@@ -27,12 +27,15 @@ try{
   if(!mobile){
    for(const [width,height] of [[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
-    assert.equal(await page.locator('.scout-preview .icon').count(),5);
+    assert.equal(await page.locator('.scout-preview .icon').count(),3);
+    assert.equal(await page.locator('.scout-quote .icon').count(),2);
+    assert.equal(await page.locator('.scout-preview .scout-route,.scout-preview .scout-cost').count(),0);
+    assert.ok((await page.locator('.scout-balance dd').innerText()).includes('→'));
     await page.screenshot({path:out+'/preview-'+width+'.png'});
    }
    await page.setViewportSize({width:1440,height:900});
   }
-  assert.equal(await page.locator('.scout-route').innerText(),`${trip.days} 天`);assert.equal(await page.locator('.scout-cost').innerText(),`${trip.gold} 金`);assert.match(await page.locator('.map-command-footer').innerText(),new RegExp(`${trip.days} 天 · ${trip.gold} 金`));assert.equal((await saved()).cities.find(c=>c.id===home).gold,gold);
+  assert.equal(await page.locator('.scout-route').innerText(),`${trip.days} 天`);assert.equal(await page.locator('.scout-cost').innerText(),`${trip.gold} 金`);assert.equal(await page.locator('.map-command-footer .scout-quote').count(),1);assert.equal((await saved()).cities.find(c=>c.id===home).gold,gold);
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-preview.png`,fullPage:true});
   await page.locator('[data-action="scout-dispatch"]').click();await page.locator('[data-action="scout-recall"]').waitFor();let after=await saved(),task=after.campaign.scouting.tasks.find(t=>t.officerId===officer);assert.equal(task.plannedDays,trip.days);assert.equal(task.paidGold,trip.gold);assert.equal(after.cities.find(c=>c.id===home).gold,gold-trip.gold);assert.equal(after.campaign.day,1);
   await page.locator('.scouting-screen [data-action="close"]').click();await page.reload();await page.locator('.national-world').waitFor();assert.equal((await saved()).cities.find(c=>c.id===home).gold,gold-trip.gold);

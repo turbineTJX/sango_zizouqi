@@ -86,7 +86,7 @@ test('army cards, management and details retain wounds, unit count, daily ration
  const card=fields(mapObjectMenu(s,{kind:'army',id:army.id})),detail=campaignInfoDetail(s,'army',army.id),supply=fields(detail.sections.find(s=>s.id==='supply').html);
  for(const [key,value]of Object.entries(expected)){assert.equal(card[key],value);assert.equal(supply[key],value);}
  assert.equal(dailyConsumption(s,army),Number(expected['每日耗粮']));assert.match(detail.sections.find(s=>s.id==='units').html,/<th>现役兵<\/th><th>伤兵<\/th>/);
- const html=strategicView(s,{army:army.id,city:army.location,strategyTab:'army',mapPanelOpen:true});assert.match(html,/伤兵<\/span><b>175<\/b>/);assert.ok(html.includes(`每日耗粮</span><b>${expected['每日耗粮']}</b>`));
+ const html=strategicView(s,{army:army.id,city:army.location,strategyTab:'army',mapPanelOpen:true});assert.match(metricText(html),/伤兵<\/span><b>175<\/b>/);assert.ok(metricText(html).includes(`每日耗粮</span><b>${expected['每日耗粮']}</b>`));
  assert.equal(armyInfoCounts(s,army).wounded,175);assert.equal(serializeCampaign(s),before);
 });
 

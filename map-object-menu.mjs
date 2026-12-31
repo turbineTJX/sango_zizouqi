@@ -1,4 +1,4 @@
-import {metricLabel,capacityLine} from './visual-metrics.mjs';
+import {metricLabel,capacityLine,factionFlag} from './visual-metrics.mjs';
 import {cityMilitary} from './city-military.mjs';
 import {cityInformation,planningRestriction} from './information-display.mjs';
 import {icon} from './ui-icons.mjs';
@@ -39,7 +39,7 @@ export function mapObjectMenu(s,menu){
  const commands=own?action('campaign-order-hold',icon('defend')+'驻守',`data-army="${esc(object.id)}"`,!enabled)+action('campaign-order',icon('target')+'变更目的地',`data-army="${esc(object.id)}"`,!enabled)+(marchModes(object).length>1?action('march-mode-open',icon('route')+'行军方式',`data-army="${esc(object.id)}"`,!enabled):'')+mapObjectActions(s,menu.kind,object.id):'';
  const location=object.travel?`${mapNode(s,object.travel.from)?.name||''} → ${mapNode(s,object.travel.to)?.name||''}`:mapNode(s,object.location)?.name||'';
  const counts=armyInfoCounts(s,object),supply=armySupplyInfo(s,object);
- const body=`<p class="map-object-meta">${esc(FACTIONS[object.faction]?.name)} · ${esc(location)}</p>${stats([['现役兵',fmt(counts.soldiers)],['伤兵',fmt(counts.wounded)],['部队数',`${counts.unitCount} 队`],['士气',`${fmt(object.morale||0)} / 100`,capacityLine(Math.round(object.morale),100)],['每日耗粮',fmt(dailyConsumption(s,object))],['携粮',`${fmt(object.supply||0)} / ${fmt(object.supplyCapacity||0)}`,capacityLine(Math.round(object.supply),Math.round(object.supplyCapacity))]])}${supply?`<p class="map-object-meta" data-army-supply-status>${metricLabel("粮道")} · ${esc(supply.label)}${object.hunger>0?' · 缺粮':''}</p>`:''}`;
+ const body=`<p class="map-object-meta">${factionFlag(FACTIONS[object.faction])}${esc(FACTIONS[object.faction]?.name)} · ${esc(location)}</p>${stats([['现役兵',fmt(counts.soldiers)],['伤兵',fmt(counts.wounded)],['部队数',`${counts.unitCount} 队`],['士气',`${fmt(object.morale||0)} / 100`,capacityLine(Math.round(object.morale),100)],['每日耗粮',fmt(dailyConsumption(s,object))],['携粮',`${fmt(object.supply||0)} / ${fmt(object.supplyCapacity||0)}`,capacityLine(Math.round(object.supply),Math.round(object.supplyCapacity))]])}${supply?`<p class="map-object-meta" data-army-supply-status>${metricLabel("粮道")} · ${esc(supply.label)}${object.hunger>0?' · 缺粮':''}</p>`:''}`;
  return selectionCard(object,menu,body,commands+action('campaign-info-detail',icon('info')+'详情',`data-kind="army" data-id="${esc(object.id)}"`),{hint:own?planningRestriction(s,{army:object}):''});
 }
 
@@ -47,7 +47,7 @@ function nodeSelectionCard(s,node,menu){
  if(!node||node.kind==='city')return '';
  const center=metropolitanCenter(s,node),metropolitan=center?.citySize==='large',visible=cityVisible(s,node.id);
  const armies=s.armies.filter(a=>!a.disbanded&&!a.travel&&a.location===node.id);
- const body=(metropolitan?`<p class="map-object-meta">隶属${esc(center.name)}</p>`:'')+(armies.length?`<div class="map-node-armies">${armies.map(a=>`<p>${action('campaign-info-detail',esc(a.name),`data-kind="army" data-id="${esc(a.id)}"`)}<span>${esc(FACTIONS[a.faction]?.name)} · ${fmt(liveSoldiers(s,a))} 人</span></p>`).join('')}</div>`:visible?'<p class="map-object-meta">无驻军</p>':'');
+ const body=(metropolitan?`<p class="map-object-meta">隶属${esc(center.name)}</p>`:'')+(armies.length?`<div class="map-node-armies">${armies.map(a=>`<p>${action('campaign-info-detail',esc(a.name),`data-kind="army" data-id="${esc(a.id)}"`)}<span>${factionFlag(FACTIONS[a.faction])}${esc(FACTIONS[a.faction]?.name)} · ${fmt(liveSoldiers(s,a))} 人</span></p>`).join('')}</div>`:visible?'<p class="map-object-meta">无驻军</p>':'');
  const commands=(metropolitan&&visible?action('map-city-inspect','查看建筑',`data-town="${esc(node.id)}"`):'')+(metropolitan&&isPlanning(s)&&center.owner===playerFaction(s)?action('city-domestic','委任',`data-town="${esc(center.id)}"`):'');
  return selectionCard(node,menu,body,commands);
 }
@@ -62,7 +62,7 @@ function cityCommandMenu(s,city,menu){
  else if(group==='personnel')choices=action('campaign-city-personnel',icon('people')+'武将',`data-town="${id}"`)+command('transfer','调任','transfer')+command('governor','太守','crown');
  else choices=(enabled?action('city-domestic',icon('seal')+'委任',`data-town="${id}"`)+action('map-city-commands',icon('flag')+'军事','data-group="military"')+action('map-city-commands',icon('people')+'人事','data-group="personnel"'):'')+action('campaign-info-detail',icon('info')+'详情',`data-kind="city" data-id="${id}" aria-label="城市情报"`);
  const intel=cityInformation(s,city.id),military=intel.data?cityMilitary(s,city):null,durability=gateDurability(city);
- const body=`<p class="map-object-meta">${esc(intel.state==='unknown'?'未知':FACTIONS[city.owner]?.name)}${intel.state==='stale'?' · '+esc(intel.label):''}</p>`+(intel.data?stats([['现役兵',fmt(military.troops)],['预备兵',fmt(city.manpower)],['伤兵',fmt(military.wounded)],['金',fmt(city.gold)],['粮草',fmt(city.grain)],['城防耐久',`${fmt(durability.hp)} / ${fmt(durability.maxHp)}`,capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))]]):'');
+ const body=`<p class="map-object-meta">${intel.state==='unknown'?'未知':factionFlag(FACTIONS[city.owner])+esc(FACTIONS[city.owner]?.name)}${intel.state==='stale'?' · '+esc(intel.label):''}</p>`+(intel.data?stats([['现役兵',fmt(military.troops)],['预备兵',fmt(city.manpower)],['伤兵',fmt(military.wounded)],['金',fmt(city.gold)],['粮草',fmt(city.grain)],['城防耐久',`${fmt(durability.hp)} / ${fmt(durability.maxHp)}`,capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))]]):'');
  const hint=!visible&&intel.data?'兵力不含主将外出留城兵':group&&!enabled?planningRestriction(s):'';
  return selectionCard(city,menu,body,choices,{group,hint});
 }

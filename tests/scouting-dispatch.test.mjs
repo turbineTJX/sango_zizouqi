@@ -20,10 +20,10 @@ test('route days and fees are shared by the endpoint table, map summary and alwa
  const {s,home,target,officer}=fixture(),selection={city:home.id,officer:officer.unit.id,target:target.id},route=scoutRoute(s,home.id,target.id),trip=scoutJourney(s,home.id,route),before=serializeCampaign(s);
  assert.equal(trip.days,15);assert.equal(trip.gold,40);
  const row=assignmentCandidates(s,{kind:'scout-target',city:home.id,officer:officer.unit.id}).find(r=>r.id===target.id);assert.equal(row.days,trip.days);assert.equal(row.gold,trip.gold);
- const markup=scoutingMarkup(s,selection);assert.match(markup,/预计用时/);assert.match(markup,/class="scout-cost">40 金/);assert.match(markup.match(/<footer[\s\S]*$/)[0],/15 天 · 40 金/);
+ const markup=scoutingMarkup(s,selection);assert.match(markup,/预计用时/);assert.match(markup,/class="scout-cost">40 金/);assert.match(markup.match(/<footer[\s\S]*$/)[0],/scout-route">15 天[\s\S]*scout-cost">40 金/);assert.equal(markup.match(/class="scout-cost"/g).length,1);
  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:selection}),/预计用时 15 天 · 费用 40 金/);
  const detour=scoutRoute(s,home.id,target.id,['junction:atlas-qiao:xuchang']);assert.ok(detour);const longer=scoutJourney(s,home.id,detour);assert.ok(longer.days>trip.days);assert.equal(longer.gold,Math.ceil(longer.days/MOVEMENT_RULES.scouting.daysPerFee)*MOVEMENT_RULES.scouting.goldPerFee);
- const preview=scoutingMarkup(s,{...selection,route:detour});assert.ok(preview.includes(`${longer.days} 天 · ${longer.gold} 金`));assert.equal(serializeCampaign(s),before);
+ const preview=scoutingMarkup(s,{...selection,route:detour});assert.ok(preview.includes(`scout-route">${longer.days} 天`)&&preview.includes(`scout-cost">${longer.gold} 金`));assert.equal(serializeCampaign(s),before);
 });
 
 test('ordered scouting stops and a detour to an existing city quote the same trip without losing a draft',()=>{

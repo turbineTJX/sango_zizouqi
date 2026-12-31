@@ -258,7 +258,7 @@ export function commandReadinessError(s,p,roster=null){
 export const commandCanAdvance=(s,p)=>!commandReadinessError(s,p);
 function commandHighlights(items){
  return '<dl class="command-highlights">'+items.map(([symbol,label,value])=>
-  `<div>${icon(symbol)}<dt>${label}</dt><dd>${value}</dd></div>`
+  `<div${['出征兵力','出征部队'].includes(label)?' class="command-total" tabindex="0" title="'+label+'"':''}>${icon(symbol)}<dt>${label}</dt><dd>${value}</dd></div>`
  ).join('')+'</dl>';
 }
 export function commandMarkup(s,ui,mapMarkup){
@@ -424,7 +424,7 @@ function formationSummary(s,p){
  if(preview.error)return `<p role="alert">${esc(preview.error)}</p>`;
  const c=town(preview.state,p.city);
  return commandHighlights([
-  ['people','剩余预备兵',c.manpower.toLocaleString()+' 人'],
+  ['reserve','剩余预备兵',c.manpower.toLocaleString()+' 人'],
   ...(preview.gold?[['coin','编制金',preview.gold.toLocaleString()]]:[]),
   ...(preview.grain?[['grain','编制粮',preview.grain.toLocaleString()]]:[])
  ]);

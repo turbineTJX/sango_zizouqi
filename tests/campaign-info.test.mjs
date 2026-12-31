@@ -330,7 +330,7 @@ test('平时仅显示生效城务，空驻军和已知零值各有明确含义',
  for(const city of cities){
   const basic=sheet('city',city.id);
   assert.doesNotMatch(basic,/当前局势|未被围攻|被围|在办|待执行|siege-mark/);
-  assert.match(basic,/伤兵<\/dt><dd>0<\/dd>[^]*城防耐久[^]*内政重心/);
+  assert.match(metricText(basic),/伤兵<\/dt><dd>0<\/dd>[^]*城防耐久[^]*内政重心/);
  }
  assert.doesNotMatch(sheet('faction','cao'),/data-info-section="status"/);
  assert.match(sheet('faction','cao'),/军团<\/dt><dd>0/);

@@ -1,4 +1,4 @@
-import {metricLabel,capacityLine} from './visual-metrics.mjs';
+import {metricLabel,capacityLine,factionFlag,trend} from './visual-metrics.mjs';
 import {bandIndex,loyaltyText,relationText,strategyRows,OFFICER_BANDS} from './officer-bands.mjs';
 import {strategyTraits} from './officer-strategy.mjs';
 import {remainingDaysText,attributeText} from './number-rules.mjs';
@@ -93,6 +93,7 @@ function indexWorld(s){
  const index={city:s.cities,army:armies,unit:officer.filter(r=>r.prepared),officer,faction:[...factions].filter(Boolean).map(id=>({id,name:FACTIONS[id]?.name||id}))};
  return {index,people,strength};
 }
+const movementMarks={'驻扎待命':'hourglass','驻城任太守':'seal','驻城备战':'defend','战后休整':'camp','沿道路行军':'route','办理内政事务':'decree','内政事务暂停':'pause','调任途中':'transfer'};
 const shortMovement={'驻扎待命':'待命','驻城任太守':'任太守','驻城备战':'备战','驻城待命':'待命','战后休整':'休整','沿道路行军':'行军中','办理内政事务':'办内政','内政事务暂停':'暂停','调任途中':'调任中'};
 const stateIcon=(name,label)=>`<span class="info-state-icon" role="img" title="${esc(label)}" aria-label="${esc(label)}">${icon(name)}</span>`;
 const siegeMark='<svg class="icon siege-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10h4v3h3v-3h2v3h3v-3h4v10H4ZM10 20v-3a2 2 0 0 1 4 0v3M2 2l6 5H4m4 0V3m14-1-6 5h4m-4 0V3"/></svg>';
@@ -256,17 +257,17 @@ function cityEconomy(s,c){
   // Reserves reduce spendable funds, but are not expenses.
   const amount=b.income[key]-b.costs[key];
   const tone=amount<0?'loss':amount>0?'gain':'';
-  return `<strong class="${tone}">${amount>0?'+':''}${n(amount)}</strong>`;
+  return `<span class="flow-change ${tone}">${trend(amount)}<strong class="${tone}">${amount>0?'+':''}${n(amount)}</strong></span>`;
  };
  const gaps=[['gold','金'],['grain','粮']].filter(([key])=>b.fundingShortages[key])
   .map(([key,name])=>[name+'缺口',`<strong class="loss">${n(b.fundingShortages[key])}</strong>`]);
  const [grain,...pending]=cityGrainFields(c);
- const money=fields([['本城金',n(c.gold)],['金收支',balance('gold')],grain,['粮收支',balance('grain')],...gaps,...pending]);
+ const money=fields([['本城金',n(c.gold)+balance('gold')],[grain[0],grain[1]+balance('grain')],...gaps,...pending]);
  const levels=[['commerce','市场'],['farm','农田'],['barracks','兵营']].map(([key,label])=>{
   const level=c[key],limit=buildingLimit(s,c,key);
   return `<div><dt>${label}</dt><dd><span>${n(level)} / ${n(limit)}</span><progress aria-hidden="true" value="${level}" max="${limit}"></progress></dd></div>`;
  }).join('');
- return `<div class="city-economy"><h3>钱粮<small>未来一旬净收支</small>${infoLink('city',c.id,'收支预算','收支预算')}</h3>${money}
+ return `<div class="city-economy"><h3>钱粮<small>现存 · 未来一旬净收支</small>${infoLink('city',c.id,'收支预算','收支预算')}</h3>${money}
   <h3>设施等级<small>已建 / 上限</small></h3><dl class="city-levels">${levels}</dl>
   <h3>兵力与城防${infoLink('city',c.id,'查看驻军','驻军')}</h3></div>`;
 }
@@ -333,7 +334,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
  let statusRows;
  const status=()=>statusRows??=campaignCurrentStatus(s,type,entry,ix);
  const person=id=>id?infoLink('officer',id,people.get(id)?.unit.name||OFFICER_BY_ID[id]?.name||id):'未任命';
- const town=id=>mapNode(s,id)?.name||'—',faction=id=>infoLink('faction',id,FACTIONS[id]?.name||id),city=(id,label=town(id))=>id?(isJunction(s,id)?esc(label):infoLink('city',id,label)):'途中';
+ const town=id=>mapNode(s,id)?.name||'—',faction=id=>factionFlag(FACTIONS[id])+infoLink('faction',id,FACTIONS[id]?.name||id),city=(id,label=town(id))=>id?(isJunction(s,id)?esc(label):infoLink('city',id,label)):'途中';
  const units=(rows,{withWounded=false}={})=>rows.length?`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>部队</th><th>兵种</th><th>${withWounded?'现役兵':'兵力'}</th>${withWounded?'<th>伤兵</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${infoLink('unit',r.unit.id,r.unit.name)}</td><td>${esc(TROOPS[r.unit.type]?.name)}</td><td class="numeric">${n(r.unit.troops)}</td>${withWounded?`<td class="numeric">${n(r.unit.wounded)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">暂无部队</p>';
  const title=dossier&&type==='unit'?entry.unit.name+'队':entry.name||entry.unit?.name,sections=[];
  const add=(id,title,render)=>sections.push(section(id,title,render));
@@ -363,7 +364,8 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   const rows=status().filter(show).map(([label,value,page])=>{
    const mark=label==='被围'?siegeMark:'';
    const short=dossier&&label==='动向'?shortMovement[value]:null;
-   return [label,page?infoLink(type,id,value,page):esc(short||value),mark];
+   const symbol=short&&movementMarks[value];
+   return [label,(symbol?icon(symbol,'movement-mark'):'')+(page?infoLink(type,id,value,page):esc(short||value)),mark];
   });
   if(ownCity)rows.push(['内政重心',CITY_FOCUS[cityFocus(entry)]]);
   return rows.length?fields(rows):'';

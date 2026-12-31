@@ -1,3 +1,4 @@
+import {metricText} from './helpers/metric-text.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,dailyConsumption} from '../strategic-campaign.mjs';
@@ -19,7 +20,7 @@ test('departure review separates real remaining guards from reserves and away co
  const p=newCommand(s,'expedition',c.id);
  Object.assign(p,{step:'review',selected:[leaving.id],leader:leaving.id,advisor:leaving.id,destination:'chenliu'});
  const before=serializeCampaign(s),html=commandMarkup(s,{officerPick:p,personnel:{}},'').body;
- assert.match(html,/<dt>可用守军<\/dt><dd>1,200 人<\/dd>/);
+ assert.match(metricText(html),/<dt>可用守军<\/dt><dd>1,200 人<\/dd>/);
  assert.equal(serializeCampaign(s),before);
 });
 
@@ -72,7 +73,7 @@ test('route selection and review quote the speed, grain and rations of the army 
  assert.equal(home.wounded-pool,600);assert.equal(stock-home.grain,army.supply);
  assert.equal(army.supply,600);assert.equal(food,20);
  for(const [label,value] of [['拟携粮',army.supply],['每日耗粮',food],['无补给续航',Math.floor(army.supply/food)+' 天']]){
-  assert.ok(review.includes(`<dt>${label}</dt><dd>${value}</dd>`));
+  assert.ok(metricText(review).includes(`<dt>${label}</dt><dd>${value}</dd>`));
  }
 });
 
@@ -82,7 +83,7 @@ function reviewedGuards(s,q){
  assert.equal(selectCommandPoint(s,draft,q.target),null);
  const html=commandMarkup(s,{officerPick:draft},'').body;
  assert.doesNotMatch(html,/<p role="alert">/);
- const fact=html.match(/<dt>可用守军<\/dt><dd>([\d,]+) 人<\/dd>/);
+ const fact=metricText(html).match(/<dt>可用守军<\/dt><dd>([\d,]+) 人<\/dd>/);
  assert.ok(fact,'review must show an active guard count');
  assert.equal(serializeCampaign(s),before);
  return Number(fact[1].replaceAll(',',''));

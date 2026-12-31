@@ -1,4 +1,4 @@
-import {metricLabel,capacityLine} from './visual-metrics.mjs';
+import {metricLabel,capacityLine,trend} from './visual-metrics.mjs';
 import {columnHeaders} from './column-help.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {cityBudget,cityBudgetMarkup} from './city-budget.mjs';
@@ -23,7 +23,7 @@ function actualFinanceMarkup(s,city=null){
  const credited=city?row.credited:r.recurring,work=city?row.work:r.work;
  const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="经营、粮食交易与纪事实际入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${metricLabel(name)}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
  const payroll=city&&city.payroll.lastTurn===r.turn?`<p>薪金本旬实发 ${fmt(city.payroll.lastPaid)} 金 · 结算时欠薪 ${fmt(city.payroll.arrears)} 金</p>`:'';
- const net=!city&&r.net?`<p class="finance-net">城仓净变化：${resources.map(([key,name])=>`${name} ${signed(r.net[key])}`).join(' · ')}</p>`:'';
+ const net=!city&&r.net?`<p class="finance-net">城仓净变化：${resources.map(([key,name])=>`${metricLabel(name)}<span class="flow-change ${r.net[key]<0?"loss":r.net[key]>0?"gain":""}">${trend(r.net[key])}${signed(r.net[key])}</span>`).join(' · ')}</p>`:'';
  const report=!city?s.campaign.turnReports.find(report=>report.turn===r.turn):null;
  const details=report?`<details><summary>旬末收支明细</summary>${report.items.map(text=>`<p>${esc(text)}</p>`).join('')}</details>`:'';
  return `<section class="finance-actual"><h3>${campaignDate(s,{turn:r.turn,period:true})}结算</h3>${table}${payroll}${net}${details}</section>`;
