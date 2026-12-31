@@ -1624,7 +1624,7 @@ function renderModal() {
   }
   if(ui.modal==='info-menu'){const info=campaignInfoMenu(ui.infoScope||'self');html=modalShell(info.title,'',info.body,'');}
   if(ui.modal==='campaign-info'){
-   const view=ui.infoView,info=campaignInfoMarkup(state,view?.id?{...view,objectOnly:true}:view);
+   const view=ui.infoView,info=campaignInfoMarkup(state,view?.id?{...view,objectOnly:!(view.rosterIds?.length>1)}:view);
    const previous=ui.infoHistory?.at(-1);
    const back=previous?'<button class="button secondary" data-action="campaign-info-back">'+(previous.type==='officer'&&previous.id?'返回武将':'返回')+'</button>':view?.fromPersonnel?'<button class="button secondary" data-action="campaign-person-back">返回</button>':'';
    const manage=['city','army'].includes(view?.type)&&view?.id?mapObjectActions(state,view.type,view.id):'';
@@ -1761,7 +1761,15 @@ function renderModal() {
     if(!html && modalOpener.screen === main.firstElementChild) restoreInteractionFocus(main,modalOpener.focus,{fallback:false});
     modalOpener = null;
   }
-  if(html){if(state.battle)ui.paused=true;restoreInteractionFocus(detailPanels.panelRoot,overlay.focus||focusSnapshot);}
+  if(html){
+   if(state.battle)ui.paused=true;
+   restoreInteractionFocus(detailPanels.panelRoot,overlay.focus||focusSnapshot);
+   const current=detailPanels.panelRoot.querySelector('.info-object[aria-current="true"]');
+   if(current){
+    const list=current.parentElement,top=current.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    if(top<0||top+current.offsetHeight>list.clientHeight)list.scrollTop+=top-(list.clientHeight-current.offsetHeight)/2;
+   }
+  }
   pageGuides.schedule();
   syncAudioScene();
 }
@@ -3227,7 +3235,10 @@ function handleCampaignAction(action,el){
    const kind=el.dataset.kind,id=el.dataset.id;if(!factionDirectoryRows(state,kind).some(r=>String(r.id)===id)){toast('对象已不在本势力名册');renderModal();return true;}
    if(isPlanning(state)&&(kind==='city'||kind==='army')){if(kind==='city')ui.city=id;else ui.army=id;ui.mapSupplyArmy=kind==='army'?id:null;ui.strategyTab=kind;ui.mapFocusKey=null;ui.mapPanelOpen=true;ui.mapDirectoryOpen=false;ui.mapObject=null;ui.modal=null;renderMapUI();return true;}
    if(kind==='battle'){ui.directoryBattle=state.campaign.battles.find(r=>String(r.id)===id).id;openModal('faction-battle');return true;}
-   ui.infoReturn='faction-directory';ui.infoHistory=[];ui.infoView={type:kind,id,objectOnly:true,page:kind==='officer'?({abilities:'基本',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'}[ui.factionDirectories.officer.tab]||'基本'):undefined};openModal('campaign-info');return true;
+   // Keep the exact filtered order, including the separately sorted payroll.
+   const roster=kind==='officer'&&el.closest('.officer-directory');
+   const rosterIds=roster?Array.from(roster.querySelectorAll('[data-action="faction-object"][data-kind="officer"]'),button=>button.dataset.id):undefined;
+   ui.infoReturn='faction-directory';ui.infoHistory=[];ui.infoView={type:kind,id,objectOnly:true,rosterIds,page:kind==='officer'?({abilities:'基本',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'}[ui.factionDirectories.officer.tab]||'基本'):undefined};openModal('campaign-info');return true;
   }
   if(action==='scout-report'){ui.scoutReport={task:el.dataset.task,key:el.dataset.key};openModal('scout-report');return true;}
   if(action==='scout-choose'&&ui.modal==='scouting'&&isPlanning(state)){
@@ -3272,7 +3283,10 @@ function handleCampaignAction(action,el){
   }
   if(action==='campaign-info-page'){ui.infoView.page=el.dataset.page;renderModal();return true;}
   if(action==='campaign-activity-page'){if(ui.modal==='activity-record')ui.activityRecord.beforeDay=Number(el.dataset.day);else{ui.infoView.activityBefore=Number(el.dataset.day);ui.infoView.page='当前动态';}renderModal();return true;}
-  if(action==='campaign-info-peer'){ui.infoView={...ui.infoView,type:el.dataset.kind,id:el.dataset.id};renderModal();return true;}
+  if(action==='campaign-info-peer'){
+   if(!ui.infoView?.rosterIds?.includes(el.dataset.id))return true;
+   ui.infoView={...ui.infoView,id:el.dataset.id,activityBefore:undefined};renderModal();return true;
+  }
   if(action==='campaign-info-back'){if(!ui.infoHistory.at(-1)?.id&&detailPanels.hasSource){closeModal();return true;}ui.infoView=ui.infoHistory.pop()||{type:'city'};renderModal();return true;}
   if(action==='campaign-info-home'&&detailPanels.hasSource){closeModal();return true;}
   if(action==='campaign-info-tab'||action==='campaign-info-home'||action==='campaign-info-scope'){selectInfoDirectory(ui,el.dataset.kind||ui.infoView.type,el.dataset.scope||ui.infoView.scope);renderModal();return true;}

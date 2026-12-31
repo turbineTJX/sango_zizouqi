@@ -141,6 +141,23 @@ try{
  await page.locator('[data-action="officer-directory-tab"][data-tab="status"]').click();
  await page.locator('.talent-panel>summary').click();await expectToken('.talent-panel>summary','backgroundColor','--ui-panel-recessed');
  await page.locator('.officer-directory [data-action="faction-object"]').first().click();await inspect('11-officer');
+ const dossier=page.locator('.modal .info-dossier');
+ assert.equal(await dossier.locator('.rating-polygon').count(),1);
+ assert.equal(await dossier.locator('.officer-ratings dd').count(),5);
+ assert.equal(await dossier.locator('.officer-merit progress').count(),1);
+ assert.doesNotMatch(await dossier.innerText(),/距升级/);
+ await checkDesktopLayout('officer-fields','.officer-ratings :is(dt,dd),.officer-merit>span,.personal-links>*','16px');
+ await dossier.locator('[data-page="技能"]').click();
+ for(const name of ['卞氏','仓慈','曹操']){
+  await dossier.locator('.info-object-list').getByText(name,{exact:true}).click();
+  assert.equal(await dossier.getAttribute('data-info-page'),'兵种适性');
+  assert.equal(await dossier.locator('.info-object.selected').innerText(),name);
+  assert.equal(await dossier.locator('.info-portrait').getAttribute('data-art-scene'),'portrait');
+ }
+ await dossier.locator('[data-page="基本"]').click();
+ await dossier.locator('[data-kind="stipend"]').click();
+ await a('campaign-info-back').click();
+ assert.equal(await dossier.locator('.info-object.selected').innerText(),'曹操');
  await a('directory-back').click();await page.setViewportSize({width:844,height:390});await inspect('12-roster-landscape');await close();
  await councilCommand(page,'faction-domestic');await inspect('13-domestic-landscape');await close();await closeCouncil(page);
  await a('settings').click();await inspect('14-settings-landscape');await close();

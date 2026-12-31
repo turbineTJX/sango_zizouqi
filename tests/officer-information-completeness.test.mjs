@@ -47,7 +47,7 @@ test('武将基本页显示五维和性格，忠诚与薪册一致，个人交�
   assert.ok(basic.includes(field));
   assert.equal((basic.match(/<dt>忠诚<\/dt>/g)||[]).length,1);
   assert.doesNotMatch(basic,/与主君|忠诚变化|变化概率|relationship-list|data-treasure-slot|<dd>无<\/dd>/);
-  assert.match(basic,/<table class="officer-ratings"[^]*统率[^]*武力[^]*智力[^]*政治[^]*魅力/);
+  assert.match(basic,/<div class="officer-ratings"[^]*<polygon class="rating-polygon"[^]*统率[^]*武力[^]*智力[^]*政治[^]*魅力/);
   assert.match(basic,/<dt>性情<\/dt><dd>冷静<\/dd>[^]*<dt>志向<\/dt><dd>随势<\/dd>[^]*<dt>情义<\/dt><dd>平常<\/dd>/);
   assert.ok(campaignInfoMarkup(s,{type:'officer',id,page:'基本'}).body.includes(field));
   const payroll=factionDirectoryMarkup(s,'officer',{tab:'payroll',query:'钟繇'});

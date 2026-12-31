@@ -1077,3 +1077,18 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
     max-height: 76vh;
   }
 }
+
+@media (min-width:1001px){
+ #app :is(.national-lobby,.campaign-lobby) .text-button,
+ #app .custom-battle summary,
+ #overlay-root .modal:has(.review-army,.unit-muster,.officer-directory,.info-dossier[data-info-kind="officer"]) :is(.column-help,.field-sort,.personnel-name,.text-button,summary),
+ #overlay-root .modal .unit-muster :is(button,select,input){
+  min-height:var(--ui-control-height);font-size:var(--ui-text-base)
+ }
+ #overlay-root .modal:has(.review-army,.unit-muster,.officer-directory,.info-dossier) :is(.close-button,.page-guide-trigger,.column-help){
+  min-width:var(--ui-control-height);min-height:var(--ui-control-height)
+ }
+ #app .history-ledger :is(th,td),#overlay-root .modal :is(.unit-muster-columns,.review-army th){font-size:var(--ui-text-base)}
+ #app .history-ledger tr{height:var(--ui-row-height)}
+ #app .custom-battle summary{line-height:var(--ui-control-height)}
+}

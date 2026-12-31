@@ -97,7 +97,6 @@ const stateIcon=(name,label)=>`<span class="info-state-icon" role="img" title="$
 const siegeMark='<svg class="icon siege-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10h4v3h3v-3h2v3h3v-3h4v10H4ZM10 20v-3a2 2 0 0 1 4 0v3M2 2l6 5H4m4 0V3m14-1-6 5h4m-4 0V3"/></svg>';
 const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value,mark])=>`<div><dt>${mark||''}${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
 const facts=items=>fields(items,'officer-facts');
-const ratingTrack=value=>`<span class="rating-track" aria-hidden="true"><i style="width:${Number.isFinite(value)?Math.min(100,Math.max(0,value)):0}%"></i></span>`;
 function officerTitle(s,r){
  const {unit:u,personFate:p,army}=r;
  if(p)return p.status==='DEAD'?'已故':'俘虏';
@@ -193,31 +192,35 @@ function officerObject(s,data,{type,id}){
 }
 function officerRatings(s,r,own){
  const u=r.unit,profile=OFFICER_BY_ID[u.id];
- const signs=['flag','sword','scroll','home','people'];
- const scores=OFFICER_STATS.map(([key,label],i)=>({label,value:u[key]??profile?.[key],sign:signs[i]}));
- const point=(i,scale)=>{
-  const angle=2*Math.PI*i/5-Math.PI/2;
-  return [100+Math.cos(angle)*scale,100+Math.sin(angle)*scale].map(Math.round).join(',');
+ const scores=OFFICER_STATS.map(([key,label])=>[label,u[key]??profile?.[key]]);
+ // Keep the scale identical across officers. Labels are HTML so resizing the plot never scales text.
+ const point=(index,value)=>{
+  const angle=index*2*Math.PI/scores.length-Math.PI/2,radius=Math.min(100,Math.max(0,value||0));
+  return [Math.round(Math.cos(angle)*radius),Math.round(Math.sin(angle)*radius)];
  };
- const ring=scale=>scores.map((_,i)=>point(i,scale)).join(' ');
- const values=scores.map(({value},i)=>point(i,Math.max(0,Math.min(1,(value||0)/100))*70)).join(' ');
- const radar=`<svg class="officer-radar" viewBox="0 0 200 192" aria-hidden="true">
-  <g fill="none" stroke="currentColor">${[17.5,35,52.5,70].map(size=>`<polygon points="${ring(size)}"/>`).join('')}${scores.map((_,i)=>`<path d="M100,100L${point(i,70)}"/>`).join('')}</g>
-  <polygon class="rating-polygon" points="${values}"/>
-  ${scores.map(({label},i)=>{const [x,y]=point(i,89).split(',');return `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle">${label}</text>`}).join('')}
- </svg>`;
- const table=`<table class="officer-ratings" aria-label="武将能力"><tbody>${scores.map(({label,value,sign})=>`<tr><th scope="row">${icon(sign)}${label}</th><td>${ratingTrack(value)}</td><td>${n(value)}</td></tr>`).join('')}</tbody></table>`;
+ const ring=value=>scores.map(([,score],i)=>point(i,value??score).join(',')).join(' ');
+ const radar=`<div class="officer-ratings">
+  <svg viewBox="-100 -104 200 190" aria-hidden="true" fill="none" stroke="currentColor">
+   ${[25,50,75,100].map(v=>`<polygon points="${ring(v)}"/>`).join('')}
+   ${scores.map((_,i)=>`<path d="M0 0L${point(i,100)}"/>`).join('')}
+   <polygon class="rating-polygon" points="${ring()}"/>
+  </svg>
+  <dl aria-label="武将能力">${scores.map(([label,value])=>`<div><dt>${label}</dt><dd>${n(value)}</dd></div>`).join('')}</dl>
+ </div>`;
  const merit=u.merit,cost=meritNeeded(u.level);
- const courtesy=u.courtesy||profile?.courtesy;
- const personal=facts(strategyRows(strategyTraits(profile)))+facts([['等级',n(u.level)],['功绩',n(merit)],['距升级',cost?n(cost-merit):'已满级'],...(courtesy&&courtesy!=='未载'?[['字',esc(courtesy)]]:[])]);
+ const personal=facts(strategyRows(strategyTraits(profile)));
+ const growth=`<div class="officer-merit"><strong>等级 ${n(u.level)}</strong>
+  <span>功绩 ${n(merit)}${cost?' / '+n(cost):''}</span>
+  ${cost?`<progress aria-label="本级功绩" value="${merit}" max="${cost}"></progress>`:'<span>已满级</span>'}
+ </div>`;
  const links=[];
  if(own&&!r.personFate){
   const grade=officerGrade(s,u.id);
-  links.push(infoLink('stipend',u.id,gradeLabel(grade)+' · 月俸 '+n(gradeSalary(grade))+' 金'));
+  links.push('<span>官阶 <b>'+esc(gradeLabel(grade))+'</b></span>',infoLink('stipend',u.id,'月俸 '+n(gradeSalary(grade))+' 金'));
  }
  const count=equippedTreasureIds(u).length;
  if(!r.personFate&&(count||own&&isPlanning(s)))links.push(infoLink('treasures',u.id,count?'宝物 '+count:'宝物'));
- return `<div class="rating-grid">${radar}${table}</div>${personal}${links.length?`<div class="personal-links">${links.join('')}</div>`:''}`;
+ return `${radar}${growth}${personal}${links.length?`<div class="personal-links">${links.join('')}</div>`:''}`;
 }
 function officerRelationships(s,id,others,{query='',sort,direction}){
  const columns=[['name','姓名','查看对方的武将详情。'],['faction','势力','对方目前所属的势力。'],['label','关系','两人当前的亲属或结义关系。'],['score','交情','从疏到亲依次为'+OFFICER_BANDS.relationship.labels.join('、')+'。']];
@@ -417,7 +420,10 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   const loyalty=known&&r.personFate?.status!=='DEAD'?[['忠诚',loyaltyText(ledger[id]??u.loyalty??85)]]:[];
   if(isUnit)add('visual','部队能力',()=>unitVisualSummary(u));
   add('overview','归属',()=>{
-   if(officerPage)return facts([['势力',faction(r.faction)],['身份',esc(officerTitle(s,r))],...loyalty]);
+   if(officerPage){
+    const courtesy=u.courtesy||OFFICER_BY_ID[u.id]?.courtesy;
+    return facts([['势力',faction(r.faction)],['身份',esc(officerTitle(s,r))],...loyalty,...(courtesy&&courtesy!=='未载'?[['字',esc(courtesy)]]:[])]);
+   }
    const stationed=isUnit&&u.mission&&r.stationedCity;
    const position=stationed?city(r.stationedCity):u.mission?`${city(u.mission.location)}${u.mission.route.length?' → '+city(u.mission.route[0]):''}`:r.army?.travel?`${city(r.army.travel.from)} → ${city(r.army.travel.to)}`:r.idle?.destination?personnelPosition(r.idle,id=>city(id)):city(r.city);
    const place=stationed?'部队驻地':'所在';
@@ -545,7 +551,11 @@ function dossierMarkup(s,type,view,ix,detail){
  if(!entry)return '<p class="muted">对象已离开名册</p>';
  const pages=dossierPages[type].filter(([,ids])=>ids.some(id=>detail.sections.some(section=>section.id===id))),chosen=type==='officer'?({'技能':'兵种适性','交情表':'交情'}[view.page]||view.page):view.page,page=pages.some(([key])=>key===chosen)?chosen:pages[0][0];
  const faction=entry.faction||entry.owner,portrait=entry.unit||(type==='army'?entry.units.find(u=>u.id===entry.leader):null);
- const siblings=view.objectOnly?[]:ix[type].filter(r=>type==='faction'||(r.faction||r.owner)===faction);
+ let siblings=view.objectOnly?[]:ix[type].filter(r=>type==='faction'||(r.faction||r.owner)===faction);
+ if(type==='officer'&&view.rosterIds&&!view.objectOnly){
+  const visible=new Map(siblings.map(r=>[r.unit.id,r]));
+  siblings=view.rosterIds.map(id=>visible.get(id)).filter(Boolean);
+ }
  const officer=type==='officer',basic=officer&&page==='基本',ids=pages.find(([key])=>key===page)[1];
  const jump=type==='unit'?infoLink('officer',entry.unit.id,'主将'):basic?`<div data-info-section="overview">${detail.sections.find(r=>r.id==='overview').html}</div>`:'';
  const content=basic?officerSheet(detail,ids):campaignInfoSections(detail,{sections:ids,omitTitle:page});
@@ -553,7 +563,7 @@ function dossierMarkup(s,type,view,ix,detail){
   const label=dossierPageLabels[key]||key;
   return `<button class="button ${page===key?'primary':'secondary'}" data-action="campaign-info-page" data-page="${key}" aria-pressed="${page===key}">${label}</button>`;
  }).join('');
- return `<div class="info-dossier ${view.objectOnly?'info-single-object':''}" data-info-kind="${type}" data-info-page="${page}">${view.objectOnly?'':`<aside class="info-object-list" aria-label="${INFO_TYPES[type]}名册"><h3>${INFO_TYPES[type]}名册 <small>${siblings.length}</small></h3>${siblings.map(r=>{const id=r.unit?.id||r.id;return `<button class="info-object ${id===view.id?'selected':''}" data-action="campaign-info-peer" data-kind="${type}" data-id="${esc(id)}" aria-current="${id===view.id?'true':'false'}">${esc(r.unit?.name||r.name)}</button>`;}).join('')}</aside>`}<aside class="info-identity"${portrait?'':' hidden'}>${portrait?`<button type="button" class="info-portrait" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(portrait.id)}" aria-label="查看${esc(portrait.name)}武将详情" data-art-portrait="${esc(portrait.id)}" data-art-scene="${type==='city'?'domestic':['army','unit'].includes(type)?'command':page==='当前动态'?activityArtScene(officerActivities(s).get(portrait.id),ACTIONS[s.campaign.domestic.assignments.find(a=>a.officerId===portrait.id)?.action?.key]):'detail'}"><span>${esc(portrait.name)}</span></button>`:''}${portrait&&!['officer','unit'].includes(type)?`<p>${type==='city'?'太守':type==='army'?'军团长':'主将'} · ${esc(portrait.name)}</p>`:''}${jump}</aside><div class="info-dossier-content"><nav class="info-tabs" aria-label="详情分类">${tabs}</nav>${type==='unit'&&page==='所属武将'?`<div class="info-member-link">${jump}</div>`:''}${content}</div></div>`;
+ return `<div class="info-dossier ${view.objectOnly?'info-single-object':''}" data-info-kind="${type}" data-info-page="${page}">${view.objectOnly?'':`<aside class="info-object-list" aria-label="${INFO_TYPES[type]}名册">${view.rosterIds?'':`<h3>${INFO_TYPES[type]}名册 <small>${siblings.length}</small></h3>`}${siblings.map(r=>{const id=r.unit?.id||r.id;return `<button class="info-object ${id===view.id?'selected':''}" data-action="campaign-info-peer" data-kind="${type}" data-id="${esc(id)}" aria-current="${id===view.id?'true':'false'}">${esc(r.unit?.name||r.name)}</button>`;}).join('')}</aside>`}<aside class="info-identity"${portrait?'':' hidden'}>${portrait?`<button type="button" class="info-portrait" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(portrait.id)}" aria-label="查看${esc(portrait.name)}武将详情" data-art-portrait="${esc(portrait.id)}" data-art-scene="${officer&&(view.rosterIds||page!=='当前动态')?'portrait':type==='city'?'domestic':['army','unit'].includes(type)?'command':page==='当前动态'?activityArtScene(officerActivities(s).get(portrait.id),ACTIONS[s.campaign.domestic.assignments.find(a=>a.officerId===portrait.id)?.action?.key]):'detail'}"><span>${esc(portrait.name)}</span></button>`:''}${portrait&&!['officer','unit'].includes(type)?`<p>${type==='city'?'太守':type==='army'?'军团长':'主将'} · ${esc(portrait.name)}</p>`:''}${jump}</aside><div class="info-dossier-content"><nav class="info-tabs" aria-label="详情分类">${tabs}</nav>${type==='unit'&&page==='所属武将'?`<div class="info-member-link">${jump}</div>`:''}${content}</div></div>`;
 }
 // Keep each list's filters in UI memory, independently of object details and saves.
 export function rememberInfoDirectory(ui){

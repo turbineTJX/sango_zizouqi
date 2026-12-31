@@ -29,7 +29,10 @@ test('dossier pages do not evaluate hidden stats and keep standalone status snap
  const status=campaignInfoDetail(s,'officer',id,{sections:['status']});
  assert.deepEqual(status.sections.map(row=>row.id),['status']);
  assert.equal(reads,0);
- assert.match(page('基本'),/<dt>功绩<\/dt>/);
+ const basic=page('基本');
+ assert.match(basic,/功绩 0 \/ 600/);
+ assert.match(basic,/<progress aria-label="本级功绩" value="0" max="600">/);
+ assert.doesNotMatch(basic,/距升级|rating-track/);
  assert.equal(reads,1);
  assert.match(status.sections[0].html,/许昌/);
  home.name='新城名';

@@ -1080,7 +1080,7 @@ const groups={
   await page.setViewportSize({width:1366,height:768});
   const fullSheet=async()=>{
    const sheet=page.locator('.modal .officer-sheet');
-   assert.equal(await sheet.locator('.officer-ratings th').count(),5);
+   assert.equal(await sheet.locator('.officer-ratings dt').count(),5);
    assert.ok(await sheet.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.modal-footer').getBoundingClientRect().top+1));
   };
   await fullSheet();
@@ -1092,17 +1092,20 @@ const groups={
   await shot('officer-unit','点所属的部队名，查看现役兵与伤兵','[data-info-section="troops"]');
   await page.locator('[data-action="campaign-info-back"]').click();
   assert.equal(await loyalty.innerText(),listed);
-  await page.setViewportSize({width:390,height:844});
-  assert.equal(await loyalty.innerText(),listed);
-  await fullSheet();
-  await shot('officer-loyalty-mobile','手机上查看武将的当前忠诚');
-  await page.setViewportSize({width:844,height:390});
-  await shot('officer-loyalty-landscape','横屏查看所属、忠诚和五维');
-  await page.setViewportSize({width:390,height:844});
+  const desktopOnly=process.argv.includes('--desktop-only');
+  if(!desktopOnly){
+   await page.setViewportSize({width:390,height:844});
+   assert.equal(await loyalty.innerText(),listed);
+   await fullSheet();
+   await shot('officer-loyalty-mobile','手机上查看武将的当前忠诚');
+   await page.setViewportSize({width:844,height:390});
+   await shot('officer-loyalty-landscape','横屏查看所属、忠诚和五维');
+   await page.setViewportSize({width:390,height:844});
+  }
   await page.locator('[data-action="campaign-info-page"][data-page="交情"]').click();
   const list=page.locator('.relationship-list');
   await list.waitFor({timeout:4500});
-  await shot('officer-relations-mobile','手机上查阅与已知武将的交情');
+  if(!desktopOnly)await shot('officer-relations-mobile','手机上查阅与已知武将的交情');
   await page.setViewportSize(viewport);
   const query=page.locator('#officer-relationship-query');
   await query.fill('亲密');

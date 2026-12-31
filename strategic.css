@@ -387,15 +387,14 @@
  & .officer-facts dt,& .affiliation-label{color:var(--ui-muted);font-size:var(--ui-text-sm);flex-shrink:0}
  & .officer-facts dd{margin:0;overflow-wrap:anywhere;font-weight:var(--ui-weight-label);color:var(--ui-text)}
  & .officer-facts .personnel-name,& .officer-sheet .personnel-name,& .relationship-list .personnel-name{
-  font:inherit;color:var(--ui-hot-gold);min-height:32px;padding:0;white-space:normal;overflow-wrap:anywhere
+  font:inherit;color:var(--ui-hot-gold);min-height:var(--ui-control-height);padding:0;white-space:normal;overflow-wrap:anywhere
  }
  & .info-identity .officer-facts>div{min-height:40px}
  & .info-identity .officer-facts>div+div{border-top:1px solid var(--ui-line-soft)}
- & .info-identity .officer-facts>div:nth-child(3) dd{font-size:var(--ui-text-title);color:var(--ui-hot-gold)}
  & .info-dossier-content .info-tabs{display:block;overflow:visible;margin:0 0 12px}
  & .officer-tabs,& .officer-subtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
- & .info-tabs button[aria-pressed]{padding:7px 2px;min-width:0;white-space:nowrap;letter-spacing:.04em}
- & .officer-subtabs .button[aria-pressed]{background:none;border:none;border-radius:0;box-shadow:none;font-size:var(--ui-text-sm);color:var(--ui-muted)}
+ & .info-tabs button[aria-pressed]{min-height:var(--ui-control-height);padding:7px 2px;min-width:0;white-space:nowrap;letter-spacing:.04em}
+ & .officer-subtabs .button[aria-pressed]{background:none;border:none;border-radius:0;box-shadow:none;font-size:var(--ui-text-base);color:var(--ui-muted)}
  & .officer-subtabs .button[aria-pressed="true"]{color:var(--ui-hot-gold);box-shadow:inset 0 -2px var(--ui-gilding)}
  & .officer-row[data-info-section="status"],& .affiliation-label,& .affiliation-links,& .personal-links{display:flex;align-items:center}
  & .officer-row[data-info-section="status"]{gap:24px;padding:4px 10px;background:var(--ui-panel-recessed)}
@@ -403,22 +402,32 @@
  & .affiliation-links,& .personal-links{gap:0 24px;flex-wrap:wrap;min-width:0}
  & .officer-sheet .personnel-name{display:inline-flex;align-items:center;gap:5px;font-weight:var(--ui-weight-label)}
  & .officer-sheet .personnel-name::after{content:"";width:6px;height:6px;border-top:1px solid;border-right:1px solid;transform:rotate(45deg);flex:none}
- & .personal-links{padding:6px 10px;justify-content:space-between;font-size:var(--ui-text-sm)}
- & .affiliation-label .icon,& .officer-ratings .icon,& .relationship-tools .icon{color:var(--ui-gilding);flex:none;width:19px;height:19px}
- & .rating-grid{display:grid;grid-template-columns:36% 1fr;gap:16px;align-items:center;padding:6px 10px 6px 0}
- & .officer-radar{width:100%;max-height:222px;color:var(--ui-line)}
- & .officer-radar text{font-size:13px;fill:var(--ui-porcelain)}
- & .officer-radar .rating-polygon{stroke:var(--ui-hot-gold);stroke-width:1.6;fill:var(--ui-gilding);fill-opacity:.4}
- & .officer-ratings{width:100%;border-collapse:collapse;text-align:right}
- & .officer-ratings th{width:4.5em;text-align:left;font-size:var(--ui-text-base);font-weight:var(--ui-weight-label);color:var(--ui-porcelain)}
- & .officer-ratings .icon{vertical-align:-4px;margin-right:6px}
- & .officer-ratings td{line-height:1.2;font-size:var(--ui-text-title-compact);color:var(--ui-text);padding:6px 0}
- & .officer-ratings td:last-child{width:2.4em;font-weight:var(--ui-weight-strong)}
- & .rating-track{display:block;height:5px;background:var(--ui-ink);color:var(--ui-gilding)}
- & .rating-track i{display:block;height:100%;background:currentColor}
- & [data-info-section="ratings"]>.officer-facts{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ui-hairline)}
+ & .personal-links{padding:var(--ui-space-1) var(--ui-space-2);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:start;font-size:var(--ui-text-base)}
+ & .affiliation-label .icon,& .relationship-tools .icon{color:var(--ui-gilding);flex:none;width:19px;height:19px}
+ & .officer-ratings{
+  position:relative;margin:var(--ui-space-2) auto;max-width:100%;
+  width:clamp(380px,42dvh,476px);font-size:var(--ui-text-base);
+  padding-top:calc(1.5em + var(--ui-space-1))
+ }
+ & .officer-ratings svg{display:block;width:54%;margin:auto;color:var(--ui-line)}
+ & .rating-polygon{fill:var(--ui-accent);fill-opacity:.32;stroke:var(--ui-hot-gold);stroke-width:2}
+ & .officer-ratings dl{margin:0;position:absolute;inset:0}
+ & .officer-ratings dl>div{position:absolute;display:flex;align-items:center;gap:var(--ui-space-2);white-space:nowrap;line-height:1.5}
+ & .officer-ratings dt{color:var(--ui-text)}
+ & .officer-ratings dd{margin:0;color:var(--ui-hot-gold);font-weight:var(--ui-weight-strong);min-width:3ch;text-align:right}
+ & .officer-ratings dl>div:first-child{top:0;left:50%;transform:translateX(-50%)}
+ & .officer-ratings dl>div:nth-child(2){top:39%;left:78%}
+ & .officer-ratings dl>div:nth-child(3){bottom:0;left:70%}
+ & .officer-ratings dl>div:nth-child(4){bottom:0;right:70%}
+ & .officer-ratings dl>div:nth-child(5){top:39%;right:78%}
+ & .officer-merit{display:flex;font-size:var(--ui-text-base);min-height:var(--ui-row-height);color:var(--ui-text);align-items:center;gap:var(--ui-space-4);flex-wrap:wrap;padding:var(--ui-space-2);border-top:1px solid var(--ui-hairline)}
+ & .officer-merit strong{color:var(--ui-hot-gold)}
+ & .officer-merit progress{flex:1;min-width:6em;height:var(--ui-space-2);border:0;background:var(--ui-ink);accent-color:var(--ui-accent)}
+ & .officer-merit progress::-webkit-progress-bar{background:var(--ui-ink)}
+ & .officer-merit progress::-webkit-progress-value{background:var(--ui-accent)}
+ & [data-info-section="ratings"]>.officer-facts{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ui-hairline)}
  & [data-info-section="ratings"]>.officer-facts>div{min-height:40px;padding:4px 14px;border-bottom:1px solid var(--ui-hairline)}
- & [data-info-section="ratings"]>.officer-facts>div:not(:nth-child(4n+1)){border-left:1px solid var(--ui-line-soft)}
+ & [data-info-section="ratings"]>.officer-facts>div+div{border-left:1px solid var(--ui-line-soft)}
  & [data-info-section="family"] .info-fields{grid-template-columns:1fr}
  & [data-info-section="family"] .info-fields>div{grid-template-columns:5em minmax(0,1fr)}
  & [data-info-section="family"] .info-fields dd{text-align:left}
@@ -440,9 +449,8 @@
  & .relationship-list .personnel-table th:last-child{width:32%}
  & .relationship-list .personnel-table :is(th:last-child,td.numeric){text-align:right}
  & .relation-score{justify-content:flex-end}
- & .relation-score .rating-track{width:60%;max-width:132px;margin:0;color:var(--ui-line)}
- & .relation-score.friendly,& .relation-score.friendly .rating-track{color:var(--ui-success)}
- & .relation-score.distant,& .relation-score.distant .rating-track{color:var(--ui-danger)}
+ & .relation-score.friendly{color:var(--ui-success)}
+ & .relation-score.distant{color:var(--ui-danger)}
 }
 #overlay-root .modal .officer-object{
  & .posting-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -458,9 +466,6 @@
 @container officer-panel (max-width:760px){
  #overlay-root .modal .info-dossier[data-info-kind="officer"]{
   & .info-tabs button[aria-pressed]{min-height:34px;font-size:var(--ui-text-sm);letter-spacing:0}
-  & .rating-grid{gap:12px;padding:6px}
-  & .officer-ratings td{padding-block:5px}
-  & .officer-ratings th{font-size:var(--ui-text-sm)}
   & [data-info-section="ratings"]>.officer-facts>div{padding:5px 8px;min-height:34px;gap:4px}
   & .relationship-list .personnel-table :is(td,th){padding:5px 4px;font-size:var(--ui-text-sm)}
   & .relationship-list .personnel-table th:last-child{width:26%}
@@ -473,35 +478,24 @@
   & .info-identity .info-portrait[data-art-scene]{width:84px;height:110px}
   & [data-info-section="overview"]{border:0;padding:0 12px}
   & .info-identity .officer-facts>div{min-height:35px}
-  & .info-identity .officer-facts>div:nth-child(3) dd{font-size:var(--ui-text-title-compact)}
   &:not([data-info-page="基本"],[data-info-page="当前动态"]) .info-identity{display:none}
   &[data-info-page="当前动态"] .info-identity{display:flex;justify-content:center}
   & .info-tabs button[aria-pressed]{padding:4px 0}
   & .info-dossier-content .info-tabs{margin:0 0 8px}
   & .officer-row[data-info-section="status"]{gap:14px;font-size:var(--ui-text-sm)}
   & .affiliation-links{gap:0 16px}
-  & .rating-grid{grid-template-columns:42% 1fr}
-  & .officer-radar text{font-size:16px}
-  & .officer-ratings th{width:4.3em}
-  & .officer-ratings .icon{width:16px;height:16px;margin-right:4px}
   & [data-info-section="ratings"]>.officer-facts>div{flex-direction:column;justify-content:center;gap:2px}
   & .relationship-list{max-height:max(144px,100dvh - 318px)}
  }
 }
 @container officer-panel (max-width:454px){
  #overlay-root .modal .info-dossier[data-info-kind="officer"]{
-  & .relationship-list .rating-track{display:none}
   & .relationship-list .personnel-table :is(td,th){padding:4px 2px}
   & .relationship-list .personnel-table th{white-space:nowrap}
-  & .rating-grid{gap:6px;padding-inline:0}
-  & .officer-ratings th{width:3.7em}
-  & .officer-ratings td:last-child{width:2em}
-  & .officer-radar text{font-size:17px}
  }
 }
 @container officer-panel (max-width:330px){
  #overlay-root .modal .info-dossier[data-info-kind="officer"]{
-  & .officer-ratings .icon{display:none}
   & .relationship-list .personnel-table .field-sort{padding-inline:0}
   & .relationship-list .personnel-table .column-help{margin-left:0}
  }
@@ -513,10 +507,6 @@
   & .info-dossier-content .info-tabs{margin-bottom:6px}
   & .info-tabs button[aria-pressed]{min-height:32px;padding-block:4px;font-size:var(--ui-text-sm)}
   & .info-identity .officer-facts>div{min-height:32px}
-  & .info-identity .officer-facts>div:nth-child(3) dd{font-size:var(--ui-text-title-compact)}
-  & .rating-grid{grid-template-columns:30% 1fr;padding:0 6px}
-  & .officer-radar{max-height:132px}
-  & .officer-ratings td{padding-block:1px;font-size:var(--ui-text-base)}
   & .officer-row[data-info-section="status"]{padding-block:0}
   & .relationship-tools{margin-bottom:5px}
   & .relationship-list{max-height:max(138px,100dvh - 232px)}
@@ -532,5 +522,44 @@
    & .info-identity .officer-facts dd{text-align:center}
    & .relationship-tools input{min-height:30px;padding-block:2px}
   }
+ }
+}
+
+@media (min-width:1001px){
+ #overlay-root .modal .info-dossier[data-info-kind="officer"]{
+  & :is(.officer-facts dt,.officer-facts dd,.affiliation-label,.officer-merit,.personal-links,.info-tabs button[aria-pressed],.officer-sheet .personnel-name,.officer-ratings dt,.officer-ratings dd){font-size:var(--ui-text-base)}
+  & .info-tabs button[aria-pressed]{min-height:var(--ui-control-height)}
+  & .catalog-aptitudes :is(span,b),& .relationship-list .personnel-table :is(th,td){font-size:var(--ui-text-base)}
+  & .officer-tabs button[aria-pressed=true]{background:var(--ui-selected);box-shadow:inset 0 -2px var(--ui-accent)}
+ }
+ @container officer-panel (max-width:620px){
+  #overlay-root .modal .info-dossier[data-info-kind="officer"][data-info-page="基本"]{
+   & .info-identity .info-portrait[data-art-scene]{height:84px}
+   & .info-identity .officer-facts{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--ui-space-3)}
+   & .info-identity .officer-facts>div{min-height:var(--ui-row-height);border:0}
+   & .officer-row[data-info-section="status"]{padding-block:0}
+   & [data-info-section="ratings"]>.officer-facts>div{flex-direction:row;min-height:var(--ui-row-height);justify-content:space-between}
+   & .personal-links{column-gap:var(--ui-space-1)}
+   & .personal-links .personnel-name{justify-self:end}
+   & .officer-ratings{width:min(100%,340px);margin-block:var(--ui-space-1)}
+  }
+ }
+ #overlay-root.detail-replaces-source .detail-inspection .modal:has(.info-object-list){
+  width:min(1240px,100%);height:min(800px,calc(100dvh - 48px))
+ }
+ #overlay-root .modal .modal-body:has(.info-object-list){flex:1;min-height:0}
+ #overlay-root .modal .info-dossier[data-info-kind="officer"]:has(.info-object-list){
+  --portrait:clamp(200px,21cqi,272px);
+  grid-template-columns:clamp(136px,14cqi,168px) var(--portrait) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);height:100%;gap:var(--ui-space-4);
+  & .info-object-list,& .info-dossier-content{height:100%;max-height:none;min-height:0;overflow:auto;scrollbar-gutter:stable}
+  & .info-object-list{border-color:var(--ui-hairline);padding-right:var(--ui-space-2)}
+  & .info-object{min-height:var(--ui-control-height);font-size:var(--ui-text-base);margin:0;padding:var(--ui-space-1) var(--ui-space-3);background:none;border:0;border-left:var(--ui-space-1) solid transparent}
+  & .info-object:hover{background:var(--ui-row-hover)}
+  & .info-object[aria-current=true]{background:var(--ui-selected);border-color:var(--ui-accent);font-weight:var(--ui-weight-strong)}
+  & .info-object:focus-visible{outline:var(--ui-focus);outline-offset:-2px}
+  & .info-identity{max-height:100%;overflow:auto}
+  & .info-identity .info-portrait[data-art-scene]{height:min(calc(var(--portrait) * 1.25),44dvh)}
+  & .info-tabs{position:sticky;top:0;z-index:3;background:var(--ui-panel-recessed)}
  }
 }
