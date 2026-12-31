@@ -30,6 +30,29 @@ test('不同君主使用同一个地理判断，须有本方立足点和通路',
  assert.equal(score(ctx,{...profile,scenarioId:'custom'}),0);
 });
 
+test('陈留定策时，编年方向不能压过明显更好的战机、守备、救粮和在途军令',()=>{
+ const s=opening(),ctx=strategicContext(s,'cao'),algorithms=s.campaign.ai.algorithms;
+ // 固定君主性格和候选，单独比较编年方向对选策的影响。
+ const profile={...factionStrategicProfile(s,'cao'),traits:{initiative:50,temperament:50,attachment:50}};
+ const offer=(targetCity,score,ready=true)=>({kind:'capture',staging:'chenliu',targetCity,
+  targetFaction:ctx.territory.cities.find(c=>c.id===targetCity).owner,score,assaultDays:10,ready,reason:'比较前线'});
+ function choose({context=ctx,scenarioId=profile.scenarioId,score=48,ready=true,activePlan=null}={}){
+  const candidates=[offer('xuchang',score,ready),offer('town-12',50)];
+  return chooseFactionStrategy(context,{...profile,scenarioId},newFactionStrategy(),candidates,{algorithms,activePlan}).goal;
+ }
+ assert.equal(choose({scenarioId:'custom'}).targetCity,'town-12');
+ assert.equal(choose().targetCity,'xuchang');
+ assert.equal(choose({score:30}).targetCity,'town-12');
+ assert.equal(choose({score:60,ready:false}).targetCity,'town-12');
+ const running=choose({activePlan:{id:1,target:'town-12',staging:'chenliu',reason:'在途'}});
+ assert.deepEqual([running.targetCity,running.planId],['town-12',1]);
+ const defense=choose({context:{...ctx,defenseShortfalls:['chenliu']}});
+ assert.deepEqual([defense.kind,defense.targetCity],['defend','chenliu']);
+ const ownCities=ctx.ownCities.map(c=>c.id==='chenliu'?{...c,shortages:{...c.shortages,grain:500}}:c);
+ const relief=choose({context:{...ctx,ownCities,critical:true}});
+ assert.deepEqual([relief.kind,relief.targetCity],['recover','chenliu']);
+});
+
 test('同一条长短行军、对手志向、交情分歧由单项数值决定，负收益与已下达军令受保护',()=>{
  const s=opening(),ctx=strategicContext(s,'cao'),profile=factionStrategicProfile(s,'cao');
  const decide=({initiative=50,temperament=50,attachment=50,score=48,days=10,rivalDrive=50,tie=50,plan=null})=>{
