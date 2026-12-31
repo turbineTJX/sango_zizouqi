@@ -1,7 +1,8 @@
 import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STATUS_DISPLAY,statusIcon,statusRemaining,statusTimeLabel,visibleStatuses,inspectionStatuses,statusSources} from '../status-display.mjs';
+import {STATUS_LIBRARY,ARMY_STATUS_DEFINITIONS} from '../data/design/battle-statuses.mjs';
+import {STATUS_DISPLAY,statusIcon,statusIconNames,statusRemaining,statusTimeLabel,visibleStatuses,inspectionStatuses,statusSources} from '../status-display.mjs';
 import {createScenario} from './helpers/scenarios.mjs';
 import {STRATAGEMS} from '../stratagems.mjs';
 import {setStatus} from '../tactics.mjs';
@@ -45,4 +46,12 @@ test('an enhanced attack uses the formal status name and keeps its tactic name i
   const before=JSON.stringify(u),status=visibleStatuses(b,u).find(s=>s.key==='attackOrb');
   assert.equal(status.name,'强化普攻');assert.deepEqual(statusSources(b,status),['「火矢」']);
   assert.equal(JSON.stringify(u),before);
+});
+
+test('each base status has its own glyph, including reserve and army effects',()=>{
+  const keys=Object.keys({...STATUS_LIBRARY,...ARMY_STATUS_DEFINITIONS});
+  assert.deepEqual([...statusIconNames].sort(),keys.sort());
+  const marks=keys.map(key=>statusIcon(key).match(/<path d="([^"]+)"/)[1]);
+  assert.equal(new Set(marks).size,keys.length);
+  assert.ok(!marks.includes(statusIcon('unknown').match(/<path d="([^"]+)"/)[1]));
 });

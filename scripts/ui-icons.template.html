@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>君临 · 图标谱</title>
+<link rel="stylesheet" href="../ui-tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--ui-canvas);color:var(--ui-text);font:var(--ui-text-base)/1.5 var(--ui-font-body)}
+main{width:min(1440px,94%);margin:32px auto 64px}
+header,nav,article,label,aside,div.line{display:flex;align-items:center;gap:16px}
+header{border-top:2px solid var(--ui-brass);padding:16px 0}
+h1,h2{margin:0;font-weight:600;letter-spacing:3px}
+h1{font-size:var(--ui-text-page)}
+h2{font-size:var(--ui-text-section);color:var(--ui-accent);margin:24px 0 12px}
+a,svg{color:var(--ui-gilding)}
+a{margin-left:auto}
+article{background:var(--ui-ink-wash),url("../ui-materials/dawn-rider.webp") center 46%/cover;padding:20px 24px;border-block:1px solid var(--ui-hairline)}
+aside{flex:1;justify-content:center;gap:8px;flex-wrap:wrap}
+aside+aside{border-left:1px solid var(--ui-hairline)}
+.line{width:100%;justify-content:center;font-variant-numeric:tabular-nums}
+i{width:132px;height:7px;background:var(--ui-jade);display:block}
+i::before{content:"";display:block;width:var(--v);height:100%;background:var(--ui-success)}
+.danger,.danger svg{color:var(--ui-danger)}
+nav{position:sticky;top:0;padding:16px 0;background:var(--ui-canvas);border-bottom:1px solid var(--ui-hairline)}
+input,select,button{min-height:40px;color:inherit;background:var(--ui-ink);border:1px solid var(--ui-line);font:inherit;padding:6px 12px}
+input{width:224px}
+:focus-visible{outline:var(--ui-focus);outline-offset:2px}
+button,select{cursor:pointer}
+output{color:var(--ui-success);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:4px}
+.grid button{display:grid;justify-items:center;align-content:center;gap:4px;border:none;min-height:108px;background:transparent;padding:8px 0}
+button:hover,button[aria-pressed=true]{background:var(--ui-jade)}
+small{color:var(--ui-muted);font:var(--ui-text-sm) monospace;letter-spacing:0;overflow-wrap:anywhere}
+.grid svg{width:var(--size,28px);height:var(--size,28px);margin-bottom:4px}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><h1>君临 · 图标谱</h1><span>视觉表达样例</span><a href="ui-style-guide.html">界面样板</a></header>
+<article>
+<aside><div class="line">@city@ 许昌 @route@ 陈留</div><div class="line">@calendar@ 七月上旬出发</div></aside>
+<aside><div class="line">@coin@ 2,400 @grain@ 900</div><div class="line danger">@alert@ 缺粮 300</div></aside>
+<aside><div class="line">@troops@ 前军 <i style="--v:80%"></i> 8,000</div><div class="line">@troops@ 后军 <i style="--v:45%"></i> 4,500</div></aside>
+</article>
+<nav>
+<label>@search@<input aria-label="搜索图标" type="search" placeholder="中文名称或图标 ID"></label>
+<select aria-label="分类"><option value="">全部分类</option></select>
+<select aria-label="图标尺寸"><option>20px</option><option>24px</option><option selected>28px</option><option>36px</option></select>
+<button id="reset">重置</button><span id="count"></span><output>点击图标复制调用代码</output>
+</nav>
+<!--gallery-->
+</main>
+<script>
+const input=document.querySelector('input'),[category,size]=document.querySelectorAll('select');
+const sections=[...document.querySelectorAll('section')],out=document.querySelector('output');
+for(const [i,s] of sections.entries())category.add(new Option(s.querySelector('h2').firstChild.data.trim(),String(i)));
+function filter(){
+ let total=0;
+ for(const [i,s] of sections.entries()){
+  let hits=0;
+  for(const b of s.querySelectorAll('button')){
+   b.hidden=(category.value!==''&&category.value!==String(i))||!b.textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+   if(!b.hidden)hits++;
+  }
+  s.hidden=!hits;s.querySelector('small').textContent=hits;total+=hits;
+ }
+ document.querySelector('#count').textContent=total?total+' 项':'未找到图标';
+ scrollTo(0,0);
+}
+input.oninput=category.onchange=filter;
+size.onchange=()=>document.body.style.setProperty('--size',size.value);
+document.querySelector('#reset').onclick=()=>{input.value=category.value='';size.value='28px';size.onchange();filter();input.focus()};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-call]');
+ if(!b)return;
+ const call=b.dataset.call;
+ try{await navigator.clipboard.writeText(call);out.textContent='已复制 '+call}
+ catch{out.textContent='请手动复制 '+call}
+});
+filter();
+</script>
+</html>

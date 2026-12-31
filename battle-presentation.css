@@ -433,6 +433,7 @@ body.battle-view{overflow:hidden}
 #overlay-root .battle-inspection:has(.battle-unit-inspection) .modal{width:min(400px,calc(100vw - 16px));height:auto;align-self:flex-start;max-height:100%}
 #overlay-root .battle-inspection:has(.battle-unit-inspection) .modal-body{padding:var(--ui-space-2) var(--ui-space-3)}
 .battle-unit-inspection{display:grid;gap:var(--ui-space-2);min-width:0}
+#overlay-root .modal-body:has(>.battle-help>.directory-tabs){padding-block-start:0}
 .battle-help .directory-tabs{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:var(--ui-space-1);z-index:1;margin-bottom:var(--ui-space-3)}
 .battle-help-content{max-width:880px;margin-inline:auto}
 .battle-help-steps{padding-left:var(--ui-space-5);margin:0}

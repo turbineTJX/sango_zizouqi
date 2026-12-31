@@ -50,7 +50,7 @@ export function battleHelpMarkup(topic='basics',{guided=false}={}){
    <div><dt>撤离与补位</dt><dd>战前在军议中设置撤离兵力。达到条件后仍须走到出口，途中会受击。溃败会降低在场友军战意，后备要等空位补入。</dd></div>
   </dl>`,
   statuses:()=>`<p class="info-strip">点部队，在“状态”中查看效果、来源和剩余时间。</p>
-   <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>同样的图标可能代表不同效果，请看状态名称和说明。来源列出施加者或能力；缺粮等状态另有解除条件。</p></li><li><h3>回合与次数</h3><p>“剩余 N 战斗回合”随战斗推进减少，暂停时不变。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
+   <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>每种状态都有独立图标。展开状态可查看效果、施加者或能力。</p></li><li><h3>回合与次数</h3><p>“剩余 N 战斗回合”随战斗推进减少，暂停时不变。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
    <details class="profile-disclosure"><summary>状态图例</summary><p class="muted">图例列出基础效果；部队身上的数值和期限请看详情。</p>${Object.entries(STATUS_DISPLAY).map(([key,s])=>row(statusIcon(key),s.name,s.description,'')).join('')}</details>`
  };
  return `<div class="battle-help">${guided?'':`<nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav>`}<section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;

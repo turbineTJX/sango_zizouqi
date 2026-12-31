@@ -61,6 +61,14 @@ try{
    await page.locator('.battle-help .profile-disclosure>summary').click();
    const legend=await page.locator('.battle-help .battle-help-row:visible h3').allInnerTexts();
    assert.deepEqual(legend.sort(),Object.values(STATUS_DEFINITIONS).map(s=>s.name).sort());
+   for(const [width,height] of [[1280,720],[1920,1080]]){
+    await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);await bounds();
+    const marks=await page.locator('.battle-help .battle-help-row:visible .status-icon path').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('d')));
+    assert.equal(new Set(marks).size,legend.length,'Each status has a distinct mark');
+    await page.locator('.battle-help .battle-help-row:visible').nth(5).scrollIntoViewIfNeeded();
+    await page.screenshot({path:out+'/legend-'+width+'.png'});
+   }
+   await page.setViewportSize({width:1440,height:900});
   }
   await bounds();await page.screenshot({path:`${out}/${topic}-desktop.png`});
   await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:`${out}/${topic}-mobile.png`});await page.setViewportSize({width:1440,height:900});
