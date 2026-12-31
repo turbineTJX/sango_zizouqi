@@ -172,7 +172,10 @@ try{
  await page.keyboard.press('F1');await page.locator('.page-guide-speech').waitFor();
  await expectToken('.page-guide-current p','color','--ui-text');await shot('16-guide');
  await expectToken('.page-guide-current p','fontSize','--ui-text-base');
- await expectToken('.page-guide-footer [data-guide-done]','fontSize','--ui-text-sm');
+ for(const selector of ['.page-guide-footer [data-guide-done]','.page-guide-details summary','.page-guide-catalogue-link']){
+  await expectToken(selector,'fontSize','--ui-text-base');
+  assert.ok((await page.locator(selector).boundingBox()).height>=38,selector+' control height');
+ }
  for(const viewport of [{width:1440,height:900},{width:844,height:390}]){
   await page.setViewportSize(viewport);await page.waitForTimeout(200);
   assert.ok(await page.locator('.page-guide-speech').evaluate(el=>{

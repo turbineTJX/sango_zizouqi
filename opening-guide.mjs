@@ -25,9 +25,9 @@ export function openingProgress(storage,hasSaves){
 const HINT_DELAY=5000;
 function nextHint(doc,id,mode,progress,assigned){
  const find=selector=>doc.querySelector(selector);
- if(id==='modes'&&progress.replay)return ['start','.main-menu [data-action="campaign-lobby"]','首战推荐合肥'];
+ if(id==='modes'&&progress.replay)return ['start','.main-menu [data-action="campaign-lobby"]','推荐合肥之战'];
  if(id==='custom'&&progress.offer('hefei')&&find('.custom-workspace')){
-  return ['hefei','[data-action="begin-lesson"][data-lesson="hefei"]','先守合肥'];
+  return ['hefei','[data-action="begin-lesson"][data-lesson="hefei"]','合肥之战'];
  }
  if(mode==='hefei'&&id==='deployment'&&!find('[data-action="lesson-hints"][aria-expanded="true"]')){
   return ['deploy','.battle-playback [data-action="pause"]','可直接开战'];
@@ -39,14 +39,14 @@ function nextHint(doc,id,mode,progress,assigned){
  }
  if(find('.hall')){
   if(find('.hall-issues'))return;
-  if(assigned||find('[data-action=council-open][data-staffed=true]'))return ['hall-close','.hall>header [data-action="close"]','回地图推进一旬'];
+  if(assigned||find('[data-action=council-open][data-staffed=true]'))return ['hall-close','.hall>header [data-action="close"]','返回地图'];
   if(find('.hall-reports'))return ['orders','.hall>header [data-action="council-orders"]','查看本旬安排'];
   if(find('.hall [data-action="faction-domestic"]'))return ['staff','.hall [data-action="faction-domestic"]','查看委任安排'];
   return ['policy','.hall [data-action="council-section"][data-value="domestic"]','选择内政'];
  }
  if(id==='affairs'&&assigned&&find('.staffing-summary'))return ['staff-close','#modal-panel-root .modal-header .close-button','核对人数后返回'];
  if(id==='affairs'&&!assigned&&Number(find('.staffing-summary [role="status"] b')?.textContent)===0){
-  return ['appoint','.staffing-summary [data-action="faction-appoint"]:enabled','自动选派武将'];
+  return ['appoint','.staffing-summary [data-action="faction-appoint"]:enabled','按顺序委任武将'];
  }
 }
 
@@ -102,7 +102,7 @@ export function createOpeningGuide(root,storage,hasSaves,{fieldContext,battleGui
    if(below)r=visibleGuideRect(anchor.closest('.historical-map-card')?.querySelector('h3'),viewport);
    if(tip.hasAttribute('data-below')!==below){
     tip.toggleAttribute('data-below',below);
-    tip.querySelector('p').textContent=below?'下滑，进入布阵':'先守合肥';
+    tip.querySelector('p').textContent=below?'向下滚动至“进入布阵”':'合肥之战';
    }
   }
   const card=tip.lastElementChild;

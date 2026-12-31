@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 116,
+  "pending": 114,
   "missing": [],
   "items": [
     {
@@ -82,12 +82,12 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T08:09:06.255Z",
-      "note": "桃园、内政指引及军事指引已重拍，核对规则说明、提示切换、正式开局和出征复核。",
+      "reviewedAt": "2026-12-31T09:14:14.853Z",
+      "note": "更新共用首页实拍。复测桃园初战、配兵、羁绊、战斗与存档隔离。内政和军事任务提示不受页面指引规则展开样式影响。",
       "screenshots": "recaptured",
       "captureGroups": [
         "peach",
-        "selection"
+        "quickStart"
       ]
     },
     {
@@ -96,6 +96,7 @@
       "pending": true,
       "reasons": [
         "代码关联清单已修改",
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -106,6 +107,7 @@
         "battle-report-view.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "campaign-lessons.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/local-series.mjs",
@@ -364,46 +366,9 @@
     {
       "id": "action-87",
       "name": "开始历史战役",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "app.js",
-        "army-setup-view.mjs",
-        "battle-labels.mjs",
-        "battle-report-view.mjs",
-        "bond-display.mjs",
-        "bond-reference.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/local-series.mjs",
-        "data/design/national-scenarios.mjs",
-        "data/design/officers.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "national-lobby.mjs",
-        "national-scenarios.mjs",
-        "officer-recommendation.mjs",
-        "opening-guide.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "page-guides.mjs",
-        "random-officers-view.mjs",
-        "s11-lineup-reference.mjs",
-        "status-display.mjs",
-        "strategic-scout-model.mjs",
-        "styles.css",
-        "trait-display.mjs",
-        "ui-icons.mjs",
-        "ui-theme.css",
-        "ui-tokens.css",
-        "unit-stats.mjs",
-        "visual-metrics.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "开始游戏与编辑"
@@ -474,12 +439,11 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-31T09:08:58.539Z",
+      "note": "重拍合肥开战、首战提示和战场帮助四个主题，核对战况、日志、暂停与返回。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "quickStart",
-        "selection"
+        "quickStart"
       ]
     },
     {
@@ -1489,6 +1453,7 @@
       "pending": true,
       "reasons": [
         "代码关联清单已修改",
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -1630,7 +1595,7 @@
       "screenshots": "recaptured",
       "captureGroups": [
         "cityStats",
-        "council"
+        "quickStart"
       ]
     },
     {
@@ -12952,19 +12917,9 @@
     {
       "id": "action-107",
       "name": "查看战场指引",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "opening-guide.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "ui-icons.mjs",
-        "visual-metrics.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战斗与战后"
       ],
@@ -13045,8 +13000,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T05:47:28.406Z",
-      "note": "实拍桃园练习及正式首战，核对金框、选兵纠错、布阵箭头、选敌施放与战况日志操作，问号四主题可查。",
+      "reviewedAt": "2026-12-31T09:08:58.539Z",
+      "note": "重拍合肥开战、首战提示和战场帮助四个主题，核对战况、日志、暂停与返回。",
       "screenshots": "recaptured",
       "captureGroups": [
         "battleHelp"
@@ -13860,6 +13815,7 @@
         "battle-labels.mjs",
         "battle-onboarding.mjs",
         "battle-presentation.css",
+        "campaign-lessons.mjs",
         "campaign-recording.mjs",
         "combat-comparison.mjs",
         "opening-guide.mjs",
@@ -15673,9 +15629,9 @@
       "note": "复核议事厅五张实拍，裁决后仅批准方案，回图仍可调整再点进行。共用地图、手动办理及奏报入口保留。",
       "screenshots": "recaptured",
       "captureGroups": [
-        "council",
         "desktop",
-        "peach"
+        "peach",
+        "quickStart"
       ]
     },
     {
@@ -15684,6 +15640,7 @@
       "pending": true,
       "reasons": [
         "代码关联清单已修改",
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -15758,7 +15715,7 @@
       "note": "复核议事厅五张实拍，裁决后仅批准方案，回图仍可调整再点进行。共用地图、手动办理及奏报入口保留。",
       "screenshots": "recaptured",
       "captureGroups": [
-        "council",
+        "quickStart",
         "system"
       ]
     }

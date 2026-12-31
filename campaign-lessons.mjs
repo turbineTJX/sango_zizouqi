@@ -3,17 +3,17 @@ import {hexDistance} from './hex-grid.mjs';
 // Teaching order follows the decisions available to the player's starting army.
 export const campaignLessons = [
   {id:'hefei', skill:'前后排布阵',
-    deploy:'张辽、乐进、李典同场可凑满奇兵。把乐进拖到李典旁边。', fight:'部队会自动交战。点武将头像可暂停查看兵力。'},
+    deploy:'将乐进拖到李典旁边。张辽、乐进、李典同场可使“奇兵”达到满档。', fight:'部队自动接敌。选择武将头像可暂停战斗，查阅兵力。'},
   {id:'xiapi', skill:'首发与后备',
-    deploy:'用貂蝉换下宋宪，保留吕布、陈宫凑满倾国。让她领弓弩，用离间发动连环计。', fight:'上一轮倒戈结束后再施放军略。倾国满档可策反新目标，已用尽的连环计还能恢复一次。'},
+    deploy:'以貂蝉替换宋宪，与吕布、陈宫同场激活满档“倾国”。貂蝉率弓弩兵，可用“离间”发动“连环计”。', fight:'上一轮倒戈结束后再施放军略。倾国满档可策反新目标，“连环计”次数耗尽后可恢复一次。'},
   {id:'guandu', skill:'军略时机',
     deploy:'在军议中查看军团长和军师的军略。', fight:'军略条蓄满后可施放军略。'},
   {id:'chibi', skill:'水战与援军',
-    deploy:'让周瑜、黄盖、程普同场凑满东风，部署已到水师。', fight:'援军抵达后可在军议中调整后备顺序。'},
+    deploy:'部署已抵达的水师。周瑜、黄盖、程普同场可使“东风”达到满档。', fight:'援军抵达后可在军议中调整后备顺序。'},
   {id:'yiling', skill:'范围战法',
-    deploy:'陆逊放在前排身后，搭配朱然、韩当、徐盛凑满东风。', fight:'范围战法命中落点内的部队。'},
+    deploy:'将陆逊部署在前锋身后，与朱然、韩当、徐盛同场激活满档“东风”。', fight:'范围战法命中落点内的部队。'},
   {id:'wuzhang', skill:'两军轮换',
-    deploy:'诸葛亮、姜维、魏延、王平同场可凑满王佐。再安排前排替补。', fight:'后援抵达时可调整补位顺序。'}
+    deploy:'诸葛亮、姜维、魏延、王平同场可使“王佐”达到满档。后备优先补充前锋。', fight:'后援抵达时可调整补位顺序。'}
 ];
 
 export const campaignLesson=id=>campaignLessons.find(lesson=>lesson.id===id);
@@ -24,9 +24,9 @@ export function lessonInstruction(lesson,battle){
   if(lesson.id==='xiapi'){
     const starters=new Set(battle.sides[0].units.filter(u=>u.status==='active').map(u=>u.id));
     if(starters.has('person-425')){
-      if(!starters.has('person-661')||!starters.has('person-447'))return '让吕布、陈宫和貂蝉一起首发，凑满倾国。';
-      if(!starters.has('liao')||!starters.has('person-170'))return '倾国已满。张辽和高顺也上场，还能凑满猛将、攻坚和奇兵。';
-      return '四项羁绊已满。双骑从最上或最下两行突袭，高顺带枪戟贴敌护阵。';
+      if(!starters.has('person-661')||!starters.has('person-447'))return '将吕布、陈宫和貂蝉编入首发，激活满档“倾国”。';
+      if(!starters.has('liao')||!starters.has('person-170'))return '“倾国”已达满档。增派张辽、高顺，可使猛将、攻坚和奇兵同时达到满档。';
+      return '四项羁绊均已满档。双骑沿上、下两翼外侧两行突袭，高顺率枪戟兵护阵。';
     }
   }
   if(lesson.id==='hefei'){

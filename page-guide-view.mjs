@@ -5,19 +5,19 @@ import {icon} from './ui-icons.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const coachLines={
- modes:['首战推荐合肥。','选君主，经营城池。','从存档继续。'],
- scenarios:['初次推荐官渡风云。','悬停预览版图。','继续上次的进度。'],
- factions:['初次可选曹操。','亲自下令请勿勾选观战。','点城池或武将查详情。'],
- custom:['在合肥之战点“进入布阵”。'],
- deployment:['拖动部队换位。','拖动后备部队上场。','点羁绊图标查效果。','左下角人像打开军议。','部队自动作战，军略由你下令。'],
- map:['点己方城池打开命令。','到“内政”安排人手。','点“进行”推进日期。','拖动地图，滚轮缩放。'],
- affairs:['按补缺顺序自动选人。','点右上角 × 返回地图。'],
+ modes:['推荐合肥之战。','选择剧本与君主，治理城池。','读取存档，恢复对局。'],
+ scenarios:['推荐“官渡风云”。','悬停预览版图。','恢复上次对局。'],
+ factions:['“官渡风云”推荐曹操。','开始游戏将更新自动存档。观战时无法下令。','查阅城池与武将详情。'],
+ custom:['合肥之战已部署守军，选择“进入布阵”。'],
+ deployment:['拖动部队换位。','将后备部队拖至空位。','选择羁绊图标，查阅效果。','选择左下方头像，进入军议。','部队自动接敌，军略须手动施放。'],
+ map:['点己方城池打开命令。','进入议事厅，筹划内政。','选择“进行”，推进十天。','拖动地图，滚轮缩放。'],
+ affairs:['按补缺顺序自动选人。','核对委任结果，关闭窗口。'],
  domestic:['选择委任方向。','点空缺岗位选人。','点在任武将可换人或解除任职。','点岗位查看事务进度。'],
- appoint:['选择空缺的方向。','按岗位所需能力挑选武将。','确认任命。'],
+ appoint:['选择空缺的方向。','按任职所需能力选择武将。','确认任命。'],
  city:['查看本城库存和驻军。','在地图上选中本城，点“委任”。','从本城信息卡进入“军事”，选择“出征”。','在据点详情打开“收支预算”。'],
- scouting:['选择派出城市。','从本城武将中选择执行人。','在列表或地图上选终点。','拖动中转点改线，再确认派遣。','查看斥候位置和探报日期。'],
+ scouting:['选择派出城市。','从本城武将中选择执行人。','在列表或地图上选终点。','拖动中转点调整路线。派遣费用由派出城支付。','查看斥候位置和探报日期。'],
  troops:['点“新增部队”选主将。','选择兵种，分配兵力。','核对费用，再确认编制。'],
- commanders:['从本军选一位军团长。','选择军师，查看可用军略。','确认本军任命。'],
+ commanders:['从本军将领中任命军团长。','选择军师，查看可用军略。','确认本军任命。'],
  proposals:['查看用度、地点和工期。','本旬暂不办理时选“暂缓”。','在城市“人事”任命太守，再到“内政”的城市审批表开启委托。'],
  routes:['在地图上选终点。','拖动中转点改线。','核对路线，确认下令。']
 };
@@ -35,7 +35,7 @@ export function guideMarkup(id,step=0){
   <div class="page-guide-body page-guide-coach-body">
    <div class="page-guide-current" aria-live="polite" aria-atomic="true"><h3>${esc(title)}</h3><p id="page-guide-description">${esc(body)}</p></div>
    <p class="page-guide-target-note" hidden></p>
-   <details class="page-guide-details"><summary>详细说明</summary><div><p class="page-guide-summary">${esc(g.summary)}</p><ol class="page-guide-steps">${g.steps.map(([label,description])=>`<li><h4>${esc(label)}</h4><p>${esc(description)}</p></li>`).join('')}</ol><section class="page-guide-tips"><ul>${g.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div></details>
+   <details class="page-guide-details"><summary>规则说明</summary><div><p class="page-guide-summary">${esc(g.summary)}</p><ol class="page-guide-steps">${g.steps.map(([label,description])=>`<li><h4>${esc(label)}</h4><p>${esc(description)}</p></li>`).join('')}</ol><section class="page-guide-tips"><ul>${g.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div></details>
   </div>
   <footer class="page-guide-footer"><nav class="page-guide-stage-nav" aria-label="操作步骤">${g.steps.map(([label],i)=>`<button type="button" data-guide-action="step" data-guide-index="${i}" aria-label="${esc(label)}" title="${esc(label)}" ${i===step?'aria-current="step"':''}>${i+1}</button>`).join('')}</nav><div><button type="button" data-guide-action="previous" aria-label="上一步" ${step===0?'disabled':''}>←</button><button type="button" data-guide-action="next" aria-label="下一步" ${step===g.steps.length-1?'disabled':''}>→</button><button type="button" data-guide-action="close" data-guide-done>收起</button></div></footer>
  </div></aside></div>`;
@@ -45,7 +45,7 @@ export function guideCatalogueMarkup(preferences,{manual=false}={}){
  const entries=Object.entries(PAGE_GUIDES);
  const groups=[...new Set(entries.map(([,g])=>g.group))];
  entries.sort(([a],[b])=>(first.includes(a)?first.indexOf(a):first.length)-(first.includes(b)?first.indexOf(b):first.length));
- return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
+ return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已阅':'未阅'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
 export function createPageGuideView({root,fieldContext,battleGuideCue,skipBattleGuide,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
@@ -63,7 +63,7 @@ export function createPageGuideView({root,fieldContext,battleGuideCue,skipBattle
   const card=root.querySelector('.page-guide-coach'),note=root.querySelector('.page-guide-target-note');
   if(!card)return;
   note.hidden=rects.length>0;
-  const message=active.id===getTopic()?'这个操作当前不可见。可滚动页面或先完成前一步。':`操作位置见“${PAGE_GUIDES[active.id].title}”。`;
+  const message=active.id===getTopic()?'当前视图未显示该操作。':`适用页面为“${PAGE_GUIDES[active.id].title}”。`;
   if(!rects.length&&note.textContent!==message)note.textContent=message;
   const key=JSON.stringify(rects.map(r=>Object.values(r).map(n=>Math.round(n*10)/10)));
   if(key!==layoutKey){

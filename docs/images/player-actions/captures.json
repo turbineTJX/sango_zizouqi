@@ -852,16 +852,16 @@
     "sourceHash": "1663f637481671f983a09ec9518866b498724572dba51a702dcc5530bf473272"
   },
   "lobby": {
-    "title": "游戏主菜单",
+    "title": "经营城池或单场作战",
     "file": "images/player-actions/lobby.webp",
-    "group": "selection",
-    "sample": "官渡风云开局",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T05:13:52.031Z",
-    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
+    "capturedAt": "2026-12-31T09:06:48.872Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "scenarios": {
     "title": "选择剧本",
@@ -1368,16 +1368,16 @@
     "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
   },
   "guide": {
-    "title": "地图左侧的议事厅与进行",
+    "title": "首旬筹划，先入议事厅",
     "file": "images/player-actions/guide.webp",
-    "group": "council",
-    "sample": "官渡剧本演示开局",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:24:14.210Z",
-    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
+    "capturedAt": "2026-12-31T09:07:42.155Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -1796,8 +1796,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:05.329Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:00.304Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-controls": {
     "title": "战场指引 · 操作",
@@ -1808,8 +1808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:05.745Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:00.755Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-tactics": {
     "title": "战场指引 · 用兵",
@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:06.162Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:01.211Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1832,8 +1832,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:06.544Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:01.620Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-buffs": {
     "title": "悬停状态名直接查看效果、来源与剩余期限",
@@ -1844,8 +1844,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:08.354Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:03.729Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-buffs-landscape": {
     "title": "横屏点击状态名固定展开说明",
@@ -1856,8 +1856,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-31T05:36:08.886Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:57:04.283Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-first": {
     "title": "跟随金框打开战况",
@@ -1868,8 +1868,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:02.029Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:56:57.057Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-first-landscape": {
     "title": "布阵完成后点开战",
@@ -1880,8 +1880,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:02.645Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:56:57.663Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-help-first-combat": {
     "title": "打开战斗日志会暂停战斗",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T05:36:03.160Z",
-    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
+    "capturedAt": "2026-12-31T08:56:58.133Z",
+    "sourceHash": "cec2daba10d8439ee04e6fc4a4319bfa5effeb1d26aa7a6163f4219dc4e12c95"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -4184,8 +4184,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:03.588Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-31T09:06:50.768Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-battle": {
     "title": "默认阵容已就位，左下角开战",
@@ -4196,32 +4196,32 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:52:18.575Z",
-    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
+    "capturedAt": "2026-12-31T09:06:52.222Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-scenario": {
     "title": "选择 200 年官渡风云",
     "file": "images/player-actions/first-scenario.webp",
-    "group": "selection",
-    "sample": "普通模式三国编年与各期主家",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T04:33:05.348Z",
-    "sourceHash": "850a40437b28c735c2c20e311912a2c217a8be032c3d7dd912a315a698581766"
+    "capturedAt": "2026-12-31T09:07:34.726Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-faction": {
     "title": "选曹操，保留观战未勾选",
     "file": "images/player-actions/first-faction.webp",
-    "group": "selection",
-    "sample": "官渡风云开局",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T05:13:54.089Z",
-    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
+    "capturedAt": "2026-12-31T09:07:35.288Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-appoint": {
     "title": "保持补缺顺序，点统一委任",
@@ -4232,8 +4232,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:49:09.911Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-31T09:07:43.682Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-return": {
     "title": "核对已委任人数，关闭内政",
@@ -4244,20 +4244,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:49:10.610Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-31T09:07:44.352Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-turn": {
-    "title": "批准方案后仍在旬初，可逐城调整或点“进行”",
+    "title": "回到地图，点进行",
     "file": "images/player-actions/first-turn.webp",
-    "group": "council",
-    "sample": "官渡剧本演示开局",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-30T13:24:18.065Z",
-    "sourceHash": "380e873beab74e84ecaa07ab5dfd7fdd917378f6bc7bba3ae06b5fa3fbc05843"
+    "capturedAt": "2026-12-31T09:07:45.582Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-harvest": {
     "title": "下一旬展开收获栏，查看收支",
@@ -4268,8 +4268,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:49:55.686Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-31T09:08:21.745Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "first-result": {
     "title": "合肥守城成功，战报中可重试或进入下一战",
@@ -4280,8 +4280,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:52:59.239Z",
-    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
+    "capturedAt": "2026-12-31T09:07:32.952Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "peach-appoint": {
     "title": "农业优先，统一委任后点进行",
@@ -4748,8 +4748,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:52:19.428Z",
-    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
+    "capturedAt": "2026-12-31T09:06:53.150Z",
+    "sourceHash": "3c8824754669ef4a9372a6a5483197556a789d10cf7b88da62b471937dabeaf2"
   },
   "army-split-roles": {
     "title": "为拆出的部队安排军团长和军师",

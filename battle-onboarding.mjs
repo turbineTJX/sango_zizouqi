@@ -20,11 +20,11 @@ export function createBattleOnboarding(storage){
    if(panel&&panel!==expected)return;
    const step=locked?2:0;
    if(progress.step<step||panel&&progress.step===step){progress.step=step+Number(!!panel);persist();}
-   if(panel)return ['battle-close',close,locked?'看完记录，收起日志':'核对兵力后收起战况'];
+   if(panel)return ['battle-close',close,locked?'关闭战斗日志':'核对双方兵力，关闭战况'];
    if(!locked)return progress.step
-    ?['battle-start',play,'布阵完毕后开战，部队自动接敌']
+    ?['battle-start',play,'开战后部队自动接敌']
     :['battle-intel','.arena-dock [data-panel="intel"]','打开战况，查看双方兵力'];
-   if(progress.step===2)return ['battle-events','.arena-dock [data-panel="events"]','打开日志，暂停查看战斗记录'];
+   if(progress.step===2)return ['battle-events','.arena-dock [data-panel="events"]','查阅战斗日志，战斗暂停'];
    if(paused)return ['battle-resume',play,'继续战斗'];
    progress.status='complete';persist();
   },
