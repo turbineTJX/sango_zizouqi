@@ -8,9 +8,9 @@ export const CITY_DESIGNS = [
     "y": 92.2,
     "kind": "city",
     "province": "幽州",
-    "subtitle": "幽州 · 小城",
+    "subtitle": "幽州 · 大城",
     "owner": "force-13",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-2",
@@ -20,9 +20,9 @@ export const CITY_DESIGNS = [
     "y": 188.6,
     "kind": "city",
     "province": "幽州",
-    "subtitle": "幽州 · 小城",
+    "subtitle": "幽州 · 大城",
     "owner": "force-12",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-3",
@@ -92,9 +92,9 @@ export const CITY_DESIGNS = [
     "y": 353.6,
     "kind": "city",
     "province": "青徐",
-    "subtitle": "青徐 · 小城",
+    "subtitle": "青徐 · 大城",
     "owner": "force-17",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-9",
@@ -104,9 +104,9 @@ export const CITY_DESIGNS = [
     "y": 407,
     "kind": "city",
     "province": "青徐",
-    "subtitle": "青徐 · 小城",
+    "subtitle": "青徐 · 大城",
     "owner": "force-11",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-10",
@@ -224,7 +224,7 @@ export const CITY_DESIGNS = [
     "y": 524.1,
     "kind": "city",
     "province": "荆北",
-    "subtitle": "荆北 · 小城",
+    "subtitle": "荆北 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -320,9 +320,9 @@ export const CITY_DESIGNS = [
     "y": 641.3,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 大城",
     "owner": "force-3",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-28",
@@ -332,9 +332,9 @@ export const CITY_DESIGNS = [
     "y": 582.3,
     "kind": "city",
     "province": "荆北",
-    "subtitle": "荆北 · 小城",
+    "subtitle": "荆北 · 大城",
     "owner": "neutral",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-29",
@@ -428,7 +428,7 @@ export const CITY_DESIGNS = [
     "y": 577.5,
     "kind": "city",
     "province": "益州",
-    "subtitle": "益州 · 小城",
+    "subtitle": "益州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -464,9 +464,9 @@ export const CITY_DESIGNS = [
     "y": 632.3,
     "kind": "city",
     "province": "益州",
-    "subtitle": "益州 · 小城",
+    "subtitle": "益州 · 大城",
     "owner": "force-40",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "town-40",
@@ -1031,9 +1031,9 @@ export const CITY_DESIGNS = [
     "y": 341.8,
     "kind": "city",
     "province": "凉州",
-    "subtitle": "凉州 · 大城",
+    "subtitle": "凉州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-jincheng",
@@ -1055,7 +1055,7 @@ export const CITY_DESIGNS = [
     "y": 411.1,
     "kind": "city",
     "province": "凉州",
-    "subtitle": "凉州 · 小城",
+    "subtitle": "凉州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1067,9 +1067,9 @@ export const CITY_DESIGNS = [
     "y": 169.2,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 大城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-suifang",
@@ -1079,9 +1079,9 @@ export const CITY_DESIGNS = [
     "y": 278.7,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 大城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-pingcheng",
@@ -1091,9 +1091,9 @@ export const CITY_DESIGNS = [
     "y": 178.9,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 大城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-zhongshan",
@@ -1103,9 +1103,9 @@ export const CITY_DESIGNS = [
     "y": 242.7,
     "kind": "city",
     "province": "冀州",
-    "subtitle": "冀州 · 大城",
+    "subtitle": "冀州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-pingyang",
@@ -1115,9 +1115,9 @@ export const CITY_DESIGNS = [
     "y": 339.7,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 大城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-linshi",
@@ -1127,9 +1127,9 @@ export const CITY_DESIGNS = [
     "y": 309.2,
     "kind": "city",
     "province": "青州",
-    "subtitle": "青州 · 大城",
+    "subtitle": "青州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-pengcheng",
@@ -1151,9 +1151,9 @@ export const CITY_DESIGNS = [
     "y": 438.9,
     "kind": "city",
     "province": "豫州",
-    "subtitle": "豫州 · 大城",
+    "subtitle": "豫州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-fuling",
@@ -1163,9 +1163,9 @@ export const CITY_DESIGNS = [
     "y": 655.9,
     "kind": "city",
     "province": "益州",
-    "subtitle": "益州 · 大城",
+    "subtitle": "益州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-yuzhang",
@@ -1223,9 +1223,9 @@ export const CITY_DESIGNS = [
     "y": 138,
     "kind": "city",
     "province": "幽州",
-    "subtitle": "幽州 · 大城",
+    "subtitle": "幽州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-feiru",
@@ -1235,9 +1235,9 @@ export const CITY_DESIGNS = [
     "y": 160.8,
     "kind": "city",
     "province": "幽州",
-    "subtitle": "幽州 · 大城",
+    "subtitle": "幽州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-wuchang",
@@ -1247,9 +1247,9 @@ export const CITY_DESIGNS = [
     "y": 599.7,
     "kind": "city",
     "province": "荆北",
-    "subtitle": "荆北 · 大城",
+    "subtitle": "荆北 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-zhongli",
@@ -1259,7 +1259,7 @@ export const CITY_DESIGNS = [
     "y": 475.6,
     "kind": "city",
     "province": "徐州",
-    "subtitle": "徐州 · 小城",
+    "subtitle": "徐州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1271,7 +1271,7 @@ export const CITY_DESIGNS = [
     "y": 518.6,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1283,9 +1283,9 @@ export const CITY_DESIGNS = [
     "y": 475.3,
     "kind": "city",
     "province": "徐州",
-    "subtitle": "徐州 · 大城",
+    "subtitle": "徐州 · 府",
     "owner": "neutral",
-    "citySize": "large"
+    "citySize": "small"
   },
   {
     "id": "atlas-jingkou",
@@ -1295,7 +1295,7 @@ export const CITY_DESIGNS = [
     "y": 502.6,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1307,9 +1307,9 @@ export const CITY_DESIGNS = [
     "y": 754.3,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 大城",
     "owner": "neutral",
-    "citySize": "small"
+    "citySize": "large"
   },
   {
     "id": "atlas-xunyang",
@@ -1319,7 +1319,7 @@ export const CITY_DESIGNS = [
     "y": 618.4,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1331,7 +1331,7 @@ export const CITY_DESIGNS = [
     "y": 642.7,
     "kind": "city",
     "province": "荆南",
-    "subtitle": "荆南 · 小城",
+    "subtitle": "荆南 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1343,7 +1343,7 @@ export const CITY_DESIGNS = [
     "y": 687.8,
     "kind": "city",
     "province": "扬州",
-    "subtitle": "扬州 · 小城",
+    "subtitle": "扬州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1355,7 +1355,7 @@ export const CITY_DESIGNS = [
     "y": 272.5,
     "kind": "city",
     "province": "冀州",
-    "subtitle": "冀州 · 小城",
+    "subtitle": "冀州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1367,7 +1367,7 @@ export const CITY_DESIGNS = [
     "y": 284.9,
     "kind": "city",
     "province": "青州",
-    "subtitle": "青州 · 小城",
+    "subtitle": "青州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1379,7 +1379,7 @@ export const CITY_DESIGNS = [
     "y": 294.7,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 小城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1391,7 +1391,7 @@ export const CITY_DESIGNS = [
     "y": 352.2,
     "kind": "city",
     "province": "并州",
-    "subtitle": "并州 · 小城",
+    "subtitle": "并州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },
@@ -1425,7 +1425,7 @@ export const CITY_DESIGNS = [
     "y": 262.8,
     "kind": "city",
     "province": "冀州",
-    "subtitle": "冀州 · 小城",
+    "subtitle": "冀州 · 府",
     "owner": "neutral",
     "citySize": "small"
   },

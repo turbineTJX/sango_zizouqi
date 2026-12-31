@@ -24,6 +24,7 @@ function shared_transferOfficer(s,id,destination,{scheduled=false,cargo={gold:0,
   if(activeBattles(s).some(r=>r.kind==='siege'&&[from.id,destination].includes(r.cityId)))return '围城期间不能调任或运输';
   cargo={gold:0,...cargo};
   if(!cargo||!['gold','grain','manpower'].every(k=>Number.isSafeInteger(cargo[k])&&cargo[k]>=0))return '携带物资须为非负整数';
+  if(c.citySize==='small'&&cargo.gold)return '府只接收粮草与兵员';
   if(cargo.gold>from.gold||cargo.grain>from.grain||cargo.manpower>from.manpower-reservedMen(from))return '本城可用金、粮草或预备兵不足';
   const transport=isTransport({unit:resident.unit,destination,cargo}),routeFaction=transport?faction:null;
   const route=plannedRoute||findCampaignRoute(s,from.id,destination,routeFaction);if(!route)return '调任道路不通';
@@ -50,6 +51,7 @@ export function governorDismissalLoss(s,c){
 }
 function shared_appointGovernor(s,cityId,id,{faction=playerFaction(s),scheduled=false}={}){
   const c=city(s,cityId);if(s.finished||!scheduled&&(s.campaign.allAI||!isPlanning(s))||c?.owner!==faction)return '只能在筹划阶段任命';
+  if(c.citySize==='small')return '府不设太守';
   if(c.governor&&c.governor!==id&&s.campaign.districts.some(d=>d.id===c.governor&&d.home===c.id))return '请先在人才名册的薪册收回都督职权';
   const officer=id?residentOfficer(s,id):null;
   if(id&&(!officer||officer.location!==cityId||officer.faction!==faction))return '太守必须仍在本城';

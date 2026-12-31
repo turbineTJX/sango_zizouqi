@@ -211,7 +211,7 @@ test('custom scouting routes persist, use real scout speed, and retain sight thr
  assert.ok(dispatchScout(s,city.id,officer.unit.id,target,{route:[target]}));assert.equal(serializeCampaign(s),before);
  const markup=scoutingMarkup(s,{city:city.id,officer:officer.unit.id,target,route});const cost=route.reduce((n,id,i)=>n+roadCost(s,i?route[i-1]:city.id,id),0);
  const speed=MOVEMENT_RULES.scouting.speed;
- assert.match(markup,new RegExp('预计用时</dt><dd class="scout-route">'+Math.ceil(cost/speed)+' 天'));
+ assert.match(markup,new RegExp('预计用时[^]*?<span class="scout-route">'+Math.ceil(cost/speed)+' 天'));
  assert.equal(dispatchScout(s,city.id,officer.unit.id,target,{route}),null);assert.deepEqual(scoutAssignment(s,officer.unit.id).route,route);
  const saved=serializeCampaign(s),resumed=validateCampaign(JSON.parse(saved));assert.deepEqual(scoutAssignment(resumed,officer.unit.id).route,route);
  const step=state=>{state.campaign.phase='executing';advanceScouting(state);state.campaign.day++;updateVision(state);};

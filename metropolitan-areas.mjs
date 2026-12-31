@@ -47,6 +47,14 @@ export function inheritMetropolitanTopology(origin,view){
 export function metropolitanCenter(s,node){
  const t=topology(s);return t.byId.get(t.nearest.get(node.id)?.center)||node;
 }
+// A captured outpost whose regional capital is hostile draws pay from
+// the first surviving friendly main city. It never becomes a treasury.
+export function militaryTreasury(s,c){
+ if(c?.citySize!=='small')return c;
+ const center=metropolitanCenter(s,c);
+ return center.citySize==='large'&&center.owner===c.owner?center:
+  s.cities.find(t=>t.owner===c.owner&&t.citySize!=='small');
+}
 export function metropolitanMembers(s,node){
  const center=metropolitanCenter(s,node),t=topology(s);
  return t.members.get(center.id)||[node];

@@ -1,14 +1,14 @@
-import {RIVERS,MOUNTAINS,nearestWaterPoint,isLandPoint} from './national-geography.mjs';
+import {RIVERS,MOUNTAINS,nearestWaterPoint,isLandPoint,isWaterPoint} from './national-geography.mjs';
 import {ATLAS_PORT_WATERS} from './data/design/atlas-cities.mjs';
 import {TOWN_SITES,TOWN_FRAME} from './town-art.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
-import {ROAD_NETWORK_DESIGN} from './data/design/road-network.mjs';
+import {POST_SITES} from './data/design/road-prefectures.mjs';
 import {crossingNodes} from './road-crossings.mjs';
 import {cityMapSize} from './city-classification.mjs';
 
 export const TOWN_MAP_SCALE=.06;
-const footprint=place=>place.kind==='junction'?.31:place.kind==='gate'?.44:place.kind==='port'?.46:.67*cityMapSize(place);
-const settlements=[...CITY_DESIGNS,...Object.entries(ROAD_NETWORK_DESIGN.nodePositions).map(([key,[x,y]])=>({id:'junction:'+key,kind:'junction',x,y})),...crossingNodes];
+const footprint=place=>place.kind==='junction'||place.citySize==='small'?.31:place.kind==='gate'?.44:place.kind==='port'?.46:.67*cityMapSize(place);
+const settlements=[...CITY_DESIGNS,...POST_SITES,...crossingNodes.filter(n=>!POST_SITES.some(p=>p.id===n.id))];
 const scaleCache=new Map();
 // Keep atlas anchors fixed and reserve countryside between all settlement footprints.
 // Authored neighbors make this stable across ownership, construction and saves.
@@ -20,6 +20,8 @@ function mapScale(place){
  const height=2*Math.max(Math.abs(TOWN_FRAME.y),Math.abs(TOWN_FRAME.y+TOWN_FRAME.height));
  for(const other of settlements){
   if(other.id===place.id)continue;
+  // New posts fit the available space around the established city footprint.
+  if(other.id.startsWith('post-')&&place.citySize==='large')continue;
   const separation=Math.max(Math.abs(place.x-other.x)/TOWN_FRAME.width,Math.abs(place.y-other.y)/height);
   // Share the available span proportionally and leave at least a third open.
   density=Math.min(density,(2/3)*separation/((base+TOWN_MAP_SCALE*footprint(other))/2));
@@ -28,9 +30,10 @@ function mapScale(place){
  // Moving a neighboring port must not let a coastal city expand into the sea.
  // Ports retain their waterfront footprint; only city foundations need dry land.
  if(place.kind==='city'&&isLandPoint(place.x,place.y)){
-  const fits=()=>{for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
-   const x=place.x+(TOWN_FRAME.x+TOWN_FRAME.width*i/4)*scale,y=place.y+(TOWN_FRAME.y+TOWN_FRAME.height*j/4)*scale;
-   if(x<=0||x>=1024||y<=0||y>=1024||!isLandPoint(x,y))return false;
+  const nearWater=isWaterPoint(place,Math.hypot(TOWN_FRAME.width/2,Math.abs(TOWN_FRAME.y))*scale);
+  const fits=()=>{for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){
+   const x=place.x+(TOWN_FRAME.x+TOWN_FRAME.width*i/8)*scale,y=place.y+TOWN_FRAME.y*(1-j/4)*scale;
+   if(x<=0||x>=1024||y<=0||y>=1024||nearWater&&isWaterPoint({x,y}))return false;
   }return true;};
   while(scale>.0001&&!fits())scale*=.95;
  }
@@ -61,7 +64,7 @@ export function townLayout(place){
  const seed=hash(place.id),river=place.kind==='port'?nearestWaterPoint(place,ATLAS_PORT_WATERS[place.id]):nearestLine(place,RIVERS),mountain=nearestLine(place,MOUNTAINS);
  const region=place.kind==='gate'?(place.province==='益州'?'pineGorge':'gorge'):
   place.kind==='port'?'river':place.province==='凉州'?'frontier':mountain.distance<20||['益州','南中'].includes(place.province)?'mountain':river.distance<22||['扬州','荆南','交州'].includes(place.province)?'river':'plain';
- const kind=place.kind==='junction'?'prefecture':['gate','port'].includes(place.kind)?place.kind:place.citySize==='large'?'large':'small',spaceKind=kind==='prefecture'?'small':kind;
+ const kind=place.kind==='junction'||place.citySize==='small'?'prefecture':['gate','port'].includes(place.kind)?place.kind:place.citySize==='large'?'large':'small',spaceKind=kind==='prefecture'?'small':kind;
  const flip=region==='river'?river.x>place.x:!!(seed&1),spreadX=.88+(seed%5)*.025,spreadY=.84+((seed>>>4)%5)*.035;
  const sites=Object.fromEntries(Object.entries(TOWN_SITES).map(([key,site])=>{
   const local=hash(place.id+':'+key),jitterX=(local%17)-8,jitterY=((local>>>8)%13)-6;

@@ -25,6 +25,9 @@ function blocked(s,from,to,faction,road){return s.armies.some(a=>sameEdge(a.trav
 export function supplyConnection(s,a,options={}){return withRoadMetricQueries(s,()=>readSupplyConnection(s,a,options));}
 function readSupplyConnection(s,a,{siegeEndpoint:plannedEndpoint=null}={}){
   const encounter=armyBattle(s,a.id);
+  const local=!a.travel&&city(s,a.location);
+  if(local?.citySize==='small'&&local.owner===a.faction&&local.grain>0)
+    return {source:local.id,path:[local.id],roads:[],distance:0,rate:citySupplyCapacity(local,s)};
   // Read-only planning may query a prospective attacking camp, never a depot.
   // Actual settlement always derives this endpoint from the actual encounter.
   const siegeEndpoint=plannedEndpoint||(!a.travel&&encounter?.kind==='siege'&&encounter.cityId===a.location&&campaignBattleSide(s,encounter,a)===encounter.attackSide?a.location:null);

@@ -32,16 +32,16 @@ test('cities and named prefecture regions form the same metropolis used by roads
  const html=nationalArtMap(s,{city:n.id});assert.ok(html.includes(`data-map-region="${n.id}"`));assert.ok(html.includes('data-region-kind="prefecture"'));assert.ok(html.includes('data-metropolis-region="xuchang"'));assert.ok(!html.includes('许谯道'));
  assert.equal(serializeCampaign(s),before);
 });
-test('both city and prefecture sites participate in automatic construction without independent resources',()=>{
+test('both city and prefecture sites participate in automatic construction with local grain stores',()=>{
  const s=newCampaign(81,'guandu-200'),c=mapNode(s,'xuchang'),n=mapNode(s,prefectureId);
  for(const key of ['farm','commerce','granary','workshop','barracks','clinic','hall','drill']){
   const options=availableConstructionSites(s,c,key);assert.ok(options.some(x=>x.node.id===c.id));assert.ok(options.some(x=>x.node.id===n.id));
   let sum=0;const total=options.reduce((v,x)=>v+x.weight,0);for(const x of options){assert.equal(chooseConstructionSite(s,c,key,(sum+x.weight/2)/total),x.node.id);sum+=x.weight;}
  }
  assert.deepEqual(availableConstructionSites(s,c,'walls').map(x=>x.node.id),[c.id]);
- for(const key of ['grain','gold','manpower','domestic','units'])assert.equal(n[key],undefined);
+ assert.ok(n.grain>0);assert.equal(n.gold,0);assert.equal(n.manpower,0);assert.deepEqual(n.units,[]);
  const model=citySceneState(s,n);assert.equal(model.layout.kind,'prefecture');assert.ok(!sceneDistricts(model).some(d=>d.key==='walls'));
- assert.ok(!citySceneMarkup(model).includes('town-foundation'));assert.equal(model.resourceCity.id,c.id);assert.equal(model.grain,c.grain);
+ assert.ok(!citySceneMarkup(model).includes('town-foundation'));assert.equal(model.resourceCity.id,n.id);assert.equal(model.grain,n.grain);
 });
 
 function constructionFixture(){
@@ -49,7 +49,7 @@ function constructionFixture(){
   const s=newCampaign(seed,'guandu-200'),c=mapNode(s,'xuchang'),u=cityStaffStatus(s,c).idle[0].unit;
   for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='agriculture'&&key!=='build_farm')c.domestic.cooldowns[key]=1000;
   assert.equal(assignDomestic(s,c.id,'agriculture',u.id),null);beginDomesticTurn(s);
-  const a=assignmentFor(s,u.id);if(a.action&&mapNode(s,a.action.siteId).kind==='junction')return {s,c,a,siteId:a.action.siteId};
+  const a=assignmentFor(s,u.id);if(a.action&&mapNode(s,a.action.siteId).citySize==='small')return {s,c,a,siteId:a.action.siteId};
  }
  throw Error('Expected a legal automatically selected prefecture project');
 }
@@ -59,7 +59,7 @@ test('real prefecture construction saves its site, pauses for enemies and comple
  const enemy=fieldFromCity(s,'ye');enemy.location=n.id;enemy.cooldownDay=999;
  assert.equal(constructionSiteAvailable(s,c,n.id),false);const hp=siteBuildingDurability(s,n.id,'farm').hp;beginExecution(s);advanceCampaignDay(s);
  assert.equal(siteBuildingDurability(s,n.id,'farm').hp,hp);assert.equal(a.action.paused,true);
- enemy.location='junction:town-2:town-3';
+ enemy.location='town-43';
  const copy=validateCampaign(JSON.parse(serializeCampaign(s))),officerId=a.officerId;
  for(let i=0;i<60&&a.action?.id===actionId;i++)for(const state of [s,copy]){if(state.campaign.phase==='planning')beginExecution(state);advanceCampaignDay(state);}
  assert.notEqual(a.action?.id,actionId);assert.notEqual(assignmentFor(copy,officerId).action?.id,actionId);assert.equal(serializeCampaign(s),serializeCampaign(copy));

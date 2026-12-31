@@ -35,7 +35,10 @@ export const SCENARIO_MAIN_CITY_IDS=Object.freeze([
  'chenliu','town-5','runan','town-10','town-24','town-29',
  'town-26','town-42','town-41','town-33','town-34','town-35',
 ]);
-const largeCities=new Set([...ATLAS_LARGE_CITY_IDS,...SCENARIO_MAIN_CITY_IDS]);
+// The atlas legend is historical metadata. The campaign uses regional
+// capitals plus Liucheng, Yuan Shang's sole seat in the 207 opening.
+import {SETTLEMENT_TIER_PROPOSAL} from './settlement-tier-proposal.mjs';
+const largeCities=new Set([...SETTLEMENT_TIER_PROPOSAL.regions.flatMap(r=>r.main),'atlas-liucheng']);
 export const atlasCitySize=id=>largeCities.has(id)?'large':'small';
 export const ATLAS_POINT_REVISIONS = {
  'town-1':[1340,133], 'town-2':[1105,272], 'town-4':[1080,369],

@@ -20,16 +20,17 @@ function fixture(seed=13){
  beginDomesticTurn(s);return {s,c,u,a:assignmentFor(s,u.id)};
 }
 
-test('都市圈成员的军务修缮共用实际工地，远端停工仍占位，其他地点可正常修缮',()=>{
+test('柴桑升为主城后可修缮城防，已有工程时须等待',()=>{
  const s=newCampaign(7,'red-cliffs-208','sunquan'),c=mapNode(s,'town-27'),center=metropolitanCenter(s,c);
  const officer=cityPersonnel(s,c.id).find(p=>p.unit.id!==c.governor&&!p.unit.mission).unit;
  const assignment={cityId:c.id,faction:c.owner,direction:'military',officerId:officer.id};
  const repairs=()=>actionCandidates(s,assignment,{ignoreFunds:true}).filter(p=>ACTIONS[p.key].kind==='repair').map(p=>p.key).sort();
  gateDurability(c).hp-=600;
  const expected=['inspect','repair','rush'];assert.deepEqual(repairs(),expected);
+ assert.equal(center.id,c.id);
  center.project={key:'farm',mode:'build',siteId:c.id,actionId:null,domestic:true};
  assert.deepEqual(repairs(),[]);
- center.project.siteId=center.id;assert.deepEqual(repairs(),expected);
+ center.project.siteId=metropolitanMembers(s,c).find(t=>t.citySize==='small').id;assert.deepEqual(repairs(),[]);
  center.project=null;assert.deepEqual(repairs(),expected);
 });
 function daily(s){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);for(const battle of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,battle.id,false);}
@@ -54,7 +55,7 @@ test('automatic site selection can use the main city, small city, gate and port;
  const s=newCampaign(81,'guandu-200','yuan'),c=mapNode(s,'jinyang');
  const sites=availableConstructionSites(s,c,'workshop');assert.ok(sites.some(x=>x.node.id===c.id));
  const allSites=s.cities.filter(city=>city.citySize==='large').flatMap(city=>availableConstructionSites(s,city,'workshop'));
- for(const kind of ['city','junction','gate','port'])assert.ok(allSites.some(x=>x.node.kind===kind));
+ for(const kind of ['city','gate','port'])assert.ok(allSites.some(x=>x.node.kind===kind));
  assert.ok(allSites.some(x=>x.node.citySize==='small'));
  assert.ok(availableConstructionSites(s,mapNode(s,'ye'),'workshop').some(x=>x.node.kind==='gate'));
  let sum=0;const total=sites.reduce((n,x)=>n+x.weight,0);

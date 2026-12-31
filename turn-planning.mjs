@@ -75,7 +75,7 @@ function battlePlans(s,faction){
 export function turnPlan(state,ui={}){
  if(!isPlanning(state)||state.campaign.allAI)return null;
  const s=intelligenceWorld(state),faction=playerFaction(s);
- const cities=s.cities.filter(c=>c.owner===faction).map(c=>cityPlan(s,c)).sort((a,b)=>Number(b.pending)-Number(a.pending));
+ const cities=s.cities.filter(c=>c.owner===faction&&c.citySize!=='small').map(c=>cityPlan(s,c)).sort((a,b)=>Number(b.pending)-Number(a.pending));
  const idle=cities.flatMap(({city,staff})=>staff.idle.map(o=>({unit:o.unit,city})));
  const battles=battlePlans(s,faction);
  const proposals=s.campaign.day>(s.campaign.startDay??1)?withPlanningQueries(s,()=>cities.map(row=>officerProposal(s,row))

@@ -8,7 +8,8 @@ import {crossingNodes,crossingRoadSection} from './road-crossings.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {roadDistance} from './road-metrics.mjs';
-const places=[...CITY_DESIGNS,...Object.entries(ROAD_NETWORK_DESIGN.nodePositions).map(([key,[x,y]])=>({id:'junction:'+key,x,y,kind:'junction'}))];
+import {POST_SITES} from './data/design/road-prefectures.mjs';
+const places=[...CITY_DESIGNS,...POST_SITES];
 const atlas=new Map([...places,...crossingNodes].map(p=>[p.id,p])),cache=new Map(),baseCurves=new Map();
 function baseCurve(a,b){
  const key=a.id+':'+b.id;

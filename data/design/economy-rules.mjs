@@ -3,16 +3,17 @@ export const ECONOMY_RULES = {
   "wounded": {"treatmentPlaces": 6, "basePerPlace": 18, "perBarracks": 6, "perClinic": 12},
   // Opening headroom is local, so a large realm does not dilute every city.
   "opening": {
-    "gold": {"large": 10000, "small": 5000},
+    "gold": {"large": 10000, "small": 0},
     "grain": {"large": 18000, "small": 10000},
-    "manpower": {"large": 18000, "small": 9000}
+    "manpower": {"large": 18000, "small": 0}
   },
   // Unadministered cities keep small local stores, without recurring production.
   "neutralOpening": {
-    "gold": {"large": 1000, "small": 500},
+    "gold": {"large": 1000, "small": 0},
     "grain": {"large": 3000, "small": 1500},
-    "manpower": {"large": 1000, "small": 500}
+    "manpower": {"large": 1000, "small": 0}
   },
+  "prefecture": {"gold": 100, "grain": 500},
   "occupation": {"goldRetention": 0.5, "grainRetention": 0.5, "manpowerRetention": 0.2},
   "budget": {"days": 10, "goldReserve": 500, "grainReserve": 0, "maxReserve": 1000000, "criticalFoodDays": 3},
   "income": {

@@ -50,7 +50,7 @@ import {DEMO_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {assertDesignTables} from './design-catalog.mjs';
 import {DEMO_CITY_DESIGNS} from './data/design/cities.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {FACTIONS,nationalWorld} from './national-scenarios.mjs';
+import {FACTIONS,campaignWorld as nationalWorld} from './national-scenarios.mjs';
 import {log} from './game-log.mjs';
 import {battleBuildings,pulseBattleBuildings,validBuildingCombatState,combatBuildingRule,buildingTargetValue} from './building-rules.mjs';
 import {ATTACK_ORBS} from './attack-orbs.mjs';

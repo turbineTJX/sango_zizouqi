@@ -78,7 +78,7 @@ test('a retained remote farm distinguishes its own progress and next worker from
  origin.domestic.suspended={key:'build_farm',cost:500,remaining:5,paused:true};
  const before=JSON.stringify(s),rows=Object.fromEntries(cityBuildingInfo(citySceneState(s,site),'farm').rows);
  assert.match(rows.工程,/停工 · 待农业负责人接续 · 500 \/ 1,000 · 50%/);
- assert.equal(rows.耐久,'1,500 / 2,000');
+ assert.equal(rows.耐久,'500 / 1,000');
  assert.equal(rows.建设城市,'豫章');assert.match(rows.续工,/豫章.*农业负责人.*无需再付费/);
  assert.match(rows.工期与费用,/已付 500 金 · 余 5 个工作日/);assert.equal(JSON.stringify(s),before);
  site.owner='cao';updateVision(s);

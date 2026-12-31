@@ -1,3 +1,4 @@
+import {prefectureIncome} from './city-income.mjs';
 import {metricLabel,capacityLine,factionFlag,trend} from './visual-metrics.mjs';
 import {bandIndex,loyaltyText,relationText,strategyRows,OFFICER_BANDS} from './officer-bands.mjs';
 import {strategyTraits} from './officer-strategy.mjs';
@@ -250,6 +251,7 @@ function officerRelationships(s,id,others,{query='',sort,direction}){
   <div class="personnel-table-wrap relationship-list" tabindex="0" aria-label="已知武将"><table class="personnel-table" aria-label="武将交情"><thead><tr>${columns.map(([key,label,help])=>sortHeader('info',key,label,sort,direction,help)).join('')}</tr></thead>
   <tbody>${body||`<tr><td colspan="4">${search?'没有匹配的武将':'暂无其他已知武将'}</td></tr>`}</tbody></table></div>`;
 }
+const postResources=(c,military)=>fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],...cityGrainFields(c),['交战方式','野战']]);
 const cityGrainFields=c=>[['存粮',n(c.grain)],...(c.pendingArmyGrain?[['待入仓军粮',n(c.pendingArmyGrain)]]:[])];
 function cityEconomy(s,c){
  const b=cityBudget(s,c);
@@ -261,8 +263,8 @@ function cityEconomy(s,c){
  };
  const gaps=[['gold','金'],['grain','粮']].filter(([key])=>b.fundingShortages[key])
   .map(([key,name])=>[name+'缺口',`<strong class="loss">${n(b.fundingShortages[key])}</strong>`]);
- const [grain,...pending]=cityGrainFields(c);
- const money=fields([['本城金',n(c.gold)+balance('gold')],[grain[0],grain[1]+balance('grain')],...gaps,...pending]);
+ const [grain,...pending]=cityGrainFields(c),bonus=prefectureIncome(s,c);
+ const money=fields([['本城金',n(c.gold)+balance('gold')],[grain[0],grain[1]+balance('grain')],...gaps,...pending,...(bonus.gold||bonus.grain?[['府每旬上缴',n(bonus.gold)+' 金 · '+n(bonus.grain)+' 粮']]:[])]);
  const levels=[['commerce','市场'],['farm','农田'],['barracks','兵营']].map(([key,label])=>{
   const level=c[key],limit=buildingLimit(s,c,key);
   return `<div><dt>${label}</dt><dd><span>${n(level)} / ${n(limit)}</span><progress aria-hidden="true" value="${level}" max="${limit}"></progress></dd></div>`;
@@ -346,6 +348,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   add('resources','最后侦察结果',()=>{
    if(!i.data)return '<p class="muted">未知</p>';
    const {military}=i,durability=gateDurability(c);
+   if(c.citySize==='small')return postResources(c,military);
    return '<p class="muted">兵力不含主将外出留城兵</p>'+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)+capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))],['本城金',n(c.gold)],...cityGrainFields(c),['城墙等级',n(c.walls)]]);
   });
   return {title,sections};
@@ -367,7 +370,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
    const symbol=short&&movementMarks[value];
    return [label,(symbol?icon(symbol,'movement-mark'):'')+(page?infoLink(type,id,value,page):esc(short||value)),mark];
   });
-  if(ownCity)rows.push(['内政重心',CITY_FOCUS[cityFocus(entry)]]);
+  if(ownCity&&entry.citySize!=='small')rows.push(['内政重心',CITY_FOCUS[cityFocus(entry)]]);
   return rows.length?fields(rows):'';
  };
  const statusFirst=!ownCity||besieged(s,id);
@@ -377,13 +380,14 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   const absentTroops=c.units.filter(u=>u.mission).reduce((sum,u)=>sum+u.troops,0);
   const resources=()=>{
    const military=cityMilitary(s,c),durability=gateDurability(c);
+   if(c.citySize==='small')return postResources(c,military);
    return (ownCity?cityEconomy(s,c):'')+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)+capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))],
     ...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),...(ownCity?[]:[['本城金',n(c.gold)],...cityGrainFields(c)]),
     ['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)],...(!ownCity||c.domestic?.reserved?[['已预留兵员',n(c.domestic?.reserved)]]:[])]);
   };
-  if(ownCity)add('resources','城防与资源',resources);
-  add('overview','据点概况',()=>fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]]));
-  if(!ownCity)add('resources','城防与资源',resources);
+  if(ownCity)add('resources',c.citySize==='small'?'驻军与存粮':'城防与资源',resources);
+  add('overview','据点概况',()=>fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],...(c.citySize==='small'?[]:[['太守',person(c.governor)]])]));
+  if(!ownCity)add('resources',c.citySize==='small'?'驻军与存粮':'城防与资源',resources);
   if(!statusFirst)add('status','城务',showStatus);
   let stationed;
   const garrison=()=>stationed??=ix.army.filter(a=>!a.travel&&a.location===id);
@@ -395,7 +399,8 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
    return '<p class="muted">无驻军</p>';
   });
   add('armies','驻扎军团',()=>garrison().map(a=>infoLink('army',a.id,a.name)).join(' '));
-  if(administrationKnown(s,c.owner))add('work','内政',()=>cityWorkTable(s,c,local(),person));
+  if(c.citySize==='small')add('officers','驻军武将',()=>links(local(),r=>person(r.unit.id)));
+  else if(administrationKnown(s,c.owner))add('work','内政',()=>cityWorkTable(s,c,local(),person));
   else{
    add('officers','驻城武将',()=>links(local(),r=>person(r.unit.id)));
    add('work','内政',()=>'<p class="muted">未知</p>');

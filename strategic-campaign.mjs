@@ -29,7 +29,7 @@ import {siegeDefensePlan} from './siege-defense.mjs';
 import {planPrisoners} from './captive-affairs.mjs';
 import {settleCourt,pendingCourt,validateCourt} from './succession.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
-import {factionHasMainCity} from './city-classification.mjs';
+import {isMainCity,factionHasMainCity} from './city-classification.mjs';
 import {missionOfficer,residentOfficer} from './city-personnel.mjs';
 import {validateOfficerMission} from './officer-missions.mjs';
 import {updateCaptives,displaceCityOfficers} from './officer-fates.mjs';
@@ -43,7 +43,7 @@ import {travelPosition as armyPosition} from './road-geometry.mjs';
 import {newRevolts,campaignFactions,validateRevolts} from './revolt-state.mjs';
 import {settleRevolts} from './officer-revolt.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,planStrategicAI,validateStrategicAI} from './strategic-ai.mjs';
-import {nationalScenario,nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary,scenarioCityOverrides} from './national-scenarios.mjs';
+import {nationalScenario,campaignWorld as nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary,scenarioCityOverrides} from './national-scenarios.mjs';
 import {FACTIONS,newGame,startBattle,combatUnit,stepBattle,planBattleCouncilAI,planBattleCouncilsAI,lockDeployment,armyCommanders,campaignSaveValidator,log,fillSlots} from './engine.mjs';
 import {installTreasureCatalog} from './treasure-catalog.mjs';
 import {makeOfficer} from './battle-roster.mjs';
@@ -133,7 +133,7 @@ function initializeNationalCampaign(s,scenarioId){
   if(spec.customDocument||spec.month){s.campaign.day=scenarioStartDay(spec.customDocument??{month:spec.month,day:spec.day??1});s.campaign.startDay=s.campaign.day;s.turn=campaignTurn(s.campaign.day);}
   s.cities.forEach(c=>{c.units=[];c.hunger=0;});s.campaign.scenarioId=scenarioId;s.campaign.revolts=newRevolts(s.seed);s.campaign.archive=[];s.armies=[];s.nextId=3;
   if(spec.customDocument)s.campaign.scenarioDocument=copy(spec.customDocument);
-  for(const c of s.cities)Object.assign(c,{order:80,farm:1,commerce:1,barracks:1,walls:c.kind==='gate'?2:1,granary:1,governor:null,project:null,reliefTurn:0,drafted:0});
+  for(const c of s.cities)Object.assign(c,{order:80,farm:+isMainCity(c),commerce:+isMainCity(c),barracks:+isMainCity(c),walls:+isMainCity(c),granary:1,governor:null,project:null,reliefTurn:0,drafted:0});
   initializeCityResources(s);
   const roster=nationalRoster(scenarioId,s.cities),assigned=new Map(s.cities.map(c=>[c.id,[]]));
   if(spec.rosterDistribution==='reference')for(const o of roster)assigned.get(o.cityId).push(o);
@@ -147,15 +147,15 @@ function initializeNationalCampaign(s,scenarioId){
     const entries=assigned.get(c.id).sort((a,b)=>Number(OFFICER_BY_ID[b.id].sourceId===FACTIONS[c.owner]?.leaderSourceId)-Number(OFFICER_BY_ID[a.id].sourceId===FACTIONS[c.owner]?.leaderSourceId)),admin=entries.length>=3?[...entries].sort((a,b)=>OFFICER_BY_ID[b.id].politics-OFFICER_BY_ID[a.id].politics).find(o=>o.id!=='cao'&&OFFICER_BY_ID[o.id].sourceId!==FACTIONS[c.owner]?.leaderSourceId):null;
     const defaults=entries.filter(o=>o!==admin&&o.troops===undefined&&o.wounded===undefined).slice(0,c.kind==='city'?Math.min(6,Math.max(1,entries.length-3)):2),combat=[...entries.filter(o=>(o.troops||0)+(o.wounded||0)>0),...defaults],combatIds=new Set(combat.map(o=>o.id));
     for(const o of entries.filter(o=>!combatIds.has(o.id)))s.campaign.idle.push({unit:{...configuredScenarioOfficer(o,0,0,spec.customDocument?.level||3,s.seed),homeCity:c.id},faction:c.owner,location:c.id,destination:null,remainingDays:0});
-    if(admin)c.governor=admin.id;
+    if(admin&&isMainCity(c))c.governor=admin.id;
     if(!combat.length)continue;
     const units=combat.map((o,i)=>({...configuredScenarioOfficer(o,c.kind==='city'?2500:1800,i,spec.customDocument?.level||3,s.seed),homeCity:c.id}));
     const leader=units.find(u=>u.id==='cao'||OFFICER_BY_ID[u.id].sourceId===FACTIONS[c.owner]?.leaderSourceId)||units[0];
     s.armies.push({id:`a${s.nextId++}`,name:`${c.name}初始兵员`,faction:c.owner,location:c.id,homeCity:c.id,route:[],target:null,travel:null,task:'驻守',morale:80,tactic:'balanced',leader:leader.id,advisor:[...units].sort((a,b)=>b.intellect-a.intellect)[0].id,units,supply:units.length*600,supplyCapacity:armySupplyCapacity(units),hunger:0,supplyIn:0,supplyLine:null,cooldownDay:0,stationary:c.kind!=='city',detached:false});
   }
   consolidateCityArmies(s,{opening:true});
-  for(const entry of scenarioCityOverrides(spec)){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined)c[key]=entry[key];}
-  initializeStipends(s);initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.length} 座城市即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
+  for(const entry of scenarioCityOverrides(spec)){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined&&(isMainCity(c)||key==='grain'))c[key]=entry[key];}
+  initializeStipends(s);initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.filter(isMainCity).length} 座主城即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
 }
 function materializeGarrisons(s){
   const used=new Set([...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)]),pool=Object.keys(OFFICER_BY_ID).filter(id=>!used.has(id));let index=0;
@@ -328,13 +328,14 @@ export function beginExecution(s){
 function makeEncounter(s,attacker,defenders,cityId,kind,point){
   const previous=armyBattle(s,attacker.id);if(previous)return previous;
   const campId=defenders.find(a=>a.banditCampId)?.banditCampId;
-  const defendingFaction=kind==='siege'?city(s,cityId).owner:defenders[0]?.faction;
+  const postBattle=!campId&&kind==='field'&&!attacker.travel&&city(s,cityId).citySize==='small'&&factionsHostile(s,city(s,cityId).owner,attacker.faction);
+  const defendingFaction=kind==='siege'||postBattle?city(s,cityId).owner:defenders[0]?.faction;
   defenders=defenders.filter(a=>a.faction===defendingFaction||supportsFaction(s,a,defendingFaction,attacker.faction));
   const proxy=newGame(s.seed+s.nextId*997);if(s.treasureDesigns)proxy.treasureDesigns=copy(s.treasureDesigns);if(s.campaign.scenarioId)Object.assign(proxy,nationalWorld(s.campaign.scenarioId));proxy.campaign={playerFaction:s.campaign.allAI?attacker.faction:playerFaction(s)};proxy.relationshipScores=copy(s.relationshipScores);proxy.relationshipTypes=copy(s.relationshipTypes);
   // Mobilization moves the garrison out of c.units. Preserve the watch
   // that actually protected residents when the siege began.
   const cityWatch=kind==='siege'?watchOfficers(city(s,cityId),s).length:0;
-  if(kind==='siege'&&city(s,cityId).units.some(u=>!u.mission&&u.troops>0)){const c=city(s,cityId),guard={...cityForce({...c,units:c.units.filter(u=>!u.mission&&u.troops>0)}),id:`a${s.nextId++}`,name:c.name+'守城军',defense:true};delete guard.cityForce;guard.units.forEach((u,i)=>u.first=i<armyFrontlineCapacity(guard));c.grain=roundCampaignValue(c.grain-guard.supply);c.units=c.units.filter(u=>!guard.units.includes(u));s.armies.push(guard);defenders.push(guard);}
+  if((kind==='siege'||postBattle)&&city(s,cityId).units.some(u=>!u.mission&&u.troops>0)){const c=city(s,cityId),guard={...cityForce({...c,units:c.units.filter(u=>!u.mission&&u.troops>0)}),id:`a${s.nextId++}`,name:c.name+(postBattle?'驻军':'守城军'),defense:true};delete guard.cityForce;guard.units.forEach((u,i)=>u.first=i<armyFrontlineCapacity(guard));c.grain=roundCampaignValue(c.grain-guard.supply);c.units=c.units.filter(u=>!guard.units.includes(u));s.armies.push(guard);defenders.push(guard);}
   if(kind==='siege')for(const u of defenders.flatMap(a=>a.units).filter(u=>u.troops>0&&!u.mission)){
     const appointment=assignmentFor(s,u.id);cancelDomestic(s,u.id,'参加守城');
     if(appointment){appointment.action=null;appointment.waiting='守城结束后继续任职';s.campaign.domestic.assignments.push(appointment);}
@@ -366,8 +367,9 @@ function makeEncounter(s,attacker,defenders,cityId,kind,point){
   if(b.buildingSiteId)b.buildings=campaignBattleBuildings(s,cityId,1-attackSide,b.sides.map(side=>side.faction));
   initializeBattleSlots(b,{aiSides:b.sides.map((side,i)=>isAIControlled(s,side.faction)?i:null).filter(i=>i!==null)});
   if(kind==='siege')b.domesticOpening={...siegeOpening(real,s.campaign.day,s),applied:false,side:1-attackSide};
-  const r={id,name:kind==='siege'?`${real.name}攻守战`:isJunction(s,cityId)&&!attacker.travel?`${real.name}${real.kind==='port'?'港口战':real.kind==='gate'?'关卡战':'遭遇战'}`:`${city(s,attacker.travel?.from||attacker.location).name}道遭遇战`,cityId,kind,point:copy(point),attackSide,cityWatch,armyIds:members.map(a=>a.id),armies:copy(members),startedDay:s.campaign.day,endedDay:null,control:'auto',awaiting:false,settled:false,battle:b,templates:{},snapshots:[],report:null};
+  const r={id,name:postBattle?real.name+'野战':kind==='siege'?`${real.name}攻守战`:isJunction(s,cityId)&&!attacker.travel?`${real.name}${real.kind==='port'?'港口战':real.kind==='gate'?'关卡战':'遭遇战'}`:`${city(s,attacker.travel?.from||attacker.location).name}道遭遇战`,cityId,kind,point:copy(point),attackSide,cityWatch,armyIds:members.map(a=>a.id),armies:copy(members),startedDay:s.campaign.day,endedDay:null,control:'auto',awaiting:false,settled:false,battle:b,templates:{},snapshots:[],report:null};
   r.awaiting=canCommandCampaignBattle(s,r);
+  if(postBattle)r.postBattle=true;
   if(campId){r.banditCampId=campId;r.name=banditCamp(s,campId).name+'讨伐战';banditCamp(s,campId).battleId=r.id;}
   members.forEach(a=>{a.task='交战';a.route=[];a.target=null;});
   r.replay={version:2,frames:[]};
@@ -421,13 +423,17 @@ function moveArmies(s){
     const defender=s.armies.find(e=>factionsHostile(s,e.faction,a.faction)&&!e.disbanded&&!armyBattle(s,e.id)&&e.cooldownDay<=s.campaign.day&&sameEdge(e.travel,a.travel.from,a.travel.to,a.travel.road||'main')&&liveSoldiers(s,e)>0&&(()=>{const p=e.travel.from===a.travel.from?e.travel.progress:m.length-e.travel.progress;return p>=m.before-.01&&p<=m.after+.01;})());
     if(defender){a.travel.progress=defender.travel.from===a.travel.from?defender.travel.progress:m.length-defender.travel.progress;makeEncounter(s,a,[defender],a.travel.to,'field',armyPosition(s,a));continue;}
     if(a.travel.progress<m.length)continue;
-    const destination=a.travel.to,existing=activeBattles(s).find(r=>r.cityId===destination&&(r.kind==='siege'||isJunction(s,destination)&&r.kind==='field'&&r.armies.every(a=>!a.travel)));
+    const destination=a.travel.to,existing=activeBattles(s).find(r=>r.cityId===destination&&(r.kind==='siege'||r.postBattle||r.banditCampId||isJunction(s,destination)&&r.kind==='field'&&r.armies.every(a=>!a.travel)));
     if(existing&&campaignBattleSide(s,existing,a)<0){a.travel.progress=Math.max(0,m.length-.01);a.task=isJunction(s,destination)?'路口交战，外围待命':'围城外待命';continue;}
     a.location=destination;a.travel=null;a.route.shift();
     const friendlyArrival=s.cities.find(c=>c.id===destination&&c.owner===a.faction);if(friendlyArrival)admitCityWounded(friendlyArrival,a.units);
     if(existing&&campaignBattleSide(s,existing,a)>=0){joinBattle(s,existing,a);continue;}
     const defenders=s.armies.filter(e=>e!==a&&!e.travel&&e.location===destination&&factionsHostile(s,e.faction,a.faction)&&!armyBattle(s,e.id)&&armyTroops(e)>0);
     const c=city(s,destination);
+    if(c.citySize==='small'&&c.owner===a.faction&&!defenders.length&&!a.route.length){
+      const bandits=banditDefender(s,destination);
+      if(bandits){makeEncounter(s,a,[bandits],destination,'field',armyPosition(s,a));continue;}
+    }
     if(isJunction(s,destination)){
       if(defenders.length){makeEncounter(s,a,defenders,destination,'field',armyPosition(s,a));continue;}
       const bandits=!a.route.length&&banditDefender(s,destination);if(bandits){makeEncounter(s,a,[bandits],destination,'field',armyPosition(s,a));continue;}
@@ -436,7 +442,7 @@ function moveArmies(s){
       continue;
     }
     // Give both controllers a real muster opportunity before declaring a city empty.
-    if(factionsHostile(s,c.owner,a.faction)){
+    if(isMainCity(c)&&factionsHostile(s,c.owner,a.faction)){
       const plan=siegeDefensePlan(s,c.id);
       if(plan.officerIds.length&&isAIControlled(s,c.owner)){
         const error=prepareDepartureUnits(s,c.id,plan.officerIds,plan.types,false,plan.troops,[],{},{scheduled:true,faction:c.owner});
@@ -446,7 +452,7 @@ function moveArmies(s){
       }
     }
     // Walls alone cannot defend a city after the muster opportunity.
-    if(defenders.length||factionsHostile(s,c.owner,a.faction)&&(c.garrison>0||c.units.some(u=>!u.mission&&u.troops>0))){makeEncounter(s,a,defenders,destination,factionsHostile(s,c.owner,a.faction)?'siege':'field',armyPosition(s,a));continue;}
+    if(defenders.length||factionsHostile(s,c.owner,a.faction)&&(c.garrison>0||c.units.some(u=>!u.mission&&u.troops>0))){makeEncounter(s,a,defenders,destination,isMainCity(c)&&factionsHostile(s,c.owner,a.faction)?'siege':'field',armyPosition(s,a));continue;}
     if(factionsHostile(s,c.owner,a.faction))occupyEmptyCity(s,c,a);
     if(c.owner===a.faction)admitCityWounded(c,a.units);
     if(c.owner===a.faction&&armyStrategicTrait(a,'resupplyStop')){const amount=Math.max(0,Math.min(a.supplyCapacity-a.supply,c.grain-cityFoodReserve(s,c)-plannedGrain(s,c.id)));a.supply+=amount;c.grain-=amount;}
@@ -592,8 +598,8 @@ function finishPreparedDay(s){
   if(boundary)advanceBanditCamps(s);
   updateVision(s);
   const focused=battleRecord(s,c.focusId);if(focused&&!battleVisible(s,focused)){delegateCurrent(s);c.resumeId=null;}
-  if(s.campaign.allAI){const winner=s.cities[0]?.owner;if(winner&&winner!=='neutral'&&s.cities.every(c=>c.owner===winner))s.finished='victory';}
-  else if(s.cities.every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
+  if(s.campaign.allAI){const winner=s.cities.find(isMainCity)?.owner;if(winner&&winner!=='neutral'&&s.cities.filter(isMainCity).every(c=>c.owner===winner))s.finished='victory';}
+  else if(s.cities.filter(isMainCity).every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
   if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
   if(pendingCourt(s))return {paused:true,court:true,dayEnded:true};
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
@@ -626,7 +632,7 @@ function validateCampaignInCatalog(value){
   fail(!c?.scenarioId?.startsWith('custom-play:')||!!c.scenarioDocument,'自建剧本缺少开局快照');
   fail(c?.scenarioId===undefined||!!nationalScenario(c.scenarioId),'天下剧本无效');
   fail(typeof c.allAI==='boolean'&&(!c.allAI||!!c.scenarioId),'全 AI 观战状态无效');
-  fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities[0]?.owner!=='neutral'&&value.cities.every(t=>t.owner===value.cities[0].owner),'全 AI 观战结束状态无效');
+  fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities.find(isMainCity)?.owner!=='neutral'&&value.cities.filter(isMainCity).every(t=>t.owner===value.cities.find(isMainCity).owner),'全 AI 观战结束状态无效');
   fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'全 AI 观战不能接管战场');
   fail(value.testScenario===undefined&&value.pending===null&&value.report===null,'战略存档状态不一致');
   validateRevolts(value,fail);
@@ -650,7 +656,7 @@ function validateCampaignInCatalog(value){
   scenarioValidation.validate({...value,battle:null});
   const officerIds=new Set(),ids=new Set(value.armies.map(a=>a.id));
   const checkOfficer=u=>{validateOfficerMission(value,u);fail(city(value,u.homeCity),'武将归属地无效');fail(!officerIds.has(u.id),'武将重复');officerIds.add(u.id);};
-  for(const a of value.armies){fail(!Object.hasOwn(a,'deputy')&&ARMY_ROLES.every(role=>a.units.some(u=>u.id===a[role])||a[role]===null&&(!!armyBattle(value,a.id)||pendingArmyAppointments(value).some(p=>p.armyId===a.id))),'军团任职无效');fail(a.retreatGroup===undefined||typeof a.retreatGroup==='string'&&a.retreatGroup.length<=100,'撤退编组无效');fail(a.cityForce===undefined&&(a.defense===undefined||a.defense===true&&activeBattles(value).some(r=>r.kind==='siege'&&r.cityId===a.location&&r.armyIds.includes(a.id)))&&(a.defense||a.units.filter(u=>u.troops>0).length<=10),'军团须为实际出征或临时守城编组');fail(a.roadPolicy===undefined||['auto','main'].includes(a.roadPolicy),'道路选择无效');fail((!a.travel&&!a.route.length||a.units.filter(u=>u.troops>0).length<=10)&&integer(a.supply)&&integer(a.supplyCapacity)&&a.supply<=a.supplyCapacity&&num(a.hunger,5)&&integer(a.supplyIn)&&integer(a.cooldownDay)&&city(value,a.homeCity),'军团编制或粮草无效');a.units.forEach(checkOfficer);
+  for(const a of value.armies){fail(!Object.hasOwn(a,'deputy')&&ARMY_ROLES.every(role=>a.units.some(u=>u.id===a[role])||a[role]===null&&(!!armyBattle(value,a.id)||pendingArmyAppointments(value).some(p=>p.armyId===a.id))),'军团任职无效');fail(a.retreatGroup===undefined||typeof a.retreatGroup==='string'&&a.retreatGroup.length<=100,'撤退编组无效');fail(a.cityForce===undefined&&(a.defense===undefined||a.defense===true&&activeBattles(value).some(r=>(r.kind==='siege'||r.postBattle)&&r.cityId===a.location&&r.armyIds.includes(a.id)))&&(a.defense||a.units.filter(u=>u.troops>0).length<=10),'军团须为实际出征或临时守城编组');fail(a.roadPolicy===undefined||['auto','main'].includes(a.roadPolicy),'道路选择无效');fail((!a.travel&&!a.route.length||a.units.filter(u=>u.troops>0).length<=10)&&integer(a.supply)&&integer(a.supplyCapacity)&&a.supply<=a.supplyCapacity&&num(a.hunger,5)&&integer(a.supplyIn)&&integer(a.cooldownDay)&&city(value,a.homeCity),'军团编制或粮草无效');a.units.forEach(checkOfficer);
     const original=armyBattle(value,a.id)?.armies.find(source=>source.id===a.id)||a;
     fail(a.units.filter(u=>u.first).length<=armyFrontlineCapacity(original),'军团首发超出容量');
     if(a.travel){const t=a.travel,road=campaignRoads(value,t.from,t.to).find(r=>r.id===(t.road||'main'));fail(road&&!missingShips(a,road)&&t.from===a.location&&num(t.progress,roadLength(value,t.from,t.to)),'行军位置无效');}
@@ -662,7 +668,7 @@ function validateCampaignInCatalog(value){
     validateSavedOfficer(o.unit);
   }
   for(const town of value.cities){validateCityBudget(town,fail);validateCityPayroll(town,fail);for(const key of ['gold','grain','manpower'])fail(integer(town[key]),'城池资源须为非负整数');fail(num(town.order),'城池治安无效');fail(town.order<=100&&town.grain<=grainCapacity(town)&&gateDurability(town).hp<=gateDurability(town).maxHp);
-    for(const key of ['farm','commerce','barracks','walls','granary'])fail(integer(town[key],buildingLimit(value,town,key))&&town[key]>=1,'设施等级无效');
+    for(const key of ['farm','commerce','barracks','walls','granary'])fail(integer(town[key],buildingLimit(value,town,key))&&(isMainCity(town)||key==='granary'?town[key]>=1:key!=='walls'||town[key]===0),'设施等级无效');
     fail(town.pendingArmyGrain===undefined||integer(town.pendingArmyGrain)&&Number.isSafeInteger(town.grain+town.pendingArmyGrain),'待入仓军粮无效');
     fail(integer(town.drafted)&&integer(town.reliefTurn));
     fail(!town.project||(Object.hasOwn(PROJECTS,town.project.key)||town.project.key==='watchtower'&&town.project.mode==='repair')&&num(town.project.remaining,50)&&town.project.remaining>0,'建设队列无效');
@@ -686,6 +692,7 @@ function validateCampaignInCatalog(value){
    for(const u of units)fail(u.supplyPenalty===undefined||[0,.1,.2,.35].includes(u.supplyPenalty),'缺粮效果无效');
   }
   for(const r of c.battles){fail(r&&typeof r.id==='string'&&!battleIds.has(r.id)&&typeof r.name==='string'&&r.name.length<100&&['field','siege'].includes(r.kind)&&city(value,r.cityId)&&num(r.point?.x,1024)&&num(r.point?.y,1024));battleIds.add(r.id);
+    if(r.postBattle)fail(r.kind==='field'&&city(value,r.cityId).citySize==='small'&&r.armies[0].location===r.cityId&&!r.armies[0].travel,'府野战地点无效');
     if(r.banditCampId){const camp=banditCamp(value,r.banditCampId);fail(camp&&camp.nodeId===r.cityId&&r.kind==='field'&&r.armies.some(a=>a.banditCampId===camp.id&&a.faction==='neutral'),'贼寨战斗来源无效');if(r.settled)fail(r.report?.banditResolved===true&&(!r.report.banditLoot||camp.receipt?.battleId===r.id&&JSON.stringify(r.report.banditLoot)===JSON.stringify(camp.receipt)),'贼寨结算凭据无效');}
     fail(r.kind==='siege'?validCityWatch(r.cityWatch):r.cityWatch===0,'战前守备记录无效');
     fail(integer(r.startedDay,c.day)&&r.startedDay>=1&&typeof r.settled==='boolean'&&typeof r.awaiting==='boolean'&&['auto','manual'].includes(r.control)&&[0,1].includes(r.attackSide));

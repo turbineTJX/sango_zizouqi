@@ -25,6 +25,6 @@ export function metropolitanBoundary(regions){
 }
 export function prefectureRegionsMarkup(s,selected){
  return '<g class="prefecture-regions" clip-path="url(#territory-land)" mask="url(#territory-dry-land)" aria-hidden="true">'+metropolitanRegions(s).map(r=>
-  `<path data-map-region="${r.id}" data-region-kind="${r.kind==='junction'?'prefecture':'city'}" data-region-metropolis="${r.centerId}" class="${r.kind==='junction'?'region-prefecture':'region-city'} ${selected===r.id?'selected':''}" d="${regionOutlinePath(r.polygon)}"/>`
+  `<path data-map-region="${r.id}" data-region-kind="${r.id!==r.centerId?'prefecture':'city'}" data-region-metropolis="${r.centerId}" class="${r.id!==r.centerId?'region-prefecture':'region-city'} ${selected===r.id?'selected':''}" d="${regionOutlinePath(r.polygon)}"/>`
  ).join('')+'</g>';
 }

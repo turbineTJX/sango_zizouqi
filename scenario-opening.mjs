@@ -12,6 +12,7 @@ export function configuredScenarioOfficer(entry,troops,index,level,seed){
 export function applyScenarioCities(s){
  const spec=nationalScenario(s.campaign.scenarioId),d=spec?.customDocument;if(!d)return;
  for(const entry of d.cities){const c=s.cities.find(c=>c.id===entry.id);
+  if(c.citySize==='small')continue;
   if(entry.order!==undefined)c.order=entry.order;
   for(const [key,n]of Object.entries(entry.buildings||{}))c[key]=n;
   c.domestic.techs=[...(entry.techs||[])];initializeBuildingDurability(c);
@@ -32,7 +33,7 @@ export function applyScenarioAppointments(s){
  if(!d)return;
  for(const o of d.officers.filter(o=>o.state==='serving'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d))){
   if(o.loyalty!==undefined)s.campaign.domestic.loyalty[o.id]=o.loyalty;
-  if(o.role==='governor'){const c=s.cities.find(c=>c.id===o.cityId);c.governor=o.id;c.domestic.approvalGovernor=null;}
+  if(o.role==='governor'){const c=s.cities.find(c=>c.id===o.cityId);if(c.citySize==='small')continue;c.governor=o.id;c.domestic.approvalGovernor=null;}
  }
  for(const o of d.officers.filter(o=>o.state==='serving'&&o.role&&o.role!=='governor'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d))){const error=assignDomestic(s,o.cityId,o.role,o.id,{scheduled:true,faction:spec.factionMap[o.faction]});if(error)throw Error('剧本任职：'+error);}
 }

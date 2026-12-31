@@ -35,9 +35,9 @@ const routeCache=new WeakMap();
 function scoutingTopology(s){
  let cached=routeCache.get(s);
  if(cached?.roads===s.roads&&cached.roadCount===s.roads.length&&cached.segments===s.roadSegments&&cached.sourceCities===s.cities&&cached.sourceNodes===s.junctions)return cached;
- const nodes=mapNodes(s),cities=new Set(s.cities.map(c=>c.id)),adj=new Map(nodes.map(n=>[n.id,[]]));
+ const nodes=mapNodes(s),cities=new Set(s.cities.filter(c=>c.citySize!=='small').map(c=>c.id)),adj=new Map(nodes.map(n=>[n.id,[]]));
  for(const [a,b] of s.roads){if(!adj.has(a)||!adj.has(b))continue;const cost=roadCost(s,a,b);adj.get(a).push({id:b,cost});adj.get(b).push({id:a,cost});}
- const district=new Map(),pending=s.cities.map(c=>({id:c.id,home:c.id,cost:0}));
+ const district=new Map(),pending=s.cities.filter(c=>cities.has(c.id)).map(c=>({id:c.id,home:c.id,cost:0}));
  while(pending.length){pending.sort((a,b)=>a.cost-b.cost||a.home.localeCompare(b.home)||a.id.localeCompare(b.id));const x=pending.shift();if(district.has(x.id))continue;district.set(x.id,x.home);
   for(const n of adj.get(x.id))if(!district.has(n.id))pending.push({id:n.id,home:x.home,cost:x.cost+n.cost});
  }

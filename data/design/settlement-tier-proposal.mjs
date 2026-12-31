@@ -1,4 +1,4 @@
-// Design proposal only. Runtime classification still comes from atlas-cities.mjs.
+// Regional capital list used by atlas-cities.mjs. Suggested site assignments remain historical notes.
 export const SETTLEMENT_TIER_PROPOSAL={
  status:'proposal',
  principles:[

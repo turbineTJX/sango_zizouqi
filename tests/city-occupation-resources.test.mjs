@@ -67,6 +67,6 @@ test('fresh intelligence values only receivable stocks, without changing the rep
  const intel={known:true,observedDay:1},target={owner:'yuan',gold:2000,grain:6000,manpower:9000},before=structuredClone(target);
  assert.equal(observedTargetStockValue(intel,target,1),(1000+3000*.13)*.35/100);
  const neutral={...target,owner:'neutral',citySize:'small'};
- assert.equal(observedTargetStockValue(intel,neutral,1),(250+750*.13)*.35/100);
+ assert.equal(observedTargetStockValue(intel,neutral,1),(750*.13)*.35/100);
  assert.deepEqual(target,before);assert.equal(observedTargetStockValue({...intel,known:false},target,1),0);assert.equal(observedTargetStockValue(intel,target,intel.observedDay+STRATEGIC_PLANNING_RULES.recovery.freshIntelligenceDays+1),0);
 });

@@ -88,7 +88,7 @@ export function initializeDomestic(s){
   c.domestic.production={turn:s.turn,gold:0,grain:0,manpower:0};
   initializeBuildingDurability(c);
   const lord=cityPersonnel(s,c.id).find(o=>isLord(s,o.unit.id,c.owner));
-  if(lord)c.governor=lord.unit.id;
+  if(lord&&c.citySize!=='small')c.governor=lord.unit.id;
  }
  for(const id of occupied)s.campaign.domestic.loyalty[id]=85;
  initializeTalent(s);
@@ -810,7 +810,7 @@ export function recordBattleCapture(s,c,battle){
 }
 export function generateDomesticOpportunities(s){
  const d=s.campaign.domestic;if(d.lastOpportunityTurn===turn(s))return;d.lastOpportunityTurn=turn(s);
- for(const c of s.cities){c.domestic.effects=c.domestic.effects.filter(e=>e.untilTurn>=turn(s));if(besieged(s,c.id)||c.domestic.opportunities.length>=3)continue;
+ for(const c of s.cities){c.domestic.effects=c.domestic.effects.filter(e=>e.untilTurn>=turn(s));if(c.citySize==='small'||besieged(s,c.id)||c.domestic.opportunities.length>=3)continue;
   const event=rollCityEvent(s,c,domesticRandom(s));if(!event)continue;
   c.domestic.opportunities.push(event);
   reportCityEvent(s,c,event);

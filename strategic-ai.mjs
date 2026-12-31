@@ -2033,7 +2033,7 @@ export function validateStrategicAI(s){
   for(const id of p.officerIds){fail(OFFICER_BY_ID[id]&&!claimed.has(id));claimed.add(id);}
  }
  validateConcentrations(s,fail,claimed);
- fail(ai.decisions.every(d=>int(d.day,s.campaign.day)&&d.day>0&&typeof d.armyId==='string'&&/^(a\d+|city-force:[a-z0-9-]+)$/.test(d.armyId)&&['attack','reinforce','guard','stage','hold','retreat','recover','transport','transfer'].includes(d.kind)&&(d.target===null||town(s,d.target))&&typeof d.reason==='string'&&d.reason.length<=120&&!/[<>]/.test(d.reason)));
+ fail(ai.decisions.every(d=>int(d.day,s.campaign.day)&&d.day>0&&typeof d.armyId==='string'&&(/^a\d+$/.test(d.armyId)||d.armyId.startsWith('city-force:')&&s.cities.some(c=>'city-force:'+c.id===d.armyId))&&['attack','reinforce','guard','stage','hold','retreat','recover','transport','transfer'].includes(d.kind)&&(d.target===null||town(s,d.target))&&typeof d.reason==='string'&&d.reason.length<=120&&!/[<>]/.test(d.reason)));
 }
 
 export function manageStrategicEconomy(...args){return runDecisionModule('manageStrategicEconomy',args,()=>policy_manageStrategicEconomy(...args));}

@@ -72,11 +72,11 @@ test('army presentation stays anchored to the real army and provides a portrait 
 
 test('marching company faces its road destination and is anchored to real segment progress',()=>{
  const s=newCampaign(203,'guandu-200'),a=fieldFromCity(s,'xuchang');
- a.target='town-44';a.route=['town-44'];a.location='luoyang';a.travel={from:'luoyang',to:'town-44',progress:10,road:'main'};
+ const post='post-luoyang-town-44';a.target=post;a.route=[post];a.location='luoyang';a.travel={from:'luoyang',to:post,progress:10,road:'main'};
  const before=JSON.stringify(s),html=armyMapMarkers(s,{army:a.id});
- assert.match(html,/army-march-company.*scale\(1 1\)/);assert.match(html,/洛阳 → 虎牢关/);assert.match(html,/，行军，/);
- const from=s.cities.find(c=>c.id==='luoyang'),to=s.junctions.find(c=>c.id==='town-44');
- const distance=s.roadSegments[['luoyang','town-44'].sort().join(':')].distance,p=a.travel.progress/distance;
+ assert.match(html,/army-march-company.*scale\(1 1\)/);assert.match(html,/洛阳 → 偃师/);assert.match(html,/，行军，/);
+ const from=s.cities.find(c=>c.id==='luoyang'),to=s.cities.find(c=>c.id===post);
+ const distance=s.roadSegments[['luoyang',post].sort().join(':')].distance,p=a.travel.progress/distance;
  const point=roadPoint(from,to,p,a.travel.road);
  assert.ok(html.includes(`data-x="${point.x}" data-y="${point.y}"`));
  assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*p),point.y-(from.y+(to.y-from.y)*p))>0.01);

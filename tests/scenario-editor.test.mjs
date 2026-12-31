@@ -24,7 +24,7 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+': editable template preserv
  const document=validateScenarioDocument(createScenarioDocument(spec.id)),original=newCampaign(217,spec.id,spec.factions[0]),id=registerCustomScenario(document),s=newCampaign(217,id,document.factions[0]);
  assert.equal(campaignDate(s),campaignDate(original));
  assert.equal(s.campaign.day,original.campaign.day);
- assert.equal(s.cities.length,76);assert.deepEqual(s.roads,original.roads);assert.deepEqual(s.roadSegments,original.roadSegments);assert.deepEqual(opening(s),opening(original));
+ assert.equal(s.cities.length,172);assert.deepEqual(s.roads,original.roads);assert.deepEqual(s.roadSegments,original.roadSegments);assert.deepEqual(opening(s),opening(original));
  assert.deepEqual(s.cities.map(c=>[c.id,originalFaction(s,c.owner),c.gold,c.grain,c.manpower]),original.cities.map(c=>[c.id,c.owner,c.gold,c.grain,c.manpower]));
  assert.deepEqual(nationalRoster(id,nationalWorld(id).cities).map(o=>({id:o.id,faction:originalFaction(s,o.faction),cityId:o.cityId})).sort((a,b)=>a.id.localeCompare(b.id)),opening(s));
  validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(NATIONAL_SCENARIOS.length,19);

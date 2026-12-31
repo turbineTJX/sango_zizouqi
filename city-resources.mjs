@@ -43,7 +43,7 @@ export function initializeCityResources(s){
  for(const c of s.cities){
   Object.assign(c,openingCityResources(c));
   c.wounded=0;
-  c.budget={goldReserve:ECONOMY_RULES.budget.goldReserve,grainReserve:ECONOMY_RULES.budget.grainReserve,warning:'',warningSequence:0};
+  c.budget={goldReserve:c.citySize==='small'?0:ECONOMY_RULES.budget.goldReserve,grainReserve:ECONOMY_RULES.budget.grainReserve,warning:'',warningSequence:0};
   c.payroll={arrears:0,lastTurn:0,lastDue:0,lastPaid:0};
  }
  syncResourceTotals(s);

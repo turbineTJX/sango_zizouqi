@@ -1,4 +1,6 @@
-import {buildRoadNetwork} from './road-network.mjs';
+import {ROAD_PREFECTURES,POST_POINTS} from './data/design/road-prefectures.mjs';
+import {metropolitanCenter} from './metropolitan-areas.mjs';
+import {buildRoadNetwork,edgeKey} from './road-network.mjs';
 import {NATIONAL_MAP as MAP_SOURCE} from './data/national-map.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
@@ -216,4 +218,28 @@ export function campaignDate(s,{period=false,day=s.campaign?.day||1,turn=null}={
  const spec=nationalScenario(s.campaign?.scenarioId),d=Math.max(0,(turn===null?day:(turn-1)*10+1)-1),part=['上旬','中旬','下旬'][Math.floor(d%30/10)];
  const year=(spec||nationalScenario('guandu-200')).year+Math.floor(d/360),month=Math.floor(d%360/30)+1;
  return period?`${year}年${month}月${part}`:`${year}年${month}月${d%30+1}日`;
+}
+
+// Scenario documents describe the original seats. Road posts inherit control
+// once, after custom ownership is resolved. Later captures are independent.
+export function campaignWorld(id){
+ const w=nationalWorld(id);
+ if(auditScenarios.has(id))return w;
+ const posts=w.junctions.filter(n=>n.kind==='junction');
+ w.junctions=w.junctions.filter(n=>n.kind!=='junction');
+ const byId=new Map([...w.cities,...w.junctions,...posts].map(n=>[n.id,n]));
+ for(const [a,b,name,ratio=.5] of ROAD_PREFECTURES){
+  const key=edgeKey(a,b),segment=w.roadSegments[key],index=w.roads.findIndex(e=>edgeKey(...e)===key);
+  if(index<0||!segment)throw Error('府缺少原路段 '+name);
+  const x=byId.get(a),id='post-'+a+'-'+b;
+  const half=Math.round(segment.distance*ratio*10)/10;
+  posts.push({id,name,province:x.province});
+  w.roads.splice(index,1,[a,id],[id,b]);
+  delete w.roadSegments[key];
+  w.roadSegments[edgeKey(a,id)]={...segment,distance:half};
+  w.roadSegments[edgeKey(id,b)]={...segment,distance:Math.round((segment.distance-half)*10)/10};
+ }
+ for(const p of posts)w.cities.push(Object.assign(p,{x:POST_POINTS[p.id][0],y:POST_POINTS[p.id][1],kind:'city',citySize:'small',subtitle:p.province+' · 府',water:false,garrison:0}));
+ for(const p of posts)p.owner=metropolitanCenter(w,p).owner;
+ return w;
 }

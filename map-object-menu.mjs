@@ -6,6 +6,7 @@ import {intelligenceWorld,cityVisible} from './strategic-vision.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {armyInfoCounts,armySupplyInfo} from './army-details.mjs';
 import {mapNode} from './road-network.mjs';
+import {grainCapacity} from './city-resources.mjs';
 import {metropolitanCenter} from './metropolitan-areas.mjs';
 import {marchModes} from './strategic-traits.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -16,7 +17,7 @@ const fmt=n=>Math.round(n).toLocaleString('zh-CN');
 const action=(key,label,extra='',disabled=false)=>`<button data-action="${key}" ${extra} ${disabled?'disabled':''}>${label}</button>`;
 const stats=rows=>`<dl class="info-fields map-object-stats">${rows.map(([label,value,line=""])=>`<div><dt>${metricLabel(label)}</dt><dd>${esc(value)}${line}</dd></div>`).join('')}</dl>`;
 function selectionCard(object,menu,body,commands,{group=null,hint=''}={}){
- return `<section class="map-object-menu map-selection-card city-command-menu" data-map-object-kind="${esc(menu.kind)}" data-map-object-id="${esc(object.id)}" role="dialog" aria-modal="false" aria-label="${esc(object.name)}信息卡片" style="--menu-x:${Number(menu.x)||12}px;--menu-y:${Number(menu.y)||12}px"><header><h3>${esc(object.name)}${group?' · '+(group==='military'?'军事':'人事'):''}</h3>${action('map-object-close',icon('close'),'aria-label="关闭信息卡片"')}</header>${group?'':body}${hint?`<p class="map-object-meta">${esc(hint)}</p>`:''}<nav class="city-command-grid" aria-label="${group?'城市'+(group==='military'?'军事':'人事')+'命令':menu.kind==='city'?'城市一级命令':'对象操作'}">${commands}</nav>${group?action('map-city-commands',icon('back')+'返回','class="city-command-back"'):''}</section>`;
+ return `<section class="map-object-menu map-selection-card city-command-menu" data-map-object-kind="${esc(menu.kind)}" data-map-object-id="${esc(object.id)}" role="dialog" aria-modal="false" aria-label="${esc(object.name)}信息卡片" style="--menu-x:${Number(menu.x)||12}px;--menu-y:${Number(menu.y)||12}px"><header><h3>${esc(object.name)}${object.citySize==='small'?' · 府':''}${group?' · '+(group==='military'?'军事':'人事'):''}</h3>${action('map-object-close',icon('close'),'aria-label="关闭信息卡片"')}</header>${group?'':body}${hint?`<p class="map-object-meta">${esc(hint)}</p>`:''}<nav class="city-command-grid" aria-label="${group?'城市'+(group==='military'?'军事':'人事')+'命令':menu.kind==='city'?'城市一级命令':'对象操作'}">${commands}</nav>${group?action('map-city-commands',icon('back')+'返回','class="city-command-back"'):''}</section>`;
 }
 export function mapObjectActions(s,kind,id){
  s=intelligenceWorld(s);
@@ -54,15 +55,15 @@ function nodeSelectionCard(s,node,menu){
 
 function cityCommandMenu(s,city,menu){
  const visible=cityVisible(s,city.id),own=visible&&city.owner===playerFaction(s),enabled=own&&isPlanning(s)&&!s.finished;
- const id=esc(city.id),group=own&&['military','personnel'].includes(menu.group)?menu.group:null;
+ const post=city.citySize==='small',id=esc(city.id),group=own&&['military','personnel'].includes(menu.group)?menu.group:null;
  const action=(key,label,extra='',disabled=false)=>`<button data-action="${key}" ${extra} ${disabled?'disabled':''}>${label}</button>`;
  const command=(task,label,symbol)=>action('campaign-pick',icon(symbol)+label,`data-task="${task}" data-town="${id}"`,!enabled);
  let choices;
  if(group==='military')choices=command('draft','编制','formation')+command('expedition','出征','flag');
- else if(group==='personnel')choices=action('campaign-city-personnel',icon('people')+'武将',`data-town="${id}"`)+command('transfer','调任','transfer')+command('governor','太守','crown');
- else choices=(enabled?action('city-domestic',icon('seal')+'委任',`data-town="${id}"`)+action('map-city-commands',icon('flag')+'军事','data-group="military"')+action('map-city-commands',icon('people')+'人事','data-group="personnel"'):'')+action('campaign-info-detail',icon('info')+'详情',`data-kind="city" data-id="${id}" aria-label="城市情报"`);
+ else if(group==='personnel')choices=action('campaign-city-personnel',icon('people')+'武将',`data-town="${id}"`)+command('transfer','调任运输','transfer')+(post?'':command('governor','太守','crown'));
+ else choices=(enabled?(post?'':action('city-domestic',icon('seal')+'委任',`data-town="${id}"`))+action('map-city-commands',icon('flag')+'军事','data-group="military"')+action('map-city-commands',icon('people')+'人事','data-group="personnel"'):'')+action('campaign-info-detail',icon('info')+'详情',`data-kind="city" data-id="${id}" aria-label="城市情报"`);
  const intel=cityInformation(s,city.id),military=intel.data?cityMilitary(s,city):null,durability=gateDurability(city);
- const body=`<p class="map-object-meta">${intel.state==='unknown'?'未知':factionFlag(FACTIONS[city.owner])+esc(FACTIONS[city.owner]?.name)}${intel.state==='stale'?' · '+esc(intel.label):''}</p>`+(intel.data?stats([['现役兵',fmt(military.troops)],['预备兵',fmt(city.manpower)],['伤兵',fmt(military.wounded)],['金',fmt(city.gold)],['粮草',fmt(city.grain)],['城防耐久',`${fmt(durability.hp)} / ${fmt(durability.maxHp)}`,capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))]]):'');
+ const body=`<p class="map-object-meta">${intel.state==='unknown'?'未知':factionFlag(FACTIONS[city.owner])+esc(FACTIONS[city.owner]?.name)}${intel.state==='stale'?' · '+esc(intel.label):''}</p>`+(intel.data?stats([['现役兵',fmt(military.troops)],['预备兵',fmt(city.manpower)],['伤兵',fmt(military.wounded)],...(post?[]:[['金',fmt(city.gold)]]),['粮草',post?fmt(city.grain)+' / '+fmt(grainCapacity(city)):fmt(city.grain)],...(post?[]:[['城防耐久',`${fmt(durability.hp)} / ${fmt(durability.maxHp)}`,capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))]])]):'');
  const hint=!visible&&intel.data?'兵力不含主将外出留城兵':group&&!enabled?planningRestriction(s):'';
  return selectionCard(city,menu,body,choices,{group,hint});
 }
