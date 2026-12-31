@@ -25,7 +25,7 @@
 |A07 战役编成|`scenario-setup`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioSetupSteps`|scenarioSetup 草案、兵额与角色|编队、复核、选队、任职、检查→应用到来源，可退步|
 |A08 战前确认|`scenario-review`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioReviewMarkup`|validateCustomBattle 后的草案|确认进 B01，取消回 A06|
 |A09 战役军团资料|`scenario-army-info`|[app.js](../../app.js) · `selectedArmy`|战场我方 units 或当前军团|查队伍→关闭，独立战役布阵时改走 A07|
-|A10 桃园教学|`tutorial`|[peach-tutorial.mjs](../../peach-tutorial.mjs) · `createPeachTutorial`|教学独立城务与演练状态、前次净变化|练习→B01/R07，可退出到 A01 或从首旬、军事实习正式开局|
+|A10 桃园教学|`tutorial`|[peach-tutorial.mjs](../../peach-tutorial.mjs) · `createPeachTutorial`|教学独立城务与演练状态、前次净变化|练习→B01/R07，可退出到 A01 或从内政、军事指引正式开局|
 
 ## M　地图与空间命令
 

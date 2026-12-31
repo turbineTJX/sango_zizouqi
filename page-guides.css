@@ -53,12 +53,13 @@ body:has(.turn-training:is([data-opening-hint=priority],[data-opening-hint=appoi
 .turn-lesson header div,.turn-lesson header i{flex:1}
 .turn-lesson header i{height:4px;background:var(--ui-line-soft)}
 .turn-lesson header i.filled{background:var(--ui-gilding)}
-.turn-lesson strong{display:block;font:600 20px/1.4 var(--ui-font-title)}
+.turn-lesson strong{display:block;font:600 var(--ui-text-section)/1.4 var(--ui-font-title)}
 .turn-lesson b{color:var(--ui-hot-gold)}
+.turn-lesson b>span{display:flex;align-items:center;gap:var(--ui-space-2);color:var(--ui-text);font-weight:400}
 .turn-lesson p,.turn-lesson section{padding:var(--ui-space-1) 0;line-height:1.5}
 .turn-lesson section{color:var(--ui-muted)}
 .turn-lesson footer{border-top:1px solid var(--ui-hairline);margin-top:var(--ui-space-2);justify-content:space-between}
-#page-guide-root .turn-lesson button{background:none;padding:0 var(--ui-space-1);color:var(--ui-text)}
+#page-guide-root .turn-lesson button{background:none;padding:0 var(--ui-space-1);color:var(--ui-text);font-size:var(--ui-text-base)}
 #page-guide-root .turn-lesson header button{font-size:var(--ui-text-base);min-width:48px}
 #page-guide-root .turn-lesson button[aria-expanded=true]{color:var(--ui-hot-gold)}
 #page-guide-root [data-command-lesson] .turn-lesson{

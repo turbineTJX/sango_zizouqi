@@ -4172,8 +4172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:55.756Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:05:56.627Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "first-lesson": {
     "title": "第 1 战合肥之战，点进入布阵",
@@ -4292,8 +4292,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:56.172Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:05:57.073Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-harvest": {
     "title": "一旬后的任职成果和府库净增减",
@@ -4304,8 +4304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:56.852Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:05:57.762Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-troop": {
     "title": "刘备的特性和战法，选弓兵在后排远射",
@@ -4316,8 +4316,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:58.688Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:05:59.737Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-bench": {
     "title": "关张同阵，猛将还差一点",
@@ -4328,8 +4328,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:59.115Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:00.199Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-bond": {
     "title": "刘备上场，猛将达到五点",
@@ -4340,8 +4340,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:59.502Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:00.589Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-deploy": {
     "title": "拖张飞到亮格，枪兵拦骑兵",
@@ -4352,8 +4352,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:00.748Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:01.975Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-command": {
     "title": "军略蓄满，选关羽的攻心乱敌",
@@ -4364,8 +4364,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:13.267Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:14.628Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-aim": {
     "title": "点敌将头像选定范围，确认施放",
@@ -4376,11 +4376,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:13.767Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:15.157Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "peach-win": {
-    "title": "战报中可重打此战或进入首旬实习",
+    "title": "战报中可重打此战或进入内政指引",
     "file": "images/player-actions/peach-win.webp",
     "group": "peach",
     "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
@@ -4388,8 +4388,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:21.688Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:23.142Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "observer-strategies": {
     "title": "为各势力交替分配四种策略",
@@ -5156,11 +5156,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:32:58.309Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:05:59.352Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "training-launch": {
-    "title": "首旬实习会开始正式对局，更新普通模式自动存档",
+    "title": "内政指引会开始正式对局，更新普通模式自动存档",
     "file": "images/player-actions/training-launch.webp",
     "group": "peach",
     "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
@@ -5168,8 +5168,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:22.644Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:24.182Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "training-appoint": {
     "title": "农业优先，确认后按顺序补缺",
@@ -5180,8 +5180,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:33:26.659Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:06:28.668Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "training-result": {
     "title": "核对入库和净变化，决定下一旬的重心",
@@ -5192,11 +5192,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:00.311Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:02.243Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-start": {
-    "title": "首旬结算后可接着探路，也可直接练出征",
+    "title": "首旬结算后可接着探路，也可跳过侦察",
     "file": "images/player-actions/field-start.webp",
     "group": "peach",
     "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
@@ -5204,8 +5204,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:00.771Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:02.702Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-units": {
     "title": "选一支队伍，核对出征与留守人数",
@@ -5216,8 +5216,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:02.894Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:04.775Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-review": {
     "title": "核对目的地情报时效和路线，只演练可取消",
@@ -5228,43 +5228,43 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:04.762Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:06.768Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-send": {
     "title": "从许昌探汝南，派遣前核对行程和金",
     "file": "images/player-actions/field-send.webp",
     "group": "peach",
-    "sample": "从桃园进入军事实习，官渡曹操从许昌派斥候探汝南",
+    "sample": "从桃园进入军事指引，官渡曹操从许昌派斥候探汝南",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:09.837Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:11.866Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-journey": {
     "title": "跨旬侦察仍在继续，不必再付费",
     "file": "images/player-actions/field-journey.webp",
     "group": "peach",
-    "sample": "从桃园进入军事实习，官渡曹操从许昌派斥候探汝南",
+    "sample": "从桃园进入军事指引，官渡曹操从许昌派斥候探汝南",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:34:42.353Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:07:44.393Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   },
   "field-report": {
     "title": "探报送达后对照视野剩余时间",
     "file": "images/player-actions/field-report.webp",
     "group": "peach",
-    "sample": "从桃园进入军事实习，官渡曹操从许昌派斥候探汝南",
+    "sample": "从桃园进入军事指引，官渡曹操从许昌派斥候探汝南",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T07:35:13.419Z",
-    "sourceHash": "0ef3597c39bbefe26ddb9598b1dbb357950d70cfaaa9631164e59f6c1b88d3b6"
+    "capturedAt": "2026-12-31T08:08:15.372Z",
+    "sourceHash": "3095fe1641d74c1280974e3e8f7cd736351fef44bdd1a2964bd6177cc208a54b"
   }
 }

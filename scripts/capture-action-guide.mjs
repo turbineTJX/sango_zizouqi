@@ -326,12 +326,12 @@ const groups={
   await page.locator('[data-area-action="confirm"]:enabled').waitFor();await shot('peach-aim','点敌将头像选定范围，确认施放');
   await page.locator('[data-area-action="confirm"]').click();
   await page.locator('.modal-footer [data-action="peach-finish"]').waitFor({timeout:90000});
-  await shot('peach-win','战报中可重打此战或进入首旬实习');
+  await shot('peach-win','战报中可重打此战或进入内政指引');
   await click('peach-training');
   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
   await page.locator('.ruler-strip [data-faction="cao"]').click();
   await page.locator('[data-opening-hint="begin"] .turn-lesson').waitFor();
-  await shot('training-launch','首旬实习会开始正式对局，更新普通模式自动存档');
+  await shot('training-launch','内政指引会开始正式对局，更新普通模式自动存档');
   await click('launch-national');
   await a('council-open').waitFor({timeout:60000});
   await page.locator('.scene-loading[open]').waitFor({state:'hidden'});
@@ -348,7 +348,7 @@ const groups={
   await shot('training-result','核对入库和净变化，决定下一旬的重心');
   await page.locator('[data-guide-action="field"]').click();
   await page.locator('[data-opening-hint="field-start"]').waitFor();
-  await shot('field-start','首旬结算后可接着探路，也可直接练出征');
+  await shot('field-start','首旬结算后可接着探路，也可跳过侦察');
   await page.locator('[data-guide-action="army"]').click();
   await command('expedition','chenliu');
   await page.locator('[data-command-army-unit]:enabled').first().check();
@@ -358,7 +358,7 @@ const groups={
   await page.locator('[data-opening-hint="field-review"]').waitFor();
   await shot('field-review','核对目的地情报时效和路线，只演练可取消');
   await click('campaign-command-cancel');
-  await load(null,'从桃园进入军事实习，官渡曹操从许昌派斥候探汝南');
+  await load(null,'从桃园进入军事指引，官渡曹操从许昌派斥候探汝南');
   await page.getByRole('button',{name:'新手指引'}).click();await click('peach-field');
   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
   await page.locator('.ruler-strip [data-faction="cao"]').click();await click('launch-national');

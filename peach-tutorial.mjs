@@ -55,10 +55,10 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   if(!town)return lesson(army,'正在进入平原…','',button('next','跳过内政'));
   if(!town.appointed){
    const choices=priorities.map(([key,name,hint])=>button('priority',`<strong>${name}</strong><small>${hint}</small>`,false,`data-key="${key}" aria-pressed="${chosen&&town.priority===key}"`)).join('');
-   return lesson(army,previous?`上次优先${previous.priorityLabel}，这次呢？`:'黄巾将至，平原先办何事？',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
+   return lesson(army,previous?`调整内政重心`:'平原内政重心',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
     chosen?button('appoint','统一委任',true):'<span>任选一项</span>');
   }
-  if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>推进一旬，查看三人的办事成果。</p>',button('advance','进行 · 十天',true));
+  if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>推进一旬，结算平原收支。</p>',button('advance','进行 · 十天',true));
   const ledger=resources.map(([key,name])=>{
    const compare=previous?`<td>${signed(previous.net[key])}</td><td>${signed(town.net[key]-previous.net[key])}</td>`:'';
    return `<tr><th scope="row">${name}</th><td>${town.income[key].toLocaleString('zh-CN')}</td><td>${signed(town.net[key])}</td>${compare}</tr>`;
@@ -72,8 +72,8 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   if(!u)return lesson(lineUp(v=>`<small>${v.troopName}</small>`),'三军齐备','<p>枪克骑，骑克弓，弓克枪。</p><p>黄巾军已到城下。三兄弟各领三千兵。</p>',button('redo','重新配兵')+button('next','查看羁绊',true));
   const facts=`${u.trait?`<p><b>特性 · ${u.trait}</b>　${u.traitHint}</p>`:''}<p><b>战法 · ${u.tactic}</b>　${u.tacticHint}</p>`;
   const choices=[list[2],list[0],list[1]].map(v=>button('troop',v.troopName,!!mistake&&v===u,`data-key="${v.type}"`)).join('');
-  const hint=mistake?`${mistake.troopName}${mistake.troopHint}。再选一次。`:'';
-  return lesson(`<div class="peach-officer">${portrait(u)}<strong>${u.name}</strong></div>`,`${u.name}领什么兵？ <small>${matched+1}/3</small>`,
+  const hint=mistake?`${mistake.troopName}${mistake.troopHint}。请改选兵种。`:'';
+  return lesson(`<div class="peach-officer">${portrait(u)}<strong>${u.name}</strong></div>`,`${u.name}配兵 <small>${matched+1}/3</small>`,
    `${facts}<h3>${u.troopHint}</h3><p class="peach-error">${hint}</p>`,choices);
  }
  function bonds(){
@@ -86,9 +86,9 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
  }
  function markup(){
   const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${[town?.advanced,matched===3,drill.might().active][i]?'✓':'一二三四'[i]}</span>${name}</button>`).join('');
-  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','首旬实习')}${button('field','军事实习')}${button('guides','开局提示')}</header>
+  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','内政指引')}${button('field','军事指引')}${button('guides','开局提示')}</header>
     <div class="peach-book"><nav aria-label="教学章节">${nav}</nav>${[affairs,troops,bonds][chapter]()}</div>
-    <footer>桃园练习不写存档　·　两项实习均从普通模式正式开局</footer></main>`;
+    <footer>桃园初战不写存档。内政与军事指引将开启普通对局。</footer></main>`;
  }
  function battle(retry=false){
   stopWorker();
@@ -124,7 +124,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
 }
 
 export function peachReportActions(won){
- return `<button class="button ${won?'secondary':'primary'}" data-action="peach-retry">重打此战</button><button class="button ${won?'primary':'secondary'}" data-action="peach-finish">${won?'完成教学':'退出教学'}</button>${won?'<button class="button secondary" data-action="peach-training">首旬实习</button>':''}`;
+ return `<button class="button ${won?'secondary':'primary'}" data-action="peach-retry">重打此战</button><button class="button ${won?'primary':'secondary'}" data-action="peach-finish">${won?'完成教学':'退出教学'}</button>${won?'<button class="button secondary" data-action="peach-training">内政指引</button>':''}`;
 }
 
 export function peachBattleHint(b,ui,practice){
