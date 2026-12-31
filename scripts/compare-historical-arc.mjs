@@ -10,6 +10,15 @@ import {observationDays,observationOpening,scenarios,tracked,watchPairs as pairs
 import {historicalArcView} from './historical-arc-view.mjs';
 import {historicalEvents} from './historical-events.mjs';
 
+// Keep unrelated namesakes apart. A conquered realm is not a successor.
+const person=id=>typeof id==='number'?'person-'+id:id;
+const houses=new Map();
+for(const [name,...ids] of [
+ ['曹氏','cao',348,329,350,330],['袁绍家','shao',21,14,18],['刘备家',636,630],
+ ['孙氏',366,371,368,363],['益州刘氏',615,625],['辽东公孙氏',183,180,179,178],['马氏',518,516]
+])for(const id of ids)houses.set(person(id),name);
+export const historicalHouse=id=>houses.get(id)??id;
+
 // Former retainers awaiting succession have a faction, but no reigning lord.
 // Keep them distinct from neutral cities, absent officers and one another.
 export function observedLord(s,faction,factionLord,catalogue,names){
@@ -57,15 +66,7 @@ export async function compareHistoricalArc(argv){
  const {factionLord}=await load('faction-lord');
  const {OFFICER_BY_ID,withOfficerLibrary}=await load('officer-catalog');
 
- // Keep unrelated namesakes apart. A conquered realm is not a successor.
- const person=id=>typeof id==='number'?'person-'+id:id;
- const houses=new Map();
- for(const [name,...ids] of [
-  ['曹氏','cao',348,329,350,330],['袁绍家','shao',21,14,18],['刘备家',636,630],
-  ['孙氏',366,371,368,363],['益州刘氏',615,625],['辽东公孙氏',183,180,179,178],['马氏',518,516]
- ])for(const id of ids)houses.set(person(id),name);
- const house=id=>houses.get(id)??id;
-
+ const house=historicalHouse;
  const keyOfficers=new Set(tracked);
  const status={FREE:'在野',CAPTIVE:'被俘',NOT_DEBUTED:'待登场',DEAD:'已故',EXCLUDED:'未登场'};
  const names=new Map([['neutral','中立']]);

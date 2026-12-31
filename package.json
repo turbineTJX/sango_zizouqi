@@ -21,6 +21,8 @@
     "test:info-directory-state": "node --test tests/info-directory-state.test.mjs",
     "ai:iterate": "node scripts/ai-validation/cli.mjs",
     "ai:agent": "node scripts/ai-validation/cli.mjs agent",
+    "ai:discover": "node scripts/ai-validation/cli.mjs discover",
+    "test:ai-discovery": "node --test tests/ai-discovery.test.mjs",
     "verify:ai-agent": "node scripts/verify-ai-agent.mjs",
     "audit:han-rise": "node scripts/audit-han-rise.mjs",
     "audit:historical-arc": "node scripts/audit-historical-arc.mjs",

@@ -8,6 +8,7 @@ import { RULES, BATTLE_CASES } from './rules.mjs';
 import { decide, assessPlayability } from './judge.mjs';
 import { registerRepair, reportRepair, executeRepair } from './repair.mjs';
 import { agent } from './agent.mjs';
+import { discover } from './discovery.mjs';
 import { readJSON, writeJSON, exists, sha, inside, snapshot, fingerprint, verifySnapshot, assertPolicyChanges, promoteFiles, recoverPromotion } from './storage.mjs';
 
 const PROJECT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -337,8 +338,8 @@ export async function listAgentSessions(root=PROJECT) {
     if(!entry.isDirectory())continue;
     const path=join(directory,entry.name),file=join(path,'agent.json');
     if(!await exists(file))continue;
-    const {state,next,version,updatedAt,deadline,candidates}=await readJSON(file);
-    sessions.push({name:entry.name,path,state,next,version,updatedAt,deadline,candidates,...await lockStatus(path)});
+    const {kind='agent',state,next,version,updatedAt,deadline,candidates}=await readJSON(file);
+    sessions.push({name:entry.name,path,kind,state,next,version,updatedAt,deadline,candidates,...await lockStatus(path)});
   }
   sessions.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
   return {sessions,start:'npm run --silent ai:agent -- --name=<session-id>',status:'npm run --silent ai:iterate -- status --name=<session-id>'};
@@ -347,6 +348,7 @@ export async function listAgentSessions(root=PROJECT) {
 export async function main(argv) {
   const { command, args } = parseArguments(argv);
   if (command === 'help') return { commands: [
+    'discover --name=<research-id> [--seed=N] [--seconds=N] [--continue-budget=<parent session>]',
     'agent (list local agent checkpoints without starting work)',
     'agent --name=<session-id> [--seconds=N] [--continue-budget=<parent session>] [--case=<extra probe> --test=<test stem>] [--scenario=id --seed=N --turns=1..6]',
     'agent --name=<same id> [--target=<failed probe> --hypothesis=<hypothesis> | --review=<review after editing>]',
@@ -368,9 +370,9 @@ export async function main(argv) {
   const started=Date.now();
   assert.ok(!(args.name && args.session),'Use --name or --session');
   const path = args.name ? join(PROJECT,'.local','ai-iterations',identifier(args.name)) : sessionPath(args);
-  if(command==='agent'){
-    const allowed=['name','session','continue-budget','seconds','case','test','scenario','seed','turns','target','hypothesis','review'];
-    for(const key of Object.keys(args))assert.ok(allowed.includes(key),'Unknown agent option: '+key);
+  if(command==='agent'||command==='discover'){
+    const allowed=command==='discover'?['name','session','continue-budget','seconds','seed']:['name','session','continue-budget','seconds','case','test','scenario','seed','turns','target','hypothesis','review'];
+    for(const key of Object.keys(args))assert.ok(allowed.includes(key),'Unknown experiment option: '+key);
     inside(join(PROJECT,'.local'),path);
     const parent=args['continue-budget'];
     if(!await exists(path))await initialize({out:path,continueBudget:parent});
@@ -389,6 +391,8 @@ export async function main(argv) {
     assert.ok(!alive, 'The lock owner is still running'); await unlink(lock); return { unlocked: true };
   }
   return withLock(path, async () => {
+    if (command === 'discover') return discover(path,args,{loadSession,runTask},started);
+    assert.ok(!(await readJSON(join(path,'session.json'))).discovery,'Discovery sessions cannot enter the promotion pipeline');
     if (command === 'agent') return agent(path,args,{loadSession,readProposal,runTask,propose,seal,adopt},started);
     if (command === 'propose') return propose(path, args);
     if (command === 'seal') return seal(path, args);
