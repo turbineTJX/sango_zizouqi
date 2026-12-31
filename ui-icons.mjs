@@ -1,4 +1,7 @@
 const icons = {
+  reserve: '<path d="M3 13h14l-2-3a5 5 0 0 0-10 0ZM10 3v6M5 13v6l4 2v-5M17 15v7m-3.5-3.5h7"/>',
+  morale: '<path d="M3 20l9-7 9 7M3 12l9-7 9 7"/>',
+  ration: '<path d="M3 13h18q-1 8-9 8t-9-8ZM8 13V9q-5 0-5-5 5 0 5 5m0 0q0-6 6-6 0 6-6 6M16 10l5-5"/>',
   hourglass: '<path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4"/>',
   exit: '<path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/>',
   map: '<path d="m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3V5Zm6-3v17m6-14v17"/>',

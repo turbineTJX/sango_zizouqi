@@ -24,6 +24,14 @@ try{
   await page.goto(base+'/#strategy');await page.locator('.national-world').waitFor();
   const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
   await councilCommand(page,'scout-open');await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',officer);await chooseAssignment(page,'#scout-target',target);
+  if(!mobile){
+   for(const [width,height] of [[1280,720],[1920,1080]]){
+    await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator('.scout-preview .icon').count(),5);
+    await page.screenshot({path:out+'/preview-'+width+'.png'});
+   }
+   await page.setViewportSize({width:1440,height:900});
+  }
   assert.equal(await page.locator('.scout-route').innerText(),`${trip.days} 天`);assert.equal(await page.locator('.scout-cost').innerText(),`${trip.gold} 金`);assert.match(await page.locator('.map-command-footer').innerText(),new RegExp(`${trip.days} 天 · ${trip.gold} 金`));assert.equal((await saved()).cities.find(c=>c.id===home).gold,gold);
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-preview.png`,fullPage:true});
   await page.locator('[data-action="scout-dispatch"]').click();await page.locator('[data-action="scout-recall"]').waitFor();let after=await saved(),task=after.campaign.scouting.tasks.find(t=>t.officerId===officer);assert.equal(task.plannedDays,trip.days);assert.equal(task.paidGold,trip.gold);assert.equal(after.cities.find(c=>c.id===home).gold,gold-trip.gold);assert.equal(after.campaign.day,1);

@@ -1,3 +1,4 @@
+import {metricLabel,capacityLine} from './visual-metrics.mjs';
 import {rosterSummary} from './roster-view.mjs';
 import {integerText} from './number-rules.mjs';
 import {supplyDuration} from './information-display.mjs';
@@ -12,7 +13,7 @@ import {mapNode} from './road-network.mjs';
 import {commanderStratagems,STRATAGEMS,selectStratagemSource,stratagemEffectText} from './stratagems.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=integerText;
-const fields=items=>`<dl class="info-fields">${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+const fields=items=>`<dl class="info-fields">${items.map(([label,value])=>`<div><dt>${metricLabel(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 // Read the same current troops and wound pool as campaign rations, without settling a battle.
 export function armyInfoCounts(s,a){
  const record=s?armyBattle(s,a.id):null,combat=record?.battle.sides.flatMap(side=>side.units).filter(u=>u.armyId===a.id)||[],byId=new Map(combat.map(u=>[u.id,u]));
@@ -44,8 +45,8 @@ export function armyDetailSections(a,options={},section=immediateSection){
    const spoilsGold=a.units.reduce((n,u)=>n+(u.spoilsGold||0),0),spoilsGrain=a.units.reduce((n,u)=>n+(u.spoilsGrain||0),0);
    return fields([
     ['现役兵',number(soldiers)],['伤兵',number(wounded)],['部队数',number(unitCount)+' 队'],...(followers.length?[['待整编',number(followers.length)+' 人']]:[]),
-    ['行动力',number(movementPoints(a))+' 点 / 日'],['士气',number(a.morale)+' / 100'],
-    ...(a.supply!==undefined?[['携粮',number(a.supply)+' / '+number(a.supplyCapacity)]]:[]),
+    ['行动力',number(movementPoints(a))+' 点 / 日'],['士气',number(a.morale)+' / 100'+capacityLine(Math.round(a.morale),100)],
+    ...(a.supply!==undefined?[['携粮',number(a.supply)+' / '+number(a.supplyCapacity)+capacityLine(Math.round(a.supply),Math.round(a.supplyCapacity))]]:[]),
     ...(consumption!==undefined?[['每日耗粮',number(consumption)],...(a.supply!==undefined?[['无补给续航',supplyDuration(a.supply,consumption)]]:[])]:[]),
     ...(spoilsGold||spoilsGrain?[['缴获物资（待入库）',number(spoilsGold)+' 金 · '+number(spoilsGrain)+' 粮']]:[]),
     ...(supplyLabel!==undefined?[['粮道',esc(supplyLabel)]]:[])

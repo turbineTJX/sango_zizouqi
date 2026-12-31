@@ -276,6 +276,12 @@ async function verifyFlow(game,initial){
  await review.locator('[data-command-city="xuchang"]').first().dispatchEvent('click');
  assert.match(await review.locator('.command-decree h3').innerText(),/许昌.*陈留/);
  await shot('dispatch');
+ const original=page.viewportSize();
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+  await shot('dispatch-'+width);
+ }
+ await page.setViewportSize(original);
  const desktop=page.viewportSize();
  await page.setViewportSize({width:390,height:844});
  await shot('dispatch-mobile');

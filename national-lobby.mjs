@@ -166,7 +166,7 @@ function nationalLobbyInCatalog(resume,draft,spec,custom){
    <div class="force-showcase">${selected?`
     <div class="ruler-portrait" data-art-portrait="${esc(leader(selected))}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
     <div class="force-summary"><h2>${esc(f.name)}</h2>
-     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${label}<b>${count}</b>${icon('chevron')}</button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
+     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${icon(key==='cities'?'city':'people')}${label}<b>${count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
     </div>`:`<div class="scenario-scene">${portraits(spec)}</div>${scenarioStory(spec,world)}`}
    </div>
    <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 小城</small></div>

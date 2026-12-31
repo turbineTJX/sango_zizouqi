@@ -24,7 +24,7 @@ let browser,page;const errors=[],checks=[];
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Map server exited: '+code)));server.stderr.on('data',data=>process.stderr.write(data));});
  browser=await chromium.launch({channel:'msedge',headless:true});
- for(const [name,width,height]of [['desktop',1440,900],['landscape',844,390]].filter(([name])=>!process.env.MAP_SELECTION_LAYOUT||process.env.MAP_SELECTION_LAYOUT===name)){
+ for(const [name,width,height]of [['desktop',1440,900],['compact',1280,720],['wide',1920,1080],['landscape',844,390]].filter(([name])=>!process.env.MAP_SELECTION_LAYOUT||process.env.MAP_SELECTION_LAYOUT===name)){
   const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
   await addSaveFixture(context, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));},raw);
   page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
@@ -39,13 +39,16 @@ try{
    await page.screenshot({path:`${out}/${name}-${kind}.png`,animations:'disabled'});await card.screenshot({path:`${out}/${name}-${kind}-card.png`,animations:'disabled'});
   };
   await locate(home.id);await card.locator('[data-action="map-object-close"]').click();
-  const city=page.locator(`.national-world [data-city="${home.id}"] .national-place-name`);
+  const city=page.locator(`.national-world [data-city="${home.id}"] .map-city-banner`);
+  await page.waitForFunction(()=>!document.querySelector('.national-world').dataset.mapFlight);
   await city.hover();assert.equal(await page.locator('.army-hover-card').count(),0);assert.equal(await card.count(),0);
   await city.click({button:'right'});assert.equal(await card.count(),0);
   await city.click();await inspect('city',home.id);
   const expectedMilitary=cityMilitary(s,home),expectedWall=gateDurability(home),fmt=n=>n.toLocaleString('zh-CN');
   const expectedCity={'现役兵':fmt(expectedMilitary.troops),'预备兵':fmt(home.manpower),'伤兵':fmt(expectedMilitary.wounded),'城防耐久':`${fmt(expectedWall.hp)} / ${fmt(expectedWall.maxHp)}`};
   const readFields=locator=>locator.locator('dl>div').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('dt')?.textContent,row.querySelector('dd')?.textContent])));
+  assert.equal(await card.locator('dt .icon').count(),6);
+  assert.equal(await card.locator('.capacity-line').count(),1);
   const cityFields=await readFields(card);for(const [key,value]of Object.entries(expectedCity))assert.equal(cityFields[key],value);
   const clipped=await card.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.map-object-stats dd,.city-command-grid button')].filter(n=>{const b=n.getBoundingClientRect();return b.bottom>r.bottom||b.right>r.right||n.scrollWidth>n.clientWidth+1;}).map(n=>n.textContent);});assert.deepEqual(clipped,[],'important city quantities and commands remain visible');
   await locate(node.id);await inspect('node',node.id);assert.match(await card.innerText(),/隶属陈留/);
@@ -54,6 +57,8 @@ try{
   await legion.hover();assert.equal(await card.count(),0);assert.equal(await page.locator('.army-hover-card').count(),0);
   await legion.click();await inspect('army',army.id);
   const expectedArmy={'现役兵':fmt(army.units.reduce((n,u)=>n+u.troops,0)),'伤兵':'175','部队数':army.units.filter(u=>u.troops>0).length+' 队','士气':fmt(army.morale)+' / 100','每日耗粮':fmt(dailyConsumption(s,army)),'携粮':fmt(army.supply)+' / '+fmt(army.supplyCapacity)};
+  assert.equal(await card.locator('dt .icon').count(),6);
+  assert.equal(await card.locator('.capacity-line').count(),2);
   const armyFields=await readFields(card);for(const [key,value]of Object.entries(expectedArmy))assert.equal(armyFields[key],value);
   const supplyLabel=s.cities.find(c=>c.id===supplyConnection(s,army).source).name;assert.ok((await card.locator('[data-army-supply-status]').innerText()).includes(supplyLabel));
   const clippedArmy=await card.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.map-object-stats dd,.city-command-grid button,[data-army-supply-status]')].filter(n=>{const b=n.getBoundingClientRect();return b.bottom>r.bottom||b.right>r.right||n.scrollWidth>n.clientWidth+1;}).map(n=>n.textContent);});assert.deepEqual(clippedArmy,[]);

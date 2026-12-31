@@ -1,3 +1,4 @@
+import {metricLabel,capacityLine} from './visual-metrics.mjs';
 import {bandIndex,loyaltyText,relationText,strategyRows,OFFICER_BANDS} from './officer-bands.mjs';
 import {strategyTraits} from './officer-strategy.mjs';
 import {remainingDaysText,attributeText} from './number-rules.mjs';
@@ -95,7 +96,7 @@ function indexWorld(s){
 const shortMovement={'驻扎待命':'待命','驻城任太守':'任太守','驻城备战':'备战','驻城待命':'待命','战后休整':'休整','沿道路行军':'行军中','办理内政事务':'办内政','内政事务暂停':'暂停','调任途中':'调任中'};
 const stateIcon=(name,label)=>`<span class="info-state-icon" role="img" title="${esc(label)}" aria-label="${esc(label)}">${icon(name)}</span>`;
 const siegeMark='<svg class="icon siege-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10h4v3h3v-3h2v3h3v-3h4v10H4ZM10 20v-3a2 2 0 0 1 4 0v3M2 2l6 5H4m4 0V3m14-1-6 5h4m-4 0V3"/></svg>';
-const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value,mark])=>`<div><dt>${mark||''}${esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
+const fields=(items,css='info-fields')=>`<dl class="${css}">${items.map(([label,value,mark])=>`<div><dt>${mark?mark+esc(label):css==='info-fields'?metricLabel(label,esc(label)):esc(label)}</dt><dd>${value??'—'}</dd></div>`).join('')}</dl>`;
 const facts=items=>fields(items,'officer-facts');
 function officerTitle(s,r){
  const {unit:u,personFate:p,army}=r;
@@ -244,7 +245,7 @@ function officerRelationships(s,id,others,{query='',sort,direction}){
   const tone=r.score>base?'friendly':r.score<base?'distant':'';
   return `<tr><td>${infoLink('officer',r.id,r.name)}</td><td>${esc(r.faction)}</td><td>${esc(r.label)}</td><td class="numeric"><span class="relation-score ${tone}">${OFFICER_BANDS.relationship.labels[r.score]}</span></td></tr>`;
  }).join('');
- return `<div class="relationship-tools"><label>${icon('bond')}<input type="search" aria-label="查找交情" id="officer-relationship-query" placeholder="姓名、势力或交情" value="${esc(query)}"></label><span>${rows.length} / ${total} 人</span></div>
+ return `<div class="relationship-tools"><label>${icon('search')}<input type="search" aria-label="查找交情" id="officer-relationship-query" placeholder="姓名、势力或交情" value="${esc(query)}"></label><span>${rows.length} / ${total} 人</span></div>
   <div class="personnel-table-wrap relationship-list" tabindex="0" aria-label="已知武将"><table class="personnel-table" aria-label="武将交情"><thead><tr>${columns.map(([key,label,help])=>sortHeader('info',key,label,sort,direction,help)).join('')}</tr></thead>
   <tbody>${body||`<tr><td colspan="4">${search?'没有匹配的武将':'暂无其他已知武将'}</td></tr>`}</tbody></table></div>`;
 }
@@ -344,7 +345,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   add('resources','最后侦察结果',()=>{
    if(!i.data)return '<p class="muted">未知</p>';
    const {military}=i,durability=gateDurability(c);
-   return '<p class="muted">兵力不含主将外出留城兵</p>'+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],['本城金',n(c.gold)],...cityGrainFields(c),['城墙等级',n(c.walls)]]);
+   return '<p class="muted">兵力不含主将外出留城兵</p>'+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)+capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))],['本城金',n(c.gold)],...cityGrainFields(c),['城墙等级',n(c.walls)]]);
   });
   return {title,sections};
  }
@@ -374,7 +375,7 @@ function infoSections(s,{index:ix,people,strength},type,id,options={},dossier=fa
   const absentTroops=c.units.filter(u=>u.mission).reduce((sum,u)=>sum+u.troops,0);
   const resources=()=>{
    const military=cityMilitary(s,c),durability=gateDurability(c);
-   return (ownCity?cityEconomy(s,c):'')+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],
+   return (ownCity?cityEconomy(s,c):'')+fields([['现役兵',n(military.troops)],['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)+capacityLine(Math.round(durability.hp),Math.round(durability.maxHp))],
     ...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),...(ownCity?[]:[['本城金',n(c.gold)],...cityGrainFields(c)]),
     ['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)],...(!ownCity||c.domestic?.reserved?[['已预留兵员',n(c.domestic?.reserved)]]:[])]);
   };

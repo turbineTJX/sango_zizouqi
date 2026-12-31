@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
-import {nationalWorld,nationalRoster} from '../national-scenarios.mjs';
+import {nationalScenario,nationalWorld,nationalRoster} from '../national-scenarios.mjs';
 
 const port=process.env.SELECTION_PORT||'4498',out='work/national-selection';
 await mkdir(out,{recursive:true});
@@ -29,8 +29,14 @@ try{
  await shot('scenarios');
  await page.setViewportSize(phone);await shot('scenarios-mobile');await page.setViewportSize(desktop);
  await page.locator('[data-scenario="guandu-200"]').click();
- assert.equal(await page.locator('.ruler-strip button').count(),4);assert.equal(await action('launch-national').isDisabled(),true);
+ assert.equal(await page.locator('.ruler-strip button').count(),nationalScenario('guandu-200').factions.length);assert.equal(await action('launch-national').isDisabled(),true);
  await shot('initial');await ruler('cao').click();await shot('faction');
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('.force-numbers .icon').count(),2);
+  await shot('force-'+width);
+ }
+ await page.setViewportSize(desktop);
  const world=nationalWorld('guandu-200'),people=nationalRoster('guandu-200',world.cities).filter(o=>o.faction==='cao');
  const cities=world.cities.filter(c=>c.owner==='cao');
  assert.equal(await page.locator('.force-summary .name-list,.force-summary table').count(),0);

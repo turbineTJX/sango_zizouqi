@@ -299,9 +299,9 @@ export function commandMarkup(s,ui,mapMarkup){
   else if(formation){
    const preparedCity=town(preview.state||s,p.city),ration=departing?dailyConsumption(rosterState,departing):0;
    body+=commandHighlights([
-    ['sword','出征兵力',units.reduce((n,u)=>n+u.troops,0).toLocaleString()+' 人'],
-    ['pennant','出征部队',units.length+' 队'],
-    ...(departing?[['grain','无补给续航',esc(supplyDuration(departing.supply,ration))]]:[])
+    ['troops','出征兵力',units.reduce((n,u)=>n+u.troops,0).toLocaleString()+' 人'],
+    ['formation','出征部队',units.length+' 队'],
+    ...(departing?[['time','无补给续航',esc(supplyDuration(departing.supply,ration))]]:[])
    ]);
    if(departing)body+=routeItineraryMarkup(rosterState,p,route,departing,ration);
    body+=decisionFacts([
@@ -343,7 +343,7 @@ export function commandMarkup(s,ui,mapMarkup){
   const {active,wounded}=disbandedTroops(s,p);
   const returns=p.disbandIds?.length?` · 解散返还预备兵 ${active} 人`:'';
   const patients=wounded?` · 转入城内伤兵池 ${wounded} 人`:'';
-  if(p.step!=='review'&&(p.disbandIds?.length||(p.step==='formation'?!p.unitOfficer:!p.selected.length)))body=`<p class="command-reserves">${icon('people')}预备兵：${c.manpower} 人${returns}${patients}</p>`+body;
+  if(p.step!=='review'&&(p.disbandIds?.length||(p.step==='formation'?!p.unitOfficer:!p.selected.length)))body=`<p class="command-reserves">${icon('reserve')}预备兵：${c.manpower} 人${returns}${patients}</p>`+body;
   if(p.disbandIds?.length&&(p.step!=='review'||p.task==='expedition'))body+='<p>待解散 '+p.disbandIds.map(id=>{
    const u=preparedCommandUnit(s,p,id);
    return u?officerItem(u,[['返还预备兵',u.troops],['转入城内伤兵池',u.wounded||0]]):esc(id);

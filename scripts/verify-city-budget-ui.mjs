@@ -57,6 +57,18 @@ try{
  assert.equal(await finance.locator('[data-payroll-officer]').count(),payroll.count);
  assert.equal(await finance.locator('[data-payroll-grade="cao"]').count(),0);
  assert.ok(await finance.locator('[data-payroll-grade]').count()>0);
+ const production=finance.locator('.finance-production');
+ await production.locator('summary').click();
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+  const table=production.locator('table');
+  await table.scrollIntoViewIfNeeded();
+  assert.equal(await table.locator('tbody tr').count(),4);
+  assert.equal(await table.locator('thead .icon').count(),3);
+  assert.ok(await table.evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1));
+  await table.screenshot({path:out+'/production-'+width+'.png'});
+ }
+ await page.setViewportSize({width:1440,height:1000});await production.locator('summary').click();
  const categories=await finance.locator('.finance-spending dt').allTextContents();
  for(const label of ['建设与科研','日常内政','军务与武备','人才事务','驻军维持费','出征补兵','本旬应发月俸','补发欠薪'])assert.ok(categories.includes(label),label);
  const stored=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await page.screenshot({path:out+'/desktop.png'});await budget.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop-budget.png'});

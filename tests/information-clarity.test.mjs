@@ -1,3 +1,4 @@
+import {metricValues as fields} from './helpers/metric-text.mjs';
 import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {cityHoverMarkup} from '../army-inspection.mjs';
 import {citySoldierLabel} from '../city-budget.mjs';
 import {armyInfoCounts} from '../army-details.mjs';
-const fields=html=>Object.fromEntries([...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m=>[m[1],m[2]]));
+
 const sections=detail=>detail.sections.map(x=>x.html).join('');
 
 test('unobserved ownership is unknown on the card, detail and city directory',()=>{

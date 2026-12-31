@@ -1,3 +1,4 @@
+import {metricText} from './helpers/metric-text.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
@@ -159,7 +160,7 @@ test('siege status includes the live battlefield state of a real defending unit'
  assert.equal(indexed.unit.troops,unit.hp,'the troop directory uses live battlefield strength');
  assert.equal(indexed.unit.wounded,army.units.find(u=>u.id===unit.id).wounded+battleWounded(unit));
  const detail=campaignInfoDetail(s,'army',army.id),supply=detail.sections.find(s=>s.id==='supply').html,rows=detail.sections.find(s=>s.id==='units').html;
- assert.ok(supply.includes(`<dt>现役兵</dt><dd>${fmt(counts.soldiers)}</dd>`));assert.ok(supply.includes(`<dt>伤兵</dt><dd>${fmt(expectedWounded)}</dd>`));assert.match(rows,/<th>现役兵<\/th><th>伤兵<\/th>/);assert.ok(rows.includes(`<td class="numeric">${fmt(unit.hp)}</td>`));assert.equal(JSON.stringify(s),before);
+ assert.ok(metricText(supply).includes(`<dt>现役兵</dt><dd>${fmt(counts.soldiers)}</dd>`));assert.ok(metricText(supply).includes(`<dt>伤兵</dt><dd>${fmt(expectedWounded)}</dd>`));assert.match(rows,/<th>现役兵<\/th><th>伤兵<\/th>/);assert.ok(rows.includes(`<td class="numeric">${fmt(unit.hp)}</td>`));assert.equal(JSON.stringify(s),before);
 });
 
 test('prepared troops show active domestic work and deferred orders separately',()=>{

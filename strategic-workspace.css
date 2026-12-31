@@ -913,8 +913,8 @@ body:has(.strategy-map-first){overflow:hidden}
 .strategy-map-first .turn-seal{position:relative;isolation:isolate}
 .strategy-map-first .world-commands button{position:relative;display:flex;align-items:center;justify-content:center}
 .strategy-map-first .sovereign-resources>span{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.strategy-map-first .sovereign-resources b{margin:0 0 0 auto}
-.strategy-map-first .sovereign-resources .icon{width:16px;height:16px}
+.strategy-map-first .sovereign-resources b{margin:0;text-align:right;min-width:7ch}
+.strategy-map-first .sovereign-resources .icon{width:20px;height:20px}
 @media(min-width:701px) and (min-height:651px){
  .strategy-map-first .sovereign-hud{top:12px;left:24px;padding:0 0 0 90px;width:max-content;gap:24px;min-height:76px}
  .strategy-map-first .sovereign-portrait{width:72px;height:72px;left:0;top:2px}
@@ -1020,3 +1020,25 @@ body:has(.strategy-map-first){overflow:hidden}
  .dispatch-review .command-map .strategy-order-path{animation:dispatch-march 1.1s linear infinite}
  @keyframes dispatch-march{to{stroke-dashoffset:-14}}
 }
+
+/* Shared visual language for the map, orders, management and dossiers. */
+.metric-label{display:inline-flex;align-items:center;gap:var(--ui-space-1);vertical-align:middle;white-space:nowrap}
+.metric-mark,.metric-label>.icon,.map-object-menu button>.icon,.sovereign-resources [role=img]{flex:none;vertical-align:middle;color:var(--ui-gilding)}
+.metric-mark{display:inline-flex;align-items:center;margin-inline-end:var(--ui-space-1)}
+.metric-mark>.icon,.metric-label>.icon{width:1.2em;height:1.2em}
+.capacity-line{display:block;height:var(--ui-space-1);margin-top:var(--ui-space-1);background:linear-gradient(to right,var(--ui-success) var(--level),var(--ui-hairline) var(--level))}
+.info-fields dd:has(.capacity-line){min-width:6em}
+.map-selection-card .map-object-stats dd:has(.capacity-line){min-width:0}
+.map-selection-card .map-object-stats>div{min-width:0}
+.map-object-menu .city-command-back .icon{margin-right:var(--ui-space-1)}
+#overlay-root .production-grid td{font-variant-numeric:tabular-nums;text-align:right}
+#overlay-root .production-grid th:not(:first-child){text-align:right}
+.technology-node .technology-fields:not(.technology-opportunity){grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2)}
+.technology-node .technology-fields:not(.technology-opportunity)>div{align-items:center;justify-content:flex-start}
+.technology-node .metric-caption{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+
+.map-selection-card .map-object-stats dt,.map-selection-card .map-object-meta{font-size:var(--ui-text-sm)}
+.map-selection-card .metric-mark>.icon{width:18px;height:18px}
+.strategy-page .strategy-stats>span{background:none;border:none;border-bottom:1px solid var(--ui-hairline);padding:var(--ui-space-2) 0;font-size:var(--ui-text-sm)}
+.strategy-page .strategy-stats>span b{font-variant-numeric:tabular-nums}
+.technology-tree .technology-node .metric-label,.technology-tree .technology-node .metric-caption{background:none;border:0;padding:0}

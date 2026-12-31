@@ -1,3 +1,4 @@
+import {icon} from './ui-icons.mjs';
 import {technologyUseText,linkedTechnology,cityLeadUse} from './technology-opportunities.mjs';
 import {localOpportunities,opportunityName,opportunityReady,opportunityEnd,opportunityUse} from './city-opportunities.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -11,8 +12,10 @@ import {technologyResearchStaff} from './technology-research-staff.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=progressText;
+const techMarks={complete:'check',researching:'research',foreign:'city',locked:'lock',ready:'play'};
+const term=(symbol,label)=>`<span class="metric-label" title="${label}">${icon(symbol)}<span class="metric-caption">${label}</span></span>`;
 function fields(pairs,kind=''){
- return `<dl class="technology-fields ${kind}">${pairs.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+ return `<dl class="technology-fields ${kind}">${pairs.map(([label,value])=>`<div><dt>${label==='费用'?term('coin',label):label==='基准工期'?term('time',label):esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
 }
 const requirements=(title,items,kind='')=>`<section class="technology-conditions ${kind}"><b>${title}</b><ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></section>`;
 export function technologyMarkup(s,c){
@@ -27,7 +30,7 @@ export function technologyMarkup(s,c){
   const status=lead&&(opportunityReady(lead,s.campaign.day)?'余'+(opportunityEnd(lead)-s.campaign.day+1)+'天':'下旬起');
   const use=link?opportunityUse(lead)+'或'+link.use:known?'瞭望塔停用':'研成前仅限原用途';
   return `<article class="technology-node is-${state}" data-technology="${id}" data-technology-state="${state}">
-   <div class="technology-node-title"><b>${esc(t.name)}</b><span>${known?'已掌握':researching?'研究中':!allowed?'本城无资质':reasons.length?'条件未满足':'可研究'}</span></div>
+   <div class="technology-node-title"><b>${esc(t.name)}</b><span class="metric-label">${icon(researching&&halted?'pause':techMarks[state])}${known?'已掌握':researching?(halted?'已暂停':'研究中'):!allowed?'本城无资质':reasons.length?'条件未满足':'可研究'}</span></div>
    ${t.prerequisites.length?`<small class="technology-parent">前置 ${t.prerequisites.map(p=>decisionItem({symbol:knowsTechnology(c,p)?'check':'scroll',label:TECHS[p].name,title:TECHS[p].name,
     facts:[['状态',knowsTechnology(c,p)?'已掌握':'未掌握'],['效果',TECHS[p].description]]})).join('')}</small>`:''}
    ${fields([['费用',t.cost+'金'],['基准工期',t.days+'天']])}
@@ -48,7 +51,7 @@ export function technologyMarkup(s,c){
  const progress=active?`<div class="technology-progress" role="status">
    <div class="technology-node-title"><b>${esc(TECHS[active.type].name)}</b><span>${pct(active.progress)}%</span></div>
    <progress max="100" value="${pct(active.progress)}" aria-label="${esc(TECHS[active.type].name)}研究进度"></progress>
-   ${fields([['已研究',active.workedDays+'个工作日'],['已付',active.spent+'金'],['进展',halted?'围城暂停':!assignment?'待负责人':days===null?'研制受阻':`预计还需${days}个工作日`]])}
+   ${fields([['已研究',active.workedDays+'个工作日'],['已付',active.spent+'金'],['进展',halted?(besieged(s,c.id)?'围城暂停':'已暂停'):!assignment?'待负责人':days===null?'研制受阻':`预计还需${days}个工作日`]])}
   </div>`:'<p class="technology-help">暂无研究项目</p>';
  const watch=c.domestic.watchtowerPosition;
  const tower=cityVisionRadius(c,0)>0?fields([['瞭望塔','持续警戒'],...(watch?[['位置',buildingSiteName(s,watch.siteId)]]:[]),['视野半径',cityVisionRadius(c,0)]],'technology-tower'):'';

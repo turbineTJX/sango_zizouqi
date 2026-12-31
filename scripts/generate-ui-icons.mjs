@@ -10,7 +10,7 @@ import {STATUS_LIBRARY,ARMY_STATUS_DEFINITIONS} from '../data/design/battle-stat
 const groups={
  '钱粮与内政':'coin=金钱 grain=粮草 warehouse=仓储 farm=农田 build=建设 research=研究 decree=政令 seal=任命 letter=书信 treasure=宝物 people=人才 crown=君主 bond=羁绊',
  '地图与行军':'city=城市 wall=城防 gate=关隘 port=港口 camp=营寨 map=地图 pin=定位 route=路线 scout=侦察 supply=运输 transfer=调动 flag=军旗 pennant=据点 wind=风向',
- '军务与布阵':'troops=兵力 wounded=伤兵 sword=交战 defend=防守 formation=布阵 target=目标 archer=弓兵 horse=骑兵',
+ '军务与布阵':'troops=兵力 reserve=预备兵 wounded=伤兵 morale=士气 ration=每日耗粮 sword=交战 defend=防守 formation=布阵 target=目标 archer=弓兵 horse=骑兵',
  '时间与提示':'calendar=日期 time=时长 hourglass=待命 play=进行 pause=暂停 alert=警示 info=情报 help=帮助 scroll=日志',
  '查找与操作':'search=查找 filter=筛选 sort=排序 edit=编辑 lock=锁定 add=增加 remove=减少 check=确认 close=关闭 back=返回 chevron=展开 reset=重置',
  '系统与文件':'home=首页 gear=设置 exit=退出 save=保存 upload=上传 download=下载 import=导入 export=导出'

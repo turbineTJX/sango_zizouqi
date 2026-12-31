@@ -33,6 +33,12 @@ try{
  assert.equal(await tree.locator('[data-technology="watchtower"]').getAttribute('data-technology-state'),'complete');assert.match(await tree.locator('.technology-tower').innerText(),/32/);
  const advanced=tree.locator('[data-technology="militarySupply"]');assert.equal(await advanced.getAttribute('data-technology-state'),'locked');await advanced.locator('summary').click();assert.match(await advanced.innerText(),/本城技术负责人≥2人（当前1人）/);assert.match(await advanced.innerText(),/工坊3级/);assert.match(await advanced.innerText(),/降低25%/);
  await tree.locator('.technology-progress').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop.png'});
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+  await tree.locator('.technology-node').first().scrollIntoViewIfNeeded();
+  assert.equal(await tree.locator('.technology-branches .technology-node-title .icon').count(),13);
+  await page.screenshot({path:out+'/tech-'+width+'.png'});
+ }
  await tree.locator('.technology-other>summary').focus();assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'SUMMARY');await page.keyboard.press('Enter');assert.equal(await tree.locator('[data-technology="longbow"]').getAttribute('data-technology-state'),'foreign');await tree.locator('[data-technology="longbow"] summary').click();assert.match(await tree.locator('[data-technology="longbow"]').innerText(),/没有长弓兵资质/);
  await page.setViewportSize({width:390,height:844});await tree.locator('.technology-progress').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await tree.evaluate(el=>el.scrollWidth>el.clientWidth),false);
  const panel=await page.locator('.strategy-panel:has(.technology-tree)').boundingBox(),commands=await page.locator('.world-commands').boundingBox();

@@ -1,3 +1,4 @@
+import {metricLabel,capacityLine} from './visual-metrics.mjs';
 import {columnHeaders} from './column-help.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {cityBudget,cityBudgetMarkup} from './city-budget.mjs';
@@ -20,7 +21,7 @@ function actualFinanceMarkup(s,city=null){
  const r=receipt.result,row=city?r.cities.find(c=>c.id===city.id):null;
  if(city&&!row)return `<section class="finance-actual"><h3>${campaignDate(s,{turn:r.turn,period:true})}结算</h3><p class="muted">暂无本城结算记录。</p></section>`;
  const credited=city?row.credited:r.recurring,work=city?row.work:r.work;
- const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="经营、粮食交易与纪事实际入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${name}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
+ const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="经营、粮食交易与纪事实际入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${metricLabel(name)}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
  const payroll=city&&city.payroll.lastTurn===r.turn?`<p>薪金本旬实发 ${fmt(city.payroll.lastPaid)} 金 · 结算时欠薪 ${fmt(city.payroll.arrears)} 金</p>`:'';
  const net=!city&&r.net?`<p class="finance-net">城仓净变化：${resources.map(([key,name])=>`${name} ${signed(r.net[key])}`).join(' · ')}</p>`:'';
  const report=!city?s.campaign.turnReports.find(report=>report.turn===r.turn):null;
@@ -29,9 +30,21 @@ function actualFinanceMarkup(s,city=null){
 }
 
 export function cityProductionMarkup(s,c){
- const income=cityIncomeBreakdown(s,c),format=row=>resources.map(([key,name])=>fmt(row[key])+' '+name).join(' · ');
- const operations=Object.fromEntries(resources.map(([key])=>[key,income.governor[key]+income.management[key]]));
- return `<details class="finance-production"><summary>产出明细</summary><p>建设收入／旬：${format(income.base)}${income.seatGold?`（含治所收入 ${fmt(income.seatGold)} 金）`:''}</p><p>经营加成／旬：${format(operations)}</p><p>本旬运营入库（占用产能）：${format(income.work)}</p><p>本旬剩余产能：${resources.map(([key,name])=>fmt(cityWorkRemaining(s,c,key))+' / '+fmt(cityWorkLimit(s,c,key))+' '+name).join(' · ')}</p></details>`;
+ const income=cityIncomeBreakdown(s,c);
+ const columns=resources.map(([key,name])=>`<th scope="col">${metricLabel(name)}</th>`).join('');
+ const row=(name,cell)=>`<tr><th scope="row">${name}</th>${resources.map(([key])=>`<td class="numeric">${cell(key)}</td>`).join('')}</tr>`;
+ const remaining=key=>{
+  const left=cityWorkRemaining(s,c,key),limit=cityWorkLimit(s,c,key);
+  return fmt(left)+' / '+fmt(limit)+capacityLine(Math.round(left),Math.round(limit));
+ };
+ return `<details class="finance-production"><summary>产出明细</summary>
+ <div class="personnel-table-wrap"><table class="personnel-table production-grid"><thead><tr><th>项目</th>${columns}</tr></thead><tbody>
+ ${row('建设收入／旬',k=>fmt(income.base[k]))}
+ ${row('经营加成／旬',k=>fmt(income.governor[k]+income.management[k]))}
+ ${row('本旬运营入库',k=>fmt(income.work[k]))}
+ ${row('本旬剩余产能',remaining)}
+ </tbody></table></div><p>运营入库占用产能。${income.seatGold?'建设收入含治所收入 '+fmt(income.seatGold)+' 金。':''}</p></details>`;
+
 }
 
 function spendingMarkup(s,rows){
@@ -51,7 +64,7 @@ function spendingMarkup(s,rows){
 export function cityFinanceMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
  const budget=cityBudget(s,c);
- return `<section class="finance-detail" data-finance-city="${esc(c.id)}">${actualFinanceMarkup(s,c)}${cityBudgetMarkup(s,c,{budget,editable:editable(s,c)&&isPlayerControlled(s,c.owner)})}${cityPayrollMarkup(s,c)}${spendingMarkup(s,[{city:c,budget}])}${cityProductionMarkup(s,c)}</section>`;
+ return `<section class="finance-detail" data-finance-city="${esc(c.id)}">${actualFinanceMarkup(s,c)}${cityBudgetMarkup(s,c,{budget,resourceLabel:metricLabel,editable:editable(s,c)&&isPlayerControlled(s,c.owner)})}${cityPayrollMarkup(s,c)}${spendingMarkup(s,[{city:c,budget}])}${cityProductionMarkup(s,c)}</section>`;
 }
 
 export function factionFinance(s){
