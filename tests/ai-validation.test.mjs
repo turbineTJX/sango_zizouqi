@@ -7,13 +7,21 @@ import { RULES, BATTLE_CASES, editable } from '../scripts/ai-validation/rules.mj
 import { BATTLE_MAPS } from '../data/design/battle-maps.mjs';
 import { signTest, decide, assessPlayability } from '../scripts/ai-validation/judge.mjs';
 import { fingerprint, snapshot, verifySnapshot, assertPolicyChanges, promoteFiles, recoverPromotion, readJSON } from '../scripts/ai-validation/storage.mjs';
-import { buildTasks, parseArguments, runWorker } from '../scripts/ai-validation/cli.mjs';
+import { buildTasks, parseArguments, runWorker, initialize, main } from '../scripts/ai-validation/cli.mjs';
 
 function comparison() {
-  const baseline = Array.from({ length: 8 }, (_, seed) => ({ key: 'case-' + seed, seed, kind: 'campaign',
-    troopExposure: 10000, dayP95Ms: 100, metrics: { middleQuietTurns: 20, hungerExposure: 0.01, planCompletion: 0.5, hostileCitiesRetained: 2 } }));
-  const candidate = structuredClone(baseline); for (const row of candidate) row.metrics.middleQuietTurns = 18;
-  return { metric: 'middleQuietTurns', stage: 'validation', baseline, candidate, hardChecks: [{ status: 'passed' }],
+  const baseline = RULES.scenarios.flatMap(scenario => Array.from({ length: 8 }, (_, seed) => {
+    const guandu = scenario === 'guandu-200';
+    const history = [{ day: 1, lord: 'cao', action: guandu ? 'scout' : 'plan', base: 'chenliu',
+      target: 'other', anchors: ['chenliu', guandu ? 'ye' : 'town-29'],
+      options: [{ base: 'chenliu', target: 'other', lord: 'person-518' },
+        { base: 'xuchang', target: 'front', lord: guandu ? 'shao' : 'person-636' }] }];
+    return { key: scenario + '-' + seed, scenario, seed, kind: 'campaign', turns: 100, history,
+      troopExposure: 10000, dayP95Ms: 100, metrics: { middleQuietTurns: 20, hungerExposure: 0.01, planCompletion: 0.5, hostileCitiesRetained: 2 } };
+  }));
+  const candidate = structuredClone(baseline);
+  for (const row of candidate) Object.assign(row.history[0], { base: 'xuchang', target: 'front' });
+  return { metric: 'historicalIntent', stage: 'validation', baseline, candidate, hardChecks: [{ status: 'passed' }],
     complete: true, sourceStable: true, changedFiles: ['strategic-ai.mjs'], review: { sourceHash: 'frozen', constraintsPreserved: true, explanation: 'Public rules unchanged.' } };
 }
 
@@ -35,6 +43,9 @@ test('better average cannot hide a bad local regression, hunger increase or demo
 });
 
 test('shared seed replications, missing outcomes and unpaired cases cannot invent independent evidence', () => {
+  const leaked = comparison();
+  for (const row of [...leaked.baseline, ...leaked.candidate]) if (row.seed === 0) row.seed = RULES.developmentSeeds[0];
+  assert.deepEqual(decide(leaked).reasons, ['invalid-independent-seed']);
   const c = comparison(); c.baseline.forEach(r => r.seed = 1); c.candidate.forEach(r => r.seed = 1);
   assert.equal(decide(c).promotable, false);
   const missing = comparison(); missing.candidate[0].metrics.middleQuietTurns = null; assert.equal(decide(missing).promotable, false);
@@ -48,10 +59,65 @@ test('source drift and failed invariants reject a statistically better candidate
   assert.equal(signTest([0, 0]).p, 1); assert.equal(signTest([1, -1, 1, -1]).p, 0.6875);
 });
 
-test('meeting the quiet-gap target cannot be gamed by earning further credit for more wars', () => {
-  const c = comparison(); for (const row of c.baseline) row.metrics.middleQuietTurns = 11;
+test('greater efficiency, more wars or a self-declared historical score alone cannot promote', () => {
+  const c = comparison(); c.candidate = structuredClone(c.baseline);
+  for (const row of c.candidate) Object.assign(row.metrics, { historicalIntent: 1, planCompletion: 1, hungerExposure: 0, hostileCitiesRetained: 20 });
+  for (const row of c.baseline) row.metrics.middleQuietTurns = 11;
   for (const row of c.candidate) row.metrics.middleQuietTurns = 5;
   assert.equal(decide(c).promotable, false);
+});
+
+test('a small numerical sacrifice is allowed, but a historical gain never cancels a failed safeguard', () => {
+  const c = comparison();
+  for (const row of c.candidate) Object.assign(row.metrics, { planCompletion: 0.48, hostileCitiesRetained: 1, middleQuietTurns: 21 });
+  assert.equal(decide(c).promotable, true);
+  for (const metric of [...RULES.guardrails, 'fieldTimeoutRate']) {
+    const result = decide({ ...c, metric });
+    assert.deepEqual(result.reasons, ['not-a-strategy-objective']);
+  }
+  c.candidate[0].metrics.planCompletion = 0.46;
+  assert.equal(decide(c).status, 'rejected');
+  c.baseline[0].metrics.planCompletion = c.candidate[0].metrics.planCompletion = null;
+  assert.equal(decide(c).status, 'insufficient');
+});
+
+test('missing opportunities, broken footholds, changed alternatives and duplicate orders earn no credit', () => {
+  for (const change of [
+    row => { delete row.history; }, row => { row.history.length = 0; }, row => { row.history = [null]; },
+    row => row.history.push(structuredClone(row.history[0])), row => row.history[0].anchors.pop(),
+    row => { row.history[0].day = 11; }, row => { row.history[0].lord = 'other'; },
+    row => { row.history[0].target = 'forged'; }, row => row.history[0].options.shift(),
+    row => { row.history[0].options[0].target = 'different'; },
+    row => { row.history[0].options[1].lord = 'other'; }
+  ]) {
+    const c = comparison(); change(c.candidate[0]);
+    assert.equal(decide(c).status, 'insufficient');
+  }
+});
+
+test('one scripted gain repeated across seeds lacks breadth and losses count against gains', () => {
+  const c = comparison();
+  for (const [i,row] of c.candidate.entries()) if (row.scenario === 'red-cliffs-208') row.history = c.baseline[i].history;
+  assert.deepEqual(decide(c).reasons, ['insufficient-historical-breadth']);
+  const d = comparison();
+  for (let i = 8; i < 16; i++) [d.baseline[i], d.candidate[i]] = [d.candidate[i], d.baseline[i]];
+  assert.equal(decide(d).evidence.medianGain, 0);
+  assert.equal(decide(d).promotable, false);
+  const smoke = decide({ ...comparison(), stage: 'smoke' });
+  assert.equal(smoke.history[0].gain, 1);
+  assert.equal(smoke.promotable, false);
+});
+
+test('strategy registration defaults to the frozen historical objective and rejects performance metrics', async () => {
+  const { workspace } = await fixture();
+  const { session } = await initialize({ root: workspace });
+  const args = ['propose', '--session=' + session, '--id=trial', '--hypothesis=only when safe'];
+  for (const metric of RULES.guardrails) await assert.rejects(main([...args, '--metric=' + metric]), /historicalIntent/);
+  const proposal = await main(args);
+  assert.equal(proposal.objective, 'historicalIntent');
+  const registered = await readJSON(join(session, 'candidates', 'trial', 'proposal.json'));
+  assert.deepEqual(registered.history, RULES.history);
+  assert.equal((await main(['status', '--session=' + session])).round.candidates, 1);
 });
 
 test('battle adapter fixtures agree with the actual fixed map terrain', () => {

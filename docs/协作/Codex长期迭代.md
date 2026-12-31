@@ -34,7 +34,7 @@
 | 问题 | 检查方法 |
 | --- | --- |
 | 开局、读档、操作中断 | `npm test`、`npm run test:interaction-continuity`、`npm run verify:interaction-continuity-ui`，核对取消和重载后命令、资源与进度 |
-| 战略决策与补给 | 按[日常迭代入口](../AI自主迭代与验证规则.md#日常迭代入口)用 `npm run --silent ai:agent -- --name=<会话名>` 诊断和续跑，读 `agent.json` 的失败与下一步，优先日常行为 |
+| 战略决策与补给 | 按[日常迭代入口](../AI自主迭代与验证规则.md#日常迭代入口)用 `npm run --silent ai:agent -- --name=<会话名>` 诊断和续跑，先查 `agent.json` 的具名失败。通过后按[策略分支](../AI自主迭代与验证规则.md#历史取向的策略候选)比较合理选择中的历史取向。数值只作保护 |
 | 战斗 AI 与布阵 | 按[战斗迭代协议](../战斗AI循环验证设计.md)和 `npm run battle:iterate -- help` 在同兵力下换边验证 |
 | 界面与后期性能 | `npm run verify:ui-performance` 或 `npm run verify:campaign-performance -- --save=<自然存档路径>`，同一输入核对结果和存读一致性 |
 

@@ -1112,3 +1112,26 @@ button:focus-visible>.ui-glyph:only-child::after{content:attr(aria-label);positi
 .outcome-strip{background:linear-gradient(to right,var(--ui-success) var(--won),var(--ui-danger) var(--won) calc(var(--won) + var(--lost)),var(--ui-line) calc(var(--won) + var(--lost)))}
 #app .strategy-map-first .faction-navigation .self-city-navigation{white-space:nowrap;width:auto;min-width:max-content}
 #app .mode-lobby .main-menu [data-action="officer-editor"]{border-top:1px solid var(--ui-hairline)}
+
+/* Native selects retain keyboard navigation and the existing draft change handlers. */
+.muster-face,.kit-loadout{display:flex;align-items:center;gap:var(--ui-space-2)}
+.muster-face{display:inline-flex;vertical-align:middle;white-space:nowrap}
+.muster-symbol.icon{width:26px;height:26px;flex:none;color:var(--ui-gilding);vertical-align:middle}
+.muster-grade{color:var(--ui-text);font-size:var(--ui-text-base)}
+.kit-loadout{display:grid;grid-template-columns:minmax(6em,.65fr) repeat(3,minmax(0,1fr));margin-block:var(--ui-space-2)}
+.scenario-treasures .kit-loadout label{min-width:0;margin:0}
+.kit-loadout select{width:100%}
+@supports (appearance:base-select){
+ :is(#app,#overlay-root) select.kit-select,select.kit-select::picker(select){appearance:base-select}
+ :is(#app,#overlay-root) select.kit-select{display:flex;align-items:center;min-height:var(--ui-control-height);height:auto;padding:var(--ui-space-1) var(--ui-space-2);gap:var(--ui-space-1);text-align:left}
+ select.kit-select>button,select.kit-select selectedcontent{display:flex;align-items:center;gap:var(--ui-space-2);min-width:0;text-align:left}
+ select.kit-select>button{background:none;border:0;padding:0;color:inherit;font:inherit;box-shadow:none;flex:1}
+ select.kit-select::picker(select){color:var(--ui-text);background:var(--ui-panel);border:1px solid var(--ui-line);max-height:min(52vh,480px);min-width:16em;overflow:auto;overscroll-behavior:contain}
+ select.kit-select option{display:flex;align-items:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);padding:var(--ui-space-1) var(--ui-space-2);font:inherit;white-space:nowrap}
+ select.kit-select option:checked{color:var(--ui-gilding);box-shadow:var(--ui-press)}
+ select.kit-select option:is(:hover,:focus-visible){background:var(--ui-hairline)}
+ select.kit-select option::checkmark{order:2;margin-left:auto}
+ select.kit-select .treasure-art{width:44px;height:44px;flex:0 0 44px}
+ select.kit-treasure{min-height:54px}
+ select.troop-select selectedcontent .muster-kind{display:none}
+}

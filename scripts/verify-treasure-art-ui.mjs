@@ -1,4 +1,4 @@
-import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
+import {closeCouncil,councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';

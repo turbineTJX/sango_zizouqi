@@ -13,7 +13,7 @@ import {troopAptitude} from '../tactic-learning.mjs';
 import {troopTypes} from '../troop-equipment.mjs';
 import {TROOPS} from '../engine.mjs';
 const families=['spear','halberd','cavalry','archer','ship'],grades=['生疏','熟练','精通','卓绝'];
-const readAptitudes=html=>[...html.matchAll(/data-aptitude-family="([^"]+)">([^<]+)<b>([^<]+)<\/b>/g)].map(m=>[m[1],m[3]]);
+const readAptitudes=html=>[...html.matchAll(/data-aptitude-family="([^"]+)">(<span class="troop-emblem"[^>]*>.*?<\/span>)<b>([^<]+)<\/b>/g)].map(m=>[m[1],m[3]]);
 
 test('the ordinary roster shows all four land grades and the separate naval grade',()=>{
  for(const u of OFFICER_CATALOG){

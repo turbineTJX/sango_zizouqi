@@ -82,8 +82,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T10:24:20.272Z",
-      "note": "逐步对照桃园初战的十一项主线操作。可选的重心对比图移到主线末尾，配兵、羁绊、布阵、施放和完成教学重新对应各自实拍。",
+      "reviewedAt": "2026-12-31T10:31:04.067Z",
+      "note": "对照首页、合肥守城、战场指引、桃园初战与开局任务。重心对比作为附图，十一项主线操作对应独立实拍。选队和配装的图标调整不改变教学路径。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -467,8 +467,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T10:14:51.715Z",
-      "note": "逐项对照首页、合肥守城、战场指引、桃园初战与开局任务实拍。新增操作在城内委任、选队、内政调序及宝物面板，原有教学目标和手册操作路径仍适用。",
+      "reviewedAt": "2026-12-31T10:31:04.067Z",
+      "note": "对照首页、合肥守城、战场指引、桃园初战与开局任务。重心对比作为附图，十一项主线操作对应独立实拍。选队和配装的图标调整不改变教学路径。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -2848,8 +2848,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:32.579Z",
-      "note": "重拍并核对许昌六方向、农业空缺、改任预选、任用列框选、战后重建和优先级拖放。对照原有协作、重心、改派损失与执行时机图，保留风险裁决。",
+      "reviewedAt": "2026-12-31T10:30:47.336Z",
+      "note": "重拍并核对许昌六方向、改任与中断后果、战后重建、任用列框选和调序。对照协作、重心和自动委任图。新兵种图不影响在任人员、改派与优先级。",
       "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
@@ -3183,8 +3183,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:32.579Z",
-      "note": "重拍并核对许昌六方向、农业空缺、改任预选、任用列框选、战后重建和优先级拖放。对照原有协作、重心、改派损失与执行时机图，保留风险裁决。",
+      "reviewedAt": "2026-12-31T10:30:47.336Z",
+      "note": "重拍并核对许昌六方向、改任与中断后果、战后重建、任用列框选和调序。对照协作、重心和自动委任图。新兵种图不影响在任人员、改派与优先级。",
       "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
@@ -3879,8 +3879,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:32.579Z",
-      "note": "重拍并核对许昌六方向、农业空缺、改任预选、任用列框选、战后重建和优先级拖放。对照原有协作、重心、改派损失与执行时机图，保留风险裁决。",
+      "reviewedAt": "2026-12-31T10:30:47.336Z",
+      "note": "重拍并核对许昌六方向、改任与中断后果、战后重建、任用列框选和调序。对照协作、重心和自动委任图。新兵种图不影响在任人员、改派与优先级。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction"
@@ -4028,8 +4028,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:32.579Z",
-      "note": "重拍并核对许昌六方向、农业空缺、改任预选、任用列框选、战后重建和优先级拖放。对照原有协作、重心、改派损失与执行时机图，保留风险裁决。",
+      "reviewedAt": "2026-12-31T10:30:47.336Z",
+      "note": "重拍并核对许昌六方向、改任与中断后果、战后重建、任用列框选和调序。对照协作、重心和自动委任图。新兵种图不影响在任人员、改派与优先级。",
       "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
@@ -5632,6 +5632,7 @@
       ],
       "changes": [
         "app.js",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
@@ -5758,6 +5759,7 @@
       ],
       "changes": [
         "app.js",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
@@ -6136,8 +6138,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:38.889Z",
-      "note": "重拍陈留选队与框选三队，对照编制、留守、移除和目的地图片。实测取消、回退、反向移除与两条出征路线。增援和护路沿用原目标与军令步骤。",
+      "reviewedAt": "2026-12-31T10:30:52.883Z",
+      "note": "核对陈留选队、兵种图与适性、任命和兵力合计。临时编制、增援、护路及留守对照原路径，框选、批量移除、返回及实际出发已复测。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction",
@@ -6245,8 +6247,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:38.889Z",
-      "note": "重拍陈留选队与框选三队，对照编制、留守、移除和目的地图片。实测取消、回退、反向移除与两条出征路线。增援和护路沿用原目标与军令步骤。",
+      "reviewedAt": "2026-12-31T10:30:52.883Z",
+      "note": "核对陈留选队、兵种图与适性、任命和兵力合计。临时编制、增援、护路及留守对照原路径，框选、批量移除、返回及实际出发已复测。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction",
@@ -6349,8 +6351,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:38.889Z",
-      "note": "重拍陈留选队与框选三队，对照编制、留守、移除和目的地图片。实测取消、回退、反向移除与两条出征路线。增援和护路沿用原目标与军令步骤。",
+      "reviewedAt": "2026-12-31T10:30:52.883Z",
+      "note": "核对陈留选队、兵种图与适性、任命和兵力合计。临时编制、增援、护路及留守对照原路径，框选、批量移除、返回及实际出发已复测。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction",
@@ -6368,6 +6370,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "asset-catalog.mjs",
         "bandit-view.mjs",
@@ -6595,8 +6598,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:38.889Z",
-      "note": "重拍陈留选队与框选三队，对照编制、留守、移除和目的地图片。实测取消、回退、反向移除与两条出征路线。增援和护路沿用原目标与军令步骤。",
+      "reviewedAt": "2026-12-31T10:30:52.883Z",
+      "note": "核对陈留选队、兵种图与适性、任命和兵力合计。临时编制、增援、护路及留守对照原路径，框选、批量移除、返回及实际出发已复测。",
       "screenshots": "recaptured",
       "captureGroups": [
         "armyOrders",
@@ -6615,11 +6618,13 @@
       "changes": [
         "app.js",
         "army-details.mjs",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "list-sort.mjs",
+        "military-flow.mjs",
         "officer-catalog.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
@@ -6743,11 +6748,13 @@
       "changes": [
         "app.js",
         "army-details.mjs",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "list-sort.mjs",
+        "military-flow.mjs",
         "officer-catalog.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
@@ -6871,11 +6878,13 @@
       "changes": [
         "app.js",
         "army-details.mjs",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "list-sort.mjs",
+        "military-flow.mjs",
         "officer-catalog.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
@@ -6999,11 +7008,13 @@
       "changes": [
         "app.js",
         "army-details.mjs",
+        "army-setup-view.mjs",
         "art-strategic-map.mjs",
         "bond-hover.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "list-sort.mjs",
+        "military-flow.mjs",
         "officer-catalog.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
@@ -11327,8 +11338,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:45.348Z",
-      "note": "核对授予、筛选、名称效果与随军锁定。重拍孙子略解同窗预选、替换、装备和收回，复测原装备入库、取消与读档。",
+      "reviewedAt": "2026-12-31T10:30:58.492Z",
+      "note": "同窗检索、点选、拖放、替换预览及取消已复测。重拍孙子略解的授予、装备和收回。核对效果与随军锁定，三栏装备图不改变国库操作。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction"
@@ -11423,8 +11434,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:45.348Z",
-      "note": "核对授予、筛选、名称效果与随军锁定。重拍孙子略解同窗预选、替换、装备和收回，复测原装备入库、取消与读档。",
+      "reviewedAt": "2026-12-31T10:30:58.492Z",
+      "note": "同窗检索、点选、拖放、替换预览及取消已复测。重拍孙子略解的授予、装备和收回。核对效果与随军锁定，三栏装备图不改变国库操作。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction"
@@ -11661,8 +11672,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:14:45.348Z",
-      "note": "核对授予、筛选、名称效果与随军锁定。重拍孙子略解同窗预选、替换、装备和收回，复测原装备入库、取消与读档。",
+      "reviewedAt": "2026-12-31T10:30:58.492Z",
+      "note": "同窗检索、点选、拖放、替换预览及取消已复测。重拍孙子略解的授予、装备和收回。核对效果与随军锁定，三栏装备图不改变国库操作。",
       "screenshots": "recaptured",
       "captureGroups": [
         "directInteraction",
@@ -13315,8 +13326,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T10:14:51.715Z",
-      "note": "逐项对照首页、合肥守城、战场指引、桃园初战与开局任务实拍。新增操作在城内委任、选队、内政调序及宝物面板，原有教学目标和手册操作路径仍适用。",
+      "reviewedAt": "2026-12-31T10:31:04.067Z",
+      "note": "对照首页、合肥守城、战场指引、桃园初战与开局任务。重心对比作为附图，十一项主线操作对应独立实拍。选队和配装的图标调整不改变教学路径。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"

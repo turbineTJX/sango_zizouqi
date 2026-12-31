@@ -47,11 +47,14 @@ async function checkpoint(path, s, data) {
     resumeArgs:['agent','--session='+path],budgetParent:s.budgetParent,
     round:round.number,deadline:new Date(round.deadline).toISOString(),remainingSeconds:Math.max(0,Math.floor((round.deadline-now)/1000)),
     candidates:round.candidates,rejections:round.rejections,updatedAt:new Date(now).toISOString(),
-    scope:'日常诊断和行为修复。全局收益、历史符合率、可玩性和自然统一均未评估。'};
+    objective:RULES.objectiveMetrics[0],guardrails:RULES.guardrails,
+    scope:data.tier==='strategy'?'日常检查通过后的历史取向探索。开发样本不允许采用，未验收完整可玩性或自然统一。':
+      '日常诊断和行为修复。全局收益、历史符合率、可玩性和自然统一均未评估。'};
   await writeJSON(join(path,'agent.json'),record);
   const lines=['# 战略 AI 迭代交接','',record.scope,'','当前状态 '+record.state,'下一步 '+record.next,
     '本轮截止 '+record.deadline+'，已登记 '+record.candidates+' 个候选，连续未通过 '+record.rejections+' 次。',
-    '当前基线 '+record.champion,'',...(record.editRoot?['候选目录 '+record.editRoot]:[]),
+    '当前基线 '+record.champion,'先保护正常行为，再比较共同可选的历史方向。空转、缺粮、计划完成和保城不提供晋级分数。',
+    ...(record.observation?.history||[]).map(h=>'- 第'+h.day+'日 '+h.lord+' '+h.action+' '+h.base+' → '+h.target+'，可比选项 '+h.options.length+' 项。'),'',...(record.editRoot?['候选目录 '+record.editRoot]:[]),
     ...(record.report?['验证报告 '+record.report]:[]),
     ...(record.observation?['自然局逐日记录 '+record.observation.trace,
       '出征 '+record.observation.departures+' 次，缺粮 '+record.observation.hungerDays+' 单位日，欠俸 '+record.observation.arrearsCities+' 城，取消计划 '+record.observation.cancellations+' 项。']:[]),
@@ -92,6 +95,13 @@ export function baselineBlockers(result, probes) {
   return blocked;
 }
 
+export function agentRoute(failed, args, activeTier) {
+  assert.ok(!args.tier || ['strategy','repair'].includes(args.tier), 'Unknown candidate tier');
+  if (failed.length) return args.tier === 'strategy' || activeTier === 'strategy' ? 'blocked' : 'repair';
+  if (activeTier === 'strategy' || args.tier === 'strategy') return 'strategy';
+  return 'diagnosed';
+}
+
 export async function agent(path,args,api,started) {
   const seconds=Number(args.seconds??RULES.budgetHours*3600);
   assert.ok(Number.isFinite(seconds)&&seconds>0,'Supply a positive --seconds value');
@@ -113,11 +123,13 @@ export async function agent(path,args,api,started) {
     :finish('paused',again);
   for (const row of info.history) {
     const dir=join(path,'candidates',row.id);
-    row.hypothesis=(await api.readProposal(path,row.id)).hypothesis;
-    const report=join(dir,'repair','report.json');
+    const proposal=await api.readProposal(path,row.id);
+    Object.assign(row,{hypothesis:proposal.hypothesis,tier:proposal.tier});
+    const stage=proposal.tier==='repair'?'repair':await exists(join(dir,'validation','report.json'))?'validation':'smoke';
+    const report=join(dir,stage,'report.json');
     if(await exists(report)){
       const {decision}=await readJSON(report);
-      Object.assign(row,{report,status:decision.status,reasons:decision.reasons});
+      Object.assign(row,{report,stage,status:decision.status,reasons:decision.reasons});
     }
   }
   if(s.adoptions.length) {
@@ -156,16 +168,36 @@ export async function agent(path,args,api,started) {
     } else {
       assert.ok(!result.unified && result.turns===task.throughTurn && r.evidenceHashes['campaign-save.json']);
       Object.assign(job,{scenario:task.scenario,seed:task.seed,day:result.turns*10+1,saveHash:r.evidenceHashes['campaign-save.json']});
-      if(task===origin) info.observation={...result.daily,trace:join(origin.out,'accumulator.json'),save:join(origin.out,'campaign-save.json')};
+      if(task===origin) info.observation={...result.daily,history:result.history,trace:join(origin.out,'accumulator.json'),save:join(origin.out,'campaign-save.json')};
     }
   }
   const failed=info.probes.filter(p=>p.failures.length);
-  if(!failed.length)return finish('diagnosed','受控用例未复现失败。检查 observation 和逐旬记录；有新线索时先补具名复现并重新冻结，勿空改候选。');
   if(Date.now()>=deadline)return paused();
   const last=s.candidates.at(-1);
   const rejected=last && await exists(join(path,'candidates',last,'non-improvement-counted.json'));
   let id=rejected?null:last;
-  if(!id){
+  const route=agentRoute(failed,args,id && info.history.at(-1)?.tier);
+  if(route==='blocked')return finish('blocked','日常行为仍有具名失败。先去掉 --tier=strategy，按失败现场修复。');
+  if(route==='diagnosed')return finish('diagnosed','受控检查通过。复核 observation。若已授权探索历史决策，用 --tier=strategy 和 --hypothesis 登记可证伪的取舍及让步条件。');
+  info.tier=route;
+  if(route==='strategy') {
+    assert.ok(!args.target,'Only a repair can target a failing probe');
+    const previous=info.history.at(-1);
+    if(id && args.hypothesis?.trim() && args.hypothesis!==previous.hypothesis) {
+      assert.ok(previous.stage==='smoke' && (await readJSON(previous.report)).complete,'Finish the current development sample first');
+      id=null;
+    }
+    if(!id) {
+      if(!args.hypothesis?.trim())return finish('needs-hypothesis','说明哪些情形应体现历史取向，何时应因本局需要放弃。');
+      if(s.round.candidates>=RULES.maximumCandidatesPerRound||s.round.rejections>=RULES.consecutiveRejectionsBeforeStop)
+        return finish('stopped','已达到候选或连续失败上限，整理证据后停止。');
+      assert.ok(!args.review && !info.history.some(row=>row.hypothesis===args.hypothesis),'Register a new hypothesis before editing');
+      id='intent-'+(s.candidates.length+1);
+      await api.propose(path,{id,tier:route,hypothesis:args.hypothesis});
+      s=await api.loadSession(path);
+      info.history.push({id,tier:route,hypothesis:args.hypothesis});
+    }
+  } else if(!id){
     if(s.round.candidates>=RULES.maximumCandidatesPerRound||s.round.rejections>=RULES.consecutiveRejectionsBeforeStop)
       return finish('stopped','已达到候选或连续失败上限，整理证据后停止。');
     const selected=args.target?failed.find(p=>p.id===args.target):failed[0];
@@ -187,8 +219,9 @@ export async function agent(path,args,api,started) {
     info.history.push({id,hypothesis:args.hypothesis});
   }
   const p=await api.readProposal(path,id),directory=join(path,'candidates',id);
-  assert.equal(p.tier,'repair');
-  Object.assign(info,{id,target:plan.probes.find(item=>caseFile(item.id)===p.repair.caseFile)?.id,editRoot:p.editRoot,hypothesis:p.hypothesis,caseFile:p.repair.caseFile,expectedFailures:p.repair.expectedFailures});
+  assert.equal(p.tier,route);
+  Object.assign(info,{id,editRoot:p.editRoot,hypothesis:p.hypothesis});
+  if(p.repair)Object.assign(info,{target:plan.probes.find(item=>caseFile(item.id)===p.repair.caseFile)?.id,caseFile:p.repair.caseFile,expectedFailures:p.repair.expectedFailures});
   if(!await exists(join(directory,'candidate.json'))){
     info.changedFiles=changes(p.baseline,await fingerprint(p.editRoot));
     if(!args.review?.trim()||!info.changedFiles.length)
@@ -197,6 +230,19 @@ export async function agent(path,args,api,started) {
     await api.seal(path,{id,review:args.review});
   }
   if(Date.now()>=deadline)return paused();
+  if(route==='strategy'){
+    await finish('validating','仅运行开发样本。中断后'+again);
+    if(Date.now()>=deadline)return paused();
+    await api.execute(path,{id,stage:'smoke',deadline},progress);
+    s=await api.loadSession(path);
+    const report=join(directory,'smoke','report.json');
+    const {decision,jobs,complete}=await readJSON(report);
+    Object.assign(info,{report,decision,validation:jobs});
+    Object.assign(info.history.at(-1),{report,status:decision.status,reasons:decision.reasons});
+    if(decision.status==='rejected')return finish('rejected','先核对失败检查与现场。保留失败证据，勿采用。');
+    if(!complete)return paused();
+    return finish('explored','复核共同选择、缺测和反例。可按剩余额度用不同 --hypothesis 继续探索。仅在明确授权发布前数值迭代后才做独立验证。');
+  }
   await finish('validating','按登记输入验证候选，中断后'+again);
   const output=await executeRepair(path,{id,deadline},{...api,progress});
   const {decision,jobs}=await readJSON(output.report);

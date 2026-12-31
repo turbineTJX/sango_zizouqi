@@ -5,13 +5,31 @@ const freeze = value => {
 };
 
 export const RULES = freeze({
-  version: 8,
+  version: 9,
   budgetHours: 8,
   maximumCandidatesPerRound: 8,
   consecutiveRejectionsBeforeStop: 3,
   promotion: 'automatic-local-only',
   domain: 'strategy',
-  objectiveMetrics: ['middleQuietTurns', 'hungerExposure', 'planCompletion', 'hostileCitiesRetained'],
+  objectiveMetrics: ['historicalIntent'],
+  // References belong to the observer only. A front ceases to apply on
+  // succession or loss of the foothold. No deadline, conquest or winner.
+  history: {
+    actions: ['scout', 'plan'],
+    minimumDistinctGains: 2,
+    fronts: {
+      'guandu-200': [
+        { lord: 'cao', bases: ['chenliu', 'xuchang'], rivals: ['shao'] },
+        { lord: 'shao', bases: ['ye', 'town-4'], rivals: ['cao'] },
+      ],
+      'red-cliffs-208': [
+        { lord: 'cao', bases: ['chenliu', 'xuchang'], rivals: ['person-637', 'person-636', 'person-368'] },
+        { lord: 'person-637', bases: ['town-30', 'town-31'], rivals: ['cao'] },
+        { lord: 'person-636', bases: ['town-29'], rivals: ['cao'] },
+        { lord: 'person-368', bases: ['town-23', 'town-24', 'town-25'], rivals: ['cao'] },
+      ],
+    },
+  },
   requireUnificationForPlayability: false,
   scenarios: ['guandu-200', 'red-cliffs-208'],
   developmentSeeds: [417, 643],
@@ -20,10 +38,11 @@ export const RULES = freeze({
   chunkTurns: 10,
   confidence: { familyError: 0.05, comparisons: 8 },
   metrics: {
-    middleQuietTurns: { direction: -1, improvement: 1, tolerance: 1, family: 'campaign' },
-    hungerExposure: { direction: -1, improvement: 0.002, tolerance: 0.002, family: 'campaign' },
-    planCompletion: { direction: 1, improvement: 0.03, tolerance: 0.03, family: 'campaign' },
-    hostileCitiesRetained: { direction: 1, improvement: 1, tolerance: 1, family: 'campaign' },
+    historicalIntent: { direction: 1, improvement: 0.5, family: 'paired-decisions' },
+    middleQuietTurns: { direction: -1, tolerance: 1, family: 'campaign' },
+    hungerExposure: { direction: -1, tolerance: 0.002, family: 'campaign' },
+    planCompletion: { direction: 1, tolerance: 0.03, family: 'campaign' },
+    hostileCitiesRetained: { direction: 1, tolerance: 1, family: 'campaign' },
     fieldTimeoutRate: { direction: -1, improvement: 0.05, tolerance: 0.05, family: 'battle' },
     inactiveUnitTicks: { direction: -1, improvement: 4, tolerance: 4, family: 'battle' },
   },
@@ -69,6 +88,7 @@ export const RULES = freeze({
     'no-evaluator-test-or-game-rule-edits',
     'frozen-battle-dependencies', 'strategic-review-every-ten-days',
     'no-tactical-rollout-inside-strategic-decisions',
+    'no-scripted-historical-orders-or-judge-labels',
   ],
 });
 

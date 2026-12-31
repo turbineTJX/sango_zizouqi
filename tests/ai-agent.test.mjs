@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,mkdir,readFile} from 'node:fs/promises';
+import {mkdtemp,writeFile,mkdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {RULES} from '../scripts/ai-validation/rules.mjs';
-import {makePlan,checkPlan,baselineBlockers} from '../scripts/ai-validation/agent.mjs';
+import {makePlan,checkPlan,baselineBlockers,agentRoute} from '../scripts/ai-validation/agent.mjs';
 import {dailySummary,observeDay,retainedCities,windowSignals} from '../scripts/ai-validation/observations.mjs';
 import {initialize,listAgentSessions,main,runTask,runWorker} from '../scripts/ai-validation/cli.mjs';
 import {sha,writeJSON,readJSON,verifySnapshot} from '../scripts/ai-validation/storage.mjs';
@@ -23,6 +23,58 @@ test('daily diagnostics bind current scenario and two fresh independent seeds be
   assert.throws(()=>checkPlan(plan,bad));
  for(const bad of [{case:'../escape'},{case:'missing'},{turns:'100'},{seed:'1.5'},{test:'unchecked'}])
   assert.throws(()=>makePlan(bad,s));
+});
+
+test('the agent gives daily failures priority and enters historical research only on request',()=>{
+ assert.equal(agentRoute([],{}),'diagnosed');
+ assert.equal(agentRoute([],{tier:'strategy'}),'strategy');
+ assert.equal(agentRoute([],{review:'checked'},'strategy'),'strategy');
+ assert.equal(agentRoute(['supply'],{}),'repair');
+ assert.equal(agentRoute(['supply'],{tier:'strategy'}),'blocked');
+ assert.equal(agentRoute(['defense'],{},'strategy'),'blocked');
+ assert.throws(()=>agentRoute([],{tier:'efficiency'}));
+});
+
+test('the agent can explore and resume a strategy without forging a repair or starting a long validation',async t=>{
+ const scratch=resolve('.local');
+ await mkdir(scratch,{recursive:true});
+ const root=await mkdtemp(join(scratch,'agent-strategy-fixture-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ await mkdir(join(root,'scripts/ai-validation'),{recursive:true});
+ await writeFile(join(root,'strategic-ai.mjs'),'// fixture');
+ const worker=`import {readFile,writeFile} from 'node:fs/promises';
+ import {join} from 'node:path';
+ const t=JSON.parse(await readFile(process.argv[2],'utf8'));
+ const r={status:'passed',kind:t.kind,key:t.caseId+'-'+t.seed,checks:{guard:true},failures:[]};
+ if(t.kind==='campaign'){
+  if(t.throughTurn!==1)throw Error('Long campaign');
+  await writeFile(join(t.out,'campaign-save.json'),'{}');
+  Object.assign(r,{key:t.scenario+'-'+t.seed,seed:t.seed,scenario:t.scenario,turns:1,daily:{},history:[],metrics:{},troopExposure:100,dayP95Ms:1});
+ }
+ await writeFile(join(t.out,'result.json'),JSON.stringify(r));`;
+ for(const file of ['worker','repair-worker'])await writeFile(join(root,'scripts/ai-validation/'+file+'.mjs'),worker);
+ const {session}=await initialize({root});
+ const run=(...args)=>main(['agent','--session='+session,...args]);
+ assert.equal((await run()).state,'diagnosed');
+ const edit=await run('--tier=strategy','--hypothesis=front only when safe');
+ assert.equal(edit.state,'edit');
+ assert.equal(edit.tier,'strategy');
+ assert.equal((await run()).editRoot,edit.editRoot);
+ await writeFile(join(edit.editRoot,'strategic-ai.mjs'),'// fixture change');
+ const result=await run('--review=fixture');
+ assert.equal(result.state,'explored');
+ assert.equal(result.decision.promotable,false);
+ assert.equal(result.decision.history.length,RULES.scenarios.length);
+ assert.equal((await run()).report,result.report);
+ const next=await run('--tier=strategy','--hypothesis=other opportunity');
+ assert.equal(next.state,'edit');
+ assert.equal(next.candidates,2);
+ assert.equal(next.deadline,result.deadline);
+ assert.equal(await readFile(join(root,'strategic-ai.mjs'),'utf8'),'// fixture');
+ assert.equal((await main(['status','--session='+session])).workspaceChanged,false);
+ await writeFile(join(root,'battle-ai.mjs'),'// new battle system');
+ assert.equal((await main(['status','--session='+session])).workspaceChanged,true);
+ assert.equal((await run()).state,'workspace-changed');
 });
 
 test('unrelated baseline errors and missing imports block proposals, a reproduced assertion remains repairable',()=>{

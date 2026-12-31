@@ -102,7 +102,7 @@ export function decideRepair(tasks,results){
   windows.push({id:t.id,baseline:b,candidate:c,violations,sameSave:!!b.saveHash&&b.saveHash===c.saveHash});reasons.push(...violations.map(v=>t.id+':'+v));
  }
  return {tier:'behavior-repair',promotable:!reasons.length,status:reasons.length?'not-passed':'behavior-repaired',reasons,windows,
-  globalImprovement:'not-assessed',playability:'not-assessed',unification:'not-assessed'};
+  historicalIntent:'not-assessed',globalImprovement:'not-assessed',playability:'not-assessed',unification:'not-assessed'};
 }
 export async function reportRepair(path,id,{loadSession,readProposal}){
  const s=await loadSession(path),p=await readProposal(path,id),directory=join(path,'candidates',id),c=await readJSON(join(directory,'candidate.json'));

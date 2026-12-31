@@ -32,8 +32,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:36.784Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:10.720Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "direction": {
     "title": "方向岗位与当前负责人",
@@ -56,8 +56,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:39.160Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:13.303Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -128,8 +128,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:49.403Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:24.922Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "personnel": {
     "title": "人才名册查看所在、任职和事务",
@@ -380,8 +380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:45.746Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:20.762Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -644,8 +644,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:51.687Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:27.375Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "treasure-grant": {
     "title": "核对接收人和同类宝物去向",
@@ -656,8 +656,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:52.833Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:28.538Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
@@ -668,8 +668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:53.497Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:29.233Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:52.060Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:27.759Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2300,8 +2300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:54.124Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:29.912Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -3080,8 +3080,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:48.902Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:24.362Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "affairs-pin": {
     "title": "从本城军务岗位将自动人选转为手动",
@@ -4604,8 +4604,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:41.464Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:15.802Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "recovery-mobile": {
     "title": "在手机横屏上比较复耕、复市、巡防和安置所需人手",
@@ -5276,8 +5276,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:37.452Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:11.463Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "appointment-range": {
     "title": "沿任用列框选两位负责人",
@@ -5288,8 +5288,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:39.723Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:13.925Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "expedition-range": {
     "title": "沿选择列框选三队",
@@ -5300,8 +5300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:45.256Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:20.237Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "treasure-drag": {
     "title": "把宝物拖到接收人，只预选不授予",
@@ -5312,8 +5312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:52.477Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:28.176Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "appointment-confirm": {
     "title": "原职、在办事务与改任人选",
@@ -5324,8 +5324,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:37.972Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:12.001Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   },
   "appointment-conflict": {
     "title": "改任前核对中断后果，选择时机或返回",
@@ -5336,7 +5336,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-31T10:09:38.466Z",
-    "sourceHash": "b0992d6b23b28aedb9264c0306e07c84b8e32f62fe39dc047c94adacc394d17e"
+    "capturedAt": "2026-12-31T10:28:12.579Z",
+    "sourceHash": "d3ad75c557c75720854efbb1b67c767d85e5a6737854548a9d80258cacaecf4f"
   }
 }

@@ -1,3 +1,4 @@
+import {icon} from './ui-icons.mjs';
 import {columnHeaders} from './column-help.mjs';
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentPickerMarkup} from './assignment-picker.mjs';
@@ -87,4 +88,15 @@ export function treasuresMarkup(s,p={}){
  ])+'</tr></thead><tbody>'+items.map(t=>{const a=treasureLocation(s,t),locked=treasureDistributionError(s,t.id);return '<tr><td>'+treasureButton(t.id,s)+'</td><td>'+TREASURE_SLOTS[treasureSlot(t.id)]+'</td><td>'+esc(t.state==='treasury'?'势力国库':a.officer?.unit.name||'封存')+(t.state!=='treasury'?'<small>'+esc(mapNode(s,a.cityId)?.name||'沿路移动')+'</small>':'')+'</td><td>'+esc(locked&&t.state==='person'?'随军锁定':states[t.state])+'</td><td><div class="treasure-actions"><button data-action="treasure-select" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>授予</button>'+(t.state==='person'?'<button data-action="treasure-store" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>收回国库</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>';
  return '<div class="treasure-panel"><label>类别 <select data-treasure-category>'+Object.entries({all:'全部',...TREASURE_SLOTS}).map(([id,name])=>'<option value="'+id+'" '+((p.category||'all')===id?'selected':'')+'>'+name+'</option>').join('')+'</select></label><label>筛选 <select data-treasure-filter>'+Object.entries({all:'全部',treasury:'国库',person:'已授予',available:'可分配',locked:'随军锁定',captive:'随俘封存'}).map(([id,name])=>'<option value="'+id+'" '+((p.filter||'all')===id?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+(p.officerId?'<button class="text-button" data-action="treasure-open">查看全势力宝物</button>':'')+(items.length?table:'<p>当前没有可查看的宝物。</p>')+'</div>';
 }
-export function treasureOptions(u,attribute,catalog=TREASURE_DESIGNS){return Object.entries(TREASURE_SLOTS).map(([slot,label])=>'<label>'+label+'<select '+attribute+'="'+u.id+'" data-treasure-slot="'+slot+'" aria-label="'+esc(u.name)+label+'宝物"><option value="">无</option>'+Object.entries(catalog).filter(([id])=>treasureSlot(id)===slot).map(([id,t])=>'<option value="'+id+'" '+(treasureInSlot(u,slot)===id?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>').join('');}
+export function treasureOptions(u,attribute,catalog=TREASURE_DESIGNS){
+ const context={treasureDesigns:catalog};
+ return `<div class="kit-loadout"><b>${esc(u.name)}</b>${Object.entries(TREASURE_SLOTS).map(([slot,label])=>{
+  const current=treasureInSlot(u,slot);
+  const items=Object.entries(catalog).filter(([id])=>treasureSlot(id)===slot);
+  return `<label><select class="kit-select kit-treasure" ${attribute}="${u.id}" data-treasure-slot="${slot}" aria-label="${esc(u.name)}${label}宝物">
+   <button type="button"><selectedcontent></selectedcontent></button>
+   <option value="">${icon(({weapon:'sword',mount:'horse',other:'treasure'})[slot])}${label} · 未装备</option>
+   ${items.map(([id,t])=>`<option value="${id}" ${current===id?'selected':''}>${treasureImageMarkup(id,context)}<span>${esc(t.name)}</span></option>`).join('')}
+  </select></label>`;
+ }).join('')}</div>`;
+}

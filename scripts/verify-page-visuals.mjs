@@ -43,6 +43,31 @@ try{
   const tracks=await page.locator('.modal .troop-budget .capacity-line').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width));
   assert.ok(tracks.length===2&&tracks[0]>100&&Math.abs(tracks[0]-tracks[1])<2);
   await shot('budget');
+  const troop=page.locator('.modal select[data-scenario-type]').first();
+  const gear=page.locator('.modal .kit-loadout').first();
+  for(const [slot,id] of [['weapon','skyHalberd'],['mount','redHare'],['other','brightArmor']]){
+   await gear.locator('[data-treasure-slot="'+slot+'"]').selectOption(id);
+  }
+  await gear.scrollIntoViewIfNeeded();
+  const options=gear.locator('option [data-art-treasure] img');
+  await options.evaluateAll(items=>Promise.all(items.map(img=>{img.loading='eager';return img.decode();})));
+  await gear.locator('selectedcontent img').evaluateAll(items=>Promise.all(items.map(img=>img.decode())));
+  await shot('equipped');
+  assert.equal(await gear.locator('option [data-art-treasure] img').count(),160);
+  assert.equal(await gear.locator('selectedcontent .treasure-art img').count(),3);
+  assert.ok(await troop.locator('selectedcontent .muster-symbol').isVisible());
+  assert.ok(await troop.locator('selectedcontent .muster-grade').isVisible());
+  await troop.click();
+  assert.ok(await troop.evaluate(el=>el.matches(':open')));
+  await shot('troop-options');
+  await page.keyboard.press('Escape');
+  await gear.locator('[data-treasure-slot="weapon"]').click();
+  await shot('treasure-options');
+  await page.keyboard.press('Escape');
+  await troop.selectOption('archer');
+  assert.equal(await troop.locator('selectedcontent .muster-face').getAttribute('title'),'弓兵');
+  await gear.locator('[data-treasure-slot="mount"]').selectOption('');
+  assert.equal(await gear.locator('selectedcontent .treasure-art img').count(),2);
   await action('scenario-setup-cancel').click();
   await action('launch-custom').click();
   await action('scenario-launch-confirm').waitFor();

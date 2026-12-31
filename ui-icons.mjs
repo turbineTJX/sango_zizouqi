@@ -1,4 +1,23 @@
 const icons = {
+  spear: '<path d="M4 20 16 8m-4 1 9-6-3 9-2-4-4 1ZM9 12l3 3"/>',
+  halberd: '<path d="M4 21 19 3m-5 4 5-4-1 6m-9 1q0 7 8 5l-3-3m-4-9q-4 10 3 7"/>',
+  qingzhou: '<path d="M3 22 17 5l4-2-1 5-3-3M9 14l-5-1 5-6 5 1m-5 8 1 5 5-6-1-5"/>',
+  baier: '<path d="M12 22V2l-3 7h6l-3-7M4 9q-3 10 6 10L4 9Zm16 0q3 10-6 10l6-10Z"/>',
+  rattan: '<path d="M3 5 12 2l9 3q0 13-9 17Q3 18 3 5Zm4 0 11 11M5 10l9 10m3-15L6 16m13-6L10 20"/>',
+  greatHalberd: '<path d="M12 22V2m-3 4 3-4 3 4M4 4q-4 8 2 13l1-5 5-2-5-1Zm16 0q4 8-2 13l-1-5-5-2 5-1Z"/>',
+  tigerCavalry: '<path d="M3 3l6 2h6l6-2-2 6 1 6-8 7-8-7 1-6ZM9 5l3 5 3-5M5 10l4 2m10-2-4 2m-5 3h4l-2 3Z"/>',
+  whiteHorse: '<path d="M4 20 8 14l-5 1-1-4 9-6V2l5 4 5 13H4Zm5-11h1m5-3-2 8 4 5M5 6 9 2"/>',
+  crossbow: '<path d="M3 10q9-10 18 0L12 15Zm9 12V2m-3 3 3-3 3 3M9 17h6"/>',
+  longbow: '<path d="M6 2q22 10 0 20L10 12Zm-3 10h19l-4-3m4 3-4 3"/>',
+  ram: '<path d="M2 15V9l10-6 9 6v6Zm1-6h18M5 12h18M6 17a2 2 0 1 0 .1 0m11 0a2 2 0 1 0 .1 0"/>',
+  heavyRam: '<path d="M3 16V7h14l4 4-4 5Zm0-5h20M6 7V4h8v3M7 17v4m9-4v4M8 7v9m6-9v9"/>',
+  siege: '<path d="M2 18h20L12 7 6 18M4 3l16 15M2 5l5-4M6 20h2m9 0h2M18 4a2 2 0 1 0 .1 0"/>',
+  tower: '<path d="M5 20 7 8h10l2 12H5ZM4 3v5h16V3h-3v2h-3V3h-4v2H7V3ZM9 12h6m-6 4h6"/>',
+  ship: '<path d="M2 15h20l-5 5H7Zm10 0V2l8 10h-8M4 12l5-7v7Z"/>',
+  mengchong: '<path d="M2 14h17l3-4-3 9H6ZM5 14l3-7h8l3 7M8 10h8M12 7V2h5l-2 2h-3"/>',
+  louShip: '<path d="M2 16h20l-4 5H6Zm3 0v-5h14v5M8 11V6h8v5M12 6V2h5M4 11h16M6 6h12"/>',
+  fightingShip: '<path d="M2 13l5 7h10l5-7H2Zm4 0V3l5 6H6m8 4V3l5 6h-5M9 16l-5 6m10-6-5 6m10-6-5 6"/>',
+
   leadership: '<path d="M4 21h16M6 18V8l6-6 6 6v10zM9 11h6m-6 4h6"/>',
   force: '<path d="M4 20 17 3l4-1-1 5L4 20ZM4 13l7 7m-8 1 4-4"/>',
   intellect: '<path d="M12 21 2 7Q12-2 22 7ZM12 21 8 5m4 16 4-16M6 13q6-5 12 0"/>',
@@ -79,3 +98,9 @@ const icons = {
 };
 export const iconNames = Object.freeze(Object.keys(icons));
 export const icon = (name, cls = '') => `<svg class="icon ${cls}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[name] || icons.flag}</svg>`;
+
+export function troopIcon(id,label){
+ const name=id==='cavalry'?'horse':id;
+ const image=icon(name,'muster-symbol');
+ return label?`<span class="troop-emblem" title="${label}" aria-label="${label}" role="img">${image}</span>`:image;
+}
