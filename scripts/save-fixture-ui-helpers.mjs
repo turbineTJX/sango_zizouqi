@@ -32,7 +32,9 @@ export function addSaveFixture(target,setup,arg){
 export async function importSaveFixture(page,data){
  const raw=typeof data==='string'?data:JSON.stringify(data);
  await page.locator('[data-action="settings"]').first().waitFor({state:'attached'});
- await page.evaluate(()=>{document.querySelector('#page-guide-root [data-guide-action="close"]')?.click();document.querySelector('#toast .toast-message').textContent='';document.querySelector('[data-action="settings"]').click();document.querySelector('[data-guide-action="toggle"][aria-pressed="true"]')?.click();});
+ await page.evaluate(()=>{document.querySelector('#page-guide-root [data-guide-action="close"]')?.click();document.querySelector('#toast .toast-message').textContent='';});
+ await page.locator('[data-action="settings"]:visible').first().click();
+ await page.evaluate(()=>document.querySelector('[data-guide-action="toggle"][aria-pressed="true"]')?.click());
  await page.locator('#import-file').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await page.getByText('存档导入成功',{exact:true}).waitFor();
 }

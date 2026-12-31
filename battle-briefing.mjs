@@ -1,3 +1,4 @@
+import {capacityLine} from './visual-metrics.mjs';
 import {HISTORICAL_BATTLES} from './data/design/historical-battles.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {BATTLE_EVENTS} from './battle-events.mjs';
@@ -8,7 +9,7 @@ import {icon} from './ui-icons.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function troopBudgetMarkup(total,available,{setup=false,showAssigned=true}={}){
- const field=(label,count)=>`<div><dt>${label}</dt><dd><strong>${count.toLocaleString()}</strong> 人</dd></div>`;
+ const field=(label,count)=>`<div><dt>${label}</dt><dd><strong>${count.toLocaleString()}</strong> 人${label==='我方总预备兵'?'':capacityLine(count,total)}</dd></div>`;
  return `<dl class="troop-budget" ${setup?'data-scenario-budget':'data-custom-budget-summary'}>
   ${field('我方总预备兵',total)}
   ${showAssigned?field('已编制',total-available):''}

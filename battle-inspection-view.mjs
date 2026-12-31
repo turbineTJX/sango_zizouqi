@@ -1,3 +1,4 @@
+import {capacityLine,metricLabel} from './visual-metrics.mjs';
 import {TACTIC_HINTS} from './data/design/assignments.mjs';
 import {sharedNavalOrders} from './tactic-learning.mjs';
 import {integerText} from './number-rules.mjs';
@@ -18,7 +19,7 @@ export function battleInspectionBriefMarkup(b,u){
  const health=battleHealth(u),rows=new Map(battleUnitSummary(b,u));
  const hints=hintFields.filter(key=>rows.has(key)).map(key=>`<p class="battle-brief-hint"><b>${key}</b>　${esc(rows.get(key))}</p>`).join('');
  const action=b.result?rows.get('当前行动'):u.status==='reserve'?u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick?'援军尚未抵达':'后备待命':!b.deploymentLocked&&b.tick===0?'待命':rows.get('当前行动');
- return `<section class="battle-info-current battle-unit-brief" data-side="${u.side}" aria-label="战况简报"><div class="battle-brief-health" style="${battleHealthStyle(health)}"><div><span>兵力</span><b title="${battleHealthText(health)}">${health.current} / ${health.recoverable} / ${health.maximum}</b></div><span class="battle-inspection-health" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}"><i></i></span></div><dl class="battle-brief-meters"><div><dt>战意</dt><dd>${u.intent||0}<small> / ${COMBAT.intentCap}</small></dd></div><div><dt>护盾</dt><dd>${shieldAmount(b,u)}</dd></div></dl><p class="battle-brief-action" title="${esc(action)}">${esc(action)}</p>${hints}</section>`;
+ return `<section class="battle-info-current battle-unit-brief" data-side="${u.side}" aria-label="战况简报"><div class="battle-brief-health" style="${battleHealthStyle(health)}"><div><span>${metricLabel('兵力')}</span><b title="${battleHealthText(health)}">${health.current} / ${health.recoverable} / ${health.maximum}</b></div><span class="battle-inspection-health" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}"><i></i></span></div><dl class="battle-brief-meters"><div><dt>${metricLabel('战意')}</dt><dd>${u.intent||0}<small> / ${COMBAT.intentCap}</small>${capacityLine(u.intent||0,COMBAT.intentCap)}</dd></div><div><dt>护盾</dt><dd>${shieldAmount(b,u)}</dd></div></dl><p class="battle-brief-action" title="${esc(action)}">${esc(action)}</p>${hints}</section>`;
 }
 export function battleInspectionTacticsMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';

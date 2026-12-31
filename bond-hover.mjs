@@ -23,10 +23,16 @@ export function installBondHover({document:doc=globalThis.document,decorate=()=>
    if(opposite>=margin&&opposite+size.width<=width-margin)left=opposite;
    else {left=Math.max(margin,Math.min(width-size.width-margin,rect.left));top=rect.bottom+gap+size.height<=height-margin?rect.bottom+gap:rect.top-size.height-gap;}
   }
-  top=Math.max(margin,Math.min(height-size.height-margin,top));
+  // Keep modal actions reachable even when the pointer passes a bond on the way.
+  const footer=anchor.closest('.modal')?.querySelector('.modal-footer');
+  const bottom=footer?.getBoundingClientRect().top||height;
+  tooltip.style.maxHeight=footer?'min(320px,'+Math.max(0,bottom-2*margin)+'px)':'';
+  top=Math.max(margin,Math.min(bottom-tooltip.offsetHeight-margin,top));
   tooltip.style.left=left+'px';tooltip.style.top=top+'px';
  }
  function show(button,nextMode){
+  const modal=doc.querySelector('.modal-backdrop');
+  if(modal&&!modal.contains(button)){hide();return;}
   if(anchor!==button)anchor?.removeAttribute('aria-describedby');
   anchor=button;mode=nextMode;
   const next=button.dataset.bondName+':'+button.dataset.bondContributors;

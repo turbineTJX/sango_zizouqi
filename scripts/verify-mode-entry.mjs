@@ -26,7 +26,7 @@ try {
   await action('strategy').click();
   await page.locator('[data-action="select-national-scenario"][data-scenario="guandu-200"]').click();
   await page.locator('button[data-action="select-national-faction"][data-faction="cao"]').click();
-  await action('national-control').click();await action('launch-national').click();
+  await page.locator('#national-observer').check();await action('launch-national').click();
   await page.locator('.national-world').waitFor();
   const first=await saved(ordinary);
   assert.ok(JSON.parse(first).campaign.allAI);

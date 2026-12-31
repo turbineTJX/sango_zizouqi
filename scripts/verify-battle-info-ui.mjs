@@ -20,6 +20,14 @@ try{
  const current=page.locator('.battle-unit-brief');
  assert.equal(await current.getAttribute('data-side'),'0');assert.match(await current.textContent(),/兵力/);
  await page.screenshot({path:out+'/unit-desktop.png',animations:'disabled'});
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});
+  assert.ok(await current.locator('.capacity-line').isVisible());
+  assert.equal(await current.locator('.metric-key[aria-label="战意"]').count(),1);
+  assert.ok(await current.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight));
+  await page.screenshot({path:out+'/unit-'+width+'.png',animations:'disabled'});
+ }
+ await page.setViewportSize({width:1440,height:1000});
  await page.locator('#inspect-unit').selectOption('jin');assert.equal(await current.getAttribute('data-side'),'1');
  await page.locator('.modal [data-action="unit-officer"]').click();
  assert.match(await page.locator('[data-battle-info="current"]').textContent(),/敌军[\s\S]*位置/);

@@ -1,3 +1,4 @@
+import {capacityLine,metricLabel} from './visual-metrics.mjs';
 import {turnPlan,officerOpenings} from './turn-planning.mjs';
 import {ACTIONS,DIRECTIONS,DIRECTION_STATS} from './domestic-designs.mjs';
 import {DOMESTIC_STAT_LABELS} from './domestic-cooperation.mjs';
@@ -36,7 +37,7 @@ export function turnPlanDirectionMarkup(s,cityId,unit){
   const traits=domesticDirectionTraits(unit,Object.values(ACTIONS).filter(d=>d.direction===direction));
   const fields=`<b>${esc(name)}</b><span>${esc(DOMESTIC_STAT_LABELS[stat])} <b>${esc(unit[stat]??'—')}</b></span>
    <span class="plan-needed">${traits.map(id=>`<span>${esc(WORK_TRAITS[id].name)}</span>`).join('')}</span>
-   <span>${slots.used} / ${slots.limit} 人</span>`;
+   <span>${slots.used} / ${slots.limit} 人${capacityLine(slots.used,slots.limit)}</span>`;
   return button('campaign-command-direction',`<span class="unit-facts">${fields}</span>`,
    `data-direction="${direction}" ${slots.remaining?'':'disabled'}`);
  });
@@ -76,7 +77,7 @@ function proposals(s,plan){
  return plan.proposals.map(({unit,city,from,direction,reason,key})=>{
   const work=currentDomesticWork(s,unit.id),data=`data-key="${esc(key)}"`;
   return `<article class="turn-advice">${portrait(unit)}<div><b>${esc(unit.name)}</b><p>${esc(city.name)}${esc(reason)}，愿改任${DIRECTIONS[direction]}。</p>
-   <div class="plan-cost"><span>将解除${DIRECTIONS[from.direction]}委任</span>${work?`<span>在办　${esc(work.title)}</span><span>剩余 ${remainingDaysText(work.remaining)} 天</span><span>已付 ${work.cost} 金</span>`:''}</div></div>
+   <div class="plan-cost"><span>将解除${DIRECTIONS[from.direction]}委任</span>${work?`<span>在办　${esc(work.title)}</span><span>剩余 ${remainingDaysText(work.remaining)} 天</span><span>已付 ${metricLabel('金')} ${work.cost}</span>`:''}</div></div>
    <div class="turn-advice-actions">${button('turn-plan-keep','维持原任',data)}${button('turn-plan-pick','查看改任',data,'primary')}</div></article>`;
  }).join('')||'<p class="plan-empty">暂无改任提议</p>';
 }

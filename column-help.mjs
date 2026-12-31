@@ -1,3 +1,4 @@
+import {columnFace} from './page-visuals.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Shared meanings only. A view can supply a more specific explanation, e.g.
 // the 武将 column can identify a person or count the officers in one city.
@@ -118,7 +119,7 @@ const meanings={
 
 export function columnHelp(label,description=meanings[label],iconOnly=false){
  if(!description)throw new Error('缺少列说明 '+label);
- return `<button type="button" class="column-help${iconOnly?' icon-only':''}" data-column-title="${esc(label)}" data-column-help="${esc(description)}" aria-label="查看${esc(label)}说明" aria-haspopup="dialog">${iconOnly?'':esc(label)}</button>`;
+ return `<button type="button" class="column-help${iconOnly?' icon-only':''}" data-column-title="${esc(label)}" data-column-help="${esc(description)}" aria-label="查看${esc(label)}说明" aria-haspopup="dialog">${iconOnly?'':columnFace(label)}</button>`;
 }
 export const columnHeader=(label,description)=>`<th scope="col">${columnHelp(label,description)}</th>`;
 export const columnHeaders=labels=>labels.map(label=>Array.isArray(label)?columnHeader(...label):columnHeader(label)).join('');

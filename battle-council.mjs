@@ -1,3 +1,4 @@
+import {capacityLine} from './visual-metrics.mjs';
 import {mapTargetField} from './map-target-picker.mjs';
 import {benchBattleUnit} from './battle-deployment.mjs';
 import {BATTLE_FORMATIONS,canChooseFormation,formationCommander,formationId} from './battle-formations.mjs';
@@ -60,7 +61,7 @@ export function syncCouncilDeployment(state,originalArmies=state.armies){
 export function retreatCouncilMarkup(b,{selected=[],retreatOpen=false,destinations=[]}={}){
  const units=b.sides[0].units.filter(u=>u.hp>0&&['active','reserve'].includes(u.status)&&!u.withdrawing),picked=new Set(selected);
  return `<details class="retreat-council" ${retreatOpen?'open':''}><summary>撤离设置</summary>
- ${b.strategicRetreat?`<div>撤离地点 ${mapTargetField('retreat',destinations.find(n=>n.id===b.sides[0].retreatDestination)?.name||'选择撤离地点',{disabled:!destinations.length})}</div>`:'<p>撤离地点：本方战场出口</p>'}
+ ${b.strategicRetreat?`<div>撤离地点 ${mapTargetField('retreat',destinations.find(n=>n.id===b.sides[0].retreatDestination)?.name||'选择撤离地点',{disabled:!destinations.length})}</div>`:'<p>撤至本方战场出口</p>'}
  <div class="retreat-toolbar"><label><input type="checkbox" data-retreat-all ${units.every(u=>picked.has(u.id))?'checked':''}> 全选</label><label>兵力下限 <input type="number" min="0" step="1" data-retreat-batch aria-label="批量撤离人数" placeholder="留空不自动撤离"></label><button data-action="retreat-batch-apply">应用</button><span>已选 ${units.filter(u=>picked.has(u.id)).length} 队</span></div>
  <p>兵力≤下限时撤离</p><div class="retreat-units">${units.map(u=>`<div class="retreat-unit"><label><input type="checkbox" data-retreat-pick="${esc(u.id)}" ${picked.has(u.id)?'checked':''}> ${esc(u.name)} <small>${u.status==='active'?'首发':'后备'} ${Math.round(u.hp)} 人</small></label><input type="number" min="0" step="1" data-unit-retreat="${esc(u.id)}" aria-label="${esc(u.name)}撤离人数" placeholder="不自动撤离" value="${u.retreatAt??''}"></div>`).join('')}</div></details>`;
 }
@@ -88,6 +89,7 @@ function formationChoices(b,armies){
 export function battleCouncilMarkup(b,{selected=[],retreatOpen=false,destinations=[],armies=[],appointments={},appointmentsOpen=false}={}){
  if(!isBattleCouncil(b))return '';
  const units=b.sides[0].units;
+ const deployed=units.filter(u=>u.status==='active').length,limit=frontlineCapacity(b,0);
  const reinforcement=isReinforcementCouncil(b);
  const siegeHint=b.siege?.attackerSide===0
   ?'<p class="siege-hint">前锋接敌。中军和殿后在射程内优先攻门，携带器械时会主动寻找攻门位置。</p>':'';
@@ -95,7 +97,7 @@ export function battleCouncilMarkup(b,{selected=[],retreatOpen=false,destination
   const army=armies.find(a=>a.id===id)||{id,name:'军团'},roles=Object.fromEntries(['leader','advisor'].map(role=>[role,b.sides[0].commanders.find(c=>c.armyId===id&&c.role===role)?.id??null]));
   return appointmentFields(army,battleAppointmentCandidates(b,0,id),appointments[id]||roles);
  }).join('');
- return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${units.filter(u=>u.status==='active').length} / ${frontlineCapacity(b,0)}</small></h3>${siegeHint}${formationChoices(b,armies)}<details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
+ return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${deployed} / ${limit}${capacityLine(deployed,limit)}</small></h3>${siegeHint}${formationChoices(b,armies)}<details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
 
 }
 export function changeBattleCouncil(b,{tactic,id,offset,toId}={}){

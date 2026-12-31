@@ -23,7 +23,7 @@ try{
  const idleCities=own.filter(c=>cityStaffStatus(s,c).idle.length).length;
  const checkCounts=async expected=>{
   const nav=page.locator('.self-city-navigation'),ratio=nav.locator('b');
-  assert.equal(await ratio.innerText(),expected+'/'+own.length);
+  assert.equal(await ratio.innerText(),'有闲员 '+expected);assert.ok((await nav.innerText()).includes('城市 '+own.length));
   assert.ok(await ratio.evaluate(e=>e.scrollWidth<=e.clientWidth&&e.getBoundingClientRect().left>=0));
   const cityButton=await nav.boundingBox(),turn=await page.locator('.turn-seal').boundingBox();
   assert.ok(cityButton.x>=turn.x+turn.width||cityButton.y+cityButton.height<=turn.y);

@@ -1,3 +1,5 @@
+import {toolFace} from './page-visuals.mjs';
+import {columnFace,attributeValue} from './page-visuals.mjs';
 import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {RANDOM_OFFICER_TEMPLATES as templates} from './data/design/random-officers.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
@@ -8,7 +10,7 @@ import {OFFICER_FAMILIES,OFFICER_STATS,officerOrigins} from './officer-library-d
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const places=new Map(officerOrigins.map(c=>[c.id,c.name]));
 function action(key,label,id='',style='secondary'){
- return `<button type="button" class="button ${style}" data-officer-edit-action="${key}" data-id="${id}">${label}</button>`;
+ return `<button type="button" class="button ${style}" data-officer-edit-action="${key}" data-id="${id}">${toolFace(label)}</button>`;
 }
 function field(key,label,value,entries){
  return `<label>${label}<select data-roll-field="${key}">${entries.map(([id,name])=>`<option value="${id}" ${String(value)===String(id)?'selected':''}>${name}</option>`).join('')}</select></label>`;
@@ -37,7 +39,7 @@ function candidate(o){
  return `<article class="ui-panel roll-candidate" data-candidate="${o.id}">
   <header>${picture(o)}<div><h3>${text(o.name)} <small>字${text(o.courtesy)}</small></h3>
    <p>${places.get(o.randomProfile.cityId)} · ${voice(o)}</p><p>${roleLine(o)}</p></div></header>
-  <div class="roll-stats">${OFFICER_STATS.map(([k,n])=>`<span>${n}<b>${o[k]}</b></span>`).join('')}<span>${type}<b>${APTITUDE_LABELS[o.aptitudes[o.type]]}</b></span></div>
+  <div class="roll-stats">${OFFICER_STATS.map(([k,n])=>`<span>${columnFace(n)}<b>${attributeValue(o[k])}</b></span>`).join('')}<span>${type}<b>${APTITUDE_LABELS[o.aptitudes[o.type]]}</b></span></div>
   <div class="roll-actions">${mediaActions(o)}${action('discard-candidate','移除',o.id,'secondary roll-remove')}</div>
  </article>`;
 }

@@ -32,6 +32,7 @@ try{
    await page.evaluate(()=>document.fonts.ready);
    await page.screenshot({path:out+'/'+width+'-'+name+'.png',animations:'disabled'});
   };
+  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
   await page.goto('http://127.0.0.1:'+port+'/');
   await click(action('strategy'));
   await click(page.locator('[data-scenario="guandu-200"]'));
@@ -108,7 +109,8 @@ try{
  page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page,(raw,seedSave)=>seedSave('sango-sovereign-v2',raw),serializeCampaign(s));
- await page.goto('http://127.0.0.1:'+port+'/#strategy');
+ await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
+  await page.goto('http://127.0.0.1:'+port+'/#strategy');
  await page.locator('[data-action=council-open]').click();
  await page.locator('[data-action=council-reports]').click();
  assert.equal(await page.locator('.hall [data-report-node]').count(),reports.current.length+reports.previous.length+reports.pending.length);

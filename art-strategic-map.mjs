@@ -825,6 +825,13 @@ export function attachStrategicMap(root,ui,onFailure){
   if(!commandMap)army=world.armies.find(a=>a.id===ui.army)||world.armies.find(a=>a.faction===playerFaction(world));
   if(army&&army.faction!==playerFaction(world))army=world.armies.find(a=>a.id===army.id);
   const cameraState=operationMapView(world,ui,army),{focus}=cameraState;
+  // Smaller theater maps use the SVG viewBox directly and have no national controls or route layer.
+  if(!national){
+   view=cameraState.view;
+   bounds=svg.getBoundingClientRect();
+   fitTheater();apply(false);
+   return;
+  }
   const changed=new Set(),allowed=new Set(targets?.ids);
   const select=(node,selected)=>{
    if(node.classList.contains('selected')!==selected){node.classList.toggle('selected',selected);changed.add(node);}

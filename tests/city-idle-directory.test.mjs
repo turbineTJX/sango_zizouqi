@@ -19,11 +19,11 @@ test('city navigation counts cities, independently of how many officers are avai
  const nav=factionNavigation(s,ui);
  assert.ok(strategicHUD(s,ui).includes(nav));
  assert.match(nav,/data-kind="city" aria-expanded="true"/);
- assert.ok(nav.includes(`<b>${total}/${cities.length}</b>`));
+ assert.ok(nav.includes(`城市 ${cities.length}<b>有闲员 ${total}</b>`));
  for(const c of cities)if(cityStaffStatus(s,c).idle.length)c.owner='neutral';
  const none=factionNavigation(s,ui);
  assert.doesNotMatch(none,/has-idle/);
- assert.ok(none.includes(`<b>0/${cities.length-total}</b>`));
+ assert.ok(none.includes(`城市 ${cities.length-total}<b>有闲员 0</b>`));
 });
 
 test('own city list highlights real idle residents, dims zero-idle cities, sorts actionable cities first and stays read-only',()=>{

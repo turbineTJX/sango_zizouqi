@@ -1,3 +1,4 @@
+import {toolFace} from './page-visuals.mjs';
 import {BUILTIN_SCENARIOS,registerCustomScenario} from './national-scenarios.mjs';
 import {createScenarioDocument,validateScenarioDocument,scenarioDocumentErrors,newScenarioId} from './scenario-document.mjs';
 import {emptyScenarioLibrary,openScenarioLibrary,validateScenarioLibrary,importScenarioDocument} from './scenario-library.mjs';
@@ -7,7 +8,7 @@ import {scenarioEditorPanel,changeScenarioField,scenarioAdvancedAction} from './
 import {preflightScenario} from './scenario-preflight.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const button=(action,label,extra='',classes='button secondary')=>`<button class="${classes}" data-se-action="${action}" ${extra}>${label}</button>`;
+const button=(action,label,extra='',classes='button secondary')=>`<button class="${classes}" data-se-action="${action}" ${extra}>${toolFace(label)}</button>`;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function checkSavedScenario(library,id,expected){
  if(same(library.scenarios.find(d=>d.id===id),expected))return;

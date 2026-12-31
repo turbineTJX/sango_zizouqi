@@ -1092,3 +1092,23 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  #app .history-ledger tr{height:var(--ui-row-height)}
  #app .custom-battle summary{line-height:var(--ui-control-height)}
 }
+
+/* Use the same size and ink for a numeric heading, a compact tool and its legend. */
+.ui-glyph{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;color:var(--ui-gilding);line-height:1}
+.ui-glyph>.icon{width:20px;height:20px}
+button:has(>.ui-glyph:only-child):not(.field-sort,.column-help){min-width:var(--ui-control-height);min-height:var(--ui-control-height)}
+button:focus-visible>.ui-glyph:only-child::after{content:attr(aria-label);position:absolute;z-index:5;transform:translate(-50%,100%);white-space:nowrap;background:var(--ui-panel);color:var(--ui-text);padding:var(--ui-space-1);font-size:var(--ui-text-sm)}
+.attribute-value{display:inline-grid;min-width:2.5em;font-variant-numeric:tabular-nums}
+.attribute-value .capacity-line{width:100%}
+.troop-budget>div{position:relative}
+.troop-budget dd .capacity-line{position:absolute;left:12%;right:12%;bottom:calc(-1 * var(--ui-space-1));margin:0}
+.battle-council h3 small:has(.capacity-line){display:inline-block;min-width:7em}
+.structure-health{display:flex;align-items:center;gap:var(--ui-space-2);margin-bottom:var(--ui-space-3);font-variant-numeric:tabular-nums}
+.structure-health .capacity-line{flex:1;margin:0;height:var(--ui-space-2)}
+.history-ledger .opposing .capacity-line{--ui-success:var(--ui-danger)}
+.strength-track,.outcome-strip{display:block;height:var(--ui-space-2);margin-top:var(--ui-space-2);background:var(--ui-hairline)}
+.strength-track{background:linear-gradient(to right,var(--remaining,var(--ui-success)) var(--left-strength),var(--ui-line) var(--left-strength) var(--initial-strength),var(--ui-hairline) var(--initial-strength))}
+.result-strength>div+div .strength-track{--remaining:var(--ui-danger)}
+.outcome-strip{background:linear-gradient(to right,var(--ui-success) var(--won),var(--ui-danger) var(--won) calc(var(--won) + var(--lost)),var(--ui-line) calc(var(--won) + var(--lost)))}
+#app .strategy-map-first .faction-navigation .self-city-navigation{white-space:nowrap;width:auto;min-width:max-content}
+#app .mode-lobby .main-menu [data-action="officer-editor"]{border-top:1px solid var(--ui-hairline)}

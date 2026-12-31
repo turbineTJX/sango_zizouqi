@@ -1,3 +1,4 @@
+import {capacityLine} from './visual-metrics.mjs';
 import {columnHeaders} from './column-help.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
 import {availableOpportunity,opportunityBenefit,opportunitySource,opportunityReceipt} from './city-opportunities.mjs';
@@ -24,7 +25,7 @@ export function governorApprovalControl(s,c){
 export function staffingSummary(s,priorities,editable){
  const {total,appointed,covered}=staffingCoverage(s,playerFaction(s));
  const directions=Object.keys(DIRECTIONS).map(key=>{
-  return `<button type="button" data-action="faction-priority-first" data-direction="${key}" aria-pressed="${key===priorities[0]}" ${editable?'':'disabled'}><b>${DIRECTIONS[key]}</b><span>${covered(key)}/${total}城</span></button>`;
+  return `<button type="button" data-action="faction-priority-first" data-direction="${key}" aria-pressed="${key===priorities[0]}" ${editable?'':'disabled'}><b>${DIRECTIONS[key]}</b><span>${covered(key)}/${total}城${capacityLine(covered(key),total)}</span></button>`;
  });
  return `<section class="staffing-summary">
   <header><h3 id="staffing-heading">补缺优先</h3><span role="status">已委任 <b>${appointed}</b> 人</span><button class="button primary" data-action="faction-appoint" ${editable?'':'disabled'}>统一委任</button></header>

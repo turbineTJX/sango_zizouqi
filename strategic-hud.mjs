@@ -31,7 +31,7 @@ export function mapPlayback(s,ui){
 }
 export function factionNavigation(s,ui={},directory=mapDirectoryData(s)){
  const {idleCities}=directory,counts=factionDirectoryCounts(s,directory);
- const cityLabel=`城市<b>${idleCities}/${counts.city}</b>`;
+ const cityLabel=`城市 ${counts.city}<b>有闲员 ${idleCities}</b>`;
  const cityHint=`共 ${counts.city} 座城，${idleCities} 座有空闲武将`;
  return `<nav class="faction-navigation" aria-label="本势力总览">${Object.entries(FACTION_DIRECTORIES).map(([kind,label])=>{
   const quick=['city','army','battle'].includes(kind);

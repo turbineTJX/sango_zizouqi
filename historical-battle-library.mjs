@@ -1,3 +1,4 @@
+import {capacityLine} from './visual-metrics.mjs';
 import {HISTORICAL_BATTLES} from './data/design/historical-battles.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -39,9 +40,10 @@ export function historicalBattleLibrary(completed=[]){
   const d=historicalBattleDraft(h.id),commander=customRoles(d,'ownTeam').leader;
   const names=team=>team.map(u=>esc(OFFICER_BY_ID[u.id].name)).join('、');
   const units=customParticipants(d).map(u=>({...u,name:OFFICER_BY_ID[u.id].name})),armies=customArmyColumns(d);
+  const totals=[customBattleTotals(d,0),customBattleTotals(d,1)],scale=Math.max(...totals.map(v=>v.troops));
   const forces=[h.ownName,h.enemyName].map((name,side)=>{
-   const f=customBattleTotals(d,side);
-   return `<tr><th scope="row">${esc(name)}</th><td>${f.troops.toLocaleString()}</td><td>${f.units}</td><td>${f.reinforcementUnits}</td></tr>`;
+   const f=totals[side];
+   return `<tr class="${side?'opposing':'friendly'}"><th scope="row">${esc(name)}</th><td>${f.troops.toLocaleString()}${capacityLine(f.troops,scale)}</td><td>${f.units}</td><td>${f.reinforcementUnits}</td></tr>`;
   }).join('');
   return `<article class="historical-map-card">
    <header class="history-cover" data-land="${BATTLE_MAPS[h.id].terrain}">

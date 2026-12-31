@@ -40,7 +40,7 @@ async function open(fixture=busyFixture()){
  await page?.context().close();
  acknowledgeActivityReports(fixture.s,pendingActivityReports(fixture.s).map(node=>node.id));
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
- page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
+ page=await context.newPage();page.on('pageerror',error=>errors.push(error.stack||error.message));
  await addSaveFixture(page, (raw, seedSave)=>{
   if(sessionStorage.getItem('orders-fixture'))return;
   seedSave('sango-sovereign-v2',raw);

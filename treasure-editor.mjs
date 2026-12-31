@@ -1,3 +1,4 @@
+import {toolFace} from './page-visuals.mjs';
 import {treatiseNote,TREASURE_BOND_IDS,TREASURE_DESIGNS,TREASURE_IDS,WEAPON_ATTRIBUTES} from './data/design/treasures.mjs';
 import {treasureClass,TREASURE_INITIAL_HOLDERS} from './data/design/treasure-origins.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
@@ -94,7 +95,7 @@ export class TreasureEditor{
   return ids.length?ids.map(id=>{const d=this.draft.treasures[id];return `<button type="button" class="button secondary" data-treasure-editor-action="select" data-id="${id}" aria-pressed="${this.selected===id}">${treasureImageMarkup(id,{treasureDesigns:this.draft.treasures})}<span>${esc(d.name)}<small>${TREASURE_SLOTS[treasureSlot(id)]} · ${d.kind==='bond'?esc(FIELD_BONDS[d.bondId]?.name)+' +'+d.bonus:d.kind==='attribute'?WEAPON_ATTRIBUTES[d.attribute]:TREASURE_EFFECTS[d.status||d.effect]}</small></span></button>`;}).join(''):'<p>没有符合条件的宝物</p>';
  }
  markup(){
-  const d=this.draft.treasures[this.selected],button=(a,t,attrs='')=>`<button type="button" class="button ${a==='save'?'primary':'secondary'}" data-treasure-editor-action="${a}" ${attrs}>${t}</button>`;
+  const d=this.draft.treasures[this.selected],button=(a,t,attrs='')=>`<button type="button" class="button ${a==='save'?'primary':'secondary'}" data-treasure-editor-action="${a}" ${attrs}>${toolFace(t)}</button>`;
   const note=treatiseNote(this.selected,d);
   const effects=d.kind==='bond'?Object.fromEntries(TREASURE_BOND_IDS.map(id=>[id,FIELD_BONDS[id].name])):d.kind==='attribute'?WEAPON_ATTRIBUTES:TREASURE_EFFECTS;
   const alternate=d.category==='weapon'?['attribute','常驻属性']:['entry','装备效果'];

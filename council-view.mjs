@@ -33,11 +33,12 @@ export function councilReports(s){
  return {pending,current:recent.filter(n=>campaignTurn(n.day)===turn),previous:recent.filter(n=>campaignTurn(n.day)<turn)};
 }
 function dispatches(s,reports){
- return '<div class="hall-reports">'+[['pending','待答复'],['current','本旬奏报'],['previous','上旬奏报']].map(([key,label])=>{
+ const groups=[['pending','待答复'],['current','本旬奏报'],['previous','上旬奏报']].filter(([key])=>reports[key].length);
+ const body=groups.map(([key,label])=>{
   const events=reports[key];
-  if(key==='pending'&&!events.length)return '';
-  return '<section><h3>'+label+' · '+events.length+'</h3>'+(events.length?domesticAlertsMarkup(s,events):'<p>暂无重要奏报</p>')+'</section>';
- }).join('')+'</div>';
+  return '<section><h3>'+label+' · '+events.length+'</h3>'+domesticAlertsMarkup(s,events)+'</section>';
+ }).join('');
+ return '<div class="hall-reports">'+(body||'<p>暂无重要奏报</p>')+'</div>';
 }
 const field=(h,k)=>'<label>'+policyFields[k]+'<select data-council-key="'+k+'" '+(h.original?'disabled':'')+'>'+
  Object.entries(h.choices[k]).map(([v,l])=>'<option value="'+esc(v)+'" '+(h.terms[k]===v?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>';

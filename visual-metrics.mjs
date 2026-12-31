@@ -2,10 +2,10 @@ import {icon} from './ui-icons.mjs';
 
 // Only exact, unambiguous labels get a shared symbol. Values remain with their caller.
 const symbols=new Map(Object.entries({
- 金:'coin',本城金:'coin',金钱:'coin',金收支:'coin',金缺口:'alert',
+ 日期:'calendar',地点:'pin',金:'coin',本城金:'coin',金钱:'coin',金收支:'coin',金缺口:'alert',
  粮:'grain',粮草:'grain',存粮:'grain',携粮:'grain',粮收支:'grain',粮缺口:'alert',
  现役兵:'troops',兵力:'troops',城内士兵:'troops',现役:'troops',预备兵:'reserve',
- 伤兵:'wounded',城内伤兵:'wounded',部队数:'formation',士气:'morale',
+ 伤兵:'wounded',城内伤兵:'wounded',部队数:'formation',士气:'morale',战意:'intent',
  城防耐久:'wall',城门耐久:'wall',城墙等级:'wall',粮仓等级:'warehouse',
  每日耗粮:'ration',无补给续航:'time',粮道:'supply',去程粮需:'grain',
  港口:'port',关卡:'gate',行动力:'route',视野半径:'scout',剩余:'time',
@@ -13,7 +13,7 @@ const symbols=new Map(Object.entries({
  派出:'city',终点:'target',预计用时:'time',出发地:'city',行程:'route',耗时:'time',兵力上限:'troops'
 }));
 // A short qualification stays visible when a glyph could denote several different costs.
-const compact=new Set(['金','本城金','金钱','粮','粮草','存粮','携粮','现役兵','兵力','城内士兵','现役','预备兵','伤兵','城内伤兵','部队数','士气','城防耐久','城门耐久','每日耗粮','预计用时','港口','关卡']);
+const compact=new Set(['日期','地点','金','本城金','金钱','粮','粮草','存粮','携粮','现役兵','兵力','城内士兵','现役','预备兵','伤兵','城内伤兵','部队数','士气','战意','城防耐久','城门耐久','每日耗粮','预计用时','港口','关卡']);
 export function metricLabel(label,text=label){
  const symbol=symbols.get(label);
  if(symbol&&text===label&&compact.has(label)){

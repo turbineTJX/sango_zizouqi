@@ -104,7 +104,9 @@ try{
  await page.getByRole('heading',{name:camp.name,exact:true}).waitFor();
  await page.locator('.modal-body details').first().locator('summary').click();
  assert.ok((await page.locator('.modal-body').innerText()).includes(camp.units[0].name));
- assert.ok((await page.locator('.modal-body').innerText()).includes(`寨库 ${camp.gold} 金、${camp.grain} 粮`));
+ const stock=page.locator('.modal-body p').filter({hasText:'寨库'}).first();
+ assert.deepEqual(await stock.locator('.metric-key').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['金','粮']);
+ assert.deepEqual((await stock.innerText()).match(/\d+/g),[String(camp.gold),String(camp.grain)]);
  await page.screenshot({path:out+'/camp.png',fullPage:true,animations:'disabled'});
  await page.locator(`[data-bandit-target="${camp.nodeId}"][data-town="${city.id}"]`).click();
  await page.locator('.command-flow').waitFor();

@@ -1,3 +1,4 @@
+import {metricLabel} from './visual-metrics.mjs';
 import {officerItem} from './decision-items.mjs';
 import {listDetail,listDetailTable} from './ui-detail-table.mjs';
 import {DIRECTIONS} from './domestic-designs.mjs';
@@ -75,10 +76,10 @@ export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
  const label=command.kind==='diplomacy'?'改任'+DIPLOMACY_DIRECTIONS[command.direction].name+'使臣':strategicOrderLabel(s,command);
  return `<section class="order-impact">
   <h3>${esc(label)}</h3>
-  ${trip?`<p>预计用时 ${trip.days} 天</p><p>费用 ${trip.gold} 金</p>`:''}
+  ${trip?`<p class="plan-cost"><span>${metricLabel('预计用时')} ${trip.days} 天</span><span>${metricLabel('金')} ${trip.gold}</span></p>`:''}
   ${released.length?`<div class="plan-table">${listDetailTable({columns:['姓名','将解除的职务'],rows:released})}</div>`:''}
   ${other.length?`<div class="plan-table">${listDetailTable({columns:['对象','原安排','影响'],rows:other})}</div>`:''}
-  ${affected.length?`<div class="work-conflicts"><p class="order-risk">立即执行将中止在办事务　已付 ${total} 金　${details}</p>
+  ${affected.length?`<div class="work-conflicts"><p class="order-risk">立即执行将中止在办事务　已付 ${metricLabel('金')} ${total}　${details}</p>
    ${affected.map(([name,title,,remaining])=>`<p class="plan-cost"><span>${esc(name)}</span> <span>${esc(title)}</span> <span>剩余 ${esc(remaining)}</span></p>`).join('')}
    ${work.some(w=>missionOfficer(s,w.officerId))?'<p>外出人员须先返城</p>':''}</div>`:''}
   ${orders.length?`<p class="order-risk">将替换已有后续命令　${listDetail('将替换的命令',['命令','人数'],orders,'项','明细')}</p>${orders.map(([name])=>`<p>${esc(name)}</p>`).join('')}`:''}

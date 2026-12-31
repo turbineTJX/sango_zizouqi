@@ -12,7 +12,7 @@ import {validateCustomBattle,customRoles,customFrontlineCapacity,customParticipa
 import {highestAptitudeTroop,battleTroopTypes} from './troop-choice.mjs';
 import {taskPickerMarkup} from './strategic-roster.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
-import {sortRows} from './list-sort.mjs';
+import {sortRows} from './row-order.mjs';
 import {unitManagementMarkup,unitCommanderField,unitFormationMarkup,unitReviewMarkup,commanderSetupMarkup,FORMATIONS} from './army-setup-view.mjs';
 import {combatComparison} from './combat-comparison.mjs';
 import {customArmyColumns,arrivalLabel} from './reinforcement-arrival.mjs';

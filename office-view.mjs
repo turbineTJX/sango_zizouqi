@@ -1,3 +1,4 @@
+import {capacityLine} from './visual-metrics.mjs';
 import {loyaltyText} from './officer-bands.mjs';
 import {isCampaignPlanning} from './ai-turn.mjs';
 import {isPlayerControlled,playerFaction} from './player-faction.mjs';
@@ -63,5 +64,5 @@ export function officePanel(s,id){
   add('暂不授职','久候'+R.tolerance+'天可能开始扣忠诚。'+(q.loss?'忠诚已有所下降。':'')+'婉拒后'+R.repeatDays+'天内不再请示。',answer.error?'':button('decline',answer.data.amount?'婉拒 · 忠诚下降':'婉拒'));
  }
  const title=esc(o.unit.name)+' · '+officeName[q.kind];
- return {title,body:'<section class="office-petition"><strong>已请命 '+(today-q.opened)+' 天　履职 '+q.progress+' / '+needed+' 天　忠诚 '+loyaltyText(s.campaign.domestic.loyalty[id]??85)+'</strong><p>'+explanation+'</p>'+rows.join('')+(readOnly?'<p>只能在本方筹划时答复。</p>':'')+'</section>'};
+ return {title,body:'<section class="office-petition"><strong>已请命 '+(today-q.opened)+' 天　履职 '+q.progress+' / '+needed+' 天　忠诚 '+loyaltyText(s.campaign.domestic.loyalty[id]??85)+'</strong>'+capacityLine(q.progress,needed)+'<p>'+explanation+'</p>'+rows.join('')+(readOnly?'<p>只能在本方筹划时答复。</p>':'')+'</section>'};
 }

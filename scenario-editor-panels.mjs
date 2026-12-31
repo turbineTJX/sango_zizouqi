@@ -1,3 +1,4 @@
+import {toolFace} from './page-visuals.mjs';
 import {bandOptions,valueForBand} from './officer-bands.mjs';
 import {columnHelp,columnHeaders} from './column-help.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
@@ -6,11 +7,11 @@ import {nationalWorld} from './national-scenarios.mjs';
 import {openingShipQuote} from './scenario-rules.mjs';
 import {scenarioPeople,scenarioForce,newScenarioForceId,SCENARIO_STATES,SCENARIO_BUILDINGS,SCENARIO_DUTIES,SCENARIO_TECHS,scenarioTechnologyAllowed,scenarioLocalBuildingLimit} from './scenario-document.mjs';
 import {parseScenarioDate,scenarioDateText} from './scenario-date.mjs';
-import {sortRows} from './list-sort.mjs';
+import {sortRows} from './row-order.mjs';
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(id,name,value)=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(name)}</option>`;
-const button=(action,label,extra='',classes='button secondary')=>`<button class="${classes}" data-se-action="${action}" ${extra}>${label}</button>`;
+const button=(action,label,extra='',classes='button secondary')=>`<button class="${classes}" data-se-action="${action}" ${extra}>${toolFace(label)}</button>`;
 const input=(name,field,value,attrs='')=>`<label>${name}<input data-se-field="${field}" value="${esc(value)}" ${attrs}></label>`;
 const select=(name,field,options)=>`<label>${name}<select data-se-field="${field}">${options}</select></label>`;
 const number=(name,field,value,min,max,placeholder='沿用默认')=>input(name,field,value??'',`type="number" min="${min}" max="${max}" placeholder="${placeholder}"`);

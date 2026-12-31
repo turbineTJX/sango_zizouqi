@@ -44,7 +44,7 @@ try{
   await dialog.locator('[data-action="close"]').first().click();
  };
  const globalId=id('甄氏');
- await check(0,'bondMusic',/再奏/);await check(0,'bondCharm',/反戈/);await check(0,'bondMight',/斩溃/);
+ await check(0,'bondMusic',/再奏/);await check(0,'bondCharm',/策反/);await check(0,'bondMight',/斩溃/);
  await page.setViewportSize({width:915,height:412});
  await page.locator('#battle-bond-side').click();await check(1,'bondSpear',/缴械/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

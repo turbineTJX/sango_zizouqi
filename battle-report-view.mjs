@@ -1,3 +1,6 @@
+import {sideFlag} from './battle-briefing.mjs';
+import {metricLabel,factionFlag} from './visual-metrics.mjs';
+import {strengthTrack,durability} from './page-visuals.mjs';
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -67,7 +70,7 @@ function reportBanner(r,battle,side,title,name,tick){
 function spoilsMarkup(r,side,occupation){
  if(r.winner===null)return '';
  const loot=r.banditLoot,stock=occupation?.resources?.retained;
- const item=(label,value,art='')=>`<div>${art}<span>${label}</span><strong>${esc(value)}</strong></div>`;
+ const item=(label,value,art='')=>`<div>${art}<span>${metricLabel(label)}</span><strong>${esc(value)}</strong></div>`;
  const amount=(label,n)=>n>0?item(label,'+'+fmt(n)):'';
  const items=[
   amount('金',loot?.gold??stock?.gold),amount('粮',loot?.grain??stock?.grain),amount('预备兵',stock?.manpower),
@@ -86,16 +89,17 @@ export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,occupatio
  const metrics=[['伤兵','wounded'],['阵亡','killed'],['逃散','escaped'],['战后收容伤兵','retainedWounded']];
  const totals=metrics.filter(([,k])=>r.stats.some(st=>Number.isFinite(st[k]))).map(([label,k])=>`<tr><th scope="row">${label}</th>${order.map(i=>'<td>'+fmt(r.stats[i][k])+'</td>').join('')}</tr>`).join('');
  const gate=r.gate??battle?.siege?.gate;
+ const scale=Math.max(...r.stats.flatMap(st=>[st.initial,st.remaining]).filter(Number.isFinite),0);
  const summary=order.map(i=>{
   const st=r.stats[i],lost=battleLoss(st);
-  return `<div><b>${esc(names[i])}</b><span>兵力 ${fmt(st.initial)} → ${fmt(st.remaining)}</span><strong>损失 ${fmt(lost)}</strong></div>`;
+  return `<div><b>${labels?factionFlag(FACTIONS[battle?.sides?.[i]?.faction])+esc(names[i]):sideFlag(i===side?0:1,names[i])}</b><span>${fmt(st.initial)} → ${fmt(st.remaining)}${strengthTrack(st.initial,st.remaining,scale)}</span><strong>损失 ${fmt(lost)}</strong></div>`;
  }).join('');
  const units=order.map(i=>unitTable(r,battle,i,names[i])).join('');
  return `<section class="battle-report" aria-label="本场战果">${header}
  ${spoilsMarkup(r,side,occupation)}
  <div class="result-strength">${summary}</div>
  <details class="result-breakdown"><summary>伤亡与部队战绩</summary>
- ${gate?`<p>城门耐久 ${fmt(gate.remaining??gate.hp)} / ${fmt(gate.initial??gate.maxHp)}</p>`:''}
+ ${gate?`<p>城门 ${durability(gate.remaining??gate.hp,gate.initial??gate.maxHp)}</p>`:''}
  <table class="report-table"><thead><tr><th>战果</th>${order.map(i=>'<th>'+esc(names[i])+'</th>').join('')}</tr></thead><tbody>${totals}</tbody></table>
  ${officerHighlights(r.moments??battle?.moments,names)}
  ${fieldReport(r,battle,side)}

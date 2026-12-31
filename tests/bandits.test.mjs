@@ -1,3 +1,4 @@
+import {metricLabel} from '../visual-metrics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,launchExpedition,beginExecution,advanceCampaignStep,chooseEncounter,serializeCampaign,validateCampaign,consolidateCityArmies} from './helpers/auto-domestic-campaign.mjs';
@@ -148,8 +149,8 @@ test('rallies and new camps vary independently of opening size and survive reloa
  advanceBanditCamps(s);
  assert.deepEqual(b,snapshot);
  assert.deepEqual(banditIntelligence(s,camp.id),report);
- assert.ok(banditMarkup(s,camp.id).body.includes(report.data.gold+' 金'));
- assert.ok(!banditMarkup(s,camp.id).body.includes(camp.gold+' 金'));
+ assert.ok(banditMarkup(s,camp.id).body.includes(metricLabel('金')+' '+report.data.gold+'　'));
+ assert.ok(!banditMarkup(s,camp.id).body.includes(metricLabel('金')+' '+camp.gold+'　'));
  const newCamps=b.camps.slice(opening.length);
  assert.ok(newCamps.length>0&&newCamps.some(c=>c.createdDay>501));
  assert.equal(new Set(b.camps.map(c=>c.nodeId)).size,b.camps.length);
