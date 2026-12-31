@@ -9,7 +9,7 @@ const signed=value=>(value>0?'+':'')+value.toLocaleString('zh-CN');
 // All strategic state lives in its own worker. Only the battle instance is
 // handed to the game, and only once, after the player leaves the muster.
 export function createPeachTutorial({render,esc,enterBattle,leave}){
- let chapter,drill,worker,town,busy,error,chosen,matched,mistake;
+ let chapter,drill,worker,town,previous,busy,error,chosen,matched,mistake;
  const fresh=()=>withOfficerLibrary(undefined,createPeachDrill);
  const button=(name,text,primary=false,extra='')=>`<button type="button" data-action="peach-${name}" class="button ${primary?'primary':'secondary'}" ${primary?'data-peach-target':''} ${extra}>${text}</button>`;
  function stopWorker(){worker?.terminate();worker=null;}
@@ -34,7 +34,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   }catch{fail('内政载入失败');}
  }
  function start(){
-  chapter=0;matched=0;mistake='';drill=fresh();resetTown();
+  chapter=0;previous=null;matched=0;mistake='';drill=fresh();resetTown();
  }
  function stop(){stopWorker();drill=null;town=null;}
  function portrait(u){
@@ -55,12 +55,17 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   if(!town)return lesson(army,'正在进入平原…','',button('next','跳过内政'));
   if(!town.appointed){
    const choices=priorities.map(([key,name,hint])=>button('priority',`<strong>${name}</strong><small>${hint}</small>`,false,`data-key="${key}" aria-pressed="${chosen&&town.priority===key}"`)).join('');
-   return lesson(army,'黄巾将至，平原先办何事？',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
+   return lesson(army,previous?`上次优先${previous.priorityLabel}，这次呢？`:'黄巾将至，平原先办何事？',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
     chosen?button('appoint','统一委任',true):'<span>任选一项</span>');
   }
   if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>推进一旬，查看三人的办事成果。</p>',button('advance','进行 · 十天',true));
-  const ledger=resources.map(([key,name])=>`<tr><th scope="row">${name}</th><td>${town.income[key].toLocaleString('zh-CN')}</td><td>${signed(town.net[key])}</td></tr>`).join('');
-  return lesson(army,'平原 · 首旬收支',`<table><thead><tr><th>府库</th><th>收入</th><th>净增减</th></tr></thead><tbody>${ledger}</tbody></table><p>净增减已扣除军饷、消耗和调拨。</p>`,button('reset','重试内政')+button('next','点兵出征',true));
+  const ledger=resources.map(([key,name])=>{
+   const compare=previous?`<td>${signed(previous.net[key])}</td><td>${signed(town.net[key]-previous.net[key])}</td>`:'';
+   return `<tr><th scope="row">${name}</th><td>${town.income[key].toLocaleString('zh-CN')}</td><td>${signed(town.net[key])}</td>${compare}</tr>`;
+  }).join('');
+  const comparison=previous?`<th>${previous.priorityLabel}净增减</th><th>差额</th>`:'';
+  const hint=previous?'同一开局重算，差额为本次净增减减去上次。':'收入扣除军饷、消耗和调拨后，才是净增减。';
+  return lesson(army,`平原 · ${town.priorityLabel}优先`,`<table><thead><tr><th>府库</th><th>收入</th><th>${previous?'本次':''}净增减</th>${comparison}</tr></thead><tbody>${ledger}</tbody></table><p>${hint}</p>`,button('reset','换重心对比')+button('next','点兵出征',true));
  }
  function troops(){
   const list=drill.officers,u=list[matched];
@@ -80,10 +85,10 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
    m.active?button('battle','出战黄巾',true):'');
  }
  function markup(){
-  const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${'一二三四'[i]}</span>${name}</button>`).join('');
-  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('guides','开局提示')}</header>
+  const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${[town?.advanced,matched===3,drill.might().active][i]?'✓':'一二三四'[i]}</span>${name}</button>`).join('');
+  return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','首旬实习')}${button('guides','开局提示')}</header>
     <div class="peach-book"><nav aria-label="教学章节">${nav}</nav>${[affairs,troops,bonds][chapter]()}</div>
-    <footer>可直接选章练习，教学不写入存档</footer></main>`;
+    <footer>桃园练习不写存档　·　首旬实习从普通模式正式开局</footer></main>`;
  }
  function battle(retry=false){
   stopWorker();
@@ -98,7 +103,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
    case 'peach-guides':return leave(true);
    case 'peach-priority':if(!busy){chosen=true;send('select',key);}return;
    case 'peach-appoint':case 'peach-advance':send(action.slice(6));return;
-   case 'peach-reset':resetTown();break;
+   case 'peach-reset':if(town?.advanced)previous=town;resetTown();break;
    case 'peach-redo':matched=0;mistake='';break;
    case 'peach-troop':{
     if(key===drill.officers[matched].type){matched++;mistake='';}
@@ -119,7 +124,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
 }
 
 export function peachReportActions(won){
- return `<button class="button ${won?'secondary':'primary'}" data-action="peach-retry">重打此战</button><button class="button ${won?'primary':'secondary'}" data-action="peach-finish">${won?'完成教学':'退出教学'}</button>${won?'<button class="button secondary" data-action="peach-campaign">进入普通模式</button>':''}`;
+ return `<button class="button ${won?'secondary':'primary'}" data-action="peach-retry">重打此战</button><button class="button ${won?'primary':'secondary'}" data-action="peach-finish">${won?'完成教学':'退出教学'}</button>${won?'<button class="button secondary" data-action="peach-training">首旬实习</button>':''}`;
 }
 
 export function peachBattleHint(b,ui,practice){

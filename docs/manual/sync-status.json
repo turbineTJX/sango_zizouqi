@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 115,
+  "pending": 116,
   "missing": [],
   "items": [
     {
@@ -39,6 +39,7 @@
         "decision-items.mjs",
         "editor-library-storage.mjs",
         "faction-registry.mjs",
+        "first-turn-lesson.mjs",
         "historical-battle-library.mjs",
         "index.html",
         "modal-scroll.mjs",
@@ -80,8 +81,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-31T05:47:28.406Z",
-      "note": "实拍桃园练习及正式首战，核对金框、选兵纠错、布阵箭头、选敌施放与战况日志操作，问号四主题可查。",
+      "reviewedAt": "2026-12-31T06:26:48.129Z",
+      "note": "桃园换重心复算并比较两次结果，首旬实习从官渡选曹操、选择农业、委任、推进，到核对真实入库和净增减，已重拍并复核。",
       "screenshots": "recaptured",
       "captureGroups": [
         "peach",
@@ -122,13 +123,15 @@
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
         "status-display.mjs",
+        "strategic-hud.mjs",
         "strategic-scout-model.mjs",
         "styles.css",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -263,7 +266,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -396,7 +400,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -515,7 +520,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -629,7 +635,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -738,7 +745,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图编辑器"
@@ -826,7 +834,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "武将性格、忠诚与交情",
@@ -951,7 +960,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "开始游戏与编辑",
@@ -1072,7 +1082,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图编辑器"
@@ -1158,7 +1169,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "武将性格、忠诚与交情",
@@ -1279,7 +1291,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -1393,7 +1406,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "开始游戏与编辑"
@@ -1493,6 +1507,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -1502,6 +1517,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -1512,7 +1528,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1640,6 +1657,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -1649,6 +1667,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -1659,7 +1678,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -1778,19 +1798,25 @@
       "name": "查找军团或战线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "app.js",
         "campaign-info.mjs",
+        "map-object-menu.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-hud.mjs",
+        "strategic-view.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -1922,6 +1948,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -1931,6 +1958,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -1941,7 +1969,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -2092,6 +2121,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -2099,8 +2129,10 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "scouting-view.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -2111,7 +2143,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -2265,6 +2298,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -2274,6 +2308,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -2284,7 +2319,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -2413,6 +2449,7 @@
         "data/officers.mjs",
         "faction-directory.mjs",
         "map-figure-layout.mjs",
+        "map-object-menu.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -2422,6 +2459,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-view.mjs",
@@ -2432,7 +2470,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -2572,11 +2611,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2751,11 +2792,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -2927,11 +2970,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -3106,11 +3151,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3275,11 +3322,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3454,11 +3503,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3632,11 +3683,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -3800,16 +3853,19 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -3992,11 +4048,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4160,11 +4218,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4328,11 +4388,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4496,11 +4558,13 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-view.mjs",
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4643,12 +4707,14 @@
         "battle-labels.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "city-budget.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "data/design/officers.mjs",
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "finance-view.mjs",
         "map-figure-layout.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
@@ -4668,7 +4734,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4804,7 +4871,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4943,6 +5011,7 @@
       "name": "派遣侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4951,10 +5020,13 @@
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "scouting-view.mjs",
         "status-display.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -5068,6 +5140,7 @@
       "name": "调整侦察路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5076,10 +5149,13 @@
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "scouting-view.mjs",
         "status-display.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5203,6 +5279,7 @@
         "page-guides.mjs",
         "random-officers-view.mjs",
         "s11-lineup-reference.mjs",
+        "scouting-view.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
         "strategic-map-figures.mjs",
@@ -5214,7 +5291,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5315,6 +5393,7 @@
       "name": "停止侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5323,10 +5402,13 @@
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "scouting-view.mjs",
         "status-display.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5425,6 +5507,7 @@
       "name": "新增城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5434,9 +5517,12 @@
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5537,6 +5623,7 @@
       "name": "调整城内部队",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5546,9 +5633,12 @@
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5688,7 +5778,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5790,6 +5881,7 @@
       "name": "从现有部队出征",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5799,9 +5891,12 @@
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5927,6 +6022,7 @@
       "name": "出征前临时编制",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5936,9 +6032,12 @@
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6079,7 +6178,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6208,7 +6308,8 @@
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
-        "ui-tokens.css"
+        "ui-tokens.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6355,7 +6456,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6457,18 +6559,23 @@
       "name": "下达调动或改令",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "app.js",
+        "army-details.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6570,18 +6677,23 @@
       "name": "就地驻守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "app.js",
+        "army-details.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6683,18 +6795,23 @@
       "name": "返城或驻守节点",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "app.js",
+        "army-details.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6796,18 +6913,23 @@
       "name": "重置行军路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
         "app.js",
+        "army-details.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "status-display.mjs",
+        "strategic-command.mjs",
+        "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6916,6 +7038,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-details.mjs",
         "army-inspection.mjs",
         "army-setup-view.mjs",
         "art-strategic-map.mjs",
@@ -6950,7 +7073,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7059,6 +7183,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-details.mjs",
         "army-inspection.mjs",
         "army-setup-view.mjs",
         "art-strategic-map.mjs",
@@ -7093,7 +7218,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7207,6 +7333,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-details.mjs",
         "army-inspection.mjs",
         "army-setup-view.mjs",
         "art-strategic-map.mjs",
@@ -7241,7 +7368,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7349,6 +7477,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-details.mjs",
         "army-inspection.mjs",
         "army-setup-view.mjs",
         "art-strategic-map.mjs",
@@ -7383,7 +7512,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7491,6 +7621,7 @@
       "changes": [
         "ability-reference.mjs",
         "app.js",
+        "army-details.mjs",
         "army-inspection.mjs",
         "army-setup-view.mjs",
         "art-strategic-map.mjs",
@@ -7525,7 +7656,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7664,7 +7796,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7797,7 +7930,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7931,7 +8065,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8065,7 +8200,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8178,6 +8314,7 @@
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "decision-summary-view.mjs",
         "map-figure-layout.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
@@ -8197,7 +8334,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -8322,6 +8460,7 @@
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "decision-summary-view.mjs",
         "map-figure-layout.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
@@ -8341,7 +8480,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -8465,6 +8605,7 @@
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "decision-summary-view.mjs",
         "map-figure-layout.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
@@ -8484,7 +8625,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -8608,6 +8750,7 @@
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "decision-summary-view.mjs",
         "map-figure-layout.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
@@ -8627,7 +8770,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -8761,7 +8905,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -8930,7 +9075,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9088,7 +9234,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9249,7 +9396,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9407,7 +9555,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9566,7 +9715,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9724,7 +9874,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -9882,7 +10033,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10040,7 +10192,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10198,7 +10351,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10361,7 +10515,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10519,7 +10674,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10677,7 +10833,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -10835,7 +10992,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -10979,7 +11137,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11113,7 +11272,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11246,7 +11406,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -11375,7 +11536,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -11474,7 +11636,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -11574,7 +11737,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -11673,7 +11837,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -11772,7 +11937,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵",
@@ -11876,7 +12042,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -11976,7 +12143,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12077,7 +12245,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12178,7 +12347,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12278,7 +12448,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12377,7 +12548,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12476,7 +12648,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12575,7 +12748,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -12678,7 +12852,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -12776,9 +12951,19 @@
     {
       "id": "action-107",
       "name": "查看战场指引",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "opening-guide.mjs",
+        "page-guide-view.mjs",
+        "page-guides.css",
+        "ui-icons.mjs",
+        "visual-metrics.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -12904,7 +13089,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -13031,7 +13217,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -13165,7 +13352,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -13300,7 +13488,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -13435,7 +13624,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "援军到达与接管",
@@ -13564,7 +13754,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -13680,7 +13871,8 @@
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
-        "ui-tokens.css"
+        "ui-tokens.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -13803,7 +13995,8 @@
         "trait-display.mjs",
         "ui-icons.mjs",
         "ui-theme.css",
-        "ui-tokens.css"
+        "ui-tokens.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -13926,6 +14119,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
@@ -13935,7 +14129,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -14104,7 +14299,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -14274,6 +14470,7 @@
         "s11-lineup-reference.mjs",
         "status-display.mjs",
         "strategic-army-markers.mjs",
+        "strategic-hud.mjs",
         "strategic-map-figures.mjs",
         "strategic-scout-model.mjs",
         "strategic-workspace.css",
@@ -14283,7 +14480,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -14448,7 +14646,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -14589,7 +14788,8 @@
         "strategic-workspace.css",
         "strategic.css",
         "ui-icons.mjs",
-        "ui-theme.css"
+        "ui-theme.css",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -14751,7 +14951,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -14899,7 +15100,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -14982,7 +15184,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -15069,7 +15272,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -15151,7 +15355,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -15233,7 +15438,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "自立与反叛",
@@ -15319,7 +15525,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "存档与设置"
@@ -15388,6 +15595,7 @@
         "data/design/troops.mjs",
         "data/officers-source.json",
         "data/officers.mjs",
+        "first-turn-lesson.mjs",
         "officer-recommendation.mjs",
         "opening-guide.mjs",
         "page-guide-view.mjs",
@@ -15405,7 +15613,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "桃园初战",
@@ -15420,6 +15629,7 @@
         "campaign-worker.mjs",
         "classical.css",
         "decision-items.mjs",
+        "first-turn-lesson.mjs",
         "game-audio.mjs",
         "game-save-validation.mjs",
         "index.html",
@@ -15499,7 +15709,8 @@
         "ui-icons.mjs",
         "ui-theme.css",
         "ui-tokens.css",
-        "unit-stats.mjs"
+        "unit-stats.mjs",
+        "visual-metrics.mjs"
       ],
       "groups": [
         "存档与设置"

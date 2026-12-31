@@ -35,7 +35,32 @@ body:has([data-opening-hint="start"]) #app .mode-lobby .main-menu:not(:has(:hove
  background:var(--ui-tip-bg);border:1px solid var(--ui-brass);border-radius:var(--ui-radius);box-shadow:var(--ui-hud-depth);
  color:var(--ui-text);font:500 var(--ui-text-base)/var(--ui-line-height) var(--ui-font-body)
 }
-.opening-hint[data-opening-hint=policy] .opening-advice::before{display:none}
+.opening-hint[data-opening-hint=policy] .opening-advice::before,
+.turn-training .opening-advice::before,.turn-training[data-solo] .opening-ring{display:none}
+.turn-training .opening-ring::after{
+ content:"";position:absolute;left:50%;top:-25px;transform:translateX(-50%);
+ width:22px;height:20px;background:var(--ui-hot-gold);clip-path:polygon(32% 0,68% 0,68% 40%,100% 40%,50% 100%,0 40%,32% 40%);
+}
+body:has(.turn-training:is([data-opening-hint=priority],[data-opening-hint=appoint],[data-opening-hint=staff-close])) #overlay-root .management-window:has(.staffing-summary){
+ translate: max(0px,calc(344px - 50vw + 50%)) 0;
+}
+#page-guide-root .turn-lesson{
+ display:block;width:320px;pointer-events:auto;padding:var(--ui-space-3) var(--ui-space-4) 0;
+ background:var(--ui-tip-bg);font-size:var(--ui-text-base);
+}
+.turn-lesson header,.turn-lesson footer,.turn-lesson header div{display:flex;align-items:center;gap:var(--ui-space-2)}
+.turn-lesson header{color:var(--ui-hot-gold);font-size:var(--ui-text-sm);margin-bottom:var(--ui-space-2)}
+.turn-lesson header div,.turn-lesson header i{flex:1}
+.turn-lesson header i{height:4px;background:var(--ui-line-soft)}
+.turn-lesson header i.filled{background:var(--ui-gilding)}
+.turn-lesson strong{display:block;font:600 20px/1.4 var(--ui-font-title)}
+.turn-lesson b{color:var(--ui-hot-gold)}
+.turn-lesson p,.turn-lesson section{padding:var(--ui-space-1) 0;line-height:1.5}
+.turn-lesson section{color:var(--ui-muted)}
+.turn-lesson footer{border-top:1px solid var(--ui-hairline);margin-top:var(--ui-space-2);justify-content:space-between}
+#page-guide-root .turn-lesson button{background:none;padding:0 var(--ui-space-1);color:var(--ui-text)}
+#page-guide-root .turn-lesson button[aria-expanded=true]{color:var(--ui-hot-gold)}
+
 .opening-hint[data-opening-hint=policy] .opening-ring::before{right:calc(100% + 4px);top:50%;transform:translateY(-50%)}
 .opening-hint[data-opening-hint=policy] .opening-ring::before,
 .opening-advice::before{

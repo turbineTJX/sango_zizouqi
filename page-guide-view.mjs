@@ -173,6 +173,8 @@ export function createPageGuideView({root,battleGuideCue,skipBattleGuide,storage
   const action=button.dataset.guideAction;
   if(action==='intro'){close();onIntro();}
   else if(action==='skip')opening.skip();
+  else if(action==='reason')opening.explain();
+  else if(action==='guidance')opening.guidance();
   else if(action==='open')show(button.dataset.guideId||getTopic());
   else if(action==='topic')show(button.dataset.guideId);
   else if(action==='catalogue')show(null);

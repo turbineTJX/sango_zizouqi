@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 399,
-  "referenceHash": "dc65e5822536781892744f79455c22d9322205fdfebc9c63f1f774372a3c57e9",
+  "screenshots": 403,
+  "referenceHash": "c965484e2ddb0a3267ab0b1ca29b6cd24263e7a49fdd8b7135eb52e77b710990",
   "items": [
     {
       "id": "action-115",
@@ -13,13 +13,17 @@
         "start-guide",
         "peach-appoint",
         "peach-harvest",
+        "peach-compare",
         "peach-troop",
         "peach-bench",
         "peach-bond",
         "peach-deploy",
         "peach-command",
         "peach-aim",
-        "peach-win"
+        "peach-win",
+        "training-launch",
+        "training-appoint",
+        "training-result"
       ]
     },
     {

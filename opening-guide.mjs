@@ -1,3 +1,4 @@
+import {firstTurnCue,lessonAdvice} from './first-turn-lesson.mjs';
 import {PAGE_GUIDE_STORAGE_KEY} from './page-guides.mjs';
 import {visibleGuideRect,placeGuideCard} from './page-guide-targets.mjs';
 
@@ -82,6 +83,7 @@ function hintPosition(key,r,size,viewport,doc){
 
 export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBattleGuide}={}){
  const doc=root.ownerDocument,win=doc.defaultView,progress=openingProgress(storage,hasSaves);
+ let lesson=false,chosen=false,independent=false,lastCue,receipt=null;
  let mode=null,assigned=false,readyAt=0,tip=null,frame=0,anchor=null,positionKey='';
  const menu=[['strategy','经营城池'],['campaign-lobby','单场作战']];
  function hide(){
@@ -114,7 +116,9 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
     positionKey=key;
     const ring=tip.firstElementChild;
     Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-    const {left,top}=hintPosition(tip.dataset.openingHint,r,size,viewport,doc);
+    const {left,top}=lesson&&!tip.hasAttribute('data-battle-guide')
+     ?lessonPosition(tip.dataset.openingHint,r,size,viewport)
+     :hintPosition(tip.dataset.openingHint,r,size,viewport,doc);
     card.style.left=left+'px';card.style.top=top+'px';
     const side=left>=r.left+r.width?'left':left+size.width<=r.left?'right':top>=r.top+r.height?'top':'bottom';
     const [center,length]=side==='left'||side==='right'?[r.top+r.height/2-top,size.height]:[r.left+r.width/2-left,size.width];
@@ -123,36 +127,83 @@ export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBat
   }
   frame=win.requestAnimationFrame(track);
  }
+ function lessonPosition(key,r,size,viewport){
+  const {width,height}=size;
+  const right=viewport.width-width-16;
+  const bottom=viewport.height-height-16;
+  const leftOfTarget=r.left-width-28;
+  if(['policy','staff','orders','hall-close'].includes(key))return {left:24,top:Math.min(bottom,112)};
+  if(['priority','appoint','staff-close'].includes(key))return {left:12,top:Math.min(116,bottom)};
+  if(key==='scenario')return {left:right,top:96};
+  if(['ruler','observer','begin'].includes(key))return {left:16,top:88};
+  if(key==='harvest'||key==='result')return {left:Math.max(16,leftOfTarget),top:Math.min(bottom,r.top)};
+  return {left:r.left+r.width+32,top:Math.min(bottom,Math.max(16,r.top))};
+ }
+ function endLesson(){
+  lesson=false;receipt=null;
+  if(mode==='strategy')progress.finish(mode);
+  mode=null;hide();
+ }
  function sync(id){
-  if(id==='modes')mode=null;
+  if(id==='modes'){mode=null;lesson=false;}
   if(id==='modes'&&!progress.replay&&progress.offer('strategy')&&progress.offer('hefei')){
    if(tip)hide();
    for(const [action,text]of menu)doc.querySelector('.main-menu [data-action="'+action+'"]')?.setAttribute('aria-description',text);
    return;
   }
-  if(mode==='strategy'&&id==='map'&&doc.querySelector('.harvest-strip')){
-   progress.finish(mode);mode=null;
+  if(mode==='strategy'&&id==='map'){
+   const strip=doc.querySelector('.harvest-strip');
+   if(strip&&!lesson){progress.finish(mode);mode=null;}
+   if(lesson&&receipt!==null&&strip?.dataset.harvestTurn!==receipt){endLesson();return;}
+   if(lesson&&strip)receipt=strip.dataset.harvestTurn;
   }
   const battle=battleGuideCue?.(id);
-  const cue=battle||nextHint(doc,id,mode,progress,assigned);
+  const base=nextHint(doc,id,mode,progress,assigned);
+  const training=lesson&&!battle&&firstTurnCue(doc,id,base,chosen);
+  const cue=battle||(lesson?training:base);
   const target=cue&&doc.querySelector(cue[1]);
   if(!target){if(tip||id==='saves')hide();return;}
   const [key,,text]=cue;
   if(tip?.dataset.openingHint===key&&anchor===target)return;
-  hide();anchor=target;
+  hide();anchor=target;lastCue=cue;
   tip=doc.createElement('div');tip.className='opening-hint';tip.dataset.openingHint=key;
   tip.toggleAttribute('data-battle-guide',!!battle);
-  tip.toggleAttribute('data-immediate',!!battle||['orders','policy','staff','appoint','staff-close','hall-close','turn'].includes(key));
+  tip.toggleAttribute('data-immediate',!!battle||!!training||['orders','policy','staff','appoint','staff-close','hall-close','turn'].includes(key));
   tip.innerHTML='<div class="opening-ring" aria-hidden="true"></div><aside class="opening-advice"><p role="status" aria-atomic="true"></p><button type="button" data-guide-action="skip" aria-label="跳过新手指引" title="跳过新手指引">跳过</button></aside>';
   if(battle)tip.querySelector('button').setAttribute('aria-label','跳过首战指引');
   tip.querySelector('p').textContent=text;
+  if(training){
+   tip.classList.add('turn-training');
+   lessonAdvice(tip.lastElementChild,cue,independent);
+  }
   tip.hidden=true;root.append(tip);track(win.performance.now());
  }
  return {
-  sync,hide,get replay(){return progress.replay;},get visible(){return !!tip&&!tip.hidden;},
+  sync,hide,get replay(){return lesson||progress.replay;},get visible(){return !!tip&&!tip.hidden;},
+  train(){receipt=null;lesson=true;chosen=false;independent=false;assigned=false;mode=null;hide();},
+  prioritized(){if(lesson){chosen=true;hide();sync('affairs');}},
+  explain(){
+   const body=tip.querySelector('section');
+   body.hidden=!body.hidden;
+   tip.querySelector('[data-guide-action=reason]').setAttribute('aria-expanded',String(!body.hidden));
+  },
+  guidance(){
+   independent=!independent;
+   lessonAdvice(tip.lastElementChild,lastCue,independent);
+   tip.querySelector('[data-guide-action=guidance]').focus({preventScroll:true});
+  },
+  review(strip){
+   if(!lesson||mode!=='strategy'||!strip.isConnected)return;
+   if(!strip.open&&tip?.dataset.openingHint==='result')endLesson();
+   else sync('map');
+  },
   start(){progress.restart();sync('modes');},
-  skip(){if(tip?.hasAttribute('data-battle-guide')){skipBattleGuide();hide();return;}mode=null;progress.finish('skip');hide();},
-  enter(game){mode=game&&progress.offer(game)?game:null;assigned=false;hide();},
+  skip(){
+   if(tip?.hasAttribute('data-battle-guide')){skipBattleGuide();hide();return;}
+   if(lesson)return endLesson();
+   mode=null;progress.finish('skip');hide();
+  },
+  enter(game){lesson=lesson&&game==='strategy';mode=game&&(lesson||progress.offer(game))?game:null;assigned=false;hide();},
   appointed(){if(mode==='strategy')assigned=true;},
   deployed(){if(mode==='hefei'){progress.finish(mode);mode=null;hide();}}
  };

@@ -79,7 +79,7 @@ if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign
 if(group==='navalRoster')files.push('combat-comparison.mjs','data/design/battle-maps.mjs','unit-stats.mjs','data/design/troops.mjs','aptitude-display.mjs','tactic-learning.mjs','data/design/officers.mjs','data/design/han-regional.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
-if(group==='peach')files.push('peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
+if(group==='peach')files.push('first-turn-lesson.mjs','opening-guide.mjs','page-guides.css','peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
 if(group==='quickStart')files.push('opening-guide.mjs','page-guide-targets.mjs','page-guides.css','campaign-lobby.mjs','national-lobby.mjs','historical-battle-library.mjs','campaign-lessons.mjs','strategic-hud.mjs','domestic-governance-view.mjs','reward-presentation.mjs');
 if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
@@ -308,6 +308,9 @@ const groups={
   await shot('peach-appoint','农业优先，统一委任后点进行');
   await click('peach-advance');await a('peach-next').waitFor();
   await shot('peach-harvest','一旬后的任职成果和府库净增减');
+  await click('peach-reset');await page.locator('[data-action="peach-priority"][data-key="commerce"]').click();
+  await click('peach-appoint');await click('peach-advance');await a('peach-next').waitFor();
+  await shot('peach-compare','同一开局对比商业和农业优先的首旬净增减');
   await click('peach-next');await shot('peach-troop','刘备的特性和战法，选弓兵在后排远射');
   for(const key of ['archer','cavalry','spear'])await page.locator('[data-action="peach-troop"][data-key="'+key+'"]').click();
   await click('peach-next');await shot('peach-bench','关张同阵，猛将还差一点');
@@ -323,7 +326,26 @@ const groups={
   await page.locator('[data-area-action="confirm"]:enabled').waitFor();await shot('peach-aim','点敌将头像选定范围，确认施放');
   await page.locator('[data-area-action="confirm"]').click();
   await page.locator('.modal-footer [data-action="peach-finish"]').waitFor({timeout:90000});
-  await shot('peach-win','战报中可重打此战或进入普通模式');
+  await shot('peach-win','战报中可重打此战或进入首旬实习');
+  await click('peach-training');
+  await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
+  await page.locator('.ruler-strip [data-faction="cao"]').click();
+  await page.locator('[data-opening-hint="begin"] .turn-lesson').waitFor();
+  await shot('training-launch','首旬实习会开始正式对局，更新普通模式自动存档');
+  await click('launch-national');
+  await a('council-open').waitFor({timeout:60000});
+  await page.locator('.scene-loading[open]').waitFor({state:'hidden'});
+  await click('faction-domestic');
+  await page.locator('.staffing-summary [data-direction="agriculture"]').click();
+  await page.locator('[data-opening-hint="appoint"] .turn-lesson').waitFor();
+  await shot('training-appoint','农业优先，确认后按顺序补缺');
+  await click('faction-appoint');
+  await page.locator('[data-opening-hint="staff-close"]').waitFor();
+  await click('close');await closeCouncil(page);
+  await click('campaign-begin');
+  await page.locator('.harvest-strip>summary').click({timeout:90000});
+  await page.locator('[data-opening-hint="result"] .turn-lesson').waitFor();
+  await shot('training-result','核对入库和净变化，决定下一旬的重心');
  },
  async quickStart(){
   const guided=async key=>page.locator('[data-opening-hint="'+key+'"]').waitFor();

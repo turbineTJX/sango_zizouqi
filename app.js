@@ -1553,6 +1553,9 @@ document.addEventListener('input',event=>{
  const p=ui.targetPick;p.query=event.target.value;
  document.querySelector('.map-target-results').innerHTML=mapTargetSearchMarkup(state,p.kind,mapTargetCandidates(state,p.kind,mapTargetContext()),p.query);
 });
+document.addEventListener('toggle',event=>{
+ if(event.target.matches?.('.harvest-strip')&&!ui.modal&&!pageGuides.isOpen)pageGuides.opening.review(event.target);
+},true);
 function renderModal() {
  destroyReplayScene();
  if(!ui.modal&&!ui.rewardMapReport)hall=null;
@@ -1886,7 +1889,11 @@ async function act(action, el) {
   if(sceneLoading.busy)return;
   if(ui.archiveBusy)return;
   if(ui.modal==='court'&&action!=='court-decide')return;
-  if(action==='peach-campaign')return showLobby('national');
+  if(action==='peach-training'){
+   await showLobby('national');
+   if(ui.mode==='lobby'&&ui.lobbyPage==='national'){pageGuides.opening.train();pageGuides.schedule();}
+   return;
+  }
   if(action?.startsWith('peach-'))return tutorial.handle(action,el);
   if(practice&&(/^(archive-|custom-)/.test(action)||['load','save','import','export','retry-scenario','rematch-scenario','reset'].includes(action)))return;
   if(mapIsRunning()&&action!=='campaign-run')return;
@@ -3457,6 +3464,7 @@ function handleCampaignAction(action,el){
     const error=setDomesticPriority(state,p);if(error)toast(error,'error');else saveCurrent();
     renderModal();
    }
+   if(i>=0&&domesticPriority(state)[0]===el.dataset.direction)pageGuides.opening.prioritized();
    return true;
   }
   if(action==='faction-appoint'){

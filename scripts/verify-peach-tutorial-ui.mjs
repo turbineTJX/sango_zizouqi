@@ -72,6 +72,14 @@ async function lessons(){
  await page.locator('.peach-orders table').waitFor();
  assert.equal(await page.locator('.peach-orders tbody tr').count(),3);
  await chapterShot('02-harvest');
+ const net=()=>page.locator('.peach-orders tbody td:nth-child(3)').allTextContents();
+ const prior=await net();
+ await action('reset').click();
+ await action('priority','commerce').click();
+ await action('appoint').click();await action('advance').click();
+ await page.locator('.peach-orders tbody').waitFor();
+ assert.deepEqual(await page.locator('.peach-orders tbody td:nth-child(4)').allTextContents(),prior);
+ await chapterShot('02-compare');
  await action('next').click();
  const officer=page.locator('.peach-officer strong');
  assert.equal(await officer.innerText(),'刘备');
