@@ -21,7 +21,7 @@ async function mechanisms() {
   let expected = Object.values(AI_DECISION_TESTS).flat();
   assert.ok(expected.length && Object.values(AI_DECISION_TESTS).every(cases => cases.length));
   const extra = [...RULES.repair.requiredTests, ...RULES.daily.probes.map(p => 'tests/' + p.test + '.test.mjs'), 'tests/opening-formations.test.mjs'];
-  const files = task.smoke ? ['tests/war-tempo-audit.test.mjs'] : [...new Set([...expected.map(c => c.file), ...extra])];
+  const files = task.smoke ? [...new Set(['tests/war-tempo-audit.test.mjs', ...extra])] : [...new Set([...expected.map(c => c.file), ...extra])];
   if (task.smoke) expected = [];
   const passed = new Set(), failures = [], skipped = [], diagnostics = [];
   for await (const event of run({ files: files.map(file => join(task.source, file)), concurrency: 2, isolation: 'process' })) {
@@ -86,6 +86,7 @@ async function battle() {
 }
 
 async function campaign() {
+  const { observeDirections } = await import('./history-observer.mjs');
   const { newCampaign, advanceCampaignDay, serializeCampaign, validateCampaign, activeBattles } = await load('strategic-campaign.mjs');
   const { pendingDomesticProposals } = await load('domestic.mjs');
   const { isAIControlled } = await load('player-faction.mjs');
@@ -103,7 +104,7 @@ async function campaign() {
     acc = { scenario: task.scenario, seed: task.seed, sourceHash: task.sourceHash, freshOrigin: true,
       startDay: 1, completedDay: 1, hunger: 0, exposure: 0, troopExposure: 0, checkpoints: 0,
       trace: { reviews:[], arrears:{}, hunger:[], planTrace:[], departures:Object.fromEntries(s.armies.map(a => [a.id,{id:a.id,existingAtStart:true}])) },
-      owners: Object.fromEntries(s.cities.map(c => [c.id, c.owner])), captures: [], plans: {}, battles: {}, joint: {}, dayMs: [] };
+      owners: Object.fromEntries(s.cities.map(c => [c.id, c.owner])), captures: [], plans: {}, battles: {}, joint: {}, dayMs: [], history: [] };
   }
   const end = task.throughTurn * 10 + 1;
   assert.ok(s.campaign.day <= end);
@@ -137,9 +138,11 @@ async function campaign() {
   try {
     while (s.campaign.day < end && !s.finished) {
       const before = s.campaign.day, copy = before % 30 === 0 ? validateCampaign(JSON.parse(serializeCampaign(s))) : null;
+      const review = RULES.history.fronts[task.scenario] && (before - 1) % 10 === 0 ? structuredClone(s) : null;
       const start = performance.now(); advanceCampaignDay(s); acc.dayMs.push(performance.now() - start);
       assert.ok(s.campaign.day > before || s.finished, 'All-AI daily execution stopped');
       if (copy) { advanceCampaignDay(copy); assert.equal(serializeCampaign(copy), serializeCampaign(s)); acc.checkpoints++; }
+      if (review) observeDirections(acc.history, review, s);
       inspect();
     }
     const saved = serializeCampaign(s); assert.equal(serializeCampaign(validateCampaign(JSON.parse(saved))), saved);
@@ -153,7 +156,7 @@ async function campaign() {
     const mature = plans.filter(p => ['complete', 'cancelled'].includes(p.phase) || p.deadline < s.campaign.day);
     const retained = retainedCities(acc.captures, acc.owners, s.campaign.day);
     return { status: 'passed', kind: 'campaign', key: `campaign:${task.scenario}:${task.seed}`, seed: task.seed,
-      scenario: task.scenario, turns: (s.campaign.day - 1) / 10, freshOrigin: true, unified: !!s.finished,
+      scenario: task.scenario, turns: (s.campaign.day - 1) / 10, freshOrigin: true, unified: !!s.finished, history: acc.history,
       checkpoints: acc.checkpoints, plans: { total: plans.length, complete: completed, resolved: mature.length },
       troopExposure: acc.troopExposure, dayP95Ms: quantile(acc.dayMs, 0.95), phases: tempo.phases, daily:dailySummary(acc.trace),
       actualBattles: battleStarts.filter(b => !b.banditCampId && b.endedDay != null).length,

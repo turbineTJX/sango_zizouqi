@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { RULES } from './rules.mjs';
+import { compareDirections } from './history.mjs';
 
 const average = values => values.reduce((a, b) => a + b, 0) / values.length;
 const median = values => { const x = [...values].sort((a, b) => a - b); return x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2; };
@@ -22,13 +23,13 @@ export function decide({ metric, stage, baseline, candidate, hardChecks, complet
   const reasons = [], findings = [], definition = RULES.metrics[metric];
   const result = { version: RULES.version, status: 'insufficient', improved: false, promotable: false,
     playability: 'not-established', unification: 'not-observed', reasons, findings };
+  if (!RULES.objectiveMetrics.includes(metric)) reasons.push('not-a-strategy-objective');
   if (!sourceStable) reasons.push('source-or-evaluator-changed');
   if (hardChecks.some(c => c.status === 'failed')) reasons.push('hard-check-failed');
   if (reasons.length) return { ...result, status: 'rejected' };
   if (!complete || hardChecks.length === 0 || hardChecks.some(c => c.status !== 'passed')) {
     reasons.push('required-evidence-incomplete'); return result;
   }
-  if (stage !== 'validation') { reasons.push('development-is-not-promotion-evidence'); return result; }
   if (!changedFiles.length) { reasons.push('no-policy-change'); return { ...result, status: 'rejected' }; }
   const candidateMap = new Map(candidate.map(row => [row.key, row]));
   assert.equal(candidateMap.size, candidate.length, 'Duplicate candidate case');
@@ -37,38 +38,55 @@ export function decide({ metric, stage, baseline, candidate, hardChecks, complet
   if (pairs.some(([, b]) => !b) || baseline.length !== candidate.length) {
     reasons.push('unpaired-evidence'); return result;
   }
-  const clusters = new Map();
-  for (const [a, b] of pairs) {
+  // No numerical benefit buys an exception to an everyday guard.
+  const campaigns = pairs.filter(([a]) => a.kind === 'campaign');
+  for (const [a, b] of campaigns) {
     assert.equal(a.seed, b.seed, 'Mismatched paired seed');
-    if (a.kind === 'campaign') {
-      const perDay = row => row.troopExposure / Math.max(1, (row.turns || 0) * 10);
-      if (perDay(b) < perDay(a) * RULES.costGuards.minimumTroopExposureRatio) findings.push({ case: a.key, kind: 'regression', metric: 'troopExposure' });
-      if (b.dayP95Ms > RULES.costGuards.maximumDayP95Ms) findings.push({ case: a.key, kind: 'regression', metric: 'dayP95Ms' });
+    if (a.kind !== b.kind || a.scenario !== b.scenario || !RULES.scenarios.includes(a.scenario)) {
+      reasons.push('unpaired-evidence'); return result;
     }
+    const perDay = row => row.troopExposure / (row.turns * 10);
+    if (![a, b].every(row => Number.isFinite(row.turns) && row.turns > 0 && Number.isFinite(row.troopExposure) &&
+        row.troopExposure >= 0 && Number.isFinite(row.dayP95Ms) && row.dayP95Ms >= 0))
+      findings.push({ case: a.key, kind: 'unmeasured', metric: 'cost' });
+    if (perDay(b) < perDay(a) * RULES.costGuards.minimumTroopExposureRatio) findings.push({ case: a.key, kind: 'regression', metric: 'troopExposure' });
+    if (b.dayP95Ms > RULES.costGuards.maximumDayP95Ms) findings.push({ case: a.key, kind: 'regression', metric: 'dayP95Ms' });
     for (const name of RULES.guardrails) {
-      const rule = RULES.metrics[name], av = a.metrics[name], bv = b.metrics[name];
-      if (av === undefined && bv === undefined) continue;
+      const rule = RULES.metrics[name], av = a.metrics?.[name], bv = b.metrics?.[name];
       if (!Number.isFinite(av) || !Number.isFinite(bv)) {
-        // Zero opportunities are unknown, never a perfect score.
-        if (av !== bv || name === metric) findings.push({ case: a.key, metric: name, kind: 'unmeasured' });
+        findings.push({ case: a.key, metric: name, kind: 'unmeasured' });
         continue;
       }
       if ((bv - av) * rule.direction < -rule.tolerance - 1e-12) findings.push({ case: a.key, metric: name, kind: 'regression', baseline: av, candidate: bv });
     }
-    const av = a.metrics[metric], bv = b.metrics[metric];
-    if (Number.isFinite(av) && Number.isFinite(bv)) {
-      if (!clusters.has(a.seed)) clusters.set(a.seed, []);
-      // Once the confirmed quiet-gap target is met, extra wars earn no credit.
-      const value = x => metric === 'middleQuietTurns' ? Math.max(RULES.acceptance.maximumMiddleQuietTurns, x) : x;
-      clusters.get(a.seed).push((value(bv) - value(av)) * definition.direction);
-    }
   }
   if (findings.some(f => f.kind === 'regression')) { reasons.push('guardrail-regression'); return { ...result, status: 'rejected' }; }
+  result.history = campaigns.map(([a,b]) => compareDirections(a,b));
+  if (stage !== 'validation') { reasons.push('development-is-not-promotion-evidence'); return result; }
   if (findings.some(f => f.kind === 'unmeasured')) { reasons.push('comparison-has-unmeasured-outcomes'); return result; }
-  if (clusters.size < RULES.independentSeeds) { reasons.push('insufficient-independent-seeds'); return result; }
-  const gains = [...clusters.values()].map(average), evidence = { ...signTest(gains), medianGain: median(gains),
+
+  const clusters = new Map(), gainsByContext = new Set();
+  for (const [i, [a]] of campaigns.entries()) {
+    const comparison = result.history[i];
+    if (!Number.isSafeInteger(a.seed) || RULES.developmentSeeds.includes(a.seed)) {
+      reasons.push('invalid-independent-seed'); return result;
+    }
+    if (comparison.invalid) { reasons.push('invalid-historical-evidence'); return result; }
+    if (comparison.gain === null) { reasons.push('no-comparable-historical-choice'); return result; }
+    if (!clusters.has(a.seed)) clusters.set(a.seed, new Map());
+    const group = clusters.get(a.seed);
+    if (group.has(a.scenario)) { reasons.push('duplicate-scenario-seed'); return result; }
+    group.set(a.scenario, comparison.gain);
+    for (const d of comparison.matched) if (d.delta > 0) gainsByContext.add([a.scenario, d.lord, d.action].join(':'));
+  }
+  if (clusters.size !== RULES.independentSeeds || [...clusters.values()].some(group => group.size !== RULES.scenarios.length)) {
+    reasons.push('insufficient-independent-seeds'); return result;
+  }
+  const gains = [...clusters.values()].map(group => average([...group.values()]));
+  const evidence = { ...signTest(gains), medianGain: median(gains), distinctGains: gainsByContext.size,
     requiredGain: definition.improvement, alpha: RULES.confidence.familyError / RULES.confidence.comparisons };
   result.evidence = evidence;
+  if (gainsByContext.size < RULES.history.minimumDistinctGains) { reasons.push('insufficient-historical-breadth'); return result; }
   if (evidence.medianGain < definition.improvement || evidence.p > evidence.alpha) {
     reasons.push('improvement-not-established'); return result;
   }

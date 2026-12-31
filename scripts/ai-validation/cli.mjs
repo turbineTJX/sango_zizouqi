@@ -76,15 +76,15 @@ async function propose(path, args) {
   assert.ok(s.round.rejections < RULES.consecutiveRejectionsBeforeStop, 'Repeated non-improvement: review the failure evidence before a new round');
   assert.ok(args.hypothesis?.trim(), 'Register a falsifiable hypothesis before editing');
   const tier = args.tier || 'strategy'; assert.ok(['strategy', 'repair'].includes(tier));
-  const metric = tier === 'repair' ? 'behavior' : args.metric;
-  if (tier !== 'repair') assert.ok(RULES.objectiveMetrics.includes(metric), 'Choose a strategic metric: ' + RULES.objectiveMetrics.join(', '));
+  const metric = tier === 'repair' ? 'behavior' : (args.metric ?? RULES.objectiveMetrics[0]);
+  if (tier !== 'repair') assert.ok(RULES.objectiveMetrics.includes(metric), 'Only historicalIntent is a strategy objective. Performance metrics are guardrails.');
   const repair = tier === 'repair' ? (s.repairs || []).find(r => r.id === args.repair) : null;
   assert.ok(tier !== 'repair' || repair, 'Register the repair case and independent windows before proposing');
   assert.equal((await fingerprint(s.workspace)).hash, s.champion.hash, 'Workspace differs from the champion; create a fresh baseline session');
   const directory = candidatePath(path, id); assert.ok(!await exists(directory), 'Candidate IDs are immutable');
   const editable = await snapshot(s.champion.root, join(directory, 'edit'));
   const proposal = { id, metric, hypothesis: args.hypothesis, createdAt: new Date().toISOString(),
-    tier, ...(repair ? { repair: structuredClone(repair) } : {}),
+    tier, ...(repair ? { repair: structuredClone(repair) } : { history: RULES.history }),
     round: s.round.number, baseline: s.champion, editRoot: editable.root, rulesHash: s.rulesHash,
     validationSeeds: seeds(), developmentSeeds: RULES.developmentSeeds, corpus: structuredClone(s.corpus) };
   await writeJSON(join(directory, 'proposal.json'), proposal);
@@ -126,7 +126,7 @@ export function buildTasks({ directory, proposal, candidate, stage }) {
     append(`battle-${c.id}-${seed}-${side}`, side, { kind: 'battle', seed, caseId: c.id, ...(c.draft ? { customCase: c } : {}) });
   const through = stage === 'smoke' ? 1 : RULES.validationTurns, chunk = stage === 'smoke' ? 1 : RULES.chunkTurns;
   for (let turn = chunk; turn <= through; turn += chunk) {
-    for (const scenario of (stage === 'smoke' ? RULES.scenarios.slice(0, 1) : RULES.scenarios)) for (const seed of selectedSeeds) for (const side of ['baseline', 'candidate']) {
+    for (const scenario of RULES.scenarios) for (const seed of selectedSeeds) for (const side of ['baseline', 'candidate']) {
       const prefix = `campaign-${scenario}-${seed}-${side}`;
       append(`${prefix}-${turn}`, side, { kind: 'campaign', seed, scenario, throughTurn: turn,
         previous: turn > chunk ? join(directory, stage, `${prefix}-${turn - chunk}`) : null });
@@ -172,6 +172,20 @@ async function receipt(task) {
   return r;
 }
 
+function historyReport(decision) {
+  if (!decision.history) return ['- 历史取向尚未比较，先检查日常行为与证据完整性。'];
+  const lines = ['', '## 历史取向', '', '只看共同可行的方向。空转、缺粮、计划完成和保城仅作保护。'];
+  for (const row of decision.history) {
+    const changes = row.matched.filter(d => d.delta);
+    lines.push('- ' + row.case + ' 共同比较 ' + row.matched.length + ' 项，无法配对 ' + row.unmatched.length +
+      ' 项，净变化 ' + (row.gain ?? '未知'));
+    for (const d of changes) lines.push('  - 第' + d.day + '日 ' + d.lord + ' ' + d.action + ' ' +
+      d.baseline.base + ' → ' + d.baseline.target + ' 改为 ' + d.candidate.base + ' → ' + d.candidate.target +
+      (d.delta > 0 ? '，转向参照战线' : '，离开参照战线'));
+  }
+  return lines;
+}
+
 async function summarize(path, id, stage) {
   const s = await loadSession(path), directory = candidatePath(path, id), p = await readProposal(path, id), c = await readJSON(join(directory, 'candidate.json'));
   await verifySnapshot(p.baseline); await verifySnapshot(c);
@@ -209,6 +223,7 @@ async function summarize(path, id, stage) {
     `- 相对改进：${decision.status}`, `- 战略域验收：${decision.playability.domainStatus}`, `- 实际集成：${decision.playability.integration}`,
     `- 整体可玩验收：${decision.playability.status}`, `- 自然统一：${decision.unification}`,
     `- 已完成任务：${jobs.filter(j => j.status === 'passed').length}/${jobs.length}`, `- 候选指纹：${c.hash}`,
+    ...historyReport(decision),
     '', '判定理由：' + (decision.reasons.join('；') || '独立配对验证达到本轮固定晋级条件。'),
     '', '尚缺证据：' + decision.playability.missing.join('；'), '',
     '当前对手为固定合法阵容与双方现有 AI；没有将其称为不同版本策略同场对战。哈希封存用于核对证据，不是操作系统权限隔离。', ''];
@@ -289,24 +304,25 @@ export async function runTask({task, judge, source, deadline, worker = 'worker.m
   return record;
 }
 
-async function execute(path, args) {
+async function execute(path, args, progress) {
   const s = await loadSession(path), id = identifier(args.id), stage = args.stage || 'smoke';
   const directory = candidatePath(path, id), p = await readProposal(path, id), c = await readJSON(join(directory, 'candidate.json'));
+  assert.equal(p.tier, 'strategy', 'Use the registered repair stage for a repair candidate');
   assert.equal(p.baseline.hash, s.champion.hash, 'Candidate baseline is no longer current');
   await verifySnapshot(p.baseline); await verifySnapshot(c); assertPolicyChanges(p.baseline, c);
   const tasks = buildTasks({ directory, proposal: p, candidate: c, stage });
   const requestedSeconds = args.seconds === undefined ? Infinity : Number(args.seconds);
   assert.ok(requestedSeconds > 0 && (Number.isFinite(requestedSeconds) || requestedSeconds === Infinity));
-  const deadline = Math.min(s.round.deadline, Date.now() + requestedSeconds * 1000);
+  const deadline = Math.min(s.round.deadline, Date.now() + requestedSeconds * 1000, args.deadline ?? Infinity);
   for (const task of tasks) {
-    const result = await runTask({task, judge:s.judge, source:task.side === 'baseline' ? p.baseline : c, deadline});
+    const result = await runTask({task, judge:s.judge, source:task.side === 'baseline' ? p.baseline : c, deadline, progress});
     if (result.status !== 'passed') break;
   }
   const report = await summarize(path, id, stage);
   if (report.decision.promotable) {
     try { report.adoption = await adopt(path, id); }
     catch (error) { report.adoption = { status: 'pending', reason: error.message }; }
-  } else if (stage === 'validation' && (report.complete || report.decision.status === 'rejected') && !await exists(join(directory, 'non-improvement-counted.json'))) {
+  } else if ((stage === 'validation' && report.complete || report.decision.status === 'rejected') && !await exists(join(directory, 'non-improvement-counted.json'))) {
     const current = await loadSession(path); current.round.rejections++;
     await writeJSON(join(path, 'session.json'), current); await writeJSON(join(directory, 'non-improvement-counted.json'), { status: report.decision.status });
   }
@@ -352,10 +368,11 @@ export async function main(argv) {
     'agent (list local agent checkpoints without starting work)',
     'agent --name=<session-id> [--seconds=N] [--continue-budget=<parent session>] [--case=<extra probe> --test=<test stem>] [--scenario=id --seed=N --turns=1..6]',
     'agent --name=<same id> [--target=<failed probe> --hypothesis=<hypothesis> | --review=<review after editing>]',
+    'agent --name=<same id> --tier=strategy [--hypothesis=<historical decision and exceptions> | --review=<review after editing>]',
     'status --name=<session-id>',
     'init [--out=<fresh .local directory>] [--continue-budget=<parent session>]',
     'register-repair --session=<directory> --file=<repair manifest JSON>',
-    'propose --session=<directory> --id=<name> --hypothesis=<explanation> (--metric=<registered metric> | --tier=repair --repair=<registered repair id>)',
+    'propose --session=<directory> --id=<name> --hypothesis=<explanation> [--metric=historicalIntent | --tier=repair --repair=<registered repair id>]',
     'seal --session=<directory> --id=<name> --review=<policy boundary review>',
     'run --session=<directory> --id=<name> --stage=smoke|validation|repair [--seconds=<shorter budget>]',
     'report --session=<directory> --id=<name> --stage=smoke|validation|repair',
@@ -364,14 +381,14 @@ export async function main(argv) {
     'recover --session=<directory> --id=<name>',
     'add-case --session=<directory> --file=<declarative battle case JSON>',
     'attest --session=<directory> --id=<name> --file=<source-bound evidence record JSON>',
-  ], metrics: RULES.metrics };
+  ], objectives: RULES.objectiveMetrics, guardrails: RULES.guardrails, history: RULES.history, metrics: RULES.metrics };
   if (command === 'init') return initialize({ out: args.out, continueBudget:args['continue-budget'] });
   if (command === 'agent' && !Object.keys(args).length) return listAgentSessions();
   const started=Date.now();
   assert.ok(!(args.name && args.session),'Use --name or --session');
   const path = args.name ? join(PROJECT,'.local','ai-iterations',identifier(args.name)) : sessionPath(args);
   if(command==='agent'||command==='discover'){
-    const allowed=command==='discover'?['name','session','continue-budget','seconds','seed']:['name','session','continue-budget','seconds','case','test','scenario','seed','turns','target','hypothesis','review'];
+    const allowed=command==='discover'?['name','session','continue-budget','seconds','seed']:['name','session','continue-budget','seconds','case','test','scenario','seed','turns','target','tier','hypothesis','review'];
     for(const key of Object.keys(args))assert.ok(allowed.includes(key),'Unknown experiment option: '+key);
     inside(join(PROJECT,'.local'),path);
     const parent=args['continue-budget'];
@@ -381,7 +398,9 @@ export async function main(argv) {
   assert.ok(await exists(join(path,'session.json')),'Unknown session');
   if (command === 'status') {
     const s=await loadSession(path);
-    return { champion:s.champion.hash,round:s.round,candidates:s.candidates,adoptions:s.adoptions,
+    return { objective:RULES.objectiveMetrics[0],guardrails:RULES.guardrails,champion:s.champion.hash,
+      workspaceChanged:(await fingerprint(s.workspace)).hash!==s.champion.hash,
+      round:s.round,candidates:s.candidates,adoptions:s.adoptions,
       ...await lockStatus(path),remainingSeconds:Math.max(0,Math.floor((s.round.deadline-Date.now())/1000)),
       agent:await exists(join(path,'agent.json'))?await readJSON(join(path,'agent.json')):null };
   }
@@ -393,7 +412,7 @@ export async function main(argv) {
   return withLock(path, async () => {
     if (command === 'discover') return discover(path,args,{loadSession,runTask},started);
     assert.ok(!(await readJSON(join(path,'session.json'))).discovery,'Discovery sessions cannot enter the promotion pipeline');
-    if (command === 'agent') return agent(path,args,{loadSession,readProposal,runTask,propose,seal,adopt},started);
+    if (command === 'agent') return agent(path,args,{loadSession,readProposal,runTask,propose,seal,adopt,execute},started);
     if (command === 'propose') return propose(path, args);
     if (command === 'seal') return seal(path, args);
     if (command === 'run') return args.stage === 'repair' ? executeRepair(path, args, { loadSession, readProposal, runTask, adopt }) : execute(path, args);

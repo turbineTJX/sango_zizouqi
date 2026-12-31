@@ -21,7 +21,7 @@ function evidence(){
 }
 test('repair promotion proves the registered defect without claiming global improvement or playability',()=>{
  const {tasks,results}=evidence(),d=decideRepair(tasks,results);
- assert.equal(d.promotable,true);assert.equal(d.status,'behavior-repaired');
+ assert.equal(d.promotable,true);assert.equal(d.status,'behavior-repaired');assert.equal(d.historicalIntent,'not-assessed');
  for(const k of ['globalImprovement','playability','unification'])assert.equal(d[k],'not-assessed');
 });
 test('a repaired case must still run each original check and the complete registered list',()=>{
