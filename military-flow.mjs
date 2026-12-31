@@ -1,3 +1,4 @@
+import {troopIcon} from './ui-icons.mjs';
 import {APTITUDE_LABELS} from './data/design/troops.mjs';
 import {columnHeaders} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -47,7 +48,7 @@ export function militaryFlowMarkup(s,p){
    const chosen=p.selected.includes(u.id),shortage=Math.max(0,troopCapacity(u)-u.troops-u.wounded);
    const unavailable=choosingRecruits&&(!canRefill(c,u)?'本城未掌握技术':!u.troops&&formed>=MAX_ARMY_UNITS?'军团现役部队已满十队':'');
    const added=unavailable||(chosen?integerText(preview?.reinforcements?.[u.id]||0):'—');
-   return `<tr><td><input type="checkbox" data-military-unit="${u.id}" ${chosen?'checked':''} ${choosingRecruits&&(recruitmentBlock||!shortage||unavailable)?'disabled':''}></td><td>${button('military-detail',esc(u.name),`data-id="${u.id}"`)}</td><td>${TROOPS[u.type].name}</td><td>${u.troops}</td><td>${u.wounded}</td>${p.kind==='split'?`<td>${APTITUDE_LABELS[troopAptitude(u,u.type)]}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td>`:`<td>${troopCapacity(u)}</td><td>${shortage}</td><td>${added}</td>`}</tr>`;
+   return `<tr><td><input type="checkbox" data-military-unit="${u.id}" ${chosen?'checked':''} ${choosingRecruits&&(recruitmentBlock||!shortage||unavailable)?'disabled':''}></td><td>${button('military-detail',esc(u.name),`data-id="${u.id}"`)}</td><td>${troopIcon(u.type,TROOPS[u.type].name)}</td><td>${u.troops}</td><td>${u.wounded}</td>${p.kind==='split'?`<td>${APTITUDE_LABELS[troopAptitude(u,u.type)]}</td><td>${u.leadership}</td><td>${u.force}</td><td>${u.intellect}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td>`:`<td>${troopCapacity(u)}</td><td>${shortage}</td><td>${added}</td>`}</tr>`;
   }).join('')+'</tbody></table></div>';
  }
  const configured=selected.map(u=>({...u,...p.units[u.id]}));

@@ -85,7 +85,7 @@ try{
  await page.evaluate(async()=>{for(const src of ['/ui-materials/cloud-jade-frame.png','/ui-materials/ink-silk-panel.png']){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth)throw Error('Missing dialog artwork: '+src);}});
  await shot('01-lobby');
  const titleActions=await page.locator('.title-entry [data-action],.title-footer [data-action]').evaluateAll(items=>items.map(el=>el.dataset.action));
- assert.deepEqual(titleActions,['strategy','campaign-lobby','officer-editor','scenario-editor','treasure-editor','load','exit-game']);
+ assert.deepEqual(titleActions,['strategy','campaign-lobby','load','officer-editor','scenario-editor','treasure-editor','exit-game']);
  await a('settings').focus();await page.keyboard.press('Enter');await inspect('02-settings');
  await expectToken('.modal-header h2','fontSize','--ui-text-title');
  await expectToken('.audio-track-picker > span','fontSize','--ui-text-sm');await close();

@@ -8,6 +8,7 @@ import {STATUS_DISPLAY,statusIcon,statusIconNames} from '../status-display.mjs';
 import {STATUS_LIBRARY,ARMY_STATUS_DEFINITIONS} from '../data/design/battle-statuses.mjs';
 
 const groups={
+ '兵种、兵器与舰船':'spear=枪兵 halberd=戟兵 qingzhou=青州兵 baier=白毦兵 rattan=藤甲兵 greatHalberd=大戟士 tigerCavalry=虎豹骑 whiteHorse=白马骑 crossbow=连弩兵 longbow=长弓兵 ram=冲车 heavyRam=重型冲车 siege=投石车 tower=井栏 ship=走舸 mengchong=艨艟 louShip=楼船 fightingShip=斗舰',
  '武将与战意':'leadership=统率 force=武力 intellect=智力 politics=政治 charm=魅力 intent=战意',
  '钱粮与内政':'coin=金钱 grain=粮草 warehouse=仓储 farm=农田 build=建设 research=研究 decree=政令 seal=任命 letter=书信 treasure=宝物 people=人才 crown=君主 bond=羁绊',
  '地图与行军':'city=城市 wall=城防 gate=关隘 port=港口 camp=营寨 map=地图 pin=定位 route=路线 scout=侦察 supply=运输 transfer=调动 flag=军旗 pennant=据点 wind=风向',
