@@ -11,7 +11,7 @@ export function applyAtlasLayout(sourceCities,sourceRoads){
   const attrs=HISTORICAL_GEOGRAPHY_DESIGN.places[c.id];if(attrs){Object.assign(c,attrs);c.subtitle=c.subtitle?.replace(/^[^·]+/,c.province+' ');}
   if(c.kind!=='city')continue;
   c.citySize=atlasCitySize(c.id);
-  c.subtitle=c.province+' · '+(c.citySize==='large'?'大城':'小城');
+  c.subtitle=c.province+' · '+(c.citySize==='large'?'大城':'府');
  }
  const geography=ROAD_NETWORK_DESIGN.geography;
  const ids=new Set(cities.map(c=>c.id)),edges=new Map(),removed=new Set([...ATLAS_REPLACED_ROADS,...geography.remove].map(e=>edgeKey(...e)));

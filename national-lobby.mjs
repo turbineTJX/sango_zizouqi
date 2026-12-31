@@ -1,7 +1,7 @@
 import {factionFlag} from './visual-metrics.mjs';
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {assetCatalog} from './asset-catalog.mjs';
-import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,nationalWorld,nationalRoster,nationalPersonnel,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
+import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,campaignWorld as nationalWorld,nationalRoster,nationalPersonnel,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
 import {scenarioDateNumber} from './scenario-date.mjs';
 import {HAN_OPENINGS} from './data/design/han-openings.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
@@ -12,10 +12,10 @@ import {geographyLabels} from './national-geography.mjs';
 import {citySizeName,cityMarkerShape} from './city-classification.mjs';
 import {FACTION_STRATEGIES,validApproach} from './ai-policy/faction-methods.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sizeLabel=c=>c.citySize==='small'?'小城':citySizeName(c);
+const sizeLabel=c=>c.citySize==='small'?'府':citySizeName(c);
 function scenarioCounts(world){
  const large=world.cities.filter(c=>c.citySize==='large').length;
- return `<dl class="scenario-counts"><div><dt>大城</dt><dd>${large}</dd></div><div><dt>小城</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
+ return `<dl class="scenario-counts"><div><dt>大城</dt><dd>${large}</dd></div><div><dt>府</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
 }
 const leader=f=>NATIONAL_FACTIONS[f].leaderId||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)?.id;
 function map(spec,selected,w=nationalWorld(spec.id)){
@@ -36,7 +36,7 @@ function map(spec,selected,w=nationalWorld(spec.id)){
  const landscape=spring?`<image width="1024" height="1024" href="${esc(spring.url)}" pointer-events="none"/>`:'';
  return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力分布">${atlasOverviewMarkup('selection-land')}${landscape}${geographyLabels()}${markers}</svg>`;
 }
-const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
+const footer=`<footer class="selection-footer"><span>占领全部主城</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
 // Exact imports of the two distributed Han packages are superseded. Keep
 // their saved games, editor documents and every modified work addressable.
 const hanImports=new Set([
@@ -170,7 +170,7 @@ function nationalLobbyInCatalog(resume,draft,spec,custom){
      ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog" title="${label}" aria-label="${label} ${count}">${icon(key==='cities'?'city':'people')}<b>${count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
     </div>`:`<div class="scenario-scene">${portraits(spec)}</div>${scenarioStory(spec,world)}`}
    </div>
-   <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 小城</small></div>
+   <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 府</small></div>
   </section>
   <nav class="ruler-strip" aria-label="${observer?'选择视角':'选择势力'}">${spec.factions.map(id=>{
    const ruler=NATIONAL_FACTIONS[id];

@@ -31,21 +31,21 @@ test('map menu restricts orders to owned objects and renders without state chang
 });
 
 test('cities, prefectures and armies share compact selection cards and respect fog',()=>{
- const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),node=s.junctions.find(n=>n.name==='尉氏');
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),node=s.cities.find(n=>n.name==='尉氏');
  const army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,3).map(u=>u.id)});army.location=node.id;
  const before=serializeCampaign(s);
- for(const [kind,id]of [['city',home.id],['node',node.id],['army',army.id]]){
+ for(const [kind,id]of [['city',home.id],['city',node.id],['army',army.id]]){
   const html=mapObjectMenu(s,{kind,id});assert.match(html,/map-selection-card/);assert.ok(html.includes(`data-map-object-kind="${kind}"`));assert.match(html,/map-object-close/);assert.doesNotMatch(html,/NaN|undefined|野外战场|都市圈/);
  }
  const city=mapObjectMenu(s,{kind:'city',id:home.id});assert.match(city,/map-object-stats/);assert.match(metricText(city),/<dt>现役兵<\/dt>/);
- const prefecture=mapObjectMenu(s,{kind:'node',id:node.id});assert.match(prefecture,/隶属陈留/);assert.ok(prefecture.includes(army.name));assert.match(prefecture,/查看建筑/);
+ const prefecture=mapObjectMenu(s,{kind:'city',id:node.id});assert.match(prefecture,/尉氏 · 府/);assert.match(prefecture,/军事/);assert.doesNotMatch(prefecture,/城防|委任/);
  const column=mapObjectMenu(s,{kind:'army',id:army.id});assert.match(column,/campaign-order/);assert.match(column,/campaign-info-detail/);assert.match(metricText(column),/<dt>携粮<\/dt>/);assert.match(metricText(column),/<dt>伤兵<\/dt><dd>0<\/dd>/);
  const unknown=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id)),hidden=mapObjectMenu(s,{kind:'city',id:unknown.id});assert.doesNotMatch(hidden,/map-object-stats|未侦察|city-domestic/);assert.match(hidden,/campaign-info-detail/);
  assert.equal(serializeCampaign(s),before);
 });
 
 test('city cards and details distinguish active, reserve and wounded troops and show current/maximum durability',()=>{
- const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),node=s.junctions.find(n=>n.name==='尉氏');
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),node=s.cities.find(n=>n.name==='尉氏');
  const army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});
  home.units[0].troops-=123;home.units[0].wounded=123;army.units[0].troops-=77;army.units[0].wounded=77;gateDurability(home).hp-=1000;
  const fmt=n=>n.toLocaleString('zh-CN');
@@ -80,7 +80,7 @@ test('army muster previews equipment and cost without committing the draft',()=>
 test('army cards, management and details retain wounds, unit count, daily rations and baggage capacity',()=>{
  const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.owner==='cao'&&c.units.filter(u=>!u.cityGuard&&u.id!==c.governor).length>=2);
  const army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});
- army.location=s.junctions.find(n=>n.name==='尉氏').id;army.units[0].troops-=175;army.units[0].wounded=175;army.supply-=125;
+ army.location=s.cities.find(n=>n.name==='尉氏').id;army.units[0].troops-=175;army.units[0].wounded=175;army.supply-=125;
  const before=serializeCampaign(s),fmt=n=>n.toLocaleString('zh-CN'),troops=army.units.reduce((n,u)=>n+u.troops,0),expected={'现役兵':fmt(troops),'伤兵':'175','部队数':'2 队','士气':fmt(army.morale)+' / 100','每日耗粮':fmt(Math.ceil(troops/100+175/200)),'携粮':fmt(army.supply)+' / '+fmt(army.supplyCapacity)};
 
  const card=fields(mapObjectMenu(s,{kind:'army',id:army.id})),detail=campaignInfoDetail(s,'army',army.id),supply=fields(detail.sections.find(s=>s.id==='supply').html);
@@ -91,7 +91,8 @@ test('army cards, management and details retain wounds, unit count, daily ration
 });
 
 test('only the selected own army paints its current supply connection and stale or empty depots do not invent a line',()=>{
- const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),a=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});a.location=s.junctions.find(n=>n.name==='尉氏').id;
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),a=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});a.location=s.cities.find(n=>n.name==='尉氏').id;
+ assert.equal(supplyConnection(s,a).source,a.location);s.cities.find(c=>c.id===a.location).grain=0;
  const link=supplyConnection(s,a);assert.ok(link&&link.path.length>1);const before=serializeCampaign(s),ui={city:a.location,army:a.id,mapSupplyArmy:a.id};
  assert.equal(armySupplyRouteMarkup(s,{}),'');const route=armySupplyRouteMarkup(s,ui);assert.ok(route.includes(`data-supply-army="${a.id}"`));assert.ok(route.includes(`data-supply-source="${link.source}"`));assert.match(route,/strategy-supply-path/);
  assert.equal(armySupplyInfo(s,a).label,s.cities.find(c=>c.id===link.source).name);

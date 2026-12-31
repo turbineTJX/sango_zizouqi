@@ -20,10 +20,28 @@ const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function fixture(){const s=newCampaign(7),c=s.cities.find(c=>c.id==='xuchang'),ids=cityPersonnel(s,c.id).map(o=>o.unit.id);return {s,c,ids};}
 const appoint=(s,c,direction,ids)=>{for(const id of ids)assert.equal(assignDomestic(s,c.id,direction,id),null);};
 
-test('all scenarios start every city with three independent slots per direction',()=>{
+test('all scenarios start main cities with three slots per direction and field posts without appointments',()=>{
  for(const scenario of [undefined,...NATIONAL_SCENARIOS.map(x=>x.id)]){
-  const s=newCampaign(7,scenario);for(const c of s.cities){assert.equal(domesticStaffingLimit(c),3);for(const direction of Object.keys(DIRECTIONS))assert.equal(domesticStaffing(s,c.id,direction).remaining,3);}
+  const s=newCampaign(7,scenario);
+  for(const c of s.cities){
+   const expected=c.citySize==='small'?0:3;
+   assert.equal(domesticStaffingLimit(c),expected,c.id);
+   for(const direction of Object.keys(DIRECTIONS))assert.equal(domesticStaffing(s,c.id,direction).remaining,expected,c.id);
+  }
  }
+});
+
+test('direct appointment is offered only for eligible directions with space',()=>{
+ const s=newCampaign(7,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
+ const ids=cityPersonnel(s,c.id).map(o=>o.unit.id),post=s.cities.find(t=>t.owner===c.owner&&t.citySize==='small');
+ assert.ok(post);
+ assert.doesNotMatch(cityDomesticMarkup(s,post.id),/data-vacancy=|data-drag-officer=/);
+ assert.equal(cityDomesticMarkup(s,c.id).match(/data-vacancy=/g).length,Object.keys(DIRECTIONS).length);
+ appoint(s,c,'commerce',ids.slice(0,3));
+ const html=cityDomesticMarkup(s,c.id);
+ assert.doesNotMatch(html,/data-vacancy="commerce"/);
+ assert.match(html,/data-vacancy="agriculture"/);
+ assert.equal(html.match(/data-drag-officer=/g).length,3);
 });
 
 test('each direction caps actual appointments and failed replacement preserves all original work',()=>{

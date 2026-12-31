@@ -33,7 +33,7 @@ export function staffingSummary(s,priorities,editable){
  </section>`;
 }
 export function domesticGovernanceMarkup(s,{cityId=null,query=''}={}){
- const cities=s.cities.filter(c=>c.owner===playerFaction(s)&&(!cityId||c.id===cityId));
+ const cities=s.cities.filter(c=>c.citySize!=='small'&&c.owner===playerFaction(s)&&(!cityId||c.id===cityId));
  const editable=s.campaign.phase==='planning'&&!s.finished&&!s.campaign.allAI;
  const focusCell=c=>{
   const modes=Object.entries(CITY_FOCUS).map(([key,label])=>`<option value="${key}" ${cityFocus(c)===key?'selected':''}>${label}</option>`).join('');
@@ -88,7 +88,7 @@ export function domesticWorkDetails(s,c,a){
  return {title,rows};
 }
 export function domesticWorkMarkup(s,{cityId=null}={}){
- const cities=s.cities.filter(c=>c.owner===playerFaction(s)&&(!cityId||c.id===cityId)&&!governorApprover(s,c));
+ const cities=s.cities.filter(c=>c.citySize!=='small'&&c.owner===playerFaction(s)&&(!cityId||c.id===cityId)&&!governorApprover(s,c));
  const rows=cities.flatMap(c=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id).map(a=>{
   const x=a.action,p=a.proposal,pick=x||p?.pick;
   const costs=pick?(x?'已付 ':'拟付 ')+fmt(pick.cost)+' 金':'—';

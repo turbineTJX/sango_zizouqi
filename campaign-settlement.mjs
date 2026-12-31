@@ -95,11 +95,11 @@ export function settleEncounter(s,r){
     if(OFFICER_BY_ID[u.id]&&(u.participated||battleMerit(u,false).score>0)){const merit=battleMeritResult(u,b),g=settleOfficerMerit(s,source,{sourceId:`battle:${r.id}`,amount:merit.net,faction:b.sides[side].faction,cityId:r.cityId,category:'battle',reason:'战果结算'});growth.push({id:u.id,side,name:u.name,...merit,...g});}
   }
   const woundedCapture=settleCapturedWounded(s,r);
-  const captured=r.kind==='siege'&&b.result.winner===r.attackSide&&factionHasMainCity(s,r.armies[0].faction);
+  const captured=(r.kind==='siege'||r.postBattle===true)&&b.result.winner===r.attackSide&&factionHasMainCity(s,r.armies[0].faction);
   const buildingChanges=writeBattleBuildingDamage(s,b,captured?city(s,r.cityId):null);
   const warDamage=settleWarDamage(s,r,buildingChanges,captured);
   completeBattleBuildingWork(s,[...new Set([...(b.siege?.gate?[b.siege.gate]:[]),...b.buildings].map(a=>a.source?.cityId).filter(Boolean))]);
-  if(r.kind==='siege'){
+  if(r.kind==='siege'||r.postBattle){
     const c=city(s,r.cityId);
     c.garrison=b.sides.flatMap(x=>x.units).filter(u=>u.armyId===`city:${c.id}`).reduce((n,u)=>n+u.hp,0);
     if(captured){const previous=c.owner,resources=settleCityCaptureResources(c);c.owner=r.armies[0].faction;recordOccupation(s,c,previous,r.id,r.armies,resources);noteTalentCityCapture(s,previous,c.owner,r.id);displaceCityOfficers(s,c.id,previous,r.id);c.garrison=0;c.governor=null;reconcileDomestic(s);refreshTalentDemand(s);}

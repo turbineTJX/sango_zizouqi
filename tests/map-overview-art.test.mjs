@@ -39,7 +39,7 @@ test('cities, prefectures, passes and ports have distinct symbols without miniat
 test('every real location retains its own source and icon without modifying a save',()=>{
  const s=newCampaign(81,'guandu-200'),before=serializeCampaign(s),html=nationalArtMap(s,{city:'xuchang'});
  assert.equal((html.match(/data-map-overview-glyph=/g)||[]).length,s.cities.length+s.junctions.length);
- assert.equal((html.match(/data-map-overview-glyph="city"/g)||[]).length,76);
+ assert.equal((html.match(/data-map-overview-glyph="city"/g)||[]).length,172);
  assert.match(html,/data-city-model/);assert.match(html,/data-city-scene/);
  assert.equal(serializeCampaign(s),before);
 });

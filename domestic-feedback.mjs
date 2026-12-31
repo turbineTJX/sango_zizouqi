@@ -48,7 +48,7 @@ export function cityStaffBadge(s,c){
 export function staffSummary(s,c,x=cityStaffStatus(s,c)){
  return [`太守　${x.governor?.name||'未任命'}`,`内政分工　${x.filled}/${x.total}`,x.missing.length?'缺少负责人　'+x.missing.join('、'):'各项内政均有负责人',`办事中　${x.working} 人`,`空闲武将　${x.idle.length} 人`].join('\n');
 }
-export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary"><span>太守 ${esc(x.governor?.name||'未任命')}</span><span>办事中 ${x.working} 人</span><span class="idle-mark" title="尚未受命">${icon('people')}${x.idle.length}</span></p>`;}
+export function staffSummaryMarkup(s,c){if(c.citySize==='small'||c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary"><span>太守 ${esc(x.governor?.name||'未任命')}</span><span>办事中 ${x.working} 人</span><span class="idle-mark" title="尚未受命">${icon('people')}${x.idle.length}</span></p>`;}
 export function importantDomesticEvent(phase,key,result={}){
  return importantActivityNode({category:'domestic',phase,key,result});
 }

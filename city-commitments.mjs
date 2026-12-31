@@ -1,3 +1,4 @@
+import {militaryTreasury} from './metropolitan-areas.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {battleWounded} from './combat-rules.mjs';
 import {cityPayroll} from './officer-salaries.mjs';
@@ -13,10 +14,13 @@ import {readQueryCache} from './read-query-scope.mjs';
 export function supportedSoldiers(s,c){
  const cache=readQueryCache(s,'supported-soldiers');
  if(cache?.has(c))return {...cache.get(c)};
- const owned=s.cities.filter(t=>t.owner===c.owner),ids=new Set(owned.map(t=>t.id));
- const supports=id=>(ids.has(id)?id:owned[0]?.id)===c.id;
- let troops=0,wounded=c.wounded||0;
- for(const u of c.units){troops+=u.troops;wounded+=u.wounded;}
+ const owned=s.cities.filter(t=>t.owner===c.owner),treasuries=new Map(owned.map(t=>[t.id,militaryTreasury(s,t)?.id]));
+ const supports=id=>(treasuries.get(id)??owned.find(t=>t.citySize!=='small')?.id)===c.id;
+ let troops=0,wounded=0;
+ for(const t of owned)if(supports(t.id)){
+  wounded+=t.wounded||0;
+  for(const u of t.units){troops+=u.troops;wounded+=u.wounded;}
+ }
  for(const a of s.armies){
   if(a.disbanded||a.faction!==c.owner)continue;
   const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));

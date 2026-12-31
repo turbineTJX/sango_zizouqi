@@ -1,3 +1,5 @@
+// Camps lie outside the old roadside settlements, not in their storehouses.
+export const banditSites=s=>[...s.cities.filter(c=>c.id.startsWith('junction:')),...(s.junctions||[]).filter(n=>n.kind!=='port')];
 import {BANDIT_RULES as R} from './data/design/bandits.mjs';
 import {GENERATED_STATS,generatedOfficerSource,validGeneratedOfficer} from './generated-officers.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -92,7 +94,7 @@ function trySpawn(s,progress,hot){
   blocked.add(a.location);blocked.add(a.target);blocked.add(a.travel?.to);
  }
  for(const b of s.campaign.battles)if(!b.settled)blocked.add(b.cityId);
- const sites=s.junctions.filter(n=>n.kind!=='port'&&!blocked.has(n.id));
+ const sites=banditSites(s).filter(n=>!blocked.has(n.id)&&!n.units?.some(u=>u.troops));
  if(!sites.length)return;
  // Weight recent war zones twice, while keeping every free site eligible.
  const pool=sites.concat(sites.filter(n=>hot.has(n.id))),randomInt=rollInt(draw);
@@ -127,7 +129,7 @@ export function initializeBandits(s){
  s.campaign.bandits={version:R.version,lastDay:s.campaign.day,seed:(s.seed^0x57b61d23)>>>0,camps:[],observations:{}};
  if(!s.campaign.scenarioId)return;
  const average=nationalOfficerAverage(s),randomInt=rollInt(()=>banditRandom(s));
- const nodes=(s.junctions||[]).filter(n=>n.kind!=='port').map(n=>({n,rank:banditRandom(s)})).sort((a,b)=>a.rank-b.rank),provinces=new Set(),spread=[];
+ const nodes=banditSites(s).map(n=>({n,rank:banditRandom(s)})).sort((a,b)=>a.rank-b.rank),provinces=new Set(),spread=[];
  for(const entry of nodes)if(!provinces.has(entry.n.province)){provinces.add(entry.n.province);spread.push(entry);}
  const count=Math.min(R.maximumCamps,Math.max(provinces.size,Math.ceil(nodes.length/R.nodeDensity)));
  const selected=[...spread,...nodes.filter(entry=>!spread.includes(entry))].slice(0,count);
@@ -156,7 +158,7 @@ export function validateBandits(s,fail){
  fail(int(b.lastDay,s.campaign.day)&&b.lastDay>0&&int(b.seed,0xffffffff)&&Array.isArray(b.camps)&&b.camps.length<=R.maximumCamps+Math.ceil(b.lastDay/CAMPAIGN_TIME.daysPerTurn)&&b.camps.filter(c=>c.clearedDay===null).length<=R.maximumCamps&&b.observations&&typeof b.observations==='object','贼寨存档无效');
  const ids=new Set(),nodes=new Map(),people=new Set();
  for(const c of b.camps){
-  fail(/^bandit-camp-\d+$/.test(c.id)&&!ids.has(c.id)&&(!nodes.has(c.nodeId)||c.createdDay>=nodes.get(c.nodeId)+R.quietDays)&&s.junctions?.some(n=>n.id===c.nodeId&&n.kind!=='port')&&c.name===mapNode(s,c.nodeId).name+'贼寨'&&int(c.createdDay,b.lastDay)&&c.createdDay>0&&int(c.gold)&&int(c.grain)&&Number.isFinite(c.talentRoll)&&c.talentRoll>=0&&c.talentRoll<1,'贼寨地点或库存无效');ids.add(c.id);nodes.set(c.nodeId,c.clearedDay??Infinity);
+  fail(/^bandit-camp-\d+$/.test(c.id)&&!ids.has(c.id)&&(!nodes.has(c.nodeId)||c.createdDay>=nodes.get(c.nodeId)+R.quietDays)&&banditSites(s).some(n=>n.id===c.nodeId)&&c.name===mapNode(s,c.nodeId).name+'贼寨'&&int(c.createdDay,b.lastDay)&&c.createdDay>0&&int(c.gold)&&int(c.grain)&&Number.isFinite(c.talentRoll)&&c.talentRoll>=0&&c.talentRoll<1,'贼寨地点或库存无效');ids.add(c.id);nodes.set(c.nodeId,c.clearedDay??Infinity);
   fail(typeof c.engaged==='boolean'&&int(c.gain,R.maxGain)&&(c.engaged||(!c.battleId&&c.clearedDay===null)),'贼寨成长状态无效');
   fail(Array.isArray(c.units)&&c.units.length<=R.armyLimit&&(c.clearedDay===null?c.units.length>0:int(c.clearedDay,s.campaign.day)&&c.clearedDay>=c.createdDay)&&(!c.battleId||s.campaign.battles.some(r=>r.id===c.battleId&&!r.settled&&r.banditCampId===c.id)),'贼寨战斗状态无效');
   for(const u of c.units){fail(validGeneratedOfficer(u)&&!people.has(u.id)&&JSON.stringify(u.generatedOfficer.average)===JSON.stringify(c.average)&&validTacticLearning(u)&&validBondGrowth(u)&&int(u.troops,troopCapacity(u))&&int(u.wounded)&&u.troops+u.wounded<=troopCapacity(u)&&u.homeCity===c.nodeId,'随机贼将资料无效');people.add(u.id);}

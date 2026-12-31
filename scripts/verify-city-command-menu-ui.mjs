@@ -69,7 +69,7 @@ try{
  await councilCommand(page,'faction-diplomacy');await page.locator('.diplomacy-panel').waitFor();await close();await closeCouncil(page);
  await select();await command('人事').click();await command('武将').click();await page.locator('.modal .personnel-summary').waitFor();await close();
  for(const id of ['xuchang','chenliu']){
-  await select(id);await command('人事').click();await command('调任').click();await page.locator('.command-flow').waitFor();
+  await select(id);await command('人事').click();await command('调任运输').click();await page.locator('.command-flow').waitFor();
   assert.deepEqual((await page.locator('[data-personnel-choice]').evaluateAll(ns=>ns.map(n=>n.dataset.personnelChoice))).sort(),campaignOfficers(fixture).filter(r=>r.location===id).map(r=>r.unit.id).sort());
   await page.locator('[data-action="campaign-command-cancel"]').click();assert.equal(await saved(),before);
  }

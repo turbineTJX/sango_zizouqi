@@ -40,6 +40,10 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器�
   assert.equal(unit.equipment.ship,o.ship??null,o.id);
  }
  for(const c of restored.cities){
+  if(c.sourceId===undefined){
+   assert.equal(c.citySize,'small');assert.equal(c.units.length,0);assert.equal(c.gold,0);assert.equal(c.manpower,0);
+   continue;
+  }
   if(c.owner==='neutral'){
    assert.ok(restored.campaign.domestic.people.some(p=>p.cityId===c.id&&p.status==='FREE'),c.name);
   }else{
@@ -85,7 +89,7 @@ test('长坂开局柴桑为周瑜、吕蒙两军购买走舸，读档不重复�
   const c=game.cities.find(c=>c.id==='town-27');
   const ships=c.units.filter(u=>u.equipment.ship).map(u=>[u.id,u.troops,u.equipment.ship]);
   assert.deepEqual(ships,[['person-246',2500,'ship'],['person-662',2000,'ship']]);
-  assert.deepEqual([c.gold,c.grain,c.manpower,c.units.reduce((n,u)=>n+u.troops,0)],[5000-1575,19000,9000,11000]);
+  assert.deepEqual([c.gold,c.grain,c.manpower,c.units.reduce((n,u)=>n+u.troops,0)],[10000-1575,19000,18000,11000]);
  }
 });
 
@@ -96,7 +100,7 @@ test('长坂开局江陵三万水军照价购船，四将可携船出征武昌',
  assert.ok(base.units.every(u=>u.equipment.ship==='ship'));
  const cities=s.cities.filter(c=>c.owner==='cao');
  const stores=key=>cities.reduce((n,c)=>n+c[key],0);
- assert.deepEqual([stores('gold')+10500,stores('grain'),stores('manpower'),troops(cities.flatMap(c=>c.units))],[335000,630200,603000,74500]);
+ assert.deepEqual([stores('gold')+10500,stores('grain'),stores('manpower'),troops(cities.flatMap(c=>c.units))],[220000,1214200,396000,74500]);
  const ids=['person-342','person-547','person-220','person-395'];
  assert.equal(launchExpedition(s,{cityId:base.id,target:'atlas-wuchang',officerIds:ids,leader:ids[0],advisor:ids[1],policy:'auto'}),null);
  const restored=validateCampaign(JSON.parse(serializeCampaign(s))),army=restored.armies.at(-1);
@@ -160,7 +164,7 @@ test('讨董至汉中各期开局区分当时主家、待仕与乡野人才',()=
 
 test('官渡刘备据徐州两城，曹军仍能经彭城联系淮南与江东',()=>{
  const s=newCampaign(217,'guandu-200','force-2');
- const holdings=s.cities.filter(c=>c.owner==='force-2').map(c=>c.id);
+ const holdings=s.cities.filter(c=>c.owner==='force-2'&&c.citySize==='large').map(c=>c.id);
  assert.deepEqual(new Set(holdings),new Set(['town-9','town-10']));
  assert.equal(s.cities.find(c=>c.id==='atlas-pengcheng').owner,'cao');
  const route=diplomaticRoute(s,'xuchang','town-23','cao','sunce');
@@ -172,7 +176,7 @@ test('交州士氏有独立君主和驻军，汉中开局已归孙权',()=>withO
  const id=regionalOfficerId(125),s=newCampaign(217,'guandu-200','shixie');
  assert.equal(factionLord(s,'shixie'),id);
  assert.equal(servingPeople(s).get(id).location,'atlas-longbian');
- assert.equal(nationalDetail({scenarioId:'guandu-200',faction:'shixie'},'cities').cities.length,2);
+ assert.equal(nationalDetail({scenarioId:'guandu-200',faction:'shixie'},'cities').cities.filter(c=>c.size==='大城').length,2);
  assert.equal(servingPeople(newCampaign(217,'hanzhong-219')).get(id).faction,'sunquan');
 }));
 

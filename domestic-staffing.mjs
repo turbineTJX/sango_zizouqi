@@ -10,7 +10,7 @@ export const CITY_FOCUS=Object.freeze({
 export const cityFocus=c=>c?.domestic?.focus?.mode??'manual';
 // Multiple officers in the same post count as one covered city.
 export function staffingCoverage(s,faction){
- const cities=new Set(s.cities.filter(c=>c.owner===faction).map(c=>c.id));
+ const cities=new Set(s.cities.filter(c=>c.owner===faction&&c.citySize!=='small').map(c=>c.id));
  const jobs=s.campaign.domestic.assignments.filter(a=>cities.has(a.cityId));
  const covered=key=>new Set(jobs.filter(a=>a.direction===key).map(a=>a.cityId)).size;
  return {total:cities.size,appointed:jobs.length,covered};
@@ -59,7 +59,7 @@ export function domesticStaffingBonuses(c){
  };
 }
 export const expandDomesticStaffing=c=>{c.domestic.staffingExpansion=domesticStaffingBonuses(c);};
-export const domesticStaffingLimit=c=>Math.min(RULES.maximum,RULES.base+Object.values(domesticStaffingBonuses(c)).reduce((n,v)=>n+v,0));
+export const domesticStaffingLimit=c=>c.citySize==='small'?0:Math.min(RULES.maximum,RULES.base+Object.values(domesticStaffingBonuses(c)).reduce((n,v)=>n+v,0));
 export function domesticStaffing(s,cityId,direction,{replacing=[]}={}){
  const c=s.cities.find(c=>c.id===cityId),assigned=new Set(),reserved=new Set();
  for(const a of s.campaign.domestic.assignments)if(a.cityId===cityId&&a.direction===direction)assigned.add(a.officerId);

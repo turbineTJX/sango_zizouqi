@@ -84,7 +84,7 @@ function towerMarkup(model){
  return `<g class="city-watchtower ${model.watchtower.hp<model.watchtower.maxHp*.7?'town-damaged':''}" data-city-watchtower="${esc(model.id)}" data-watchtower-radius="${model.watchtowerRadius}" transform="translate(-172 -60)" pointer-events="none"><title>瞭望塔 · 耐久${model.watchtower.hp}/${model.watchtower.maxHp} · 视野半径${model.watchtowerRadius}</title><ellipse cy="6" rx="20" ry="8" fill="#182329" opacity=".5"/><path d="M-10 0V-37H10V0L0 6Z" fill="#b7986b" stroke="#584732" stroke-width="2"/><path d="M0-37H10V0L0 6Z" fill="#927548"/><path d="M-16-38V-48L0-56L16-48V-38Z" fill="#775332" stroke="#392e27" stroke-width="2"/><path d="M-20-47L0-60L20-47L0-51Z" fill="#35463e"/><path d="M-7-40V-46M6-40V-46M0-13V-22" stroke="#242d29" stroke-width="4"/><circle cy="-58" r="3" fill="${model.watchtowerRadius>=38?'#e4bd66':'#d38541'}"/></g>`;
 }
 function townFoundation(model,compact=false){
- if(model.kind==='junction')return prefectureVillageMarkup(model.layout);
+ if(model.layout.kind==='prefecture')return prefectureVillageMarkup(model.layout);
  const {kind,flip}=model.layout;
  const id='foundation-'+model.id.replace(/[^a-zA-Z0-9_-]/g,'_')+(compact?'-map':'-interior');
  return '<g transform="scale('+(flip?-1:1)+' 1)" pointer-events="none">'+townStructure(kind,TOWN_FOUNDATIONS[kind],id,model.gateCondition<.7)+'</g>';
@@ -103,7 +103,7 @@ export function cityLocationMarkup(c,{gpu=false}={}){
 export function cityLocationModelMarkup(model,{gpu=false}={}){
  return `<g class="map-city-model city-location-model" data-model-scale="${model.layout.mapScale}" transform="scale(${model.layout.mapScale})" aria-hidden="true" pointer-events="none">${gpu?'<script type="application/json" data-city-public-model>'+JSON.stringify(model).replaceAll('<','\\u003c')+'</script>':townGround(model,true)+townFoundation(model,true)}</g>`;
 }
-export const sceneDistricts=model=>model.districts.filter(d=>d.limit>0||d.level>0||d.project||d.officers?.length);
+export const sceneDistricts=model=>model.districts.filter(d=>model.layout.kind==='prefecture'&&d.key==='walls'?false:d.limit>0||d.level>0||d.project||d.officers?.length);
 function constructionMarkup(project,width,compact,gpu=false){
  const progress=project.paused?'停工':num(project.completed)+'/'+num(project.required);
  return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'">'+(gpu?'':'<image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>')+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+progress+' · '+project.targetLevel+'级</text></g>')+'</g>';
@@ -183,7 +183,7 @@ export function cityBuildingInfo(model,key){
  if(d.project)rows.push(['建设城市',d.project.cityName]);
  if(d.project?.terms)rows.push(['工期与费用',d.project.terms]);
  if(d.project?.next)rows.push(['续工',d.project.next]);
- if(model.kind==='junction'&&!d.project)rows.push(['建设城市',model.metropolis.name]);
+ if(model.layout.kind==='prefecture'&&!d.project&&key!=='granary')rows.push(['建设城市',model.metropolis.name]);
  if(key==='granary')rows.push([model.kind==='junction'?model.resourceCity.name+'库存':'库存',model.grain===null?'未知':`${num(model.grain)} / ${num(model.capacity)}`]);
  rows.push(['耐久',`${num(d.hp)} / ${num(d.maxHp||d.durability)}`]);
  if(WAR.economic.includes(key)&&d.level&&d.hp<d.level*d.durability)rows.push(['可用产能',Math.floor(100*d.hp/(d.level*d.durability))+'% · 随耐久恢复，归零时多级设施损失一级']);
@@ -198,5 +198,5 @@ export function cityBuildingInfo(model,key){
 export function cityBuildingCard(model,key){
  const info=cityBuildingInfo(model,key);if(!info)return '';
  const staff=info.officers.length?`<div class="city-building-staff"><h4>在此办事 · ${info.officers.length}人</h4>${info.officers.map(o=>`<button type="button" data-action="campaign-info-detail" data-kind="officer" data-page="当前动态" data-id="${esc(o.id)}"><span class="town-officer-face" data-art-portrait="${esc(o.id)}" data-art-scene="${o.artScene||'domestic'}"><span>${esc(o.name.slice(-1))}</span></span><span><b>${esc(o.name)}</b><small>${esc(o.action)}</small></span></button>`).join('')}</div>`:'';
- return `<header><div><small>${esc(model.name)} · ${model.kind==='junction'?'府内':'城内'}设施</small><h3>${esc(info.name)}</h3></div><button type="button" data-city-card-close aria-label="关闭建筑详情">×</button></header><p>${esc(info.description)}</p><dl>${info.rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${Array.isArray(v)?listDetail(info.name+' · '+k,k==='事务'?['事务','状态']:['城市','等级'],v,k==='事务'?'项':'城'):esc(v)}</dd></div>`).join('')}</dl>${staff}`;
+ return `<header><div><small>${esc(model.name)} · ${model.layout.kind==='prefecture'?'府内':'城内'}设施</small><h3>${esc(info.name)}</h3></div><button type="button" data-city-card-close aria-label="关闭建筑详情">×</button></header><p>${esc(info.description)}</p><dl>${info.rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${Array.isArray(v)?listDetail(info.name+' · '+k,k==='事务'?['事务','状态']:['城市','等级'],v,k==='事务'?'项':'城'):esc(v)}</dd></div>`).join('')}</dl>${staff}`;
 }

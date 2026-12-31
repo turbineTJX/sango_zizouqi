@@ -91,6 +91,7 @@ export function prioritizeManualAppointment(s,a){
 }
 function shared_assignDomestic(s,cityId,direction,officerId,{scheduled=false,automatic=false,faction=playerFaction(s)}={}){
  const c=town(s,cityId);if(!scheduled&&s.campaign.phase!=='planning'||s.finished||c?.owner!==faction||!DIRECTIONS[direction])return '须在筹划阶段委任己方城市';
+ if(c.citySize==='small')return '府不设内政委任';
  if(!officerId)return '请选择要加入该方向的武将';
  const o=residentOfficer(s,officerId);if(!o||o.location!==cityId||o.faction!==c.owner)return '请选择仍在本城的武将';
  if(o.unit.scouting)return '该武将正在负责侦察，请先停止侦察';

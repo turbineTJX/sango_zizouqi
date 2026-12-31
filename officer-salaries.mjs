@@ -1,3 +1,4 @@
+import {militaryTreasury} from './metropolitan-areas.mjs';
 import {settleService,changeLoyalty} from './officer-reactions.mjs';
 import {servingPeople} from './serving-people.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
@@ -79,7 +80,7 @@ export function cityPayroll(s,c){
  return cachedRead(s,'city-payroll',JSON.stringify([c.id,c.owner,s.campaign.day]),()=>readCityPayroll(s,c));
 }
 function readCityPayroll(s,c){
- const owned=s.cities.filter(t=>t.owner===c.owner),ids=new Set(owned.map(t=>t.id)),officers=[];
+ const owned=s.cities.filter(t=>t.owner===c.owner),ids=new Set(owned.map(t=>t.id)),treasuries=new Map(owned.map(t=>[t.id,militaryTreasury(s,t)?.id])),officers=[];
  const turn=campaignTurn(s.campaign.day),month=Math.ceil(turn/3),stage=(turn-1)%3+1;
  let gold=0,arrears=0,unbilled=0;
  for(const o of servingPeople(s).values()){
@@ -87,7 +88,7 @@ function readCityPayroll(s,c){
   const u=o.unit;
   const resident=!o.army&&!u.mission&&!o.destination&&!o.retreating&&ids.has(o.location);
   const home=resident?o.location:u.mission?.homeCity??o.transferOrigin??u.homeCity??o.army?.homeCity;
-  if((ids.has(home)?home:owned[0]?.id)!==c.id)continue;
+  if((treasuries.get(home)??owned.find(t=>t.citySize!=='small')?.id)!==c.id)continue;
   const r=entry(s,u.id,o),amount=gradeSalary(r.grade);
   const pending=r.lastMonth<month?amount:0;
   gold+=amount;arrears+=r.arrears;unbilled+=pending;

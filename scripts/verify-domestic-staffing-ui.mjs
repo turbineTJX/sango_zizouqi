@@ -65,6 +65,8 @@ try{
  for(const key of ['workshop','hall','drill','clinic'])setBuildingLevel(city,key,5);
  city.domestic.techs=['taxation','cultivation','militaryRegistry','efficientConstruction','militarySupply','militaryHouseholds','siegeEngineering','baier','tigerCavalry'];expandDomesticStaffing(city);
  validateCampaign(JSON.parse(serializeCampaign(developed)));
+ await page.locator('.modal-header [data-action="close"]').click();
+ await page.locator('.domestic-workbench').waitFor({state:'hidden'});
  await importSaveFixture(page,serializeCampaign(developed));await openCity(city.id);
  assert.equal(await page.locator('[data-domestic-capacity]').count(),0);assert.equal(await page.locator('.domestic-workbench .domestic-direction .duty-badge').filter({hasText:'0 / 10 人'}).count(),6);
  assert.doesNotMatch(await page.locator('.domestic-workbench').innerText(),/每方向上限|扩容规则|收支预算|人才 · 魅力|农业 · 政治/);

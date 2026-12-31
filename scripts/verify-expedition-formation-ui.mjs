@@ -9,7 +9,8 @@ import {trainingCost} from '../troop-training.mjs';
 // Start each game through the lobby. The larger transfer needs the soldiers
 // returned by the guard, while the smaller one can be funded either way.
 const scenarios=[
- {scenario:'custom-play:sp11-0:',lord:'刘邦',home:'汉中',target:'梓潼',leader:'韩信',guard:'周亚夫',troops:4500,needsReturn:true},
+ // 北平 has 1,666 in reserve. Raising 苏秦 by 1,700 must draw on 秦开's returned troops.
+ {scenario:'custom-play:sp11-6:',lord:'燕职',home:'北平',target:'蓟',leader:'苏秦',guard:'秦开',troops:4200,needsReturn:true},
  {scenario:'guandu-200',lord:'刘备',home:'下邳',target:'小沛',leader:'关羽',guard:'糜芳',troops:2800,needsReturn:false}
 ];
 

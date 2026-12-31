@@ -1,3 +1,4 @@
+import {banditSites} from '../bandit-state.mjs';
 import {metricLabel} from '../visual-metrics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -191,7 +192,7 @@ test('a cleared site stays quiet, then a distinct camp can appear without reusin
  const receipt=structuredClone(camp.receipt),b=s.campaign.bandits;
  assert.ok(receipt);
  // Isolate the only free road point. All others are occupied or march targets.
- const empty=s.junctions.filter(n=>n.kind!=='port'&&!b.camps.some(c=>c.nodeId===n.id));
+ const empty=banditSites(s).filter(n=>!b.camps.some(c=>c.nodeId===n.id));
  s.armies=empty.map((n,i)=>i%2?{location:n.id,units:[]}:{target:n.id,units:[]});
  observeBanditCamps(s,'yuan',()=>true);
  const before=b.camps.length;
