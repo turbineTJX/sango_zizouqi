@@ -10,9 +10,10 @@ import {serializeCampaign} from '../strategic-campaign.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out='outputs/page-visuals',port=process.env.PAGE_VISUALS_PORT||'4756';
-const state=rewardReportFixture(),raw=serializeCampaign(state);
-const talent=state.campaign.activity.nodes.find(n=>n.result?.reward?.kind==='officer'&&n.faction==='cao');
-assert.ok(talent);
+const loadoutOnly=process.argv.includes('--loadout');
+const state=loadoutOnly?null:rewardReportFixture(),raw=state&&serializeCampaign(state);
+const talent=state?.campaign.activity.nodes.find(n=>n.result?.reward?.kind==='officer'&&n.faction==='cao');
+if(!loadoutOnly)assert.ok(talent);
 await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port},stdio:'pipe',windowsHide:true});
 let browser;
@@ -31,7 +32,7 @@ try{
   const action=name=>page.locator('[data-action="'+name+'"]');
   await addSaveFixture(page,(raw,seedSave)=>{
    localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
-   seedSave('sango-sovereign-v2',raw);
+   if(raw)seedSave('sango-sovereign-v2',raw);
   },raw);
   const url='http://127.0.0.1:'+port+'/';
   await page.goto(url);
@@ -45,16 +46,28 @@ try{
   await shot('budget');
   const troop=page.locator('.modal select[data-scenario-type]').first();
   const gear=page.locator('.modal .kit-loadout').first();
+  let total=0;
   for(const [slot,id] of [['weapon','skyHalberd'],['mount','redHare'],['other','brightArmor']]){
-   await gear.locator('[data-treasure-slot="'+slot+'"]').selectOption(id);
+   await gear.locator('[data-treasure-slot="'+slot+'"]').click();
+   const list=page.locator('.kit-browser'),images=list.locator('[data-art-treasure] img');
+   total+=await images.count();
+   await images.evaluateAll(items=>Promise.all(items.map(img=>{img.loading='eager';return img.decode();})));
+   if(slot==='weapon'){
+    await shot('treasure-options');
+    const query=list.locator('input');
+    await query.fill('不存在的宝物');
+    assert.equal(await list.locator('[data-item-text]:visible').count(),0);
+    await query.fill('方天');
+    assert.equal(await list.locator('[data-item-text]:visible').count(),1);
+   }
+   await list.locator('[data-id="'+id+'"]').click();
+   await gear.locator('[data-art-treasure="'+id+'"] img').waitFor();
   }
+  assert.equal(total,160);
   await gear.scrollIntoViewIfNeeded();
-  const options=gear.locator('option [data-art-treasure] img');
-  await options.evaluateAll(items=>Promise.all(items.map(img=>{img.loading='eager';return img.decode();})));
-  await gear.locator('selectedcontent img').evaluateAll(items=>Promise.all(items.map(img=>img.decode())));
+  await gear.locator('img').evaluateAll(items=>Promise.all(items.map(img=>img.decode())));
   await shot('equipped');
-  assert.equal(await gear.locator('option [data-art-treasure] img').count(),160);
-  assert.equal(await gear.locator('selectedcontent .treasure-art img').count(),3);
+  assert.equal(await gear.locator('.treasure-art img').count(),3);
   assert.ok(await troop.locator('selectedcontent .muster-symbol').isVisible());
   assert.ok(await troop.locator('selectedcontent .muster-grade').isVisible());
   await troop.click();
@@ -62,18 +75,20 @@ try{
   await shot('troop-options');
   await page.keyboard.press('Escape');
   await gear.locator('[data-treasure-slot="weapon"]').click();
-  await shot('treasure-options');
   await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.kit-browser').count(),0);
   await troop.selectOption('archer');
   assert.equal(await troop.locator('selectedcontent .muster-face').getAttribute('title'),'弓兵');
-  await gear.locator('[data-treasure-slot="mount"]').selectOption('');
-  assert.equal(await gear.locator('selectedcontent .treasure-art img').count(),2);
+  await gear.locator('[data-treasure-slot="mount"]').click();
+  await page.locator('[data-action="kit-equip"][data-id=""]').click();
+  assert.equal(await gear.locator('.treasure-art img').count(),2);
   await action('scenario-setup-cancel').click();
   await action('launch-custom').click();
   await action('scenario-launch-confirm').waitFor();
   await shot('confirm');
   await action('scenario-launch-confirm').click();
   await page.locator('#battle-board').waitFor();
+  if(loadoutOnly){await page.close();console.log('PASS loadout',width,height);continue;}
   await page.goto(url+'#strategy');
   await page.reload();
   await openJournalReports(page);

@@ -1,3 +1,4 @@
+import {officerFace} from './page-visuals.mjs';
 import {columnHeader} from './column-help.mjs';
 import {treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
@@ -26,7 +27,7 @@ import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {nodeKindName} from './map-node-data.mjs';
 import {treasureBondPreview,treasureRecipient,grantTreasure} from './treasures.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const assignmentField=(id,label,value,{kind,direction='',disabled=false,selection=''}={})=>`<label class="strategy-field">${label}<button type="button" id="${id}" class="button secondary map-target-field" data-action="assignment-picker-open" data-kind="${kind}" data-selected="${esc(selection)}" data-direction="${direction}" aria-haspopup="dialog" ${disabled?'disabled':''}>${esc(value||'选择'+(kind.endsWith('officer')?'武将':kind.endsWith('target')?'终点':'城市'))}</button></label>`;
+export const assignmentField=(id,label,value,{kind,direction='',disabled=false,selection=''}={})=>`<label class="strategy-field">${label}<button type="button" id="${id}" class="button secondary map-target-field" data-action="assignment-picker-open" data-kind="${kind}" data-selected="${esc(selection)}" data-direction="${direction}" aria-haspopup="dialog" ${disabled?'disabled':''}>${selection&&value&&kind.endsWith('officer')?officerFace(selection,value,true):esc(value||'选择'+(kind.endsWith('officer')?'武将':kind.endsWith('target')?'终点':'城市'))}</button></label>`;
 function unavailableEnvoy(s,r,faction){
  if(r.army)return '随军';
  if(r.unit.scouting)return '侦察中';
@@ -143,7 +144,7 @@ export function assignmentPickerMarkup(s,p){
  }
  const selected=all.find(r=>r.id===p.selected&&!r.reason),title=treasure?'选择接收武将':officer?'选择执行人':target?'选择侦察终点':'选择派出城市';
  function cell(r,key){
-  if(key==='name'&&officer)return `<button data-action="campaign-person-detail" data-officer="${esc(r.id)}">${esc(r.name)}</button>`;
+  if(key==='name'&&officer)return `<button data-action="campaign-person-detail" data-officer="${esc(r.id)}">${officerFace(r.id,r.name,true)}</button>`;
   if(duties&&duties.columns.some(([k])=>k===key))return duties.cell(r.id,key);
   if(key==='specialty')return r.specialty?abilityButton('trait',r.specialty.id,r.specialty.name):'—';
   if(key==='traits')return diplomaticTraits(r.unit,p.direction).map(t=>abilityButton('trait',t.id,t.name)).join('')||'—';

@@ -36,3 +36,8 @@ export function strengthTrack(initial,remaining,scale){
  const pct=n=>Math.max(0,Math.min(100,n/scale*100)).toFixed(2)+'%';
  return `<span class="strength-track" aria-hidden="true" style="--left-strength:${pct(remaining)};--initial-strength:${pct(initial)}"></span>`;
 }
+
+// A named fallback remains until the portrait has loaded, including custom officers.
+export function officerFace(id,name,withName=false){
+ return `<span class="officer-face${withName?' with-name':''}" title="${esc(name)}"><span class="officer-crop" data-art-portrait="${esc(id)}" aria-hidden="true"></span><span class="officer-caption">${esc(name)}</span></span>`;
+}

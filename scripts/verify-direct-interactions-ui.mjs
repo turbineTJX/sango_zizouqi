@@ -89,6 +89,9 @@ async function run(viewport){
  const before=await saved();
  await city('xuchang');await action('city-domestic').click();
  const officer=page.locator('[data-drag-officer=cao]');
+ await officer.locator('.officer-crop.has-art-portrait').waitFor();
+ assert.equal(await officer.getAttribute('aria-label'),'曹操');
+ assert.equal(await officer.locator('.officer-caption').isVisible(),false);
  await shot('city','.domestic-direction button');
  await touchDrag(officer,card('agriculture'),true);assert.equal(await saved(),before);
  await officer.click();await action('campaign-person-back').click();

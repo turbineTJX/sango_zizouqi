@@ -22,7 +22,7 @@
 |A04 开局明细|`national-detail`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalDetailMarkup`|openingForce 的城市与武将|查城市或武将、筛选排序→关回 A03|
 |A05 势力策略|`national-strategies`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalStrategyMarkup`|nationalDraft、strategyChoices|调整开局草案→确认返回，未开始不推进|
 |A06 战役模式|`custom/campaign`|[campaign-lobby.mjs](../../campaign-lobby.mjs) · `campaignLobby`|customBattle、地图库与已过课程|选模板、课程或配双方，进 A07/A08、E01/E03/E04，返回首页|
-|A07 战役编成|`scenario-setup`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioSetupSteps`|scenarioSetup 草案、兵额与角色|编队、复核、选队、任职、检查→应用到来源，可退步|
+|A07 战役编成|`scenario-setup`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioSetupSteps`|scenarioSetup 草案、兵额、角色与三槽配装|编队、复核、选队、任职、检查→应用到来源，可退步|
 |A08 战前确认|`scenario-review`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioReviewMarkup`|validateCustomBattle 后的草案|确认进 B01，取消回 A06|
 |A09 战役军团资料|`scenario-army-info`|[app.js](../../app.js) · `selectedArmy`|战场我方 units 或当前军团|查队伍→关闭，独立战役布阵时改走 A07|
 |A10 桃园教学|`tutorial`|[peach-tutorial.mjs](../../peach-tutorial.mjs) · `createPeachTutorial`|教学独立城务与演练状态、前次净变化|练习→B01/R07，可退出到 A01 或从内政、军事指引正式开局|
@@ -79,11 +79,11 @@
 |G01 议事厅|`council`|[council-view.mjs](../../council-view.mjs) · `councilMarkup`|hall 临时方案、reports 与实际现令|改五类方针、开议裁决、批准回图或重新拟定，重要奏报可下钻|
 |G02 本旬安排|`turn-plan`|[turn-plan-view.mjs](../../turn-plan-view.mjs) · `turnPlanMarkup`|turnPlan 的各类待办计数|办事或选方向进 P01，按来源回计划，现行入口待核|
 |G03 势力内政与外交|`campaign-affairs`|[strategic-view.mjs](../../strategic-view.mjs) · `factionAffairsMarkup`|affairsTab、draft、筹划权限|拖动调序、置顶或逐格移动，委任、提案或答复进 G04/Q03，可回来源报告|
-|G04 城内委任|`city-domestic`|[strategic-view.mjs](../../strategic-view.mjs) · `cityDomesticMarkup`|city、委任现状和编辑权限|点空缺或拖负责人到其他方向进 P01，点方向查 G05，关闭按 affairsReturn 回来源|
+|G04 城内委任|`city-domestic`|[strategic-view.mjs](../../strategic-view.mjs) · `cityDomesticMarkup`|city、委任现状和编辑权限|点空缺或拖负责人头像到其他方向进 P01，点方向查 G05，关闭按 affairsReturn 回来源|
 |G05 内政方向|`domestic-direction`|[domestic-direction-view.mjs](../../domestic-direction-view.mjs) · `domesticDirectionMarkup`|cityId、direction 与工作进度|查进度、解除或从空位选人。关闭回 G04|
 |G06 内政提案|`domestic-proposals`|[domestic-proposal-view.mjs](../../domestic-proposal-view.mjs) · `domesticApprovalMarkup`|待批提案及 actionKey|审议→返来源，有余项可保持暂停|
 |G07 俘虏处置|`prisoners`|[court-view.mjs](../../court-view.mjs) · `prisonerPanel`|本势力俘虏与处置资格|选处置进确认→按 prisonerReturn 回厅或名册|
-|G08 宝物与授予|`treasures`|[treasure-view.mjs](../../treasure-view.mjs) · `treasuresMarkup`|treasurePick、归属及持有人|看 D01，同窗勾选或拖宝物到人选，确认授予或替换。取消回原筛选|
+|G08 宝物与授予|`treasures`|[treasure-view.mjs](../../treasure-view.mjs) · `treasuresMarkup`|treasurePick、检索词、归属及持有人|看 D01，同窗勾选或拖宝物到人选，确认授予或替换。取消回原筛选|
 |G09 收支预算内页|`budget`|[city-budget.mjs](../../city-budget.mjs) · `cityBudgetMarkup`|cityBudget 与 cityBudgetDrafts|有权限时改值保存，切换前核对草稿|
 |G10 城市科技折叠区|`technology`|[technology-view.mjs](../../technology-view.mjs) · `technologyMarkup`|城市研究状态与技术分支|展开详情，再收起|
 |G11 外交办理区|`envoy`|[diplomacy-view.mjs](../../diplomacy-view.mjs) · `diplomacyMarkup`|diplomacyForm、提案版本、在途与合约|答复或安排出使、查履约→返回，可进 M06/Q03|

@@ -27,7 +27,7 @@ import {armyAppointmentCandidates} from './army-appointments.mjs';
 import {appointmentFields} from './army-appointments-view.mjs';
 import {isNativeApplication,saveLocationText,exportSaveFile,installNativeLifecycle,exitApplication} from './runtime-platform.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
-import {treasuresMarkup,treasureUnitMarkup} from './treasure-view.mjs';
+import {treasuresMarkup,treasureUnitMarkup,kitBrowser,filterItems} from './treasure-view.mjs';
 import {treasureImageMarkup} from './treasure-art.mjs';
 import {grantTreasure,storeTreasure} from './treasures.mjs';
 import {buildingEffectText} from './building-rules.mjs';
@@ -1821,6 +1821,7 @@ function renderModal() {
   }
   modalScroll.restore(detailPanels.panelRoot,html?modalScrollKey():null,overlay.restored);
   art.decorate($('#overlay-root'));
+  if(ui.modal==='treasures')detailPanels.panelRoot.querySelectorAll('[data-item-query]').forEach(filterItems);
   if(ui.modal==='campaign-picker'&&ui.officerPick.step==='target')attachStrategicMap(detailPanels.panelRoot,ui.officerPick.mapUI,renderModal);
   document.body.classList.toggle('modal-open',overlay.blocking);
   const main = $('#app');
@@ -1876,8 +1877,8 @@ function previewTreasure(id){
  };
 }
 function finishTreasureGrant(){
- const {id,officerId,filter,category}=ui.treasurePick;
- ui.treasurePick={officerId,filter,category};renderModal();
+ const {id,officerId,filter,category,itemQuery}=ui.treasurePick;
+ ui.treasurePick={officerId,filter,category,itemQuery};renderModal();
  const button=detailPanels.panelRoot.querySelector(`[data-action="treasure-select"][data-id="${CSS.escape(id)}"]`);
  (button||detailPanels.panelRoot.querySelector('[data-treasure-category]'))?.focus({preventScroll:true});
 }
@@ -1990,6 +1991,36 @@ async function hallAction(action,el){
   }else renderModal();
   toast(error.message,'error');
  }
+}
+function closeKit(browser){
+ const trigger=browser.previousElementSibling.querySelector('[aria-expanded=true]');
+ browser.remove();trigger?.setAttribute('aria-expanded','false');trigger?.focus({preventScroll:true});
+}
+function handleKit(action,el){
+ const p=ui.scenarioSetup,root=el.closest('.scenario-treasures');
+ if(!p||p.sourceArmy||!root||!['formation','unit-review'].includes(p.step))return;
+ const browser=root.querySelector('.kit-browser');
+ if(action==='kit-close')return closeKit(browser);
+ const row=action==='kit-open'?el.closest('.kit-loadout'):browser?.previousElementSibling;
+ const id=row?.dataset.kitUnit,slot=action==='kit-open'?el.dataset.treasureSlot:browser?.dataset.slot;
+ if(!p.selected.includes(id)||!p.entries[id])return;
+ const catalog=treasureEditor.pack.treasures;
+ if(action==='kit-open'){
+  const same=el.getAttribute('aria-expanded')==='true';
+  if(browser)closeKit(browser);
+  if(same)return;
+  el.setAttribute('aria-expanded','true');
+  row.insertAdjacentHTML('afterend',kitBrowser(p.entries[id],slot,catalog));
+  const panel=row.nextElementSibling,input=panel.querySelector('input');
+  art.decorate(panel);filterItems(input);
+  panel.scrollIntoView({block:'nearest'});input.focus({preventScroll:true});return;
+ }
+ const item=el.dataset.id;
+ if(item!==''&&(!Object.hasOwn(catalog,item)||treasureSlot(item)!==slot))return;
+ changeScenarioSetup(p,'treasureIds',id,{slot,id:item||null});
+ renderModal();
+ const target=detailPanels.panelRoot.querySelector(`[data-kit-unit="${CSS.escape(id)}"] [data-treasure-slot="${slot}"]`);
+ target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
 }
 async function act(action, el) {
   if(sceneLoading.busy)return;
@@ -2107,6 +2138,7 @@ async function act(action, el) {
   if(action==='scenario-unit-choose'||action==='scenario-unit-picker-back'){ui.scenarioSetup.choosingMain=action==='scenario-unit-choose';renderModal();return;}
   if(action==='scenario-unit-disband'){const p=ui.scenarioSetup;if(p.sourceArmy)return;changeScenarioSetup(p,'selected',el.dataset.id,false);if(p.editorId===el.dataset.id)p.editorId=null;renderModal();return;}
   if(action==='scenario-unit-edit'||action==='scenario-unit-list'){const p=ui.scenarioSetup;if(action==='scenario-unit-edit'&&!p.selected.includes(el.dataset.id))return;Object.assign(p,{step:action==='scenario-unit-edit'?'formation':'unit-review',editorId:el.dataset.id||null,choosingMain:false});renderModal();return;}
+  if(['kit-open','kit-close','kit-equip'].includes(action))return handleKit(action,el);
   if(action==='scenario-unit-new'){Object.assign(ui.scenarioSetup,{editorId:null,step:'formation',choosingMain:false});renderModal();return;}
   if(action==='scenario-unit-save'){const error=saveScenarioUnit(ui.scenarioSetup);if(error)toast(error,'error');renderModal();return;}
   if(action==='scenario-setup-page'){ui.scenarioSetup.filter.page=Math.max(0,Number(el.dataset.page)||0);renderModal();return;}
@@ -2738,6 +2770,10 @@ document.addEventListener('compositionend',({target})=>{
 document.addEventListener('input',event=>{
  const input=event.target;
  if(event.isComposing||composingFields.has(input))return;
+ if(input.hasAttribute('data-item-query')){
+  if(ui.modal==='treasures')ui.treasurePick.itemQuery=input.value;
+  filterItems(input);return;
+ }
  if(input.id==='campaign-replay-frame'){ui.replayIndex=Number(input.value);ui.replayPlaying=false;updateCampaignReplay();return;}
  if(input.dataset.transferCargo){updateTransferCargo(input);return;}
  updateSearchQuery(input);
@@ -2835,7 +2871,6 @@ document.addEventListener('change', async event => {
   if(el.hasAttribute('data-treasure-category')){ui.treasurePick.category=el.value;renderModal();return;}
   if(el.hasAttribute('data-treasure-filter')){ui.treasurePick.filter=el.value;renderModal();return;}
 
- if(el.dataset.scenarioTreasure){changeScenarioSetup(ui.scenarioSetup,'treasureIds',el.dataset.scenarioTreasure,{slot:el.dataset.treasureSlot,id:el.value||null});renderModal();return;}
  if(el.hasAttribute('data-troop-range')){el.closest('.troop-slider').querySelector('input[type="number"]').dispatchEvent(new Event('change',{bubbles:true}));return;}
   if(ui.modal==='scenario-setup'){
     const p=ui.scenarioSetup,d=el.dataset;
@@ -2966,6 +3001,10 @@ document.addEventListener('keydown', event => {
   const force=event.target.closest?.('.selection-map [data-action]');if(force&&(event.key==='Enter'||event.key===' ')){event.preventDefault();act(force.dataset.action,force);return;}
   // Let an open native picker handle Escape before closing the underlying army draft.
   if(event.key==='Escape'&&CSS.supports('selector(select:open)')&&document.querySelector('select.kit-select:open'))return;
+  if(event.key==='Escape'&&ui.modal==='scenario-setup'){
+   const browser=detailPanels.panelRoot.querySelector('.kit-browser');
+   if(browser){event.preventDefault();closeKit(browser);return;}
+  }
 if (event.key === 'Escape') { if(ui.mode==='lobby'&&ui.lobbyPage==='tutorial'&&!ui.modal){showLobby();return;} if(ui.textDetails){closeModal();return;} if(ui.deploymentSelection&&!ui.modal){act('deployment-cancel');return;} if(ui.areaDraft){ui.areaDraft=null;updateBattle();return;} if(ui.mapObject&&!ui.modal){closeMapObjectCard();return;} if(document.querySelector('.task-trait-popover:popover-open')) return; if (ui.modal) closeModal(); else { ui.deploymentSelection=null; ui.battlePanel=null; if(state.battle&&ui.mode!=='lobby') updateBattle(); else render(); } }
   if (event.key === ' ' && !event.defaultPrevented && ui.mode!=='lobby' && (state.battle||ui.observedBattleId) &&
       !ui.modal && !ui.textDetails && !pageGuides.isOpen && !battlePortrait.matches &&

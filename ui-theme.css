@@ -1119,8 +1119,6 @@ button:focus-visible>.ui-glyph:only-child::after{content:attr(aria-label);positi
 .muster-symbol.icon{width:26px;height:26px;flex:none;color:var(--ui-gilding);vertical-align:middle}
 .muster-grade{color:var(--ui-text);font-size:var(--ui-text-base)}
 .kit-loadout{display:grid;grid-template-columns:minmax(6em,.65fr) repeat(3,minmax(0,1fr));margin-block:var(--ui-space-2)}
-.scenario-treasures .kit-loadout label{min-width:0;margin:0}
-.kit-loadout select{width:100%}
 @supports (appearance:base-select){
  :is(#app,#overlay-root) select.kit-select,select.kit-select::picker(select){appearance:base-select}
  :is(#app,#overlay-root) select.kit-select{display:flex;align-items:center;min-height:var(--ui-control-height);height:auto;padding:var(--ui-space-1) var(--ui-space-2);gap:var(--ui-space-1);text-align:left}
@@ -1131,7 +1129,29 @@ button:focus-visible>.ui-glyph:only-child::after{content:attr(aria-label);positi
  select.kit-select option:checked{color:var(--ui-gilding);box-shadow:var(--ui-press)}
  select.kit-select option:is(:hover,:focus-visible){background:var(--ui-hairline)}
  select.kit-select option::checkmark{order:2;margin-left:auto}
- select.kit-select .treasure-art{width:44px;height:44px;flex:0 0 44px}
- select.kit-treasure{min-height:54px}
  select.troop-select selectedcontent .muster-kind{display:none}
 }
+
+.officer-face{position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:var(--ui-space-2);white-space:nowrap}
+.officer-crop{position:relative;display:block;width:40px;height:46px;flex:none;overflow:hidden;background:var(--ui-panel-recessed);border:1px solid var(--ui-line);pointer-events:none}
+.officer-crop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;pointer-events:none}
+.officer-crop:not(:has(img)){display:none}
+.officer-face:not(.with-name) .has-art-portrait+.officer-caption{display:none}
+button:focus-visible .officer-face:not(.with-name) .has-art-portrait+.officer-caption{display:block;position:absolute;inset:auto 0 0;background:var(--ui-panel);color:var(--ui-text);min-width:max-content;z-index:2}
+#overlay-root .domestic-direction .domestic-assignee-names{gap:var(--ui-space-1)}
+#overlay-root .domestic-assignee-names button.personnel-name{padding:0;min-width:40px;min-height:46px}
+.domestic-assignee-names .officer-face{pointer-events:none}
+#overlay-root .domestic-assignee-names button:hover .officer-crop{border-color:var(--ui-gilding)}
+#overlay-root .kit-loadout button,#overlay-root .kit-grid button{display:flex;align-items:center;justify-content:flex-start;gap:var(--ui-space-2);padding:var(--ui-space-1) var(--ui-space-2);text-align:left;min-height:56px}
+#overlay-root .kit-loadout button[aria-expanded=true],#overlay-root .kit-grid button[aria-pressed=true]{box-shadow:var(--ui-press);color:var(--ui-gilding)}
+.kit-loadout .treasure-art,.kit-grid .treasure-art{width:48px;height:48px;flex:0 0 48px}
+.kit-browser{background:var(--ui-panel-recessed);padding:var(--ui-space-2)}
+.kit-browser header,.item-search{display:flex;align-items:center;gap:var(--ui-space-2)}
+.kit-browser .item-search{margin:0 auto 0 0}
+.item-search input{max-width:100%;width:16em}
+.item-search output{white-space:nowrap;color:var(--ui-muted)}
+.treasure-choices .item-search{position:sticky;top:0;z-index:1;background:var(--ui-panel);padding:var(--ui-space-1)}
+.treasure-choices .item-search input{min-width:0;flex:1}
+.kit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));max-height:min(36vh,410px);overflow:auto;gap:var(--ui-space-1);margin-top:var(--ui-space-2)}
+.kit-grid small{display:block;color:var(--ui-muted);font-size:var(--ui-text-sm)}
+#overlay-root [data-item-text][hidden]{display:none}

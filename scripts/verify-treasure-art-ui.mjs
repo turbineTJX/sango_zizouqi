@@ -28,8 +28,16 @@ try{
   const action=id=>page.locator(`[data-action="${id}"]`),saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await councilCommand(page,'treasure-open');await page.locator('.treasure-table').waitFor();
   await page.waitForFunction(()=>document.querySelectorAll('.treasure-table [data-art-treasure] img').length===160);
-  await page.locator('.treasure-table img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));assert.equal(await page.locator('.treasure-table img').count(),160);
-  assert.ok(await page.locator('.treasure-table img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth===256&&img.naturalHeight===256&&img.getBoundingClientRect().width<=64)));
+  await page.locator('.treasure-table [data-art-treasure] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));assert.equal(await page.locator('.treasure-table [data-art-treasure] img').count(),160);
+  assert.ok(await page.locator('.treasure-table [data-art-treasure] img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth===256&&img.naturalHeight===256&&img.getBoundingClientRect().width<=64)));
+  const search=page.locator('.treasure-panel [data-item-query]');
+  await search.fill('方天画戟');
+  assert.equal(await page.locator('.treasure-table tbody tr:visible').count(),1);
+  await search.fill('曹操');
+  assert.equal(await page.locator('.treasure-table tbody tr:visible').count(),3);
+  await search.fill('无此藏品');
+  assert.equal(await page.locator('.treasure-table tbody tr:visible').count(),0);
+  await search.fill('');
   for(const category of ['weapon','mount','other']){await page.locator('[data-treasure-category]').selectOption(category);assert.equal(await page.locator('.treasure-table tbody tr').count(),TREASURE_IDS.filter(id=>treasureSlot(id)===category).length);}
   await page.locator('[data-treasure-category]').selectOption('all');await page.screenshot({path:`${out}/${name}-treasury.png`,animations:'disabled'});
   await page.locator('[data-action="treasure-select"][data-id="heavenSword"]').click();await page.locator('[data-assignment-choice="cao"]').check();assert.match(await page.locator('.treasure-grant').innerText(),/将替换 方天画戟.*国库/s);const before=await saved();await action('treasure-cancel').click();assert.deepEqual(await saved(),before);
