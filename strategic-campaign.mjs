@@ -64,7 +64,7 @@ import {noteTalentCityCapture,talentArrived,processTalentDefeats,activateSchedul
 import {initializeOfficerActivities,recordOfficerActivities,validateOfficerActivities} from './officer-activity.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
 import {activitySinceDay} from './activity-query-index.mjs';
-import {beginHarvestTurn,finishHarvestTurn,cityHarvestReport} from './harvest-summary.mjs';
+import {harvestStocks,beginHarvestTurn,finishHarvestTurn,cityHarvestReport} from './harvest-summary.mjs';
 import {initializeDiplomacy,advanceDiplomacy,planDiplomaticAI,validateDiplomacy} from './diplomacy.mjs';
 import {validCouncilRecord} from './council-policy.mjs';
 import {factionsHostile,diplomaticPassage} from './diplomacy-relations.mjs';
@@ -126,7 +126,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,tre
     s.campaign.idle.push({unit:{...makeOfficer(source.id,0,0,1,seed),homeCity:home},faction,location:home,destination:null,remainingDays:0});
   }
   initializeCityResources(s);s.armies.forEach(a=>a.detached=false);materializeGarrisons(s);consolidateCityArmies(s,{opening:true});initializeStipends(s);initializeDomestic(s);
-  s.logs=[];log(s,'城内部队独立编制，出征时组建最多十队的军团，战场同时上阵六队。','event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
+  s.logs=[];log(s,'城内部队独立编制，出征时组建最多十队的军团，战场同时上阵六队。','event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);s.campaign.planningStocks=harvestStocks(s);return s;
 }
 function initializeNationalCampaign(s,scenarioId){
   const spec=nationalScenario(scenarioId);Object.assign(s,nationalWorld(scenarioId));
@@ -155,7 +155,7 @@ function initializeNationalCampaign(s,scenarioId){
   }
   consolidateCityArmies(s,{opening:true});
   for(const entry of scenarioCityOverrides(spec)){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined&&(isMainCity(c)||key==='grain'))c[key]=entry[key];}
-  initializeStipends(s);initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.filter(isMainCity).length} 座主城即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
+  initializeStipends(s);initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.filter(isMainCity).length} 座主城即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);s.campaign.planningStocks=harvestStocks(s);return s;
 }
 function materializeGarrisons(s){
   const used=new Set([...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)]),pool=Object.keys(OFFICER_BY_ID).filter(id=>!used.has(id));let index=0;
@@ -166,7 +166,9 @@ function materializeGarrisons(s){
 }
 export function setObserverFaction(s,faction){
  if(!s.campaign.allAI||!campaignFactions(s.campaign).includes(faction))return '请选择本剧本的观战势力';
- s.campaign.playerFaction=faction;syncResources(s);return null;
+ s.campaign.playerFaction=faction;syncResources(s);
+ // An observer switching factions has no opening stock record for the new side.
+ delete s.campaign.planningStocks;return null;
 }
 export function prepareSiegeUnits(s,battleId,ids,types={},reinforce=false,troops={},disbandIds=[],equipment={}, {faction=playerFaction(s)}={}){
  const next=copy(s),r=battleRecord(next,battleId),c=r&&city(next,r.cityId);
@@ -371,7 +373,7 @@ function makeEncounter(s,attacker,defenders,cityId,kind,point){
   r.awaiting=canCommandCampaignBattle(s,r);
   if(postBattle)r.postBattle=true;
   if(campId){r.banditCampId=campId;r.name=banditCamp(s,campId).name+'讨伐战';banditCamp(s,campId).battleId=r.id;}
-  members.forEach(a=>{a.task='交战';a.route=[];a.target=null;});
+  members.forEach(a=>{delete a.banditTarget;a.task='交战';a.route=[];a.target=null;});
   r.replay={version:2,frames:[]};
   s.campaign.battles.push(r);initializeRetreatDestinations(s,r);captureDay(s,r);if(!r.awaiting)lockDeployment(b,{validateCount:false});recordCampaignFrame(r);
   log(s,`第 ${s.campaign.day} 天：${needsSiegeDefense(r)?`${real.name}敌军抵城，等待编制守军或放弃守城。`:`${r.name}爆发。`}`,'war');return r;
@@ -379,6 +381,7 @@ function makeEncounter(s,attacker,defenders,cityId,kind,point){
 // Reuse the engine's legal terrain/slot placement without advancing time or intent.
 function initializeBattleSlots(b,{aiSides=[1]}={}){for(const side of [0,1])if(!aiSides.includes(side))fillSlots(b,side,{ai:false});planBattleCouncilsAI(b,aiSides);}
 function joinBattle(s,r,a){
+  delete a.banditTarget;
   if(r.battle.sides.flatMap(x=>x.units).some(u=>u.status==='withdrawn'&&a.units.some(v=>v.id===u.id))){a.route=[];a.target=null;a.task='已撤离本场，外围待命';return;}
   if(r.armyIds.includes(a.id)||r.settled)return;
   const side=campaignBattleSide(s,r,a);if(side<0)return;
@@ -395,10 +398,30 @@ function joinBattle(s,r,a){
 }
 const missingShips=(army,road)=>road.terrain==='water'&&army.units.some(u=>u.troops>0&&!u.equipment.ship);
 
+// A raid is fought outside the post. Never fall through to occupation or
+// substitute another camp founded on the same site after the last sighting.
+function resolveRaid(s,a){
+ const id=a.banditTarget,node=a.location;
+ const ongoing=activeBattles(s).find(r=>r.banditCampId===id);
+ if(ongoing&&campaignBattleSide(s,ongoing,a)>=0){joinBattle(s,ongoing,a);return;}
+ const defenders=banditDefender(s,node,id);
+ if(defenders){makeEncounter(s,a,[defenders],node,'field',armyPosition(s,a));return;}
+ delete a.banditTarget;
+ const route=city(s,a.homeCity)?.owner===a.faction&&findCampaignRoute(s,node,a.homeCity,a.faction);
+ a.route=route||[];a.target=a.route.length?a.homeCity:null;
+ a.task=a.target?'讨贼返城':'原地待命';
+ log(s,a.name+'抵达'+city(s,node).name+'，'+(ongoing?'贼寨已在交战':'原寨已不在')+'，'+a.task+'。','war');
+}
 function moveArmies(s){
   const movements=[];
-  for(const a of s.armies){if(a.disbanded||armyBattle(s,a.id)||!a.route.length||a.cooldownDay>s.campaign.day||!armyTroops(a))continue;
+  for(const a of [...s.armies]){
+    if(a.disbanded||armyBattle(s,a.id)||a.cooldownDay>s.campaign.day||!armyTroops(a))continue;
+    if(!a.route.length){
+      if(a.banditTarget&&a.location===a.target)resolveRaid(s,a);
+      continue;
+    }
     const next=a.travel?.to||a.route[0],owner=city(s,next)?.owner,withdrawal=a.diplomaticWithdrawal?.route.includes(next);
+    if(a.banditTarget&&a.route.length>1&&!isJunction(s,next)&&owner!==a.faction&&!diplomaticPassage(s,a.faction,next,'military',null,a)){a.task='讨伐路线受阻，等待改令';continue;}
     if(owner&&owner!==a.faction&&owner!=='neutral'&&!factionsHostile(s,a.faction,owner)&&!withdrawal&&!diplomaticPassage(s,a.faction,next,'military',null,a)){a.task='等待军事通行许可';continue;}
     const road=chosenRoad(s,a.location,next,a.travel?(a.travel.road||'main'):a.roadPolicy);
     if(missingShips(a,road)){a.task='缺少船只，等待整备';continue;}
@@ -423,21 +446,19 @@ function moveArmies(s){
     const defender=s.armies.find(e=>factionsHostile(s,e.faction,a.faction)&&!e.disbanded&&!armyBattle(s,e.id)&&e.cooldownDay<=s.campaign.day&&sameEdge(e.travel,a.travel.from,a.travel.to,a.travel.road||'main')&&liveSoldiers(s,e)>0&&(()=>{const p=e.travel.from===a.travel.from?e.travel.progress:m.length-e.travel.progress;return p>=m.before-.01&&p<=m.after+.01;})());
     if(defender){a.travel.progress=defender.travel.from===a.travel.from?defender.travel.progress:m.length-defender.travel.progress;makeEncounter(s,a,[defender],a.travel.to,'field',armyPosition(s,a));continue;}
     if(a.travel.progress<m.length)continue;
-    const destination=a.travel.to,existing=activeBattles(s).find(r=>r.cityId===destination&&(r.kind==='siege'||r.postBattle||r.banditCampId||isJunction(s,destination)&&r.kind==='field'&&r.armies.every(a=>!a.travel)));
+    const destination=a.travel.to;
+    if(a.banditTarget&&a.route.length===1){
+      a.location=destination;a.travel=null;a.route.shift();resolveRaid(s,a);continue;
+    }
+    const existing=activeBattles(s).find(r=>!r.banditCampId&&r.cityId===destination&&(r.kind==='siege'||r.postBattle||isJunction(s,destination)&&r.kind==='field'&&r.armies.every(a=>!a.travel)));
     if(existing&&campaignBattleSide(s,existing,a)<0){a.travel.progress=Math.max(0,m.length-.01);a.task=isJunction(s,destination)?'路口交战，外围待命':'围城外待命';continue;}
     a.location=destination;a.travel=null;a.route.shift();
     const friendlyArrival=s.cities.find(c=>c.id===destination&&c.owner===a.faction);if(friendlyArrival)admitCityWounded(friendlyArrival,a.units);
     if(existing&&campaignBattleSide(s,existing,a)>=0){joinBattle(s,existing,a);continue;}
-    const defenders=s.armies.filter(e=>e!==a&&!e.travel&&e.location===destination&&factionsHostile(s,e.faction,a.faction)&&!armyBattle(s,e.id)&&armyTroops(e)>0);
+    const defenders=s.armies.filter(e=>e!==a&&!e.banditCampId&&!e.travel&&e.location===destination&&factionsHostile(s,e.faction,a.faction)&&!armyBattle(s,e.id)&&armyTroops(e)>0);
     const c=city(s,destination);
-    if(c.citySize==='small'&&c.owner===a.faction&&!defenders.length&&!a.route.length){
-      const bandits=banditDefender(s,destination);
-      if(bandits){makeEncounter(s,a,[bandits],destination,'field',armyPosition(s,a));continue;}
-    }
     if(isJunction(s,destination)){
       if(defenders.length){makeEncounter(s,a,defenders,destination,'field',armyPosition(s,a));continue;}
-      const bandits=!a.route.length&&banditDefender(s,destination);if(bandits){makeEncounter(s,a,[bandits],destination,'field',armyPosition(s,a));continue;}
-      if(a.banditTarget&&!a.route.length){const route=findCampaignRoute(s,destination,a.homeCity,a.faction);if(route){a.route=route;a.target=route.length?a.homeCity:null;a.task='讨贼返城';}delete a.banditTarget;continue;}
       if(!a.route.length){a.target=null;a.task=({gate:'关卡驻守',port:'港口驻守'}[c.kind]||'府驻守');}
       continue;
     }
@@ -600,7 +621,7 @@ function finishPreparedDay(s){
   const focused=battleRecord(s,c.focusId);if(focused&&!battleVisible(s,focused)){delegateCurrent(s);c.resumeId=null;}
   if(s.campaign.allAI){const winner=s.cities.find(isMainCity)?.owner;if(winner&&winner!=='neutral'&&s.cities.filter(isMainCity).every(c=>c.owner===winner))s.finished='victory';}
   else if(s.cities.filter(isMainCity).every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
-  if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
+  if(boundary){c.planningStocks=harvestStocks(s);c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
   if(pendingCourt(s))return {paused:true,court:true,dayEnded:true};
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
 }
@@ -639,6 +660,7 @@ function validateCampaignInCatalog(value){
   validateCourt(value,fail);
   fail(typeof c.playerFaction==='string'&&(c.scenarioId?(c.allAI?campaignFactions(c):nationalScenario(c.scenarioId).factions).includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
   if(c.scenarioId){const allowed=new Set([...campaignFactions(c),'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}
+  if(c.planningStocks!==undefined)fail(['gold','grain','manpower'].every(k=>Number.isFinite(c.planningStocks?.[k])&&c.planningStocks[k]>=0),'旬初库存无效');
   fail(integer(c.day)&&c.day>=1&&['planning','executing'].includes(c.phase)&&typeof c.dayPrepared==='boolean'&&integer(c.stepInDay,CAMPAIGN.stepsPerDay));
   const opening=c.scenarioDocument??nationalScenario(c.scenarioId);
   const startDay=opening?.month?scenarioStartDay({month:opening.month,day:opening.day??1}):undefined;
@@ -660,6 +682,7 @@ function validateCampaignInCatalog(value){
     const original=armyBattle(value,a.id)?.armies.find(source=>source.id===a.id)||a;
     fail(a.units.filter(u=>u.first).length<=armyFrontlineCapacity(original),'军团首发超出容量');
     if(a.travel){const t=a.travel,road=campaignRoads(value,t.from,t.to).find(r=>r.id===(t.road||'main'));fail(road&&!missingShips(a,road)&&t.from===a.location&&num(t.progress,roadLength(value,t.from,t.to)),'行军位置无效');}
+    if(a.banditTarget!==undefined)fail(c.bandits.camps.some(camp=>camp.id===a.banditTarget&&camp.nodeId===a.target)&&(a.route.length?a.route.at(-1)===a.target:a.location===a.target),'讨伐目标与路线不符');
     if(a.route.length){let from=a.location;for(const to of a.route){fail(value.roads.some(([x,y])=>x===from&&y===to||x===to&&y===from),'军令路线无效');from=to;}fail(!a.travel||a.route[0]===a.travel.to,'行军路线与位置不一致');}
     if(a.supplyLine)fail(city(value,a.supplyLine.source)&&Array.isArray(a.supplyLine.path)&&a.supplyLine.path.every(id=>city(value,id))&&num(a.supplyLine.distance)&&num(a.supplyLine.rate),'粮道无效');
   }

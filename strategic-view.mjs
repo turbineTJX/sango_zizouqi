@@ -1,3 +1,4 @@
+import {marchSummary} from './campaign-info-status.mjs';
 import {officerFace} from './page-visuals.mjs';
 import {metricLabel,capacityLine,factionFlag} from './visual-metrics.mjs';
 import {loyaltyLoss} from './officer-bands.mjs';
@@ -234,7 +235,7 @@ function armyPanel(s,a){
   return `<div class="strategy-panel-body"><h2>${esc(a.name)}</h2>${infoLink('army',a.id,'详情')}<p>${location} · ${armyWaitingOrder(s,a.id)?'等待内政完成后出发':r?'正在交战':a.task}</p><div class="strategy-stats"><span><span>${metricLabel('部队数')}</span><b>${counts.unitCount} 队</b><small>待整编 ${a.units.filter(u=>u.troops===0).length} 人</small></span><span><span>${metricLabel('现役兵')}</span><b>${fmt(counts.soldiers)}</b></span><span><span>${metricLabel('伤兵')}</span><b>${fmt(counts.wounded)}</b></span><span><span>${metricLabel('士气')}</span><b>${fmt(a.morale)} / 100</b>${capacityLine(Math.round(a.morale),Math.round(100))}</span><span>${{normal:'常行',light:'轻装',forced:'急行'}[a.marchMode||'normal']}行动力<b>${integerText(armyActionPoints(a))} 点</b></span><span><span>${metricLabel('每日耗粮')}</span><b>${fmt(need)}</b></span><span><span>${metricLabel('携粮')}</span><b>${fmt(a.supply)} / ${fmt(a.supplyCapacity)}</b>${capacityLine(Math.round(a.supply),Math.round(a.supplyCapacity))}</span><span><span>${metricLabel('无补给续航')}</span><b>${supplyDuration(a.supply,need)}</b></span></div>
   <div class="supply-status ${a.hunger?'danger':''}"><b>${connection?`粮道连接 · ${byId(connection.source).name}`:'粮道未连接'}</b><span>昨日运入 ${fmt(a.supplyIn)}</span><small>${hungerNotice(a)||'未缺粮'}</small></div>
   ${a.units.some(u=>u.spoilsGold||u.spoilsGrain)?`<p>待入库战利品：${a.units.reduce((n,u)=>n+(u.spoilsGold||0),0)}金、${a.units.reduce((n,u)=>n+(u.spoilsGrain||0),0)}粮</p>`:""}
-  ${a.route.length?`<p class="march-road-summary">前往 ${esc(byId(a.route.at(-1)).name)}　${listDetail('行军路线',['起点','终点','道路','消耗'],a.route.map((to,i)=>{
+  ${a.target?`<p class="march-road-summary">${esc(marchSummary(s,a)||byId(a.target).name)}　${listDetail('行军路线',['起点','终点','道路','消耗'],a.route.map((to,i)=>{
    const from=i?a.route[i-1]:a.location,road=i===0&&a.travel?(a.travel.road||'main'):a.roadPolicy,cost=roadCost(s,from,to,road);
    return [byId(from).name,byId(to).name,campaignRoads(s,from,to).find(r=>r.cost===cost)?.name,cost+' 点'];
   }),'段')}</p>`:''}

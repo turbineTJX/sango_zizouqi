@@ -105,3 +105,15 @@ test('current and last turn include read reports, live offers are versioned, oth
  s.campaign.day+=10;assert.ok(councilReports(s).previous.includes(note));
  s.campaign.day+=10;assert.ok(!councilReports(s).previous.includes(note));
 });
+
+test('驳回剩余保留已批准意见，恢复原案才撤销批准',()=>{
+ const s=newCampaign(521200,'guandu-200','force-2'),hearing=conveneCouncil(s,openCouncil(s));
+ const first=answerCouncil(s,hearing,0,true),approved=first.issues[0];
+ assert.equal(approved.status,'accepted');
+ assert.match(councilMarkup(s,first),/data-action="council-remaining"/);
+ const rest=answerCouncil(s,first,'remaining');
+ assert.equal(rest.terms[approved.key],approved.value);
+ assert.equal(rest.issues[0].status,'accepted');
+ assert.ok(rest.issues.slice(1).every(i=>i.status==='rejected'));
+ assert.deepEqual(answerCouncil(s,rest,'all').terms,hearing.original.terms);
+});

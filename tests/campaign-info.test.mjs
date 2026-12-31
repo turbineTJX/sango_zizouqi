@@ -269,7 +269,7 @@ test('army destination retains known raid identity and falls back after retarget
  for(const id of ['status','overview'])assert.match(detail().sections.find(x=>x.id===id).html,/陈留贼寨/);
  assert.equal(JSON.stringify(s),before);
  delete a.banditTarget;
- for(const id of ['status','overview'])assert.match(detail().sections.find(x=>x.id===id).html,/陈留贼寨/);
+ for(const id of ['status','overview'])assert.doesNotMatch(detail().sections.find(x=>x.id===id).html,/陈留贼寨/);
  a.target='luoyang';assert.doesNotMatch(campaignInfoSections(detail()),/陈留贼寨/);
  a.target='chenliu';s.campaign.bandits.observations[s.campaign.playerFaction]['test-raid'].data.clearedDay=s.campaign.day;
  assert.doesNotMatch(campaignInfoSections(detail()),/陈留贼寨/);

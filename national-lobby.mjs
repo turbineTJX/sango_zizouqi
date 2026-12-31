@@ -15,7 +15,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sizeLabel=c=>c.citySize==='small'?'府':citySizeName(c);
 function scenarioCounts(world){
  const large=world.cities.filter(c=>c.citySize==='large').length;
- return `<dl class="scenario-counts"><div><dt>大城</dt><dd>${large}</dd></div><div><dt>府</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
+ return `<dl class="scenario-counts"><div><dt>主城</dt><dd>${large}</dd></div><div><dt>府</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
 }
 const leader=f=>NATIONAL_FACTIONS[f].leaderId||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)?.id;
 function map(spec,selected,w=nationalWorld(spec.id)){
@@ -167,7 +167,7 @@ function nationalLobbyInCatalog(resume,draft,spec,custom){
    <div class="force-showcase">${selected?`
     <div class="ruler-portrait" data-art-portrait="${esc(leader(selected))}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
     <div class="force-summary"><h2>${factionFlag(f)}${esc(f.name)}</h2>
-     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog" title="${label}" aria-label="${label} ${count}">${icon(key==='cities'?'city':'people')}<b>${count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
+     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog" title="${label}" aria-label="${key==='cities'?holdingCount(force.cities):label+' '+count}">${icon(key==='cities'?'city':'people')}<b>${key==='cities'?holdingCount(force.cities):count}</b></button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
     </div>`:`<div class="scenario-scene">${portraits(spec)}</div>${scenarioStory(spec,world)}`}
    </div>
    <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 府</small></div>
@@ -219,7 +219,11 @@ function openingForce(spec,faction,world){
  return {cities:world.cities.filter(c=>c.owner===faction),officers};
 }
 
-const forceTabs=(force,button)=>[['cities','城池'],['officers','武将']].map(([key,label])=>button(key,label,force[key].length)).join('');
+function holdingCount(cities){
+ const posts=cities.filter(c=>c.citySize==='small').length;
+ return '主城 '+(cities.length-posts)+' · 府 '+posts;
+}
+const forceTabs=(force,button)=>[['cities','据点'],['officers','武将']].map(([key,label])=>button(key,label,force[key].length)).join('');
 
 // Keep this preview separate from the active campaign, including its officer library.
 export function nationalDetail({scenarioId,faction},tab){
@@ -240,7 +244,7 @@ export function nationalDetail({scenarioId,faction},tab){
 
 export function nationalDetailMarkup(detail){
  const {tab,query='',direction='desc'}=detail,cities=tab==='cities';
- const columns=cities?[['name','城池'],['province','地域'],['size','规模'],['count','驻将']]:[['name','姓名'],['place','驻地'],...OFFICER_STATS];
+ const columns=cities?[['name','据点'],['province','地域'],['size','规模'],['count','驻将']]:[['name','姓名'],['place','驻地'],...OFFICER_STATS];
  const sort=detail.sort||(cities?'count':'leadership'),placeholder=cities?'城名或地域':'姓名或驻地';
  const keyword=query.trim();
  const rows=detail[tab].filter(r=>[r.name,cities?r.province:r.place].some(v=>v?.includes(keyword)));

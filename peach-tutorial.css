@@ -36,6 +36,8 @@
 }
 .peach-officer .peach-face { width: min(100%,26vh,240px); }
 .peach-line strong,.peach-officer strong { font-size: clamp(18px,1.5vw,24px); letter-spacing: .1em; color: var(--ui-gilding); }
+.peach-line b { color: var(--ui-gilding); font-weight: normal; }
+.peach-line small { line-height: 1.55; text-wrap: balance; }
 .peach-school small { font-size: var(--ui-text-sm); color: var(--ui-muted); font-weight: normal; }
 .peach-orders { font-size: clamp(16px,1.35vw,20px); line-height: 1.65; }
 .peach-orders h2 { font-size: clamp(22px,2vw,32px); line-height: 1.4; color: var(--ui-hot-gold); margin: 0 0 1em; }
@@ -98,6 +100,15 @@
   pointer-events: auto;
 }
 #app .unit-map-caption > .lesson-unit-name span { display: block; color: var(--ui-hot-gold); }
+#battle-board:not(.stacked-captions) .unit-map-caption:has(> .paused-unit-name) {
+  --battle-caption-bar: 5em;
+  height: calc(1.45em + 14px);
+}
+#app .unit-map-caption > .paused-unit-name { white-space: nowrap; color: #c6f2df; background: var(--ui-field-fill); }
+#app .paused-unit-name::before { content: "● "; }
+#app .unit-map-caption > .paused-unit-name.side-1 { color: #ffcab2; }
+#app .paused-unit-name.side-1::before { content: "◆ "; }
+#app .paused-unit-name.critical::after { content: " !"; font-weight: bold; color: var(--ui-hot-gold); }
 #app .lesson-unit-name ~ .map-health-bar { grid-row: 2; }
 #app .lesson-unit-name ~ .map-intent-pips { grid-row: 3; }
 #battle-board.stacked-captions .unit-map-caption:has(> .lesson-unit-name) {
@@ -138,10 +149,10 @@
 body:has([data-peach-step=command]) .stratagem-picker [data-command="disrupt"]:enabled {
   outline: 2px solid var(--ui-hot-gold); outline-offset: 2px; box-shadow: 0 0 14px var(--ui-gilding);
 }
-#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="4"] {
+#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="6"] {
   background: var(--ui-hot-gold); opacity: .92;
 }
-#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="4"]::before {
+#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="6"]::before {
   content: ""; position: absolute; inset: 26%; background: var(--ui-ink); pointer-events: none;
   clip-path: polygon(40% 0,60% 0,60% 55%,92% 40%,50% 100%,8% 40%,40% 55%);
   transform: rotate(-30deg);

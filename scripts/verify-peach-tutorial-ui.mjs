@@ -127,7 +127,7 @@ async function battle(before,viewport){
  // Exercise the transition unlocked by Liu Bei.
  await page.locator('.peach-actions [data-action="peach-battle"]').click();
  const zhang=page.locator('.battle-unit[data-unit="person-433"]');
- const cell=page.locator('[data-deploy-x="4"][data-deploy-y="4"]');
+ const cell=page.locator('[data-deploy-x="4"][data-deploy-y="6"]');
  await zhang.waitFor();
  await page.locator('.scene-loading[open]').waitFor({state:'hidden'});
  const position=el=>el.evaluate(node=>[node.style.left,node.style.top]);

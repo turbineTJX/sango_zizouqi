@@ -2,8 +2,8 @@
   "date": "2026-12-31",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 414,
-  "referenceHash": "219d1dd8d3949a3c76148f56813f8ef13932c4fd8ede565637758a311f948fcd",
+  "screenshots": 420,
+  "referenceHash": "d965a81b7a4518ff0fddd6d7bfd55d577cfacca18f6944544bff672c5005eeb3",
   "items": [
     {
       "id": "action-115",
@@ -42,9 +42,10 @@
         "guide",
         "council-reports",
         "turn-overview",
+        "council-remaining",
         "council-hearing",
         "first-turn",
-        "first-harvest",
+        "harvest-turn",
         "opening-cities",
         "opening-officers"
       ]
@@ -159,6 +160,7 @@
       "name": "打开城市命令",
       "screenshots": [
         "guide",
+        "post-stocks",
         "city-menu",
         "city-detail"
       ]
@@ -179,6 +181,7 @@
       "id": "action-3",
       "name": "查找军团或战线",
       "screenshots": [
+        "raid-route",
         "map-companies",
         "army-card",
         "army-detail",
@@ -512,6 +515,7 @@
       "id": "action-28",
       "name": "从现有部队出征",
       "screenshots": [
+        "raid-bonds",
         "expedition-range",
         "expedition-select",
         "naval-expedition",
@@ -542,7 +546,7 @@
       "name": "移除已选部队",
       "screenshots": [
         "expedition-select",
-        "expedition-landscape"
+        "expedition-remove"
       ]
     },
     {
@@ -553,7 +557,10 @@
         "bandit-expedition",
         "bandit-roles",
         "bandit-target",
-        "bandit-review"
+        "bandit-review",
+        "raid-bonds",
+        "raid-review",
+        "raid-route"
       ]
     },
     {
@@ -975,6 +982,7 @@
       "id": "action-76",
       "name": "查看战场与部队",
       "screenshots": [
+        "paused-names",
         "reinforcement-intel",
         "battle-journal-attack",
         "battlefield",
@@ -1060,6 +1068,7 @@
       "id": "action-83",
       "name": "核阅战果",
       "screenshots": [
+        "shield-receipt",
         "battle-return",
         "lesson-review",
         "standalone-report",
@@ -1081,12 +1090,13 @@
       "name": "进行",
       "screenshots": [
         "turn-overview",
+        "council-remaining",
         "council-hearing",
         "opening-ready",
         "turn-ready",
         "turn-proposal",
         "teamwork-live",
-        "harvest"
+        "harvest-turn"
       ]
     },
     {
@@ -1107,11 +1117,10 @@
       "id": "action-95",
       "name": "查看旬收获",
       "screenshots": [
-        "harvest",
+        "harvest-turn",
+        "harvest-fold",
         "opening-intel",
-        "teamwork-harvest",
         "teamwork-detail-mobile",
-        "teamwork-harvest-mobile",
         "teamwork-market",
         "opportunity-harvest",
         "opportunity-market",

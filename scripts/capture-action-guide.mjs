@@ -172,8 +172,16 @@ function campaignWithScoutReport(){
 function waitForMap(){
  return page.waitForFunction(()=>{
   const map=document.querySelector('.national-world')?.dataset;
-  return map?.mapGPUReady==='true'&&map.mapSpritePending==='0'&&!map.mapFlight&&map.mapCameraMoving!=='true';
- });
+  const ready=map?.mapGPUReady==='true'&&map.mapSpritePending==='0'||document.querySelector('.national-world .ancient-atlas-terrain')?.dataset.isolated==='true';
+  return ready&&!map.mapFlight&&map.mapCameraMoving!=='true';
+ },null,{timeout:45000});
+}
+async function drag(from,to,id,title){
+ const src=await from.boundingBox(),dst=await to.boundingBox();
+ await page.mouse.move(src.x+src.width/2,src.y+src.height/2);await page.mouse.down();
+ await page.mouse.move(dst.x+dst.width/2,dst.y+dst.height/2,{steps:8});
+ await page.locator('.strategic-drag-tip:not(.invalid)').waitFor();
+ await shot(id,title,null,{keepPointer:true});await page.mouse.up();
 }
 async function shot(id,title,selector=null,{keepPointer=false}={}){
  if(selector)await page.locator(selector).first().scrollIntoViewIfNeeded();
@@ -289,7 +297,11 @@ const groups={
   await enterCouncil(page);
   await shot('turn-overview','本旬方针、拟办事项与手动办理');
   await click('council-convene');
-  if(await a('council-dismiss').count())await click('council-dismiss');
+  if(await a('council-approve').count()>1){
+   await a('council-approve').first().click();
+   await shot('council-remaining','保留已批准意见，驳回其余意见，或撤销批准恢复原案');
+   await click('council-remaining');
+  }else if(await a('council-dismiss').count())await click('council-dismiss');
   await shot('council-hearing','裁决异议后点“批准方案”');
   await click('council-adopt');await page.locator('.hall').waitFor({state:'hidden'});
   assert.ok((await save()).campaign.council);
@@ -319,7 +331,7 @@ const groups={
   await click('peach-battle');
   await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
   await shot('peach-deploy','拖张飞到亮格，枪兵拦骑兵');
-  await page.locator('.battle-unit[data-unit="person-433"]').dragTo(page.locator('[data-deploy-x="4"][data-deploy-y="4"]'));
+  await page.locator('.battle-unit[data-unit="person-433"]').dragTo(page.locator('[data-deploy-x="4"][data-deploy-y="6"]'));
   await click('pause');await click('speed');await click('speed');
   await page.locator('[data-peach-step="command"]').waitFor({timeout:90000});
   await page.locator('#command-cue.ready').click();await shot('peach-command','军略蓄满，选关羽的攻心乱敌');
@@ -1035,9 +1047,9 @@ const groups={
   await city(home.id);await closeMapCard();await waitForMap();
   const scout=page.locator('.scout-company.figure-ready').first();
   await scout.waitFor();await card().locator('[data-map-figure="army"].figure-ready').waitFor();
-  const box=await scout.boundingBox();
+  const box=await scout.boundingBox(),view=await page.locator('.national-world').getAttribute('data-camera-view-box');
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-430);
-  await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapCameraMoving==='false');
+  await page.waitForFunction(before=>document.querySelector('.national-world')?.dataset.cameraViewBox!==before,view);
   await waitForMap();await shot('map-companies','举旗的军团与携弓的单骑斥候');
  },
  async 'treasure-editor'(){
@@ -1387,14 +1399,16 @@ const groups={
   await duties.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await choice.isChecked());assert.deepEqual(await save(),before);
  },
+ async expeditionRange(){
+  await load();await command('expedition','chenliu');
+  const units=page.locator('[data-command-army-unit]:enabled');
+  await drag(units.first(),units.nth(2),'expedition-range','沿选择列框选三队');
+  assert.equal(await page.locator('.selected-unit-chip').count(),3);await shot('expedition-select','核对已选部队与兵力');
+  await units.nth(2).uncheck();
+  assert.equal(await page.locator('.selected-unit-chip').count(),2);
+  await shot('expedition-remove','取消勾选只影响出征名单');
+ },
  async directInteraction(){
-  async function drag(from,to,id,title){
-   const src=await from.boundingBox(),dst=await to.boundingBox();
-   await page.mouse.move(src.x+src.width/2,src.y+src.height/2);await page.mouse.down();
-   await page.mouse.move(dst.x+dst.width/2,dst.y+dst.height/2,{steps:8});
-   await page.locator('.strategic-drag-tip:not(.invalid)').waitFor();
-   await shot(id,title,null,{keepPointer:true});await page.mouse.up();
-  }
   const s=newCampaign(203,'guandu-200');
   assert.equal(assignDomestic(s,'xuchang','commerce','cao'),null);
   setDomesticAutoApprove(s,true);beginDomesticTurn(s);setDomesticAutoApprove(s,false);
@@ -1413,10 +1427,7 @@ const groups={
   const {damagedCity}=await import('../tests/helpers/war-damage.mjs');
   await load(damagedCity(),'战后许昌，四个重建方向与可委任岗位');await city();await click('city-domestic');
   await page.locator('.war-recovery').waitFor();await shot('recovery-city','战后损失、受损设施和重建方向');
-  await load();await command('expedition','chenliu');
-  const units=page.locator('[data-command-army-unit]:enabled');
-  await drag(units.first(),units.nth(2),'expedition-range','沿选择列框选三队');
-  assert.equal(await page.locator('.selected-unit-chip').count(),3);await shot('expedition-select','核对已选部队与兵力');
+  await groups.expeditionRange();
   await load();await click('faction-domestic');
   await shot('affairs-focus','补缺优先、统一委任和城市重心','.staffing-summary');
   const rows=page.locator('.priority-row'),last=await rows.nth(5).getAttribute('data-priority-direction');
@@ -2487,6 +2498,58 @@ const groups={
   await page.locator('dialog.list-detail').getByRole('button',{name:'返回',exact:true}).click();
   await shot('technology-details','进阶科技的效果、复合设施及真实人员条件','[data-technology="militarySupply"]');
   await page.setViewportSize({width:390,height:844});await shot('technology-details-mobile','手机查看进阶科技效果与缺少条件','[data-technology="militarySupply"]');
+ },
+ async playtest(){
+  const {openCouncil,conveneCouncil,answerCouncil,adoptCouncil}=await import('../council-plan.mjs');
+  const {knownBanditCamps}=await import('../bandit-state.mjs');
+  const s=newCampaign(521200,'guandu-200','force-2');
+  const h=conveneCouncil(s,openCouncil(s));
+  adoptCouncil(s,answerCouncil(s,h,'all'));
+  assert.equal(beginExecution(s),null);
+  for(let d=0;d<10;d++)assert.ok(advanceCampaignDay(s).dayEnded);
+  await load(s,'官渡风云刘备，首旬批准原案后从任城讨伐夏丘贼寨');
+  await waitForMap();
+  await page.locator('.harvest-title').click();
+  assert.match(await page.locator('.harvest-ledger').innerText(),/19,524/);
+  await shot('harvest-turn','旬初至旬末，分别核对筹划、执行和入库金额');
+  await page.keyboard.press('Escape');
+  await page.locator('.harvest-reopen').waitFor();
+  await shot('harvest-fold','收起后保留本旬收获入口，探报仍在原处');
+  const directory=async kind=>page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="'+kind+'"]').click();
+  await directory('city');
+  await page.locator('[data-action="map-quick-select"][data-kind="city"]').filter({hasText:'任城'}).click();
+  await waitForMap();
+  await shot('post-stocks','任城是小沛所辖的府，查看驻军和粮仓');
+  await closeMapCard();
+  const camp=knownBanditCamps(s).find(c=>c.name==='夏丘贼寨'),from=s.cities.find(c=>c.name==='任城');
+  await page.locator('[data-action="bandit-open"][data-camp="'+camp.id+'"]').press('Enter');
+  await page.locator('[data-bandit-target][data-town="'+from.id+'"]').click();
+  for(const u of from.units)await page.locator('[data-command-army-unit="'+u.id+'"]').check();
+  const table=page.locator('.expedition-selection > .combat-comparison');
+  assert.ok(await table.evaluate(el=>el.clientWidth>=el.scrollWidth-1));
+  await shot('raid-bonds','选张飞与陈到，同屏比较战法、个人羁绊和交情');
+  for(let i=0;i<3;i++)await click('campaign-command-next');
+  await page.locator('.command-decree').waitFor();
+  await shot('raid-review','确认目标是夏丘贼寨，只攻寨，不夺府');
+  await click('campaign-pick-confirm');
+  await directory('army');
+  await page.locator('.map-quick-directory').getByText(/讨伐夏丘贼寨.*途经小沛/).waitFor();
+  await shot('raid-route','军团列出最终目标、下一站及预计剩余天数');
+  const scene=generateBattle(historicalBattleDraft('hefei')),b=scene.battle;
+  assert.equal(deployUnit(b,'person-70',2,3),null);
+  lockDeployment(b);
+  while(b.tick<50&&!b.result)stepBattle(b);
+  assert.equal(issueCommand(b,'fortify',{x:3,y:5}),null);
+  await load(scene,'合肥第 50 回合，李典在桥头施放金城汤池',true);
+  await page.locator('.paused-unit-name').first().waitFor();
+  await shot('paused-names','暂停看姓名，圆点为我军，菱形为敌军，叹号提示兵力低');
+  while(!b.result)stepBattle(b);
+  settleBattle(scene);
+  await load(scene,'合肥守城结束后核对金城汤池',true);
+  await page.locator('.result-breakdown>summary').click();
+  await page.locator('.shield-report>summary').click();
+  await page.locator('.shield-report').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await shot('shield-receipt','比较军略对全队的吸收量与施令者替友承伤');
  },
  async bandits(){
   const b=newCampaign(521200,'coalition-190','cao'),camp=b.campaign.bandits.camps.find(c=>c.nodeId==='junction:chenliu:xuchang');

@@ -114,7 +114,7 @@ export function settleEncounter(s,r){
    emit(s,{cityId},'event',c.name+'战后待办。'+(lost.length?lost.join('、')+'。':'')+(occupation?'':warDamageText(c)+'。'));
   }
   for(const id of r.armyIds){const a=campaignArmy(s,id);if(!a||a.disbanded||a.banditCampId)continue;const side=campaignBattleSide(s,r,a);const lost=b.result.winner!==side&&(b.result.winner!==null||side===r.attackSide);if(!r.diplomaticCeasefire)a.morale=Math.max(25,Math.min(100,a.morale+(lost?-18:8)));returnArmy(s,a,r,lost);}
-  r.settled=true;r.awaiting=false;r.endedDay=s.campaign.day;r.report={winner:b.result.winner,reason:b.result.reason,stats,growth,buildings:buildingChanges,warDamage,woundedCapture};
+  r.settled=true;r.awaiting=false;r.endedDay=s.campaign.day;r.report={...(b.shieldReceipts?{shieldReceipts:b.shieldReceipts}:{}),winner:b.result.winner,reason:b.result.reason,stats,growth,buildings:buildingChanges,warDamage,woundedCapture};
   if(woundedCapture.poolCityId){const c=city(s,woundedCapture.poolCityId);woundedCapture.poolFaction=c.owner;c.wounded+=woundedCapture.received;}
   receiveResidentWounded(s,admissions);
   if(r.banditCampId)settleBanditBattle(s,r);
@@ -156,5 +156,5 @@ export function settleEncounter(s,r){
 }
 export function settleDiplomaticCeasefire(s,a,b){
  for(const r of activeBattles(s).filter(r=>r.armies.some(x=>x.faction===a&&r.armies.some(y=>y.faction===b&&campaignBattleSide(s,r,x)!==campaignBattleSide(s,r,y))))){r.diplomaticCeasefire=true;r.battle.result={winner:null,reason:'停战退兵'};settleEncounter(s,r);}
- for(const x of s.armies.filter(x=>[a,b].includes(x.faction)&&!armyBattle(s,x.id))){const owner=city(s,x.target||x.location)?.owner;if(owner!==a&&owner!==b||owner===x.faction)continue;const best=diplomaticRetreat(s,x.faction,x.location,roadEdgeForArmy(s,x),[a,b]);if(best){x.location=best.path.location;x.route=best.path.route;x.target=x.route.length?best.id:null;x.travel=best.path.progress>0&&x.route.length?{from:x.location,to:x.route[0],road:'main',progress:roadLength(s,x.location,x.route[0])*best.path.progress/roadCost(s,x.location,x.route[0])}:null;x.task='停战退兵';x.diplomaticWithdrawal={from:a,to:b,route:[...x.route]};}}
+ for(const x of s.armies.filter(x=>[a,b].includes(x.faction)&&!armyBattle(s,x.id))){const owner=city(s,x.target||x.location)?.owner;if(owner!==a&&owner!==b||owner===x.faction)continue;const best=diplomaticRetreat(s,x.faction,x.location,roadEdgeForArmy(s,x),[a,b]);if(best){delete x.banditTarget;x.location=best.path.location;x.route=best.path.route;x.target=x.route.length?best.id:null;x.travel=best.path.progress>0&&x.route.length?{from:x.location,to:x.route[0],road:'main',progress:roadLength(s,x.location,x.route[0])*best.path.progress/roadCost(s,x.location,x.route[0])}:null;x.task='停战退兵';x.diplomaticWithdrawal={from:a,to:b,route:[...x.route]};}}
 }

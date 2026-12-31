@@ -1,3 +1,4 @@
+import {knownRaid} from './bandit-state.mjs';
 import {runCoordinatedAction} from './ai-policy/action-runtime.mjs';
 import {pendingArmyAppointments} from './postbattle-appointments.mjs';
 import {deliverBanditLoot} from './bandit-loot.mjs';
@@ -32,7 +33,7 @@ export function stationArmy(c,a,grain=a.supply){
 export function consolidateCityArmies(s,{opening=false}={}){
  receiveResidentWounded(s);
  for(const c of s.cities)unloadArmyGrain(c);
- for(const a of [...s.armies]){const c=city(s,a.location);if(pendingArmyAppointments(s).some(p=>p.armyId===a.id)||a.diplomaticTask||a.travel||a.route.length||armyBattle(s,a.id)||a.disbanded||armyWaitingOrder(s,a.id)||c?.owner!==a.faction)continue;
+ for(const a of [...s.armies]){const c=city(s,a.location);if(pendingArmyAppointments(s).some(p=>p.armyId===a.id)||a.diplomaticTask||a.travel||a.route.length||a.banditTarget||armyBattle(s,a.id)||a.disbanded||armyWaitingOrder(s,a.id)||c?.owner!==a.faction)continue;
   // A larger warehouse does not grant more starting provisions. Real returns
   // after the opening always keep their whole load, including pending baggage.
   const grain=opening?Math.min(a.supply,Math.max(0,openingGrainLimit(c)-c.grain)):a.supply;
@@ -43,12 +44,25 @@ export function consolidateCityArmies(s,{opening=false}={}){
  if(s.campaign.bandits)deliverBanditLoot(s);
  syncResourceTotals(s);
 }
+export function raidAccessError(s,target,faction){
+ const owner=city(s,target)?.owner;
+ return owner&&owner!=='neutral'&&owner!==faction&&!factionsHostile(s,faction,owner)&&!diplomaticPassage(s,faction,target)?'讨伐需先取得军事通行许可':null;
+}
 export function expeditionError(s,q,{scheduled=false,faction=playerFaction(s)}={}){
  const c=city(s,q.cityId),ids=q.officerIds,units=ids?.map(id=>c?.units.find(u=>u.id===id));
  if((!scheduled&&!isPlanning(s))||s.finished||!canFormArmyAt(s,c?.id,faction))return '当前不能从此城出征';
  if(!units?.length||units.length>10||new Set(ids).size!==ids.length||units.some(u=>!u||u.troops<=0||u.mission||u.scouting))return '请选择本城一至十支有兵力的部队';
  if(Object.hasOwn(q,'deputy')||!ids.includes(q.leader)||!ids.includes(q.advisor))return '请从出征部队中任命军团长和军师';
  if(s.armies.length>=CAMPAIGN.maxArmies)return '军团数量已达上限';
+ if(q.banditTarget){
+  if(!knownRaid(s,q.banditTarget,q.target,faction))return '请选择已探明的贼寨';
+  if(!['auto','main'].includes(q.policy))return '道路选择无效';
+  if(c.id===q.target)return q.route?.length?'本地讨伐无需绕行':null;
+  const access=raidAccessError(s,q.target,faction);
+  if(access)return access;
+  const path=q.route??findCampaignRoute(s,c.id,q.target,faction,q.policy);
+  return validMapRoute(s,c.id,q.target,path,faction)?null:'讨伐路线不能穿越无通行权的据点';
+ }
  if(diplomaticProtection(s,faction,city(s,q.target)?.owner)&&!diplomaticPassage(s,faction,q.target))return '存在外交保护条约，须先批准解约或借道';
  const guest={id:`a${s.nextId}`,units},owner=city(s,q.target)?.owner;if(owner&&owner!==faction&&owner!=='neutral'&&!factionsHostile(s,faction,owner)&&diplomaticPassage(s,faction,q.target,'military',null,guest)&&!diplomaticPassage(s,faction,q.target,'station',null,guest))return '仅有军事通行许可，停驻对方城市须批准驻军协议';
  if(q.route!==undefined&&!validMapRoute(s,c.id,q.target,q.route,faction===playerFaction(s)?null:faction))return '所选道路不连续或已失效';
@@ -57,9 +71,10 @@ export function expeditionError(s,q,{scheduled=false,faction=playerFaction(s)}={
 }
 function shared_launchExpedition(s,q,{scheduled=false,faction=playerFaction(s)}={}){
  const error=expeditionError(s,q,{scheduled,faction});if(error)return error;
- const targetOwner=city(s,q.target).owner;if(targetOwner!==faction&&!factionsHostile(s,faction,targetOwner)&&!diplomaticPassage(s,faction,q.target)){const error=declareDiplomaticWar(s,faction,targetOwner,{approved:true});if(error)return error;}
+ const targetOwner=city(s,q.target).owner;if(!q.banditTarget&&targetOwner!==faction&&!factionsHostile(s,faction,targetOwner)&&!diplomaticPassage(s,faction,q.target)){const error=declareDiplomaticWar(s,faction,targetOwner,{approved:true});if(error)return error;}
  const c=city(s,q.cityId),units=q.officerIds.map(id=>c.units.find(u=>u.id===id));admitCityWounded(c,units);
- const a={...cityForce(c,{units,leader:q.leader,advisor:q.advisor}),id:`a${s.nextId++}`,name:units.find(u=>u.id===q.leader).name+'军',route:q.route?[...q.route]:findCampaignRoute(s,c.id,q.target,faction===playerFaction(s)?null:faction,q.policy),target:q.target,roadPolicy:q.policy,stationary:false,task:'出征'};delete a.cityForce;
+ const a={...cityForce(c,{units,leader:q.leader,advisor:q.advisor}),id:`a${s.nextId++}`,name:units.find(u=>u.id===q.leader).name+'军',route:q.route?[...q.route]:findCampaignRoute(s,c.id,q.target,q.banditTarget?faction:faction===playerFaction(s)?null:faction,q.policy),target:q.target,roadPolicy:q.policy,stationary:false,task:'出征'};delete a.cityForce;
+ if(q.banditTarget){a.banditTarget=q.banditTarget;a.task='讨伐';}
  units.forEach((u,i)=>u.first=i<armyFrontlineCapacity(a));c.units=c.units.filter(u=>!q.officerIds.includes(u.id));c.grain=roundCampaignValue(c.grain-a.supply);s.armies.push(a);reconcileDomestic(s);syncResources(s);return null;
 }
 function shared_holdCampaignArmy(s,id,{scheduled=false,faction=playerFaction(s)}={}){
@@ -70,7 +85,7 @@ function shared_holdCampaignArmy(s,id,{scheduled=false,faction=playerFaction(s)}
   if(!armyTroops(a))return '请先征募兵员';
   // Keep the physical road position, including the original port on a waterway.
   // Empty routes already stop movement and retain normal supply and encounters.
-  a.route=[];a.target=null;a.task='驻守';a.stationary=true;
+  delete a.banditTarget;a.route=[];a.target=null;a.task='驻守';a.stationary=true;
   reconcileDomestic(s);return null;
 }
 function shared_orderCampaignArmy(s,id,target,policy='auto',{scheduled=false,faction=playerFaction(s),reverse=false,path}={}){
@@ -85,7 +100,7 @@ function shared_orderCampaignArmy(s,id,target,policy='auto',{scheduled=false,fac
   const from=(reverse?a.travel?.from:a.travel?.to)||a.location,route=path!==undefined?(validMapRoute(s,from,target,path,faction===playerFaction(s)?null:faction)?[...path]:null):findCampaignRoute(s,from,target,faction===playerFaction(s)?null:faction,policy);
   if(!route)return '道路不通';
   if(city(s,target).owner!==faction&&!factionsHostile(s,faction,city(s,target).owner)&&!diplomaticPassage(s,faction,target)){const error=declareDiplomaticWar(s,faction,city(s,target).owner,{approved:true});if(error)return error;}
-  delete a.diplomaticWithdrawal;
+  delete a.banditTarget;delete a.diplomaticWithdrawal;
   if(reverse&&a.travel){const t=a.travel;a.location=t.to;a.travel={...t,from:t.to,to:t.from,progress:Math.max(0,roadLength(s,t.from,t.to)-t.progress)};}
   a.roadPolicy=policy;
   a.route=a.travel?[a.travel.to,...route]:route;a.target=a.route.length?target:null;a.task=a.route.length?'行军':'驻守';if(a.route.length){a.detached=false;a.stationary=false;}reconcileDomestic(s);return null;

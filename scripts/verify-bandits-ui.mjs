@@ -45,8 +45,8 @@ async function inspectLabels(command){
   const layer=svg.querySelector('[data-map-screen-labels]')||svg;
   const find=(selector,name)=>[...layer.querySelectorAll(selector)].find(el=>el.textContent===name&&getComputedStyle(el).visibility==='visible');
   const city=find('.national-place-name','陈留'),camp=name=>find('text',name)?.parentElement;
-  const fields=command?{origin:city,target:find('.junction-name','尉氏'),near:find('.junction-name','鄢陵'),handle:svg.querySelector('[data-route-handle="0.5"]')}:
-   {city,gold:city?.parentElement.querySelector('.map-city-gold'),grain:city?.parentElement.querySelector('.map-city-grain'),neighbour:camp('鄢陵贼寨')};
+  const fields=command?{origin:city,target:find('.national-place-name','尉氏'),handle:svg.querySelector('[data-route-handle="0.5"]')}:
+   {city,gold:city?.parentElement.querySelector('.map-city-gold'),grain:city?.parentElement.querySelector('.map-city-grain'),...(svg.querySelector('[data-bandit-node="junction:atlas-qiao:xuchang"]')?{neighbour:camp('鄢陵贼寨')}:{})};
   return Object.fromEntries(Object.entries({...fields,camp:camp('尉氏贼寨')}).map(([id,el])=>{
    if(!el||!el.checkVisibility({visibilityProperty:true}))throw Error('Missing '+id);
    const {left,top,right,bottom,width,height}=el.getBoundingClientRect(),x=left+width/2,y=top+height/2;
@@ -60,7 +60,7 @@ async function inspectLabels(command){
  }
  if(command){
   assert.equal(boxes.origin.hit,'chenliu');assert.equal(boxes.target.hit,camp.nodeId);
-  assert.equal(boxes.near.hit,'junction:atlas-qiao:xuchang');assert.equal(boxes.handle.hit,'0.5');
+  assert.equal(await page.locator('[data-map-target="eligible"]').count(),0);assert.equal(boxes.handle.hit,'0.5');
  }
  return boxes;
 }
@@ -146,7 +146,7 @@ try{
  await action('campaign-command-cancel').click();await settled();
  await page.locator(`[data-bandit-node="${camp.nodeId}"]`).waitFor();
  assert.ok(await saved()===beforeOrder);
- assert.equal(launchExpedition(world,{cityId:'chenliu',officerIds:['yuanxia'],leader:'yuanxia',advisor:'yuanxia',target:camp.nodeId,policy:'auto'}),null);
+ assert.equal(launchExpedition(world,{cityId:'chenliu',officerIds:['yuanxia'],leader:'yuanxia',advisor:'yuanxia',target:camp.nodeId,banditTarget:world.campaign.bandits.camps.find(c=>c.nodeId===camp.nodeId).id,policy:'auto'}),null);
  advance();await loadMap(world,desktop);
  const active=await saved();
  const point=await page.locator('.national-world [data-city="chenliu"]').evaluate(el=>{const p=el.getScreenCTM();return [p.e,p.f];});

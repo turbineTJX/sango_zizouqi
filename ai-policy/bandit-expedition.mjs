@@ -37,13 +37,13 @@ function policy_planBanditExpedition(s,faction){
     const units=free.slice(0,count),a={...cityForce({...c,units}),units,leader:units[0].id,advisor:[...units].sort((a,b)=>b.intellect-a.intellect)[0].id},trip=marchItinerary(view,c.id,route,a,'auto'),defender={units:camp.units,leader:camp.units[0]?.id,advisor:camp.units[0]?.id,morale:70};
     if(!Number.isFinite(trip.days)||trip.days>R.aiMaximumDays||c.grain<armySupplyCapacity(units)+budget.grainNeed||armySupplyCapacity(units)<foodConsumption(units.reduce((n,u)=>n+u.troops,0),units.reduce((n,u)=>n+u.wounded,0))*(trip.days*2+10))continue;
     const attack=assessCombatForce(a,{opponents:camp.units}),defense=assessCombatForce(defender,{opponents:units});if(attack.power<defense.power*R.aiAdvantage)continue;
-    candidates.push({camp,days:trip.days,q:{cityId:c.id,officerIds:units.map(u=>u.id),leader:a.leader,advisor:a.advisor,target:camp.nodeId,policy:'auto',route}});break;
+    candidates.push({camp,days:trip.days,q:{cityId:c.id,officerIds:units.map(u=>u.id),leader:a.leader,advisor:a.advisor,target:camp.nodeId,banditTarget:camp.id,policy:'auto',...(route.length?{route}:{})}});break;
    }
   }
  }
  return candidates.sort((a,b)=>a.days-b.days||a.camp.id.localeCompare(b.camp.id));
  });
- for(const p of candidates){if(strategicDepartureError(s,{...p.q,faction}))continue;const error=launchExpedition(s,p.q,{scheduled:true,faction});if(!error){const a=s.armies.at(-1);a.banditTarget=p.camp.id;return {armyId:a.id,campId:p.camp.id};}}
+ for(const p of candidates){if(strategicDepartureError(s,{...p.q,faction}))continue;const error=launchExpedition(s,p.q,{scheduled:true,faction});if(!error){const a=s.armies.at(-1);return {armyId:a.id,campId:p.camp.id};}}
  return null;
 }
 

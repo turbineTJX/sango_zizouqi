@@ -1,3 +1,4 @@
+import {observeBanditCamps} from '../bandit-state.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -23,10 +24,11 @@ function jiyangEncounter() {
     setDomesticAutoApprove(s, true);
     const city = s.cities.find(c => c.id === 'town-29');
     const camp = s.campaign.bandits.camps.find(c => c.nodeId === 'junction:town-29:wan');
+    observeBanditCamps(s,city.owner,p=>p.id===camp.nodeId);
     const officers = city.units.filter(u => u.id !== city.governor).slice(0, 2).map(u => u.id);
     assert.equal(launchExpedition(s, {
       cityId: city.id, officerIds: officers, leader: officers[0], advisor: officers[1],
-      target: camp.nodeId, policy: 'auto'
+      target: camp.nodeId, banditTarget:camp.id, policy: 'auto'
     }, {scheduled: true, faction: city.owner}), null);
     let record;
     for (let step = 0; step < 900 && !record; step++) {

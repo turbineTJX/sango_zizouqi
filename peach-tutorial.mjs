@@ -2,7 +2,7 @@ import {createPeachDrill} from './peach-battle.mjs';
 import {withOfficerLibrary} from './officer-catalog.mjs';
 
 const chapters=['平原内政','识将配兵','同阵羁绊','讨黄巾'];
-const priorities=[['commerce','商业','筹军资'],['agriculture','农业','备粮草'],['military','军务','补兵力']];
+const priorities=[['commerce','商业','优先派人经商'],['agriculture','农业','优先派人务农'],['military','军务','优先派人治军']];
 const resources=[['gold','金'],['grain','粮'],['manpower','预备兵']];
 const signed=value=>(value>0?'+':'')+value.toLocaleString('zh-CN');
 
@@ -49,13 +49,17 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
  function affairs(){
   const army=lineUp(u=>{
    const office=town?.people.find(p=>p.id===u.id);
-   return office?`<small>${esc(office.label)}${office.result?' · '+esc(office.result):''}</small>`:'';
+   if(!office)return '';
+   const effect=office.reinforced>0?'补兵 +'+office.reinforced+'，现役 '+office.troops:
+    office.detail.split('：')[1]?.split(/[；。（]/)[0]||'';
+   return '<small>'+esc(office.label)+(office.result?' · '+esc(office.result):'')+'</small>'+
+    (town.advanced?'<b>支出 '+office.spent+' 金</b><small>'+esc(effect)+'</small>':'');
   });
   if(error)return lesson(army,esc(error),'',button('reset','重试',true)+button('next','跳过内政'));
   if(!town)return lesson(army,'正在进入平原…','',button('next','跳过内政'));
   if(!town.appointed){
    const choices=priorities.map(([key,name,hint])=>button('priority',`<strong>${name}</strong><small>${hint}</small>`,false,`data-key="${key}" aria-pressed="${chosen&&town.priority===key}"`)).join('');
-   return lesson(army,previous?`调整内政重心`:'平原内政重心',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
+   return lesson(army,previous?`调整内政重心`:'平原内政重心',`<p>府库 ${resources.map(([key,label])=>label+' '+town.stocks[key].toLocaleString('zh-CN')).join(' · ')}</p><p>重心决定派人顺序。三项事务同时进行，收益可能在后几旬到账。</p><div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
     chosen?button('appoint','统一委任',true):'<span>任选一项</span>');
   }
   if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>推进一旬，结算平原收支。</p>',button('advance','进行 · 十天',true));
@@ -64,12 +68,12 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
    return `<tr><th scope="row">${name}</th><td>${town.income[key].toLocaleString('zh-CN')}</td><td>${signed(town.net[key])}</td>${compare}</tr>`;
   }).join('');
   const comparison=previous?`<th>${previous.priorityLabel}净增减</th><th>差额</th>`:'';
-  const hint=previous?'同一开局重算，差额为本次净增减减去上次。':'收入扣除军饷、消耗和调拨后，才是净增减。';
+  const hint='本旬收入 '+town.income.gold+' 金，三项事务支出 '+town.people.reduce((sum,p)=>sum+p.spent,0)+' 金，净变化 '+signed(town.net.gold)+' 金。'+(previous?'差额按同一开局与上次对比。':'');
   return lesson(army,`平原 · ${town.priorityLabel}优先`,`<table><thead><tr><th>府库</th><th>收入</th><th>${previous?'本次':''}净增减</th>${comparison}</tr></thead><tbody>${ledger}</tbody></table><p>${hint}</p>`,button('reset','换重心对比')+button('next','点兵出征',true));
  }
  function troops(){
   const list=drill.officers,u=list[matched];
-  if(!u)return lesson(lineUp(v=>`<small>${v.troopName}</small>`),'三军齐备','<p>枪克骑，骑克弓，弓克枪。</p><p>黄巾军已到城下。三兄弟各领三千兵。</p>',button('redo','重新配兵')+button('next','查看羁绊',true));
+  if(!u)return lesson(lineUp(v=>`<small>${v.troopName}</small>`),'三军齐备','<p>枪克骑，骑克弓，弓克枪。</p><p>黄巾军已到城下。本场为独立练习，三兄弟各领三千兵，平原补兵不带入战场。</p>',button('redo','重新配兵')+button('next','查看羁绊',true));
   const facts=`${u.trait?`<p><b>特性 · ${u.trait}</b>　${u.traitHint}</p>`:''}<p><b>战法 · ${u.tactic}</b>　${u.tacticHint}</p>`;
   const choices=[list[2],list[0],list[1]].map(v=>button('troop',v.troopName,!!mistake&&v===u,`data-key="${v.type}"`)).join('');
   const hint=mistake?`${mistake.troopName}${mistake.troopHint}。请改选兵种。`:'';
@@ -133,9 +137,9 @@ export function peachBattleHint(b,ui,practice){
  if(!b.deploymentLocked){
   const zhang=b.sides[0].units.find(u=>u.id==='person-433');
   if(ui.deploymentDraft)return line('confirm','确认调整，落定阵位');
-  if(ui.deploymentSelection)return line(ui.deploymentSelection===zhang?.id&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===4)?'cell':'place','选一处空格落位');
-  if(zhang?.status==='active'&&zhang.x===3&&zhang.y===3&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===4))
-   return line('drag','拖张飞到亮格，用枪兵拦骑兵');
+  if(ui.deploymentSelection)return line(ui.deploymentSelection===zhang?.id&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===6)?'cell':'place','选一处空格落位');
+  if(zhang?.status==='active'&&zhang.x===3&&zhang.y===3&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===6))
+   return line('drag','拖张飞到下翼亮格，让枪兵截击邓茂的骑兵');
   return line('start','点「开战」，各队自动接敌');
  }
  if(ui.areaDraft){
@@ -146,6 +150,9 @@ export function peachBattleHint(b,ui,practice){
   if(practice.canTeachCommand)return line('command','点亮起的军略，选「攻心乱敌」');
   return line('start','点「继续」恢复战斗');
  }
+ const spear=b.sides[0].units.find(u=>u.id==='person-433'),rider=b.sides[1].units.find(u=>u.id==='person-500');
+ if(b.effects.some(e=>e.damage>0&&((e.from===spear?.id&&e.to===rider?.id)||(e.from===rider?.id&&e.to===spear?.id))))
+  return line('fight','张飞已截住邓茂，枪兵克制骑兵');
  if(practice.cast)return line('fight','军令已下，击溃黄巾军');
  return line('fight','战法自动发动，军略由你下令');
 }

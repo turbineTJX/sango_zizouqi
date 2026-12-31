@@ -38,13 +38,14 @@ const resources=read=>Object.fromEntries(RESOURCE_KEYS.map(key=>[key,read(key)])
 export function createPeachAffairs(){
  let state=withOfficerLibrary(undefined,opening),receipt=null;
  const order=[...domesticPriority(state)];
+ const openingTroops=new Map(state.cities.find(c=>c.id===home).units.map(u=>[u.id,u.troops]));
  const assignments=()=>state.campaign.domestic.assignments.filter(a=>a.cityId===home);
  function snapshot(){
   const city=state.cities.find(c=>c.id===home),priority=domesticPriority(state)[0];
   const results=receipt?state.campaign.activity.nodes.filter(n=>receipt.appointmentIds?.includes(n.id)&&n.key):[];
   const people=assignments().map(({officerId:id,direction})=>{
-   const event=results.find(n=>n.officerId===id);
-   return {id,name:city.units.find(u=>u.id===id).name,direction,label:DIRECTIONS[direction],
+   const event=results.find(n=>n.officerId===id),unit=city.units.find(u=>u.id===id);
+   return {id,name:unit.name,spent:event?.result?.spent??0,troops:unit.troops,reinforced:unit.troops-openingTroops.get(id),direction,label:DIRECTIONS[direction],
     result:ACTIONS[event?.key]?.name||'',detail:event?.text||''};
   });
   return {

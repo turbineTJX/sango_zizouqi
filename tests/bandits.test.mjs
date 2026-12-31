@@ -23,7 +23,7 @@ function fixture(nodeId='junction:chenliu:xuchang',seed=521200){
  const s=newCampaign(seed,'guandu-200'),camp=s.campaign.bandits.camps.find(c=>c.nodeId===nodeId),city=s.cities.find(c=>c.id==='xuchang');return {s,camp,city};
 }
 function tick(s,until,max=1600){for(let i=0;i<max&&!until();i++){if(s.campaign.phase==='planning')beginExecution(s);for(const r of s.campaign.battles.filter(r=>r.awaiting))chooseEncounter(s,r.id,false);advanceCampaignStep(s);}assert.ok(until(),'real campaign did not reach the expected state');}
-function contact(f=fixture()){const {s,camp,city}=f,units=city.units.slice(0,3);assert.equal(launchExpedition(s,{cityId:city.id,officerIds:units.map(u=>u.id),leader:units[0].id,advisor:units[1].id,target:camp.nodeId,policy:'auto'}),null);const a=s.armies.at(-1);approachDestination(s,a);tick(s,()=>s.campaign.battles.some(r=>r.banditCampId===camp.id));return {...f,a,r:s.campaign.battles.find(r=>r.banditCampId===camp.id)};}
+function contact(f=fixture()){const {s,camp,city}=f,units=city.units.slice(0,3);observeBanditCamps(s,city.owner,p=>p.id===camp.nodeId);assert.equal(launchExpedition(s,{cityId:city.id,officerIds:units.map(u=>u.id),leader:units[0].id,advisor:units[1].id,target:camp.nodeId,banditTarget:camp.id,policy:'auto'}),null);const a=s.armies.at(-1);approachDestination(s,a);tick(s,()=>s.campaign.battles.some(r=>r.banditCampId===camp.id));return {...f,a,r:s.campaign.battles.find(r=>r.banditCampId===camp.id)};}
 
 test('bandit generals use a saved national mean, unique procedural identities and current levels',()=>{
  const {s}=fixture(),b=s.campaign.bandits,average=nationalOfficerAverage(s),names=new Set();assert.ok(b.camps.length>0&&b.camps.length<=BANDIT_RULES.maximumCamps);
@@ -44,8 +44,8 @@ for(const troops of [1500,2000])test('a level-one officer can train against a lo
  const city=s.cities.find(c=>c.id==='atlas-qiao'),officer=city.units[0];
  assert.equal(officer.level,1);
  assert.equal(camp.units.length,1);
- officer.troops=troops;
- assert.equal(launchExpedition(s,{cityId:city.id,officerIds:[officer.id],leader:officer.id,advisor:officer.id,target:camp.nodeId,policy:'auto'}),null);
+ officer.troops=troops;observeBanditCamps(s,city.owner,p=>p.id===camp.nodeId);
+ assert.equal(launchExpedition(s,{cityId:city.id,officerIds:[officer.id],leader:officer.id,advisor:officer.id,target:camp.nodeId,banditTarget:camp.id,policy:'auto'}),null);
  approachDestination(s,s.armies.at(-1));
  tick(s,()=>s.campaign.battles.some(r=>r.banditCampId===camp.id&&r.settled));
  const {report,attackSide}=s.campaign.battles.find(r=>r.banditCampId===camp.id);

@@ -1,4 +1,4 @@
-import {metricLabel,trend} from './visual-metrics.mjs';
+import {metricLabel} from './visual-metrics.mjs';
 import {attributeValue,columnFace} from './page-visuals.mjs';
 import {relationChange} from './officer-bands.mjs';
 import {gradeLabel} from './payroll-view.mjs';
@@ -266,8 +266,17 @@ export function scoutTurnSummary(s,harvest){
   trips.length?listDetail('斥候行程',['派出','终点','剩余'],trips,'队','斥候 '+trips.length+'队'):'';
  return `<span class="scout-turn-summary">${intel}${eta}</span>`;
 }
-export function harvestStripMarkup(s){
+export function harvestStripMarkup(s,ui={}){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';
- const r=e.result,teams=harvestTeamwork(s,e);
- return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label])=>`<span>${metricLabel(label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`<span>${label} <b>+${r.counts[k]}</b></span>`).join('')}</span>${scoutTurnSummary(s,e)}${teams.preview}</summary><div class="harvest-body">${teams.details}<dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${trend(r.net[k])}${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
+ const r=e.result,teams=harvestTeamwork(s,e),net=r.turnNet||r.net;
+ if(ui.foldedHarvest===e.id)return '<button class="harvest-strip harvest-reopen" data-action="harvest-toggle" aria-expanded="false">本旬收获</button>';
+ const toggle='<button class="harvest-fold" data-action="harvest-toggle" data-receipt="'+esc(e.id)+'" aria-expanded="true">收起</button>';
+ const gross=k=>r.recurring[k]+r.work[k];
+ const line=(label,values,delta=false)=>'<tr><th scope="row">'+label+'</th>'+resources.map(([key])=>'<td class="'+(delta&&values[key]<0?'is-negative':'')+'">'+(delta?signed:fmt)(values[key])+'</td>').join('')+'</tr>';
+ const planning=r.turnNet&&Object.fromEntries(resources.map(([k])=>[k,r.turnNet[k]-r.net[k]]));
+ const ledger='<table class="harvest-ledger"><thead><tr><th>收支</th>'+resources.map(([,label])=>'<th>'+metricLabel(label)+'</th>').join('')+'</tr></thead><tbody>'+
+  (planning?line('旬初',r.opening)+line('筹划增减',planning,true):'')+
+  (r.net?line('执行增减',r.net,true):'')+line('旬末',r.stocks)+
+  '<tr class="harvest-totals"><th>其中入库</th>'+resources.map(([k])=>'<td><b>+'+fmt(gross(k))+'</b></td>').join('')+'</tr></tbody></table>';
+ return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获 · ${r.turnNet?'全旬净变化':net?'执行净变化':'入库'}</span>${toggle}<span class="harvest-change">${resources.map(([k,label])=>`<span>${metricLabel(label)}<b class="${net?.[k]<0?'is-negative':''}">${signed(net?net[k]:gross(k))}</b></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`<span>${label} <b>+${r.counts[k]}</b></span>`).join('')}</span>${scoutTurnSummary(s,e)}${teams.preview}</summary><div class="harvest-body">${ledger}${teams.details}${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
 }

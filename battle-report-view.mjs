@@ -32,6 +32,24 @@ function unitTable(r,battle,side,label){
  return `<table class="report-table"><caption>${esc(label)}</caption><thead><tr><th>部队</th>${Object.values(CONTRIBUTION_LABELS).map(n=>'<th>'+n+'</th>').join('')}<th>成长</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+function shieldReport(r,battle,side){
+ const casts=new Map();
+ for(const row of r.shieldReceipts??battle?.shieldReceipts??[]){
+  const key=JSON.stringify([row.side,row.sourceId,row.command,row.tick]);
+  if(!casts.has(key))casts.set(key,[]);
+  casts.get(key).push(row);
+ }
+ return [...casts.values()].map(rows=>{
+  const cast=rows[0],sum=k=>rows.reduce((n,x)=>n+x[k],0),removed=sum('removed');
+  const used=sum('absorbed'),granted=sum('granted'),expired=(battle?.tick??r.tick)>=cast.until;
+  const cells=rows.map(x=>'<tr><th scope="row">'+esc(x.name)+'</th><td>'+fmt(x.granted)+'</td><td>'+fmt(x.absorbed)+'</td>'+
+    (removed?'<td>'+fmt(x.removed)+'</td>':'')+'<td>'+fmt(x.granted-x.absorbed-x.removed)+'</td></tr>').join('');
+  return '<details class="field-bond-report shield-report"><summary>'+(cast.side===side?'我方':'敌方')+' · '+esc(cast.sourceName)+' · '+esc(cast.label)+' · 吸收 '+fmt(used)+' / '+fmt(granted)+'</summary>'+
+   '<p>第 '+cast.tick+' 回合施放，包含施令者自身。替友承伤只计为其他部队消耗的护盾。</p>'+
+   '<table class="report-table"><thead><tr><th>受益武将</th><th>获得护盾</th><th>实际吸收</th>'+(removed?'<th>被削除</th>':'')+'<th>'+(expired?'到期余量':'未吸收')+'</th></tr></thead><tbody>'+cells+
+   '<tr><th>合计</th><td>'+fmt(granted)+'</td><td>'+fmt(used)+'</td>'+(removed?'<td>'+fmt(removed)+'</td>':'')+'<td>'+fmt(granted-used-removed)+'</td></tr></tbody></table></details>';
+ }).join('');
+}
 function fieldReport(r,battle,side){
  const state=battle?.sides?.[side]?.field||r.fieldBonds?.[side];
  if(!state)return '';
@@ -102,6 +120,7 @@ export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,occupatio
  ${gate?`<p>城门 ${durability(gate.remaining??gate.hp,gate.initial??gate.maxHp)}</p>`:''}
  <table class="report-table"><thead><tr><th>战果</th>${order.map(i=>'<th>'+esc(names[i])+'</th>').join('')}</tr></thead><tbody>${totals}</tbody></table>
  ${officerHighlights(r.moments??battle?.moments,names)}
+ ${shieldReport(r,battle,side)}
  ${fieldReport(r,battle,side)}
  <div class="battle-report-units growth-report">${units}</div></details>
  ${battleAppointmentsMarkup(r.appointments,armies)}</section>`;

@@ -1,3 +1,4 @@
+import {knownRaid} from './bandit-state.mjs';
 import {coordinatedOrderError} from './ai-policy/faction-coordination.mjs';
 import {pendingAidDeployments} from './ai-policy/resource-commitments.mjs';
 import {reconcileStaffingExecution} from './strategic-staffing.mjs';
@@ -35,6 +36,7 @@ const requestedCarry=(s,q)=>armySupplyCapacity(q.officerIds.flatMap(id=>{const u
 export function strategicOrderLabel(s,q){
  if(q.kind==='hold')return '就地驻守';
  if(q.kind==='scout')return `侦察${town(s,q.target)?.name||'目标据点'}`;
+ if(q.kind==='expedition'&&q.banditTarget)return '讨伐'+(knownRaid(s,q.banditTarget,q.target,q.faction)?.name||'贼寨');
  if(q.kind==='expedition')return `编组出征${town(s,q.target)?.name||'目标据点'}`;
  if(q.kind==='march')return `${q.reverse?'原路折返，前往':'前往'}${town(s,q.target)?.name||'目标据点'}`;
  if(q.kind==='transfer')return `调任${town(s,q.target)?.name||'目标据点'}`;
@@ -46,7 +48,7 @@ export function currentDomesticWork(s,id){
 }
 function normalize(s,command){
  if(command.kind==='scout')return {kind:'scout',cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],target:command.target,...(command.route?{route:[...command.route]}:{})};
- if(command.kind==='expedition')return {kind:'expedition',cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],leader:command.leader,advisor:command.advisor,target:command.target,policy:command.policy||'auto',...(command.route?{route:[...command.route]}:{}),...(command.notBeforeDay!==undefined?{notBeforeDay:command.notBeforeDay}:{}),minSupply:command.minSupply??0};
+ if(command.kind==='expedition')return {kind:'expedition',cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],leader:command.leader,advisor:command.advisor,target:command.target,...(command.banditTarget?{banditTarget:command.banditTarget}:{}),policy:command.policy||'auto',...(command.route?{route:[...command.route]}:{}),...(command.notBeforeDay!==undefined?{notBeforeDay:command.notBeforeDay}:{}),minSupply:command.minSupply??0};
  if(command.kind==='march'){
   const a=s.armies.find(a=>a.id===command.armyId);
   return {kind:'march',...(command.reverse===true?{reverse:true}:{}),armyId:command.armyId,cityId:a?.location,officerIds:a?.units.map(u=>u.id)||[],target:command.target,policy:command.policy||'auto',...(command.route?{route:[...command.route]}:{})};
@@ -320,7 +322,7 @@ export function validateStrategicOrders(s){
   for(const w of q.waits){fail(q.officerIds.includes(w.officerId)&&!seen.has(w.officerId)&&int(w.actionId)&&w.actionId<d.nextId);seen.add(w.officerId);const history=d.workHistory[w.officerId]?.find(x=>x.actionId===w.actionId);fail(assignmentFor(s,w.officerId)?.action?.id===w.actionId||history&&history.status!=='interrupted');}
   if(q.route!==undefined)fail(validMapRoute(s,q.cityId,q.target,q.route));
   if(q.kind==='scout')fail(q.officerIds.length===1&&(q.route?validScoutRoute(s,q.cityId,q.target,q.route):scoutRoute(s,q.cityId,q.target)?.length));
-  if(q.kind==='expedition')fail(Number.isSafeInteger(q.minSupply)&&q.minSupply>=0&&q.minSupply<=requestedCarry(s,q)&&q.officerIds.length<=10&&q.officerIds.includes(q.leader)&&q.officerIds.includes(q.advisor)&&!Object.hasOwn(q,'deputy')&&town(s,q.target)&&q.target!==q.cityId&&['auto','main'].includes(q.policy));
+  if(q.kind==='expedition')fail(Number.isSafeInteger(q.minSupply)&&q.minSupply>=0&&q.minSupply<=requestedCarry(s,q)&&q.officerIds.length<=10&&q.officerIds.includes(q.leader)&&q.officerIds.includes(q.advisor)&&!Object.hasOwn(q,'deputy')&&town(s,q.target)&&(q.banditTarget?s.campaign.bandits.camps.some(c=>c.id===q.banditTarget&&c.nodeId===q.target):q.target!==q.cityId)&&['auto','main'].includes(q.policy));
   if(q.kind==='assign')fail(!!DIRECTIONS[q.direction]&&!domesticAssignmentError(s,q.cityId,q.direction,q.officerIds));
   if(q.kind==='march'){const a=queuedMarchArmy(s,q);fail(a&&a.units.filter(u=>u.troops>0).length<=10&&town(s,q.target)&&q.target!==q.cityId&&['auto','main'].includes(q.policy));}
   if(q.kind==='transfer'){fail(typeof q.safeOnly==='boolean'&&q.cargo&&['gold','grain','manpower'].every(k=>Number.isSafeInteger(q.cargo[k])&&q.cargo[k]>=0));} if(q.cycles!==undefined)fail(Number.isInteger(q.cycles)&&q.cycles>=0&&q.cycles<=5&&q.cycles!==1);

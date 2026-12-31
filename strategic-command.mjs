@@ -49,7 +49,7 @@ function disbandedTroops(s,p){
 }
 export const commandSteps=p=>p.task==='expedition'?['formation','unit-review','unit-select','commanders','target','review']:p.task==='march'?['target','review']:p.task==='domestic'?['direction','officers']:p.task==='governor'?['officers']:p.task==='transfer'?['officers','target','review']:['draft','defense'].includes(p.task)?['formation','unit-review','review']:['officers','review'];
 
-export const commandTitle=p=>p.task==='expedition'?'编组出征':p.task==='march'?'调动军团':p.task==='domestic'?(DIRECTIONS[p.direction]?'委任'+DIRECTIONS[p.direction]:'内政委任'):pickerTitle(p);
+export const commandTitle=p=>p.banditTarget?'编组讨伐':p.task==='expedition'?'编组出征':p.task==='march'?'调动军团':p.task==='domestic'?(DIRECTIONS[p.direction]?'委任'+DIRECTIONS[p.direction]:'内政委任'):pickerTitle(p);
 export function newCommand(s,task,city,{direction,armyId}={}){
  return {task,city,direction,armyId,step:task==='expedition'&&town(s,city)?.units.some(u=>!u.mission&&u.troops>0)?'unit-select':['draft','defense','expedition'].includes(task)?'unit-review':task==='march'?(armyId?'target':'armies'):task==='domestic'&&!direction?'direction':'officers',selected:[],leader:null,advisor:null,types:{},equipment:{},troops:{},cargo:{gold:0,grain:0,manpower:0},reinforce:false,destination:null,policy:'auto'};
 }
@@ -98,7 +98,7 @@ function departureFoodMarkup(s,p,route,army,ration,outwardDays){
  const target=s.cities.find(c=>c.id===p.destination);
  const gap=ration>0&&Number.isFinite(outwardDays)?Math.ceil(outwardDays-army.supply/ration):0;
  const brief=gap>0?`<p class="decision-risk">${icon('grain')}去程携粮还差 ${gap} 天，需沿途补给</p>`:'';
- if(!target||target.owner===army.faction||p.banditTarget||!Number.isFinite(outwardDays)||!ration)return brief;
+ if(!target||target.owner===army.faction||!route.route.length||!Number.isFinite(outwardDays)||!ration)return brief;
  const returnPath=[...route.route.slice(0,-1).reverse(),route.from];
  const returnDays=marchItinerary(s,target.id,returnPath,army,p.policy).days,roundTrip=outwardDays+returnDays;
  if(!Number.isFinite(roundTrip)||ration*roundTrip<=army.supply)return brief;
@@ -109,7 +109,7 @@ function departureFoodMarkup(s,p,route,army,ration,outwardDays){
   if(covered===null)return need+' · 需沿途补给';
   return need+(covered?' · 预计可供':' · 预计不足');
  };
- return brief+decisionFacts([['去程粮需',quote(outwardDays,estimate.outward)],[`原路往返 ${roundTrip} 天`,quote(roundTrip,estimate.roundTrip)]])+'<p class="muted">仅计行军。粮源按己方现存粮草与已知粮道估算，后续产粮和占城所得另计。</p>';
+ return brief+decisionFacts([['去程粮需',quote(outwardDays,estimate.outward)],[`原路往返 ${roundTrip} 天`,quote(roundTrip,estimate.roundTrip)]])+'<p class="muted">仅计行军。粮源按己方现存粮草与已知粮道估算，后续产粮和缴获另计。</p>';
 }
 function approachReport(s,id,faction){
  const i=cityIntelligence(s,id,faction),note=receivedDispatch(s,id,faction);
@@ -160,7 +160,7 @@ export function approachBriefing(s,destination,days){
   '<small>邻城驻兵未必出援。'+(known.length?'路程按常行骑兵和戟兵、有船估算。':'')+'视野外仍可能有援军。</small></section>';
 }
 export function departureCoverage(s,p){
- if(p.task!=='expedition'||!p.selected?.length)return '';
+ if(p.task!=='expedition'||!p.selected?.length||town(s,p.city)?.citySize==='small')return '';
  const faction=playerFaction(s),context=talentContext(s),selected=new Set(p.selected),losses=new Map();
  for(const id of selected){
   const o=context.serving.get(id);
@@ -181,7 +181,8 @@ function routeItineraryMarkup(s,p,route,speed,departureRation=null){
  const trip=marchItinerary(s,route.from,route.route,speed,p.policy),days=trip.days+(typeof speed==='number'?0:remainingMarchDays(s,speed));
  const briefing=['expedition','march'].includes(p.task)&&!p.banditTarget?approachBriefing(s,p.destination,days):'';
  const food=departureRation===null?'':departureFoodMarkup(s,p,route,speed,departureRation,days);
- return `<p class="route-itinerary">${Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}${briefing}${departureCoverage(s,p)}`;
+ const raid=p.banditTarget?'<p>只攻贼寨，胜后携获返城。府的归属不变。</p>':'';
+ return `${raid}<p class="route-itinerary">${p.banditTarget&&!route.route.length?'本地出击 · 执行时接战':Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}${briefing}${departureCoverage(s,p)}`;
 }
 export function commandRoute(s,p){
  if(!p.destination)return null;
@@ -190,7 +191,7 @@ export function commandRoute(s,p){
  if(!from)return null;
  if(p.task==='transfer'&&p.relay){if(p.relay===from||p.relay===p.destination||town(s,p.relay)?.owner!==playerFaction(s))return null;const first=findCampaignRoute(s,from,p.relay,playerFaction(s)),last=findCampaignRoute(s,p.relay,p.destination,playerFaction(s));if(!first||!last)return null;let at=from,cost=0;const route=[...first,...last];for(const id of route){cost+=roadCost(s,at,id);at=id;}return {from,route,cost};}
  const officer=p.task==='transfer'?campaignOfficers(s).find(o=>o.unit.id===p.selected?.[0]):null,transport=officer&&isTransport({unit:officer.unit,destination:p.destination,cargo:p.cargo});
- const route=p.route?(validMapRoute(s,from,p.destination,p.route,transport?playerFaction(s):null,transport?'trade':'military')?p.route:null):findCampaignRoute(s,from,p.destination,transport?playerFaction(s):null,p.policy);
+ const route=p.route?(validMapRoute(s,from,p.destination,p.route,transport||p.banditTarget?playerFaction(s):null,transport?'trade':'military')?p.route:null):findCampaignRoute(s,from,p.destination,transport||p.banditTarget?playerFaction(s):null,p.policy);
  if(!route)return null;
  let at=from,cost=0;for(const id of route){cost+=roadCost(s,at,id,p.policy);at=id;}
  return {route,cost,from};
@@ -239,7 +240,7 @@ export function commandReadinessError(s,p,roster=null){
  }
  if(p.step==='target'){
   if(!p.destination)return '请在地图选择终点';
-  if(p.task!=='march'&&p.destination===p.city)return '终点不能是派出城市';
+  if(!p.banditTarget&&p.task!=='march'&&p.destination===p.city)return '终点不能是派出城市';
   if(p.task==='transfer'&&town(intelligenceWorld(s),p.destination)?.owner!==playerFaction(s))return '调任终点须为己方城市';
   if(!commandRoute(s,p))return p.route?'所选中转路线不通，请重置路线':'没有连接终点的可用道路';
   if(p.task==='transfer'&&!missionUnits(s).some(u=>p.selected.includes(u.id))){
@@ -373,12 +374,12 @@ export function commandMarkup(s,ui,mapMarkup){
    const route=commandRoute(s,p),marching=a||departing||{units:[]},speed=marching;
    const roster=`<table class="personnel-table command-march-roster" aria-label="出征部队"><thead><tr><th>武将</th><th>兵种</th><th>兵力</th></tr></thead><tbody>${marching.units.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(TROOPS[u.type]?.name||u.type)}</td><td>${Math.round(u.troops).toLocaleString()}</td></tr>`).join('')}</tbody></table>`;
    const summary=`<h3>${esc(a?.name||'出征军团')}</h3>${decisionFacts([['部队',marching.units.length+' 队'],['兵力',marching.units.reduce((n,u)=>n+u.troops,0).toLocaleString()+' 人']])}<p class="command-destination">${p.task==='march'&&a?.travel?'当前位置':esc(town(s,route?.from||commandMarchOrigin(a,p)||p.city)?.name)} <span aria-hidden="true">→</span> <b>${esc(commandDestinationName(s,p)||'选择终点')}</b></p>${routeItineraryMarkup(s,p,route,speed)}${route?.route.length?''+button('route-reset','重置路线'):''}${p.task==='expedition'?decisionDetails('随军部队',roster):roster}`;
-   const origin=route?.from||(p.task==='march'?commandMarchOrigin(a,p):p.city),eligible=mapNodes(intelligenceWorld(s)).filter(n=>n.id!==origin||p.task==='march'&&a?.travel).map(n=>n.id);
+   const origin=route?.from||(p.task==='march'?commandMarchOrigin(a,p):p.city),eligible=p.banditTarget?[p.destination]:mapNodes(intelligenceWorld(s)).filter(n=>n.id!==origin||p.task==='march'&&a?.travel).map(n=>n.id);
    const direction=p.task==='march'&&a?.travel?`<label for="command-reverse">当前路段行进方向</label><select id="command-reverse"><option value="forward" ${p.reverse?'':'selected'}>继续前行至${esc(town(s,a.travel.to)?.name)}</option><option value="reverse" ${p.reverse?'selected':''}>原路折返至${esc(town(s,a.travel.from)?.name)}</option></select>`:'';
    body=`<div class="command-target-layout"><div class="command-map">${targetMapMarkup(mapMarkup,eligible,p.destination)}</div><aside>${direction}${summary}</aside></div>`;
    return {title:c?.citySize==='small'&&p.task==='draft'?'驻军编制':commandTitle(p),subtitle:'',body:'<div class="command-flow">'+body+'</div>',footer:footerStatus+button('campaign-command-cancel','取消')+(p.task==='expedition'?button('campaign-command-back','返回编组'):'')+`<button class="button primary" data-action="campaign-command-next" aria-describedby="command-readiness" ${canAdvance?'':'disabled'}>确认终点</button>`};
  }
- return {title:c?.citySize==='small'&&p.task==='draft'?'驻军编制':commandTitle(p),subtitle:`${esc(c?.name)}${a?' · '+esc(a.name):''}`,body:`<div class="command-flow">${body}</div>`,footer:`${footerStatus}${p.task==='expedition'&&p.step==='unit-select'?button('campaign-unit-list','编制部队'):''}${button('campaign-command-cancel',['domestic','governor'].includes(p.task)?'返回':'取消')}${p.step==='formation'?button('campaign-unit-list','返回'):index>0&&p.task!=='domestic'&&p.step!=='unit-select'?button('campaign-command-back',p.task==='expedition'&&p.step==='review'?'修改路线':'上一步'):''}${['direction','armies'].includes(p.step)?'':`<button class="button primary" data-action="${p.step==='review'||(['domestic','governor'].includes(p.task)&&p.step==='officers')?'campaign-pick-confirm':'campaign-command-next'}" aria-describedby="command-readiness" ${canAdvance?'':'disabled'}>${['domestic','governor'].includes(p.task)&&p.step==='officers'?'确认':p.step==='review'?(['draft','defense'].includes(p.task)?'确认编制':p.task==='expedition'?'确认出征':'下令'):p.step==='formation'?'暂存部队':p.step==='unit-review'&&['draft','defense'].includes(p.task)?'核对编制':({'unit-review':'选择出征部队','unit-select':'任命将领',commanders:'选择路线'}[p.step]||'下一步')}</button>`}`};
+ return {title:c?.citySize==='small'&&p.task==='draft'?'驻军编制':commandTitle(p),subtitle:`${esc(c?.name)}${p.banditTarget?' → '+esc(commandDestinationName(s,p)):''}${a?' · '+esc(a.name):''}`,body:`<div class="command-flow">${body}</div>`,footer:`${footerStatus}${p.task==='expedition'&&p.step==='unit-select'?button('campaign-unit-list','编制部队'):''}${button('campaign-command-cancel',['domestic','governor'].includes(p.task)?'返回':'取消')}${p.step==='formation'?button('campaign-unit-list','返回'):index>0&&p.task!=='domestic'&&p.step!=='unit-select'?button('campaign-command-back',p.task==='expedition'&&p.step==='review'?'修改路线':'上一步'):''}${['direction','armies'].includes(p.step)?'':`<button class="button primary" data-action="${p.step==='review'||(['domestic','governor'].includes(p.task)&&p.step==='officers')?'campaign-pick-confirm':'campaign-command-next'}" aria-describedby="command-readiness" ${canAdvance?'':'disabled'}>${['domestic','governor'].includes(p.task)&&p.step==='officers'?'确认':p.step==='review'?(['draft','defense'].includes(p.task)?'确认编制':p.banditTarget?'确认讨伐':p.task==='expedition'?'确认出征':'下令'):p.step==='formation'?'暂存部队':p.step==='unit-review'&&['draft','defense'].includes(p.task)?'核对编制':({'unit-review':'选择出征部队','unit-select':'任命将领',commanders:'选择路线'}[p.step]||'下一步')}</button>`}`};
 }
 function formationChanges(s,p,units,ids){
  const changes=[];
@@ -449,15 +450,17 @@ export function removeCommandUnit(s,p,id){
 
 export function selectCommandPoint(s,p,id,{resetRoute=false}={}){
  const a=s.armies.find(a=>a.id===p.armyId),origin=p.task==='march'?commandMarchOrigin(a,p):p.city;
+ if(p.banditTarget&&id!==p.contextDestination)return '讨伐目标已定，可拖动路线调整途经地';
+ if(p.banditTarget&&id===origin)return null;
  if(!mapNode(s,id)||id===origin&&!(p.task==='march'&&a?.travel))return '请选择其它地点';
  if(id===p.destination&&!resetRoute)return null;
  if(id===origin){p.route=null;p.destination=id;p.waypoints=[];return null;}
- const route=findCampaignRoute(intelligenceWorld(s),origin,id,null,p.policy);
+ const route=findCampaignRoute(intelligenceWorld(s),origin,id,p.banditTarget?playerFaction(s):null,p.policy);
  if(!route||!validMapRoute(s,origin,id,route))return '此路线不可达或重复经过已选地点，请返回重新选择';
  p.route=route;p.destination=id;p.waypoints=[];return null;
 }
 export function editCommandWaypoint(s,p,index,id){
  const current=commandRoute(s,p);if(!current)return false;
- const observed=intelligenceWorld(s),next=editRouteWaypoint({...p,route:current.route},current.from,p.destination,index,id,via=>routeThrough(current.from,p.destination,via,(a,b,blocked)=>findCampaignRoute({...observed,roads:observed.roads.filter(edge=>edge.every(n=>!blocked.has(n)))},a,b,null,p.policy),route=>validMapRoute(observed,current.from,p.destination,route)));
+ const observed=intelligenceWorld(s),next=editRouteWaypoint({...p,route:current.route},current.from,p.destination,index,id,via=>routeThrough(current.from,p.destination,via,(a,b,blocked)=>findCampaignRoute({...observed,roads:observed.roads.filter(edge=>edge.every(n=>!blocked.has(n)))},a,b,null,p.policy),route=>validMapRoute(observed,current.from,p.destination,route,p.banditTarget?playerFaction(s):null)));
  if(!next)return false;Object.assign(p,next);return true;
 }

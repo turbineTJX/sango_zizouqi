@@ -18,21 +18,21 @@
 |---|---|---|---|---|
 |A01 主菜单|`modes`|[campaign-lobby.mjs](../../campaign-lobby.mjs) · `modeLobby`|入口动作与存档可用性|选 A02/A06、E 组或 S02，子页返回首页|
 |A02 选择剧本|`national.scenario`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalLobby`|nationalDraft、内置剧本及自编库|选剧本进 A03，返回首页|
-|A03 选择势力|`national.faction`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalWorld`|nationalWorld、所选势力、allAI|选势力或观战，查 A04、调 A05，开局→M01，返回重选|
+|A03 选择势力|`national.faction`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalWorld`|nationalWorld、所选势力、allAI|对照主城与府数量，选势力或观战，查 A04、调 A05，开局→M01，返回重选|
 |A04 开局明细|`national-detail`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalDetailMarkup`|openingForce 的城市与武将|查城市或武将、筛选排序→关回 A03|
 |A05 势力策略|`national-strategies`|[national-lobby.mjs](../../national-lobby.mjs) · `nationalStrategyMarkup`|nationalDraft、strategyChoices|调整开局草案→确认返回，未开始不推进|
 |A06 战役模式|`custom/campaign`|[campaign-lobby.mjs](../../campaign-lobby.mjs) · `campaignLobby`|customBattle、地图库与已过课程|选模板、课程或配双方，进 A07/A08、E01/E03/E04，返回首页|
 |A07 战役编成|`scenario-setup`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioSetupSteps`|scenarioSetup 草案、兵额、角色与三槽配装|编队、复核、选队、任职、检查→应用到来源，可退步|
 |A08 战前确认|`scenario-review`|[scenario-setup.mjs](../../scenario-setup.mjs) · `scenarioReviewMarkup`|validateCustomBattle 后的草案|确认进 B01，取消回 A06|
 |A09 战役军团资料|`scenario-army-info`|[app.js](../../app.js) · `selectedArmy`|战场我方 units 或当前军团|查队伍→关闭，独立战役布阵时改走 A07|
-|A10 桃园教学|`tutorial`|[peach-tutorial.mjs](../../peach-tutorial.mjs) · `createPeachTutorial`|教学独立城务与演练状态、前次净变化|练习→B01/R07，可退出到 A01 或从内政、军事指引正式开局|
+|A10 桃园教学|`tutorial`|[peach-tutorial.mjs](../../peach-tutorial.mjs) · `createPeachTutorial`|三将实付金与补兵、前次净变化、独立演练阵位|练习→B01/R07，可退出到 A01 或从内政、军事指引正式开局|
 
 ## M　地图与空间命令
 
 |编号与界面|代码键或状态|定位文件与检索词|业务数据|主要操作|
 |---|---|---|---|---|
 |M01 天下地图与时间 HUD|`map`|[strategic-hud.mjs](../../strategic-hud.mjs) · `campaignTurnControl`|campaign 日期、势力、暂停与计算状态|定位、缩放、进行或暂停，开 M02/M03/G01，旁观可换视角|
-|M02 地图快速目录|`mapDirectoryOpen`|[faction-directory.mjs](../../faction-directory.mjs) · `mapQuickDirectory`|可见世界、idleCities 与各类计数|选行定位或管理，收起留图|
+|M02 地图快速目录|`mapDirectoryOpen`|[faction-directory.mjs](../../faction-directory.mjs) · `mapQuickDirectory`|可见世界、主城与府、闲员、军令终点和剩余天数|选行定位或管理，收起留图|
 |M03 地图对象与命令菜单|`mapObject`|[map-object-menu.mjs](../../map-object-menu.mjs) · `mapObjectMenu`|可见对象、归属与筹划阶段|管理、查看、下令，关闭回图，敌情按可见性|
 |M04 地图管理侧栏|`mapPanelOpen`|[strategic-view.mjs](../../strategic-view.mjs) · `strategicView`|strategyTab、当前城与军团|入 G04、L04、P01、L06，收栏回图|
 |M05 侦察地图|`scouting`|[scouting-view.mjs](../../scouting-view.mjs) · `scoutingMarkup`|scoutSelection 路线草稿和可派人员|M06/L03→派遣或取消回图，可读 R01|
@@ -67,7 +67,7 @@
 |D07 名录人物资料|`catalog-detail`|[app.js](../../app.js) · `officerDetailMarkup`|catalogInspect、关系类型|查人物→名录按钮返回|
 |D08 城门|`gate`|[app.js](../../app.js) · `siege.gate`|siege.gate.hp 与上限|查看→回战场|
 |D09 战场设施|`battle-building`|[app.js](../../app.js) · `battle.buildings`|设施 id 对应建筑状态|查看→回战场|
-|D10 贼寨|`bandit-camp`|[bandit-view.mjs](../../bandit-view.mjs) · `banditMarkup`|已知贼寨与选中营地|查看讨伐条件与可用动作→回图|
+|D10 贼寨|`bandit-camp`|[bandit-view.mjs](../../bandit-view.mjs) · `banditMarkup`|己方已探明的寨子、通行权和出兵地|本府或异地出击→P01 锁定原寨，确认或取消回图|
 |D11 军团编制|`army`|[app.js](../../app.js) · `armyModal`|selectedArmy、canEditArmy|D03/P06/P07，关闭回来源，模式相关|
 |D12 兵种与习得|`loadout`|[app.js](../../app.js) · `loadoutModal`|unitTactics、tacticLearning、兵种适性|对照兵种、查战法→返回|
 |D13 列释义与羁绊浮签|`hover`|[bond-hover.mjs](../../bond-hover.mjs) · `installBondHover`|列释义与生效羁绊成员|移开或关闭，入口因组件而异|
@@ -76,7 +76,7 @@
 
 |编号与界面|代码键或状态|定位文件与检索词|业务数据|主要操作|
 |---|---|---|---|---|
-|G01 议事厅|`council`|[council-view.mjs](../../council-view.mjs) · `councilMarkup`|hall 临时方案、reports 与实际现令|改五类方针、开议裁决、批准回图或重新拟定，重要奏报可下钻|
+|G01 议事厅|`council`|[council-view.mjs](../../council-view.mjs) · `councilMarkup`|hall 临时方案、reports 与实际现令|裁决后可只驳回剩余或恢复原案，批准回图或重新拟定，重要奏报可下钻|
 |G02 本旬安排|`turn-plan`|[turn-plan-view.mjs](../../turn-plan-view.mjs) · `turnPlanMarkup`|turnPlan 的各类待办计数|办事或选方向进 P01，按来源回计划，现行入口待核|
 |G03 势力内政与外交|`campaign-affairs`|[strategic-view.mjs](../../strategic-view.mjs) · `factionAffairsMarkup`|affairsTab、draft、筹划权限|拖动调序、置顶或逐格移动，委任、提案或答复进 G04/Q03，可回来源报告|
 |G04 城内委任|`city-domestic`|[strategic-view.mjs](../../strategic-view.mjs) · `cityDomesticMarkup`|city、委任现状和编辑权限|点空缺或拖负责人头像到其他方向进 P01，点方向查 G05，关闭按 affairsReturn 回来源|
@@ -116,7 +116,7 @@
 |编号与界面|代码键或状态|定位文件与检索词|业务数据|主要操作|
 |---|---|---|---|---|
 |B01 布阵与后备|`battle.deployment`|[battle-council.mjs](../../battle-council.mjs) · `battleReserveBenchMarkup`|未锁定战场、部署选择与后备|拖放、重置、指定后备入口、开始→B02|
-|B02 实时战场 HUD|`battle`|[app.js](../../app.js) · `mountBattlePage`|battle 双方、战斗时间、暂停状态|自动交战，开 B03/B04/B07，结算→R07/R08 或 Q05|
+|B02 实时战场 HUD|`battle`|[app.js](../../app.js) · `mountBattlePage`|battle 双方、战斗时间、暂停状态|暂停显示敌我姓名与低兵提醒，继续后收起。可开 B03/B04/B07，结算→R07/R08 或 Q05|
 |B03 战场军议|`show-council`|[battle-council.mjs](../../battle-council.mjs) · `battleCouncilMarkup`|isBattleCouncil、编队和撤退策略|调阵、撤退设置、任命→继续，依战斗阶段|
 |B04 战况、日志、工具抽屉|`battlePanel`|[app.js](../../app.js) · `arena-panel`|battlePanel 与事件筛选|切战况、事件或工具，再点或关闭收起|
 |B05 战斗准备队列|`campaign-encounters`|[app.js](../../app.js) · `activeBattles`|activeBattles 的 awaiting 与援军状态|P04、聚焦或军议，按剩余事项重判|
@@ -137,13 +137,13 @@
 |R04 近期奏报|`journal-reports`|[app.js](../../app.js) · `recentActivityReports`|recentActivityReports|查近期事项或 R05，关闭回日志|
 |R05 事项详情|`activity-record`|[app.js](../../app.js) · `activityRecord`|本方 activity.nodes 的指定事件|查看或转 G03，关回 returnModal，缺省 R03|
 |R06 日志|`journal`|[strategic-view.mjs](../../strategic-view.mjs) · `campaignJournalMarkup`|可见日志与 journalTab|筛选，进 R04 或关联事项→回图|
-|R07 独立战报与教学结果|`report`|[battle-report-view.mjs](../../battle-report-view.mjs) · `battleReportMarkup`|report、课程进度与测试战役|R10/R11、重战或返回，教学按通关分流|
+|R07 独立战报与教学结果|`report`|[battle-report-view.mjs](../../battle-report-view.mjs) · `battleReportMarkup`|report、分次军略护盾记录、课程进度与测试战役|R10/R11、重战或返回，教学按通关分流|
 |R08 普通模式战报|`campaign-report`|[app.js](../../app.js) · `battleRecord`|可见 battleRecord.report|回放或关闭→reportReturn 或后续奏报|
 |R09 归档战报|`campaign-archive`|[app.js](../../app.js) · `campaign.archive`|可见 archive 条目|只读摘要，按 snapshotReturn 返回|
 |R10 战场回放|`campaign-replay`|[strategic-view.mjs](../../strategic-view.mjs) · `replayMarkup`|currentReplayRecord 和播放位置|播放、定位→回战报或来源|
 |R11 战斗日志|`scenario-journal`|[app.js](../../app.js) · `r.logs`|report.logs 和日志筛选|切过滤条件→回战报|
 |R12 战史快照|`campaign-history`|[strategic-view.mjs](../../strategic-view.mjs) · `snapshotMarkup`|战线记录和所选日|选日查看→回 snapshotReturn|
-|R13 旬收获|`harvest-review`|[app.js](../../app.js) · `harvestReviewId`|harvest 凭据及对应活动|看同批明细→关闭|
+|R13 旬收获|`harvest-review`|[app.js](../../app.js) · `harvestReviewId`|全旬净变化与入库、探报和连携|展开看筹划与执行收支，收起或 Esc 后从本旬收获重开|
 |R14 整局回顾|`ending`|[campaign-ending-view.mjs](../../campaign-ending-view.mjs) · `campaignEndingMarkup`|campaignEnding 汇总与分页|分页、导出、看地图或新局，M01 可再开回顾|
 
 ## S　系统与辅助
@@ -173,7 +173,7 @@
 
 ## 内嵌结构与易混淆入口
 
-- M01 的“城市”分子是有空闲武将的城市数，分母是己方城市总数。军团、战场与城市走快速目录，人才、部队走完整名册。M04 同一侧栏可换城、节点、军团、人员与战线。城市有驻城部队、工程、科技、战后恢复和事件相关内容，出现条件各异。近景、村落、瞭望设施和都市圈在地图或对象资料中绘制。
+- M01 分列己方主城与府，另列仍有空闲武将的据点数。军团、战场与城市走快速目录，人才、部队走完整名册。M04 同一侧栏可换城、节点、军团、人员与战线。城市有驻城部队、工程、科技、战后恢复和事件相关内容，出现条件各异。近景、村落、瞭望设施和都市圈在地图或对象资料中绘制。
 - D02 五类索引按可见世界取数。城有基本、都市圈、收支预算、驻军、武将与内政、当前动态。军团有基本、所属部队、指挥与军略。部队有基本、能力、战法、军略、特性、羁绊、所属武将。武将有基本、兵种适性、特性、战法、军略、交情、家谱、羁绊、列传、当前动态。势力有基本、收支预算、城池与军团、部队与武将。缺资料时按实际分组显示。工作、命令、旅程、使节、侦察、俸禄、宝物、羁押等关联明细不能据此推断有独立菜单。
 - L02 另有特性、战法、羁绊和军略典籍。G01 有战略、内政、人事、外交、侦察及重要奏报。G11 包括经费与留存、待答复、等待结果、出使、使臣、接洽中、条约与履约、接洽记录。B04 的工具、事件和战况共用抽屉。B11 有入门、操作、用兵、状态。B01/B03 共用战场和后备、任命等组件。
 - 编辑器使用专有 data 属性。排序表头、分兵滑杆、兵装选项、编成职务、出征选路、快捷搜索、战况浮签、音量和字幕不各立新页。原生退出由 runtime-platform 转交客户端，普通网页能否关闭由浏览器决定。预览启动窗仅在 projectPreview 分支核实。

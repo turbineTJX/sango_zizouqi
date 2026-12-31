@@ -31,12 +31,13 @@ export function mapPlayback(s,ui){
 }
 export function factionNavigation(s,ui={},directory=mapDirectoryData(s)){
  const {idleCities}=directory,counts=factionDirectoryCounts(s,directory);
- const cityLabel=`城市 ${counts.city}<b>有闲员 ${idleCities}</b>`;
- const cityHint=`共 ${counts.city} 座城，${idleCities} 座有空闲武将`;
+ const posts=directory.cities.filter(c=>c.post).length;
+ const cityLabel=`主城 ${counts.city-posts} · 府 ${posts}<b>有闲员 ${idleCities}</b>`;
+ const cityHint=`主城 ${counts.city-posts}，府 ${posts}，${idleCities} 处有空闲武将`;
  return `<nav class="faction-navigation" aria-label="本势力总览">${Object.entries(FACTION_DIRECTORIES).map(([kind,label])=>{
   const quick=['city','army','battle'].includes(kind);
   const expanded=quick?`aria-expanded="${!!ui.mapDirectoryOpen&&(ui.mapQuickKind||'city')===kind}"`:'';
-  const cityAttrs=kind==='city'?`class="self-city-navigation${idleCities?' has-idle':''}" title="${cityHint}" aria-label="城市，${cityHint}"`:'';
+  const cityAttrs=kind==='city'?`class="self-city-navigation${idleCities?' has-idle':''}" title="${cityHint}" aria-label="据点，${cityHint}"`:'';
   return button(quick?'map-quick-open':'faction-directory',kind==='city'?cityLabel:`${label}<b>${counts[kind]}</b>`,`data-kind="${kind}" ${expanded} ${cityAttrs}`);
  }).join('')}</nav>`;
 }
@@ -75,7 +76,7 @@ export function strategicHUD(s,ui,approach='balanced',directory){
  const observer=s.campaign.allAI?`<span>观战 · ${FACTION_STRATEGIES[approach].name}</span>`:'';
  return `<header class="sovereign-hud"><div class="sovereign-portrait" title="${esc(leader?.name||'等候继任')}" data-art-portrait="${esc(leader?.id||'')}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(s.campaign.court?.rulers[playerFaction(s)]&&leader?leader.name:faction.name)}${observer}</h1></div><div class="sovereign-resources"><span title="各城金钱合计"><span role="img" aria-label="金钱">${icon('coin')}</span><b>${n(s.gold)}</b></span><span title="各城粮草合计"><span role="img" aria-label="粮草">${icon('grain')}</span><b>${n(s.grain)}</b></span></div></header>
  <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button></div>
- ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
+ ${scoutLessonMarkup(s)}${harvestStripMarkup(s,ui)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
  <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角')+button('campaign-battles','战役'):hall}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>
  ${factionNavigation(s,ui,directory)}`;

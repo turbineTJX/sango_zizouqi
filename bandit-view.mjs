@@ -1,3 +1,5 @@
+import {canFormArmyAt} from './city-units.mjs';
+import {raidAccessError} from './campaign-armies.mjs';
 import {metricLabel} from './visual-metrics.mjs';
 import {attributeValue,columnFace} from './page-visuals.mjs';
 import {banditIntelligence,knownBanditCamps} from './bandit-state.mjs';
@@ -17,8 +19,12 @@ export function banditMarkup(s,id){
  const intel=banditIntelligence(s,id);if(!intel)return {title:'贼寨',body:'<p>尚未获得此处情报。</p>'};
  const c=intel.data,view=intelligenceWorld(s),own=playerFaction(s),sources=view.cities.filter(n=>n.owner===own).map(n=>{const route=findCampaignRoute(view,n.id,c.nodeId,own);let from=n.id,cost=0;for(const to of route||[]){cost+=roadCost(view,from,to);from=to;}return {n,route,cost};}).filter(x=>x.route).sort((a,b)=>a.cost-b.cost||a.n.id.localeCompare(b.n.id)).map(x=>x.n);
  const units=c.units.map(u=>`<details><summary><span class="bandit-officer-heading"><span class="workbench-portrait" data-art-portrait="${esc(u.id)}"><span>${esc(u.name.slice(-1))}</span></span><span>${esc(u.name)} · ${u.level}级 · ${TROOP_DESIGNS[u.type].name} ${u.troops}人</span></span></summary><p>字${esc(u.courtesy)} · ${u.sex===1?'女':'男'}</p><dl class="info-fields">${[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']].map(([k,label])=>`<div><dt>${columnFace(label)}</dt><dd>${attributeValue(u[k])}</dd></div>`).join('')}</dl></details>`).join('');
- const sourceButton=n=>`<button class="button secondary" data-action="campaign-pick" data-task="expedition" data-town="${esc(n.id)}" data-bandit-target="${esc(c.nodeId)}"><b>${esc(n.name)}</b><small>驻城部队 ${n.units.filter(u=>u.troops>0).length} 队</small></button>`;
- const commands=c.clearedDay===null&&isPlanning(s)&&isPlayerControlled(s,own)?`<h3>选择派出城</h3><div class="command-choices">${sources.slice(0,4).map(sourceButton).join('')||'<p>没有可达的己方城市。</p>'}</div>${sources.length>4?`<details><summary>其它城市</summary><div class="command-choices">${sources.slice(4).map(sourceButton).join('')}</div></details>`:''}`:'';
+ const access=raidAccessError(view,c.nodeId,own);
+ const sourceButton=n=>{
+  const blocked=access||(!canFormArmyAt(s,n.id,own)?'正被围攻，暂不能出击':'');
+  return `<button class="button secondary" ${blocked?'disabled':''} data-action="campaign-pick" data-task="expedition" data-town="${esc(n.id)}" data-bandit-target="${esc(c.nodeId)}"><b>${esc(n.name)}${n.id===c.nodeId?' · 本地出击':''}</b><small>${blocked||'驻城部队 '+n.units.filter(u=>!u.mission&&!u.scouting&&u.troops>0).length+' 队'}</small></button>`;
+ };
+ const commands=c.clearedDay===null&&isPlanning(s)&&isPlayerControlled(s,own)?`<h3>选择出兵地</h3><div class="command-choices">${sources.slice(0,4).map(sourceButton).join('')||'<p>没有可达的己方城市。</p>'}</div>${sources.length>4?`<details><summary>其它城市</summary><div class="command-choices">${sources.slice(4).map(sourceButton).join('')}</div></details>`:''}`:'';
  const stock=c.clearedDay===null?`<p>寨库 ${metricLabel('金')} ${c.gold}　${metricLabel('粮')} ${c.grain} · 战后缴获余量</p><p class="muted">${c.engaged?'已交战，守军与寨库不再增长。':'贼众可能聚兵招将，战乱附近尤甚。首次交战后停止扩编。'}${intel.day<s.campaign.day?' 这是旧报，可再派斥候查探。':''}</p>`:'';
  return {title:c.name,body:`<p>${campaignDate(s,{day:intel.day})}情报 · ${c.clearedDay===null?`${c.units.length}将，${c.units.reduce((n,u)=>n+u.troops,0)}人${c.reserves?` · 含后备 ${c.reserves} 队`:''}`:'已平定'}</p>${stock}${units}${commands}${c.clearedDay===null&&!isPlanning(s)&&isPlayerControlled(s,own)?'<p class="muted">执行中</p>':''}`};
 }

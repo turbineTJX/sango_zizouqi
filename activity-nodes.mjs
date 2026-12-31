@@ -129,6 +129,7 @@ export function validateActivityNodes(s,fail){
   }
   if(n.phase==='harvest-start')fail(Number.isSafeInteger(r.turn)&&r.turn>0&&resources(r.stocks),'旬首资源记录无效');
   if(n.phase==='harvest'){
+   if(r.opening!==undefined||r.turnNet!==undefined)fail(resources(r.opening)&&resources(r.turnNet,true)&&resources(r.stocks)&&resourceKeys.every(k=>r.stocks[k]-r.opening[k]===r.turnNet[k]),'全旬收支记录无效');
    if(r.appointmentIds!==undefined){
     const receipts=new Set(ledger.nodes.filter(x=>x.faction===n.faction&&x.sequence<n.sequence&&x.day>=n.day-9&&appointmentResult(x)).map(x=>x.id));
     fail(Array.isArray(r.appointmentIds)&&r.appointmentIds.length<=receipts.size&&r.appointmentIds.every(id=>receipts.delete(id)),'任职成效引用无效');

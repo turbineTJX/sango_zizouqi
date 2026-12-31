@@ -37,6 +37,13 @@ export function finishHarvestTurn(s,cities){
  const gains=nodes.filter(n=>n.result?.reward||n.category==='talent'&&n.phase==='signed');
  const counts={officers:gains.filter(n=>n.category==='talent'&&n.phase==='signed').length,buildings:gains.filter(n=>n.result?.reward?.kind==='building').length,technologies:gains.filter(n=>n.result?.reward?.kind==='technology').length};
  const result={turn:s.turn,recurring,work,stocks,net,cities:rows,counts,nodeIds:gains.map(n=>n.id)};
+ // Keep the execution delta for the finance ledger and split off planning
+ // payments. Never reconstruct opening stocks from today's list of orders.
+ const opening=s.campaign.planningStocks;
+ if(opening&&net){
+  result.opening={...opening};
+  result.turnNet=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,stocks[k]-opening[k]]));
+ }
  const receipts=nodes.filter(n=>appointmentResult(n)&&(!start||n.sequence>start.sequence));
  if(receipts.length)result.appointmentIds=receipts.map(n=>n.id);
  return appendActivityNode(s,{sourceId:`harvest:${s.turn}:${faction}`,category:'domestic',phase:'harvest',faction,text:harvestText(result),result});

@@ -1,5 +1,5 @@
 import {remainingDaysText} from './number-rules.mjs';
-import {knownBanditCamps} from './bandit-state.mjs';
+import {banditIntelligence} from './bandit-state.mjs';
 import {administrationKnown,cityInformation} from './information-display.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {campaignDate} from './national-scenarios.mjs';
@@ -25,8 +25,17 @@ export function personnelPosition(o,place){
 }
 const battleLabel=r=>r.awaiting?'遭遇敌军，等待指挥决定':isDeploying(r.battle)?'战前布阵':r.control==='manual'?'交战中 · 亲自指挥':'交战中 · 委托作战';
 export function armyDestinationLabel(s,a){
- const camp=a.faction===playerFaction(s)&&knownBanditCamps(s,playerFaction(s)).find(c=>(!a.banditTarget||c.id===a.banditTarget)&&c.nodeId===a.target&&c.clearedDay===null);
- return camp?.name||town(s,a.target);
+ const camp=a.faction===playerFaction(s)&&a.banditTarget&&banditIntelligence(s,a.banditTarget)?.data;
+ if(camp&&camp.nodeId===a.target)return camp.name+(camp.clearedDay===null?'':'（已平定）');
+ return town(s,a.target);
+}
+function marchDays(s,a){
+ return (a.travel?remainingMarchDays(s,a):0)+marchItinerary(s,a.travel?.to||a.location,a.travel?a.route.slice(1):a.route,a,a.roadPolicy).days;
+}
+export function marchSummary(s,a){
+ if(a.faction!==playerFaction(s)||!a.target||armyBattle(s,a.id))return '';
+ const dest=armyDestinationLabel(s,a),next=a.travel?.to||a.route[0],days=marchDays(s,a);
+ return [(a.banditTarget?'讨伐':'前往')+dest,next&&next!==a.target?'途经'+town(s,next):'',!next?'本地出击':Number.isFinite(days)?'约 '+remainingDaysText(days)+' 天':'道路不通'].filter(Boolean).join(' · ');
 }
 function armyStatus(s,a){
  const battle=armyBattle(s,a.id),waiting=s.campaign.domestic.orders.find(q=>q.kind==='march'&&q.armyId===a.id),rest=Math.max(0,a.cooldownDay-s.campaign.day);
@@ -35,7 +44,7 @@ function armyStatus(s,a){
  if(battle)result.push(['战场',battle.name],['交战时间',`${s.campaign.day-battle.startedDay+1} 天`]);
  if(a.travel&&!battle){const length=roadLength(s,a.travel.from,a.travel.to);result.push(['路段进度',`${Math.min(100,Math.max(0,Math.round(a.travel.progress/length*100)))}%`]);}
  if(a.route.length&&!battle&&!waiting){
-  const remaining=(a.travel?remainingMarchDays(s,a):0)+marchItinerary(s,a.travel?.to||a.location,a.travel?a.route.slice(1):a.route,a,a.roadPolicy).days;
+  const remaining=marchDays(s,a);
   result.push(['剩余行程',Number.isFinite(remaining)?`约 ${remaining} 天（按当前速度，不含停留）`:'当前无法通行']);
  }
  if(rest&&!battle)result.push(['休整剩余',days(rest)]);

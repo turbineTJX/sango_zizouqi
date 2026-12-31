@@ -33,16 +33,16 @@ export function firstTurnCue(doc,id,base,chosen){
   return cue('ruler',find(cao)?cao:'.ruler-strip button');
  }
  if(id==='map'&&find('.harvest-strip')){
-  if(!find('.harvest-strip[open]'))return cue('harvest','.harvest-strip>summary');
-  if(!find('.harvest-net dd'))return;
+  if(!find('.harvest-strip[open]'))return cue('harvest',find('.harvest-reopen')?'.harvest-reopen':'.harvest-strip>summary');
+  if(!find('.harvest-change b'))return;
   // Compare one stock with its own income. Do not attribute the whole
   // treasury change to one appointment or add unlike resources together.
-  const stocks=[...doc.querySelectorAll('.harvest-net dd')];
+  const stocks=[...doc.querySelectorAll('.harvest-change b')];
   const index=Math.max(0,stocks.findIndex(el=>el.classList.contains('is-negative')));
   const name=['金','粮','预备兵'][index];
   const gross=doc.querySelectorAll('.harvest-totals b')[index]?.textContent;
   const net=stocks[index].textContent;
-  const result=cue('result','.harvest-net',[[name,gross,'入库'],[name,net,'净变化']]);
+  const result=cue('result','.harvest-ledger',[[name,gross,'入库'],[name,net,'净变化']]);
   if(stocks[index].classList.contains('is-negative'))result[4]=`本旬${name}的支出超过收入。可查阅各城预算。`;
   return result;
  }

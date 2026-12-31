@@ -151,6 +151,10 @@ export function observeBanditCamps(s,faction,visible){
  }
 }
 export function banditIntelligence(s,id,faction=s.campaign.playerFaction){return s.campaign.bandits?.observations[faction]?.[id]||null;}
+export function knownRaid(s,id,nodeId,faction=s.campaign.playerFaction){
+ const camp=id&&banditIntelligence(s,id,faction)?.data;
+ return camp?.nodeId===nodeId&&camp?.clearedDay===null?camp:null;
+}
 export function knownBanditCamps(s,faction=s.campaign.playerFaction){return Object.values(s.campaign.bandits?.observations[faction]||{}).map(i=>({...i.data,observedDay:i.day}));}
 export function validateBandits(s,fail){
  const b=s.campaign.bandits,int=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;

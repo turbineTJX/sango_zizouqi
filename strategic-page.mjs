@@ -33,7 +33,7 @@ export function resetCampaignPage(ui){
   planTab:null,keptProposals:new Set(),commandReturn:null,interruption:null,
   endingMap:false,endingOfficersPage:0,endingEventsPage:0,postbattleAppointmentDraft:{},
   domesticAlertDeferred:false,domesticProposalDeferred:false,domesticReturnPaused:null,domesticProposalAction:'',encounterNotices:new Set(),
-  strategicMapView:null,mapFocusKey:null,mapCameraManual:false,mapObject:null,openingFolded:false,
+  strategicMapView:null,mapFocusKey:null,mapCameraManual:false,mapObject:null,openingFolded:false,foldedHarvest:null,
   affairsReturn:null,affairsQuery:''
  });
 }

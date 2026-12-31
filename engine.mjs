@@ -597,6 +597,13 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const source={sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,sourceCommand:command,castTick:b.tick,duration:steps,...(protectionDiscipline!==null?{protectionDiscipline}:{})};
         if(effect==='stun')applyControl(b,u,steps,key,source);
         else if(!(effect==='cleanse'&&hasStatus(b,u,'resolve')&&u.statuses.resolve.until>=b.tick+steps+1))setStatus(b,u,key,steps,{...source,...(effect==='shield'?{amount:fortifyShield(b,u,profile,targetId).amount,source:'command:'+command,label:strategy.name}:{})});
+        if(effect==='shield'){
+          const layer=u.statuses.shield?.layers.find(l=>l.sourceCommand===command&&l.castTick===b.tick);
+          if(layer){
+            (b.shieldReceipts??=[]).push({side:u.side,command,label:strategy.name,sourceId:profile.id,sourceName:profile.name,
+              unitId:u.id,name:u.name,tick:b.tick,until:layer.until,granted:layer.amount,absorbed:0,removed:0});
+          }
+        }
         const extended=effect==='rapidAdvance'&&wasActive&&u.statuses[key]?.sourceCommand===command&&u.statuses[key].castTick===b.tick;
         if(provider&&provider!==u&&(removed>0||hasStatus(b,u,key)&&(!wasActive||extended||effect==='shield'&&shieldAmount(b,u)>shieldBefore)))recordContribution(provider,strategy.side===1?'control':'support',1);
         if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+(extended?'突进续至 ':'')+steps+'回合',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
@@ -1291,7 +1298,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       shave(t,amount){
         if(!eligible(t)||t.isDecoy)return 0;
         const removed=Math.min(shieldAmount(b,t),Math.round(amount));
-        if(removed){absorbBattleShield(b,t,removed);signal(t,'削盾 −'+removed,{shieldRemoved:removed});}
+        if(removed){absorbBattleShield(b,t,removed,true);signal(t,'削盾 −'+removed,{shieldRemoved:removed});}
         return removed;
       },
       drain(t,amount){
@@ -1907,7 +1914,7 @@ export function settleBattle(state) {
   }
   const appointments=[];
   if (b.result.winner === 0) { state.victories++; state.fame += 30; state.gold += 300; }
-  state.report = { id: b.id, city: city.name, winner: b.result.winner, reason: b.result.reason, tick: b.tick, stats, growth, appointments, captured: oldOwner !== city.owner, owner: city.owner, reward: b.result.winner === 0 ? 300 : 0 };
+  state.report = { ...(b.shieldReceipts?{shieldReceipts:b.shieldReceipts}:{}),id: b.id, city: city.name, winner: b.result.winner, reason: b.result.reason, tick: b.tick, stats, growth, appointments, captured: oldOwner !== city.owner, owner: city.owner, reward: b.result.winner === 0 ? 300 : 0 };
   log(state, `${city.name}之战${b.result.winner === 0 ? '告捷' : b.result.winner === 1 ? '失利' : '未分胜负'}，我军阵亡 ${stats[0].killed} 人，伤兵 ${stats[0].wounded} 人。`, b.result.winner === 0 ? 'good' : 'war');
   state.report.fieldBonds=b.sides.map(a=>structuredClone({full:a.field?.full||{},receipts:a.field?.receipts||{}}));
   if(b.moments)state.report.moments=structuredClone(b.moments);
@@ -2014,6 +2021,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
   if (value.pending !== null) context(value.pending);
   if (value.battle !== null) {
     const b = value.battle; context(b?.context);
+    require(validShieldReceipts(b),'军略护盾记录无效');
     require(validRelationshipTypes(b.relationshipTypes),'战场人物关系类型无效');
     require(validRelationshipScores(b.relationshipScores,b.relationshipTypes),'战场人物关系值无效');
     for(const field of ['relationshipScores','relationshipTypes'])require(b.result||Object.keys({...value[field],...b[field]}).every(key=>value[field][key]===b[field][key]),'战场与存档人物关系值或类型不一致');
@@ -2294,6 +2302,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
   }
   if (value.report !== null) {
     const r = value.report;
+    require(validShieldReceipts(r),'军略护盾战报无效');
     require(validArmyAppointmentChanges(r.appointments,value.armies),'战后任命记录无效');
     if(r?.reason==='坚守成功')require(scenario?.gateHp&&(r.tick===scenario.limit||r.tick===scenario.holdUntil)&&r.winner===(scenario.defending?0:1)&&r.gate?.side===r.winner&&r.gate.remaining>0&&r.stats?.[r.winner]?.remaining>0,'坚守战报无效');
     if(scenario?.gateHp)require(r.reason!=='久战收兵','攻城战到时由守方获胜');
@@ -2352,7 +2361,33 @@ function settleIntentRouts(b){
 }
 const pendingGuardBreaks=new WeakMap();
 const battleInvincible=(b,u)=>hasStatus(b,u,'invincible');
-function absorbBattleShield(b,u,amount){const before=(u.statuses?.shield?.layers||[]).filter(l=>l.until>b.tick).map(l=>({...l}));const remaining=absorbShield(b,u,amount,layer=>{if(layer.bondGuardTier===3){if(!pendingGuardBreaks.has(b))pendingGuardBreaks.set(b,new Map());pendingGuardBreaks.get(b).set(u,layer);}});for(const layer of before){const now=u.statuses?.shield?.layers.find(l=>l.source===layer.source)?.amount||0,used=layer.amount-now,source=b.sides[u.side].units.find(v=>v.id===(layer.sourceId||layer.source.split(':')[0]));if(used>0&&source&&source!==u&&!u.isDecoy){recordContribution(source,'protection',used);source.participated=true;}}return remaining;}
+function validShieldReceipts({shieldReceipts:rows,tick}){
+  const natural=x=>Number.isSafeInteger(x)&&x>=0;
+  return rows===undefined||Array.isArray(rows)&&rows.every(r=>r&&[0,1].includes(r.side)&&
+    [r.sourceId,r.unitId,r.sourceName,r.name].every(x=>typeof x==='string'&&x.length>0)&&
+    STRATAGEMS[r.command]?.effect==='shield'&&r.label===STRATAGEMS[r.command].name&&
+    [r.tick,r.until,r.granted,r.absorbed,r.removed].every(natural)&&r.tick<=tick&&r.until>r.tick&&r.absorbed+r.removed<=r.granted);
+}
+function absorbBattleShield(b,u,amount,dispel=false){
+  const before=(u.statuses?.shield?.layers||[]).filter(l=>l.until>b.tick);
+  const remaining=absorbShield(b,u,amount,layer=>{
+    if(layer.bondGuardTier===3){
+      if(!pendingGuardBreaks.has(b))pendingGuardBreaks.set(b,new Map());
+      pendingGuardBreaks.get(b).set(u,layer);
+    }
+  });
+  for(const layer of before){
+    const now=u.statuses?.shield?.layers.find(l=>l.source===layer.source)?.amount||0,used=layer.amount-now;
+    if(used<=0)continue;
+    if(layer.sourceCommand){
+      const row=b.shieldReceipts?.findLast(r=>r.unitId===u.id&&r.side===u.side&&r.command===layer.sourceCommand&&r.tick===layer.castTick&&r.sourceId===layer.sourceId);
+      if(row)row[dispel?'removed':'absorbed']+=used;
+    }
+    const source=b.sides[u.side].units.find(v=>v.id===(layer.sourceId||layer.source.split(':')[0]));
+    if(source&&source!==u&&!u.isDecoy){recordContribution(source,'protection',used);source.participated=true;}
+  }
+  return remaining;
+}
 function bondComboApi(b){return {random,queueLure:(u,target)=>queueBondAim(b,u,target,'bondLure'),attributes:u=>unitAttributes(u,b),control:(u,steps,key,source)=>applyControl(b,u,steps,key,source),drain:(u,n,source)=>lowerIntent(u,n,source,b),intent:(u,n)=>{const before=u.intent;gainIntent(u,n);return u.intent-before;},signal:(source,target,name,extra={})=>combatEffect(b,source,target,false,0,'impact',{name,visual:'banner'},{ongoing:true,text:name,...extra})};}
 function applyPeachDamage(b,attacker,target,amount,kind={secondary:true}){
  if(amount<=0||battleInvincible(b,target)||opponent(b,target)&&attacker!==opponent(b,target))return {damage:0,absorbed:0,shared:false};

@@ -76,11 +76,13 @@ function objections(h){
 }
 function chamber(s,h,ui){
  const {id,place,officers}=h.seat,speaker=h.issues.find(i=>!i.status)?.officerId||id;
+ const pending=h.issues.filter(i=>!i.status).length,accepted=h.issues.filter(i=>i.status==='accepted').length;
  const audience=officers.map(u=>'<div>'+portrait(u.id,'roster')+esc(u.name)+'</div>').join('');
  return '<aside class="hall-chamber"><div class="hall-stage">'+portrait(speaker,speaker===id?'domestic':'report-concern')+
   '<div><small>'+esc(place)+'</small><b>'+esc(person(speaker))+'</b></div></div>'+
   '<div class="hall-voices">'+objections(h)+'</div>'+
-  (h.issues.some(i=>i.status!=='rejected')?btn('council-dismiss','全部驳回，依原案'):'')+
+  (pending&&accepted?btn('council-remaining','驳回剩余 '+pending+' 条'):'')+
+  (accepted||pending?btn('council-dismiss',accepted?'恢复原案 · 撤销 '+accepted+' 条批准':'全部驳回，依原案'):'')+
   '<div class="hall-seat">同席武将 · '+officers.length+'</div>'+(audience?'<div class="hall-audience">'+audience+'</div>':'')+
   '</aside><div class="hall-desk">'+orders(s,h)+
   (isCampaignPlanning(s)?'<div class="hall-direct"><span>手动办理</span>'+turnPlanBadge(s,ui)+openingPlan(s,ui)+'</div>':'')+'</div>';

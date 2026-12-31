@@ -42,6 +42,11 @@ test('all three priorities assign the brothers and settle one real turn without 
    assert.ok(end.income[k]>0);
    assert.equal(end.net[k],end.stocks[k]-start.stocks[k]);
   }
+  assert.equal(end.income.gold-end.people.reduce((n,p)=>n+p.spent,0),end.net.gold);
+  if(key==='commerce'){
+   assert.equal(end.net.gold,-210);
+   assert.equal(end.people.find(p=>p.name==='张飞').reinforced,1400);
+  }
   assert.notDeepEqual(end.income,end.net);
   assert.deepEqual(lesson.advance(),end);
   assert.deepEqual(lesson.appoint(),end);

@@ -23,8 +23,9 @@ test('a closed map directory skips its rows and all five badges match the live d
   assert.doesNotMatch(html,/map-quick-query|data-action="map-quick-select"/);
   for(const [kind,label]of Object.entries(FACTION_DIRECTORIES)){
    const rows=factionDirectoryRows(view,kind);
-   const badge=kind==='city'?'城市<b>'+rows.filter(r=>r.idle>0).length+'/':label+'<b>';
-   assert.ok(nav.includes(badge+rows.length+'</b>'),kind);
+   const posts=rows.filter(r=>r.post).length;
+   const badge=kind==='city'?`主城 ${rows.length-posts} · 府 ${posts}<b>有闲员 ${rows.filter(r=>r.idle>0).length}</b>`:label+'<b>'+rows.length+'</b>';
+   assert.ok(nav.includes(badge),kind);
   }
   for(const kind of ['city','army','battle']){
    Object.assign(ui,{mapDirectoryOpen:true,mapQuickKind:kind});
@@ -57,7 +58,10 @@ test('owned directories restrict scope, search without mutations and expose all 
  assert.deepEqual(factionDirectoryRows(s,'city').map(r=>r.id),s.cities.filter(c=>c.owner==='cao').map(c=>c.id));
  assert.deepEqual(factionDirectoryRows(s,'officer').map(r=>r.id),campaignOfficers(s).map(r=>r.unit.id));
  assert.deepEqual(factionDirectoryRows(s,'army'),[]);
- assert.ok(factionDirectoryMarkup(s,'city',{query:'许昌'}).includes('1 / '));
+ const matches=factionDirectoryRows(s,'city').filter(r=>r.name==='许昌'||r.place==='属许昌');
+ const results=factionDirectoryMarkup(s,'city',{query:'许昌'});
+ assert.ok(results.includes(matches.length+' / '));
+ for(const r of matches)assert.ok(results.includes('data-id="'+r.id+'"'));
  const html=strategicView(s,{city:'xuchang'});for(const kind of Object.keys(FACTION_DIRECTORIES))assert.ok(html.includes('data-kind="'+kind+'"'));
  assert.equal(JSON.stringify(s),before);
 });
@@ -90,6 +94,11 @@ test('every scenario starts resident rulers in the actual governor office withou
   for(const c of s.cities.filter(c=>c.owner!=='neutral')){
    const lord=factionLord(s,c.owner),residents=cityPersonnel(s,c.id);
    if(!residents.some(o=>o.unit.id===lord))continue;
+   if(c.citySize==='small'){
+    assert.equal(c.governor,null,spec.name+' '+c.name);
+    assert.equal(residents.filter(o=>o.unit.id===lord).length,1);
+    continue;
+   }
    assert.equal(c.governor,lord,spec.name+' '+c.name);
    assert.equal(residents.filter(o=>o.unit.id===lord).length,1);
    assert.ok(!cityStaffStatus(s,c).idle.some(o=>o.unit.id===lord));

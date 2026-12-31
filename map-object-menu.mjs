@@ -1,3 +1,4 @@
+import {marchSummary} from './campaign-info-status.mjs';
 import {metricLabel,capacityLine,factionFlag} from './visual-metrics.mjs';
 import {cityMilitary} from './city-military.mjs';
 import {cityInformation,planningRestriction} from './information-display.mjs';
@@ -40,7 +41,7 @@ export function mapObjectMenu(s,menu){
  const commands=own?action('campaign-order-hold',icon('defend')+'驻守',`data-army="${esc(object.id)}"`,!enabled)+action('campaign-order',icon('target')+'变更目的地',`data-army="${esc(object.id)}"`,!enabled)+(marchModes(object).length>1?action('march-mode-open',icon('route')+'行军方式',`data-army="${esc(object.id)}"`,!enabled):'')+mapObjectActions(s,menu.kind,object.id):'';
  const location=object.travel?`${mapNode(s,object.travel.from)?.name||''} → ${mapNode(s,object.travel.to)?.name||''}`:mapNode(s,object.location)?.name||'';
  const counts=armyInfoCounts(s,object),supply=armySupplyInfo(s,object);
- const body=`<p class="map-object-meta">${factionFlag(FACTIONS[object.faction])}${esc(FACTIONS[object.faction]?.name)} · ${esc(location)}</p>${stats([['现役兵',fmt(counts.soldiers)],['伤兵',fmt(counts.wounded)],['部队数',`${counts.unitCount} 队`],['士气',`${fmt(object.morale||0)} / 100`,capacityLine(Math.round(object.morale),100)],['每日耗粮',fmt(dailyConsumption(s,object))],['携粮',`${fmt(object.supply||0)} / ${fmt(object.supplyCapacity||0)}`,capacityLine(Math.round(object.supply),Math.round(object.supplyCapacity))]])}${supply?`<p class="map-object-meta" data-army-supply-status>${metricLabel("粮道")} · ${esc(supply.label)}${object.hunger>0?' · 缺粮':''}</p>`:''}`;
+ const body=`<p class="map-object-meta">${factionFlag(FACTIONS[object.faction])}${esc(FACTIONS[object.faction]?.name)} · ${esc(location)}</p>${marchSummary(s,object)?'<p class="map-object-meta">'+esc(marchSummary(s,object))+'</p>':''}${stats([['现役兵',fmt(counts.soldiers)],['伤兵',fmt(counts.wounded)],['部队数',`${counts.unitCount} 队`],['士气',`${fmt(object.morale||0)} / 100`,capacityLine(Math.round(object.morale),100)],['每日耗粮',fmt(dailyConsumption(s,object))],['携粮',`${fmt(object.supply||0)} / ${fmt(object.supplyCapacity||0)}`,capacityLine(Math.round(object.supply),Math.round(object.supplyCapacity))]])}${supply?`<p class="map-object-meta" data-army-supply-status>${metricLabel("粮道")} · ${esc(supply.label)}${object.hunger>0?' · 缺粮':''}</p>`:''}`;
  return selectionCard(object,menu,body,commands+action('campaign-info-detail',icon('info')+'详情',`data-kind="army" data-id="${esc(object.id)}"`),{hint:own?planningRestriction(s,{army:object}):''});
 }
 

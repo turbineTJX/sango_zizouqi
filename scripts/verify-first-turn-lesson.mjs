@@ -117,8 +117,8 @@ try{
   await step('harvest','.harvest-strip>summary');
   await step('result');
   const report=await page.locator('.turn-lesson b').innerText();
-  const loss=await page.locator('.harvest-net dd').evaluateAll(list=>Math.max(0,list.findIndex(el=>el.classList.contains('is-negative'))));
-  for(const selector of ['.harvest-net dd','.harvest-totals b'])assert.ok(report.includes(await page.locator(selector).nth(loss).innerText()));
+  const loss=await page.locator('.harvest-change b').evaluateAll(list=>Math.max(0,list.findIndex(el=>el.classList.contains('is-negative'))));
+  for(const selector of ['.harvest-change b','.harvest-totals b'])assert.ok(report.includes(await page.locator(selector).nth(loss).innerText()));
   if(width===1280){
    await click('[data-guide-action=field]');
    await step('field-start','[data-guide-action=army]');

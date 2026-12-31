@@ -117,7 +117,7 @@ export function settleSubmission(s,p){
  camp.talent.defeats[g]=defeat;camp.talent.processedEvents.push(defeat.eventId);
  for(const c of cities){c.owner=f;c.governor=null;c.order=Math.max(0,c.order-15);}
  for(const a of s.armies.filter(a=>a.faction===g)){
-  a.faction=f;a.supplyLine=null;a.supplyIn=0;delete a.diplomaticTask;delete a.diplomaticWithdrawal;
+  a.faction=f;delete a.banditTarget;a.supplyLine=null;a.supplyIn=0;delete a.diplomaticTask;delete a.diplomaticWithdrawal;
   // Finish only the current road segment if no friendly return path exists.
   const best=diplomaticRetreat(s,f,a.location,roadEdgeForArmy(s,a),[f,g]);
   if(best)applyDiplomaticWithdrawal(s,a,best,[f,g]);

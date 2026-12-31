@@ -94,3 +94,18 @@ test('调整前后排和骑兵翼侧后，关羽自然蓄满军略，攻心乱�
  assert.ok(resumed.battle.commandReady.disrupt>resumed.battle.tick);
  complete(resumed);
 });
+
+test('只移动张飞到教学亮格后，他与邓茂首先交手',()=>{
+ const drill=createPeachDrill();
+ drill.toggleLiu();
+ const b=drill.prepare().battle;
+ assert.equal(deployUnit(b,'person-433',4,6),null);
+ assert.equal(lockDeployment(b),null);
+ const first=new Map();
+ for(let i=0;i<18&&!b.result;i++){
+  stepBattle(b);
+  for(const e of b.effects)if(e.damage>0&&!first.has(e.from))first.set(e.from,e.to);
+ }
+ assert.equal(first.get('person-433'),'person-500');
+ assert.equal(first.get('person-500'),'person-433');
+});

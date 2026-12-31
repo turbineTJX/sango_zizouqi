@@ -21,7 +21,7 @@ try{
  for(const [path,images] of [
   ['桃园初战',["lobby","start-guide","peach-appoint","peach-harvest","peach-troop","peach-bench","peach-bond","peach-deploy","peach-command","peach-aim","peach-win"]],
   ['开始历史战役',['lobby','first-lesson','first-battle','first-hold','first-result']],
-  ['开始普通模式',['lobby','first-scenario','first-faction','guide','council-reports','turn-overview','council-hearing','first-turn','first-harvest']]
+  ['开始普通模式',['lobby','first-scenario','first-faction','guide','council-reports','turn-overview','council-remaining','council-hearing','first-turn','harvest-turn']]
  ]){
   const id=coverage.items.find(item=>item.name===path).id;
   await page.locator(`[data-start="${id}"]`).click();

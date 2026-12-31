@@ -1,3 +1,5 @@
+import {metropolitanCenter} from './metropolitan-areas.mjs';
+import {marchSummary} from './campaign-info-status.mjs';
 import {integerText} from './number-rules.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
@@ -22,6 +24,7 @@ const summaryHeader=(name,faction)=>`<header><b>${esc(name)}</b></header><div cl
 const summaryTable=rows=>`<table class="hover-ledger"><tbody>${rows.map(([label,value])=>`<tr><th scope="row">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table>`;
 export function cityHoverMarkup(s,c){
  s=intelligenceWorld(s);c=s.cities.find(x=>x.id===c.id);const i=cityInformation(s,c.id),m=i.military;
+ if(c.citySize==='small')return summaryHeader(c.name+' · 府',c.owner)+summaryTable([['所属主城',metropolitanCenter(s,c).name],['兵粮',i.data?num(c.grain):'未确认'],['驻军',m?num(m.troops):'未确认'],...(!i.visible?[['情报',i.label]]:[])]);
  if(!i.visible)return summaryHeader(c.name,c.owner)+summaryTable([['情报',i.label],['兵粮',i.data?num(c.grain):'未确认'],['驻军',m?num(m.troops):'未确认'],['城防',i.data?num(gateDurability(c).hp):'未确认']]);
  const staff=cityStaffStatus(s,c),own=c.owner===playerFaction(s);
  return summaryHeader(c.name,c.owner)+summaryTable([
@@ -31,7 +34,7 @@ export function cityHoverMarkup(s,c){
 }
 export function armyHoverMarkup(s,a){
  s=intelligenceWorld(s);a=s.armies.find(x=>x.id===a.id);if(!a)return '';
- const named=id=>a.units.find(u=>u.id===id)?.name||'—',types=[...new Set(a.units.filter(u=>u.troops>0).map(u=>TROOPS[u.type]?.name).filter(Boolean))],target=mapNode(s,a.target||a.route?.at(-1))?.name;
+ const named=id=>a.units.find(u=>u.id===id)?.name||'—',types=[...new Set(a.units.filter(u=>u.troops>0).map(u=>TROOPS[u.type]?.name).filter(Boolean))],target=marchSummary(s,a)||mapNode(s,a.target||a.route?.at(-1))?.name;
  return summaryHeader(a.name,a.faction)+summaryTable([
  ['主将',named(a.leader)],['军师',named(a.advisor)],['视野半径',integerText(armyVisionRadius(a))],['兵粮',num(Math.floor(a.supply||0))],['士兵',num(liveSoldiers(s,a))],['士气',num(a.morale)+'/100'],['兵科',types.length>2?'混编':types.join(' / ')||'—'],...(target?[['目标',target]]:[])
  ]);

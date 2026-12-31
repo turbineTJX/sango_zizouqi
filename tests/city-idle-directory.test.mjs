@@ -19,11 +19,12 @@ test('city navigation counts cities, independently of how many officers are avai
  const nav=factionNavigation(s,ui);
  assert.ok(strategicHUD(s,ui).includes(nav));
  assert.match(nav,/data-kind="city" aria-expanded="true"/);
- assert.ok(nav.includes(`城市 ${cities.length}<b>有闲员 ${total}</b>`));
+ const badge=rows=>'主城 '+rows.filter(c=>c.citySize!=='small').length+' · 府 '+rows.filter(c=>c.citySize==='small').length;
+ assert.ok(nav.includes(`${badge(cities)}<b>有闲员 ${total}</b>`));
  for(const c of cities)if(cityStaffStatus(s,c).idle.length)c.owner='neutral';
  const none=factionNavigation(s,ui);
  assert.doesNotMatch(none,/has-idle/);
- assert.ok(none.includes(`城市 ${cities.length-total}<b>有闲员 0</b>`));
+ assert.ok(none.includes(`${badge(cities.filter(c=>c.owner!=='neutral'))}<b>有闲员 0</b>`));
 });
 
 test('own city list highlights real idle residents, dims zero-idle cities, sorts actionable cities first and stays read-only',()=>{
@@ -31,7 +32,7 @@ test('own city list highlights real idle residents, dims zero-idle cities, sorts
  for(const [i,o]of cityStaffStatus(s,gray).idle.entries())assert.equal(assignDomestic(s,gray.id,Object.keys(DIRECTIONS)[i],o.unit.id),null);
  const before=serializeCampaign(s),rows=factionDirectoryRows(s,'city'),html=mapQuickDirectory(s,{city:gray.id});
  assert.equal(rows.find(r=>r.id===gray.id).idle,0);assert.ok(rows.some(r=>r.idle>0));assert.ok(rows.every(r=>s.cities.find(c=>c.id===r.id).owner==='cao'));
- assert.match(html,/自辖城市/);assert.match(html,new RegExp('class="city-directory-item city-fully-assigned selected"[^>]+data-id="'+gray.id+'"[^>]+data-idle-count="0"'));
+ assert.match(html,/自辖据点/);assert.match(html,new RegExp('class="city-directory-item city-fully-assigned selected"[^>]+data-id="'+gray.id+'"[^>]+data-idle-count="0"'));
  const rendered=[...html.matchAll(/class="city-directory-item (city-needs-work|city-fully-assigned)[^"]*"/g)].map(m=>m[1]);assert.equal(rendered.length,rows.length);assert.ok(rendered.indexOf('city-fully-assigned')>rendered.lastIndexOf('city-needs-work'));
  assert.match(factionDirectoryMarkup(s,'city'),/city-fully-assigned.*data-idle-count="0"/);assert.match(strategicHUD(s,{}),/self-city-navigation has-idle/);
  assert.equal(serializeCampaign(s),before);

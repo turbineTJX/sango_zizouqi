@@ -703,7 +703,12 @@ body:has(.strategy-map-first){overflow:hidden}
  .expedition-selection>:is(.combat-comparison,.decision-details){grid-column:1/-1;min-width:0}
  .expedition-selection>.combat-comparison{margin-top:var(--ui-space-1)}
 }
+.modal:has(.expedition-selection){width:min(1540px,calc(100dvw - 48px));max-width:calc(100dvw - 48px)}
 .expedition-selection .personnel-table{min-width:1040px}.expedition-selection .personnel-table td:nth-last-child(3){min-width:240px}.expedition-selection .personnel-table td:nth-last-child(2){min-width:250px}
+@media(max-width:1440px){
+ .expedition-selection .combat-comparison .personnel-table :is(th,td){padding-inline:5px}
+ .expedition-selection .personnel-table td:nth-last-child(3),.expedition-selection .personnel-table td:nth-last-child(2){min-width:170px;white-space:normal}
+}
 .expedition-selection .personnel-table :is(th,td):first-child{position:sticky;left:0;z-index:1;width:80px;min-width:80px;box-sizing:border-box;background:#303329}
 .expedition-selection .personnel-table :is(th,td):nth-child(2){position:sticky;left:80px;z-index:1;min-width:115px;background:#303329}
 .expedition-selection .personnel-table thead :is(th:first-child,th:nth-child(2)){z-index:2;background:#e8ddc3}

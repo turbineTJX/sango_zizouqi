@@ -228,6 +228,7 @@ export function conveneCouncil(s,h){
  return {...h,original:h,issues,section:'military'};
 }
 export function answerCouncil(s,h,index,approve){
+ if(index==='remaining')return {...h,issues:h.issues.map(i=>i.status?i:{...i,status:'rejected'})};
  if(index==='all')return {...h.original,original:h.original,section:h.section,issues:h.issues.map(i=>({...i,status:'rejected'}))};
  const issue=h.issues[index];if(!issue||issue.status)throw Error('此议已裁决');
  const next=approve?changePolicy(s,h,issue.key,issue.value):h;
