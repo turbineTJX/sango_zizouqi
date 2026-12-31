@@ -84,7 +84,7 @@ try{
  await page.setViewportSize({width:844,height:390});
  await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready');
  // The first-battle guide can appear on the first landscape council update.
- const skip=page.getByRole('button',{name:'关闭全部新手指引',exact:true});
+ const skip=page.getByRole('button',{name:'跳过首战指引',exact:true});
  if(await skip.isVisible())await skip.click();
  await page.locator('#battle-playback [data-action="show-council"]').click();
  if(await skip.isVisible())await skip.click();

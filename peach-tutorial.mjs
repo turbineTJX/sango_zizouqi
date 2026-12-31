@@ -11,7 +11,7 @@ const signed=value=>(value>0?'+':'')+value.toLocaleString('zh-CN');
 export function createPeachTutorial({render,esc,enterBattle,leave}){
  let chapter,drill,worker,town,busy,error,chosen,matched,mistake;
  const fresh=()=>withOfficerLibrary(undefined,createPeachDrill);
- const button=(name,text,primary=false,extra='')=>`<button type="button" data-action="peach-${name}" class="button ${primary?'primary':'secondary'}" ${extra}>${text}</button>`;
+ const button=(name,text,primary=false,extra='')=>`<button type="button" data-action="peach-${name}" class="button ${primary?'primary':'secondary'}" ${primary?'data-peach-target':''} ${extra}>${text}</button>`;
  function stopWorker(){worker?.terminate();worker=null;}
  function send(action,key){
   if(busy||!worker)return;
@@ -44,7 +44,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   return `<div class="peach-line">${drill.officers.map((u,i)=>`<div>${portrait(u)}<strong>${u.name}</strong>${status(u,i)}</div>`).join('')}</div>`;
  }
  function lesson(art,heading,body,actions){
-  return `<div class="peach-scene">${art}<section class="peach-orders" aria-live="polite"><h2>${heading}</h2>${body}<div class="peach-actions">${actions}</div></section></div>`;
+  return `<div class="peach-scene">${art}<section class="peach-orders" aria-live="polite"><h2>${heading}</h2>${body}<div class="peach-actions" ${chapter===1&&drill.officers[matched]&&!mistake?'data-peach-target':''}>${actions}</div></section></div>`;
  }
  function affairs(){
   const army=lineUp(u=>{
@@ -55,10 +55,10 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   if(!town)return lesson(army,'正在进入平原…','',button('next','跳过内政'));
   if(!town.appointed){
    const choices=priorities.map(([key,name,hint])=>button('priority',`<strong>${name}</strong><small>${hint}</small>`,false,`data-key="${key}" aria-pressed="${chosen&&town.priority===key}"`)).join('');
-   return lesson(army,'黄巾将至，平原先办何事？',`<div class="peach-options">${choices}</div>`,
-    chosen?button('appoint','统一委任',true):'<span>先选内政重心，再委任武将。</span>');
+   return lesson(army,'黄巾将至，平原先办何事？',`<div class="peach-options" ${chosen?'':'data-peach-target'}>${choices}</div>`,
+    chosen?button('appoint','统一委任',true):'<span>任选一项</span>');
   }
-  if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>武将自行办事。点「进行」，推进一旬。</p>',button('advance','进行 · 十天',true));
+  if(!town.advanced)return lesson(army,`${town.priorityLabel}优先，诸将已就任`,'<p>推进一旬，查看三人的办事成果。</p>',button('advance','进行 · 十天',true));
   const ledger=resources.map(([key,name])=>`<tr><th scope="row">${name}</th><td>${town.income[key].toLocaleString('zh-CN')}</td><td>${signed(town.net[key])}</td></tr>`).join('');
   return lesson(army,'平原 · 首旬收支',`<table><thead><tr><th>府库</th><th>收入</th><th>净增减</th></tr></thead><tbody>${ledger}</tbody></table><p>净增减已扣除军饷、消耗和调拨。</p>`,button('reset','重试内政')+button('next','点兵出征',true));
  }
@@ -66,7 +66,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   const list=drill.officers,u=list[matched];
   if(!u)return lesson(lineUp(v=>`<small>${v.troopName}</small>`),'三军齐备','<p>枪克骑，骑克弓，弓克枪。</p><p>黄巾军已到城下。三兄弟各领三千兵。</p>',button('redo','重新配兵')+button('next','查看羁绊',true));
   const facts=`${u.trait?`<p><b>特性 · ${u.trait}</b>　${u.traitHint}</p>`:''}<p><b>战法 · ${u.tactic}</b>　${u.tacticHint}</p>`;
-  const choices=[list[2],list[0],list[1]].map(v=>button('troop',v.troopName,false,`data-key="${v.type}"`)).join('');
+  const choices=[list[2],list[0],list[1]].map(v=>button('troop',v.troopName,!!mistake&&v===u,`data-key="${v.type}"`)).join('');
   const hint=mistake?`${mistake.troopName}${mistake.troopHint}。再选一次。`:'';
   return lesson(`<div class="peach-officer">${portrait(u)}<strong>${u.name}</strong></div>`,`${u.name}领什么兵？ <small>${matched+1}/3</small>`,
    `${facts}<h3>${u.troopHint}</h3><p class="peach-error">${hint}</p>`,choices);
@@ -76,7 +76,7 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
   const team=lineUp((u,i)=>i?`<small>${u.troopName} · 在场</small>`:button('liu',m.active?'退回后备':'刘备上场',!m.active));
   const meter=Array.from({length:m.max},(_,i)=>`<i class="${i<m.points?'filled':''}"></i>`).join('');
   return lesson(team,`猛将 ${m.points}/${m.max}${m.active?' · 满档':''}`,
-   `<div class="peach-meter">${meter}</div><p>${m.effect}</p><p>${m.active?'刘备与关羽同场，猛将加 1 点。':'还差 1 点。让刘备与关羽同场。'}</p>`,
+   `<div class="peach-meter">${meter}</div><p>${m.effect}</p><p>${m.active?'刘备与关羽同场，猛将加 1 点。':'后备不计入羁绊。'}</p>`,
    m.active?button('battle','出战黄巾',true):'');
  }
  function markup(){
@@ -128,7 +128,7 @@ export function peachBattleHint(b,ui,practice){
  if(!b.deploymentLocked){
   const zhang=b.sides[0].units.find(u=>u.id==='person-433');
   if(ui.deploymentDraft)return line('confirm','确认调整，落定阵位');
-  if(ui.deploymentSelection)return line('cell','选一处空格落位');
+  if(ui.deploymentSelection)return line(ui.deploymentSelection===zhang?.id&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===4)?'cell':'place','选一处空格落位');
   if(zhang?.status==='active'&&zhang.x===3&&zhang.y===3&&!b.sides[0].units.some(u=>u.status==='active'&&u.x===4&&u.y===4))
    return line('drag','拖张飞到亮格，用枪兵拦骑兵');
   return line('start','点「开战」，各队自动接敌');

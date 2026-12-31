@@ -114,6 +114,22 @@
   #app .arena-title:has([data-peach-step]) h1 { display: none; }
   #app .arena-title [data-peach-step] { font-size: var(--ui-text-xs); line-height: 1.25; }
 }
+#app .peach-school [data-peach-target] { position: relative; }
+#app .peach-school [data-peach-target]::before {
+  content: ""; position: absolute; left: 50%; bottom: calc(100% + 6px);
+  width: 20px; height: 16px; transform: translateX(-50%); pointer-events: none;
+  background: var(--ui-hot-gold); clip-path: polygon(35% 0,65% 0,65% 38%,100% 38%,50% 100%,0 38%,35% 38%);
+}
+#app .peach-school div[data-peach-target]::before {
+  left: -8px; bottom: 50%; transform: translate(-100%,50%) rotate(-90deg);
+}
+#app .peach-line button[data-peach-target] { margin-top: var(--ui-space-5); }
+#app .peach-options[data-peach-target], #app .peach-actions, #app .peach-orders h2 { margin-block-end: var(--ui-space-3); }
+#app .peach-actions, #app .peach-options { margin-top: 28px; }
+#app:has([data-peach-step=drag]) .battle-unit[data-unit="person-433"] .map-portrait-row,
+#app:has([data-peach-step=aim]) .battle-unit.side-1 .map-portrait-row { border-radius: 50%; }
+#app .peach-school [data-peach-target],
+#app:has([data-peach-step=aim]) .battle-unit.side-1 .map-portrait-row,
 #app:has([data-peach-step=drag]) .battle-unit[data-unit="person-433"] .map-portrait-row,
 #app:has([data-peach-step=start]) #battle-playback [data-action="pause"],
 #app:has([data-peach-step=confirm]) [data-action="deployment-confirm"],
@@ -123,5 +139,10 @@ body:has([data-peach-step=command]) .stratagem-picker [data-command="disrupt"]:e
   outline: 2px solid var(--ui-hot-gold); outline-offset: 2px; box-shadow: 0 0 14px var(--ui-gilding);
 }
 #app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="4"] {
-  background: var(--ui-gilding); opacity: .78;
+  background: var(--ui-hot-gold); opacity: .92;
+}
+#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="4"]::before {
+  content: ""; position: absolute; inset: 26%; background: var(--ui-ink); pointer-events: none;
+  clip-path: polygon(40% 0,60% 0,60% 55%,92% 40%,50% 100%,8% 40%,40% 55%);
+  transform: rotate(-30deg);
 }

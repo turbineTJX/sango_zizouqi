@@ -111,14 +111,14 @@ const mapping=`
 调整声音与表现|settings
 查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||首页“新手指引”进入桃园初战。点“开局提示”回首页重看短提示，按 Esc 跳过。按 F1 查规则。电脑版从“设置”或“全部指引”打开“操作手册”，按 Esc 返回游戏。
 设置指引偏好|settings guide
-查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
+查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次非教学战斗 → 打开战况核对兵力 → 收起战况，布阵后开战 → 打开战斗日志 → 收起日志，继续战斗|跟随金色箭头操作，也可以自由下令。打开日志会暂停战斗。点“跳过”或按 Esc 结束首战提示。右上问号可查入门、操作、用兵和状态，F1 查看当前操作。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|19 个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。“赤壁风云”从208年初开始，“长坂余波”从同年十月开始。人物登场资料只到年份时按1月1日处理。日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；“和平无约”允许开局后宣战。停战、互不侵犯和同盟按设定天数生效，初始条约不产生费用或功绩。游戏保留剧本及人物快照。
 交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本并按提示确认替换草稿，或直接导出剧本，或在目录中点删除并确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页点“武将编辑”，或战役页点“武将编辑器” → 查找人物、新建或复制新建 → 修改五项能力、陆战和舰船适性、人物资料 → 在“性格”选择性情、志向、情义的档位 → 保存|性情影响反应和冒险意愿，志向影响拓土与求任，情义影响对故交和旧主的看重。三项默认自动推算，每项有五档可选。修改任一项就会手动设定整组。点“恢复自动”只还原这三项，再点“保存”生效。自建人物可在战役选用并进入普通模式人才池。未保存返回可保存、舍弃或取消。导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 查看内政事务|city-work-count city-work officer-duty officer-work domestic-jobs domestic-job-detail incident-risks incident-review incident-receipt recovery-guard||沙漏表示待命，双竖线表示暂停。展开“未任内政”可查其他驻城武将。点己方城市的“委任”，展开“轮值守备”可查当班人员。每班30天，优先让久闲且带兵至少1000的武将值守。轮值减轻治安损失和民户流离，计入任事，仍可派往别处。内政页有城中近况时，点开可看风险、常规工期、经费和负责人。田灾影响到期时能入仓的收成，霉变损及届时仍在仓中的粮食。技术负责人可借来访名匠或缴获器械加快研制。下一旬筹划时，点内政下方的上旬纪事，可核对人物交情、事发时库存和实际得失。交情是否变化、变化多少要看两人的性格。即使交情未变，城中收支也会照常结算。内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
-桃园初战|lobby start-guide peach-appoint peach-harvest peach-troop peach-bench peach-bond peach-deploy peach-command peach-aim peach-win||可直接选章练习。内政单独结算一旬，战斗固定三人各领三千兵。教学不写存档。
+桃园初战|lobby start-guide peach-appoint peach-harvest peach-troop peach-bench peach-bond peach-deploy peach-command peach-aim peach-win||跟随金框和箭头操作，配兵选错后会标出合适的兵种。可直接选章练习。内政单独结算一旬，战斗固定三人各领三千兵。教学不写存档。
 查看武将家谱|lord-family||仅列人物库已收录关系。配偶、义兄弟和收养关系不作为血缘依据。
 决定君主赎回与继位|lord-ransom lord-offer lord-heirs||我方君主被俘或俘获敌君时立刻暂停，赎回后须实际返城。无力支付赎金时只能处决。己方君主战死或被处决，仍有主城则优先从在仕亲生儿子中推举，其次选其他在仕血亲，最后取累计功绩前五名。
 在人才事务处置俘虏|prisoner-list prisoner-recruit||在人才名册使用薪册以外的分栏。筹划时可处置已到押且未进入外交交接的俘虏。招降每人每旬一次，关押城支出100金。成功率取决于忠诚、情义、志向和他与双方主君的交情。原势力灭亡后更容易归降。成功后留在该城，保留两成功绩。

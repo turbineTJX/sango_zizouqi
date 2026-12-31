@@ -30,25 +30,36 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Help test server exited '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  let context=await load(fixture());
- await topicPanel('basics').waitFor();const firstSave=await saved();
- await page.screenshot({path:out+'/first-battle.png'});await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:out+'/first-battle-mobile.png'});await page.setViewportSize({width:1440,height:900});
- await page.locator('[data-action="battle-onboarding-next"]').click();await topicPanel('controls').waitFor();
- await page.reload();await topicPanel('controls').waitFor();
- await page.locator('[data-action="battle-onboarding-next"]').click();await page.locator('.battle-help').waitFor({state:'hidden'});
- assert.equal(await saved(),firstSave,'reading the prebattle topics preserves the save');
- await page.locator('[data-action="pause"]').click();await topicPanel('tactics').waitFor();
- const combatSave=await saved();await page.locator('[data-action="battle-onboarding-next"]').click();await topicPanel('statuses').waitFor();
- await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:out+'/first-battle-buffs-mobile.png'});await page.setViewportSize({width:1440,height:900});
- await page.locator('[data-action="battle-onboarding-next"]').click();assert.equal(await saved(),combatSave);await page.reload();await page.locator('.battle-board').waitFor();assert.equal(await page.locator('.battle-help').count(),0);
- checks.push('all four first-battle topics auto-show across the real deployment/combat boundary, persist after reload and finish once');
- await context.close();
- for(const closeMethod of ['button','x','escape']){
-  context=await load(fixture());await page.locator('.battle-help').waitFor();
-  if(closeMethod==='escape')await page.keyboard.press('Escape');else await page.locator(closeMethod==='x'?'.modal-header [data-action="close"]':'.modal-footer [data-action="close"]').click();
-  await page.locator('.battle-help').waitFor({state:'hidden'});await page.locator('[data-action="pause"]').click();assert.equal(await page.locator('.battle-help').count(),0);
-  await page.reload();await page.locator('.battle-board').waitFor();assert.equal(await page.locator('.battle-help').count(),0);await context.close();
+ const cue=key=>page.locator('[data-opening-hint="battle-'+key+'"]:visible');
+ const panel=name=>page.locator('.arena-dock [data-panel="'+name+'"]');
+ const play=page.locator('.battle-playback [data-action="pause"]');
+ const close=page.locator('#arena-panel [data-action="close-battle-panel"]');
+ await cue('intel').waitFor();const firstSave=await saved();
+ for(const [width,height] of [[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>document.fonts.ready);
+  await page.waitForTimeout(250);
+  const target=await panel('intel').boundingBox(),ring=await cue('intel').locator('.opening-ring').boundingBox();
+  assert.ok(Math.abs(target.x-ring.x)<3&&Math.abs(target.y-ring.y)<3);
+  await page.screenshot({path:out+'/first-'+width+'.png'});
  }
- checks.push('close button, X and Esc skip every remaining first-battle topic without reopening after combat start or reload');
+ await panel('intel').click();await cue('close').waitFor();await close.click();await cue('start').waitFor();
+ await page.reload();await cue('start').waitFor();
+ assert.equal(await saved(),firstSave);
+ await play.click();await cue('events').waitFor();await panel('events').click();await cue('close').waitFor();
+ await page.screenshot({path:out+'/log.png'});
+ await close.click();await cue('resume').waitFor();await play.click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sango-battle-onboarding-v1')).status==='complete');
+ await context.close();
+ checks.push('actual intel, battle start, log and resume actions advance the guide');
+ for(const method of ['button','escape']){
+  context=await load(fixture());await cue('intel').waitFor();
+  if(method==='escape')await page.keyboard.press('Escape');else await cue('intel').locator('button').click();
+  await page.reload();await page.locator('.battle-board').waitFor();
+  assert.equal(await page.locator('[data-battle-guide]').count(),0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('sango-battle-onboarding-v1')).status),'skipped');
+  await context.close();
+ }
+ checks.push('skip and Esc persist');
  context=await load(fixture(),{seen:true});const before=await saved();await page.locator('[data-action="battle-help"]').first().click();
  await page.locator('.battle-help').waitFor();
  for(const topic of ['basics','controls','tactics','statuses']){

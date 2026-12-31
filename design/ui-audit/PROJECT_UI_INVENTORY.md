@@ -125,7 +125,7 @@
 |B08 援军抵达|`reinforcement-arrival`|[app.js](../../app.js) · `reinforcementArrivalMarkup`|reinforcementCouncil、抵达军团|继续或军议，普通模式另走 B05|
 |B09 战场旁观|`observe`|[strategic-view.mjs](../../strategic-view.mjs) · `observedBattleMarkup`|observedBattleId 对应可见战场|旁观，切换或失效回地图，无本方布阵权|
 |B10 战场临时查阅|`battleInspection`|[battle-inspection-view.mjs](../../battle-inspection-view.mjs) · `battleInspectionBriefMarkup`|battleHealth 与选中队的实际状态|查阅、返回或符合条件时继续|
-|B11 战场指引|`battle-help`|[battle-help.mjs](../../battle-help.mjs) · `battleHelpMarkup`|battleOnboarding 和主题|上一步、下一步、结束或关闭全部|
+|B11 战场指引|`battle-help`|[battle-help.mjs](../../battle-help.mjs) · `battleHelpMarkup`|实战阶段、面板与指引进度|按金框操作或跳过，问号查阅主题|
 
 ## R　奏报、战果与回顾
 

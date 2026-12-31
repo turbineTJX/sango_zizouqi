@@ -40,7 +40,7 @@ try {
   await sibling.close();
   await action('campaign-lobby').click();await page.locator('[data-history="chibi"]').click();
   await action('launch-custom').click();await action('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();
-  const skipGuide=page.getByRole('button',{name:'关闭全部新手指引',exact:true});
+  const skipGuide=page.getByRole('button',{name:'跳过首战指引',exact:true});
   if(await skipGuide.isVisible())await skipGuide.click();
   await page.getByRole('button',{name:'保存并返回模式首页'}).click();await page.locator('.mode-selection').waitFor();
   const history=await saved(historical);

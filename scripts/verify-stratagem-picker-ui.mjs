@@ -20,7 +20,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page, (data, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(data));},state);
  await page.goto('http://127.0.0.1:4329/#historical-battle');
- await page.getByRole('button',{name:'关闭全部新手指引'}).click();
+ await page.getByRole('button',{name:'跳过首战指引'}).click();
  const speed=page.locator('[data-action="speed"]');
  for(const label of ['2×','4×','半速','1×']){
   await speed.click();
@@ -61,7 +61,7 @@ try{
  lockDeployment(emptyState.battle);
  const emptyPage=await browser.newPage({viewport:{width:844,height:390}});emptyPage.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(emptyPage, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),emptyState);
- await emptyPage.goto('http://127.0.0.1:4329/#historical-battle');await emptyPage.getByRole('button',{name:'关闭全部新手指引'}).click();await emptyPage.locator('#command-cue').click();
+ await emptyPage.goto('http://127.0.0.1:4329/#historical-battle');await emptyPage.getByRole('button',{name:'跳过首战指引'}).click();await emptyPage.locator('#command-cue').click();
  const emptyDialog=emptyPage.getByRole('dialog',{name:'选择军略'});
  assert.equal(await emptyDialog.locator('.stratagem-options [data-command]').count(),0);
  assert.ok((await emptyDialog.innerText()).includes('暂无可用军略'));

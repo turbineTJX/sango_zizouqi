@@ -1,6 +1,7 @@
 // Reading progress is a local preference, separate from simulation/save data.
 export const BATTLE_ONBOARDING_KEY='sango-battle-onboarding-v1';
-export const BATTLE_ONBOARDING_TOPICS=['basics','controls','tactics','statuses'];
+const play='.battle-playback [data-action="pause"]:enabled';
+const close='#arena-panel [data-action="close-battle-panel"]';
 export function createBattleOnboarding(storage){
  let progress={version:1,status:'new',battleKey:null,step:0};
  try{
@@ -9,23 +10,24 @@ export function createBattleOnboarding(storage){
  }catch{}
  const persist=()=>{try{storage?.setItem(BATTLE_ONBOARDING_KEY,JSON.stringify(progress));}catch{}};
  return {
-  get step(){return progress.step;},
   get status(){return progress.status;},
-  topicFor({key,locked=false,result=false}){
-   if(['complete','skipped'].includes(progress.status))return null;
-   if(result||progress.battleKey&&progress.battleKey!==key){progress.status='complete';persist();return null;}
+  cue({key,locked=false,result=false,panel,paused}){
+   if(['complete','skipped'].includes(progress.status))return;
+   if(result||progress.battleKey&&progress.battleKey!==key){progress.status='complete';persist();return;}
    if(progress.status==='new'){progress={version:1,status:'active',battleKey:key,step:0};persist();}
-   if(progress.status==='waiting'&&locked){progress.status='active';progress.step=2;persist();}
-   return progress.status==='active'?BATTLE_ONBOARDING_TOPICS[progress.step]:null;
+   // A real panel visit counts even if the player found it without the hint.
+   const expected=locked?'events':'intel';
+   if(panel&&panel!==expected)return;
+   const step=locked?2:0;
+   if(progress.step<step||panel&&progress.step===step){progress.step=step+Number(!!panel);persist();}
+   if(panel)return ['battle-close',close,locked?'看完记录，收起日志':'核对兵力后收起战况'];
+   if(!locked)return progress.step
+    ?['battle-start',play,'布阵完毕后开战，部队自动接敌']
+    :['battle-intel','.arena-dock [data-panel="intel"]','打开战况，查看双方兵力'];
+   if(progress.step===2)return ['battle-events','.arena-dock [data-panel="events"]','打开日志，暂停查看战斗记录'];
+   if(paused)return ['battle-resume',play,'继续战斗'];
+   progress.status='complete';persist();
   },
-  next(locked=false){
-   if(progress.status!=='active')return;
-   if(progress.step===3)progress.status='complete';
-   else if(progress.step===1&&!locked)progress.status='waiting';
-   else progress.step++;
-   persist();
-  },
-  previous(){if(progress.status==='active'&&progress.step%2===1){progress.step--;persist();}},
   skip(){progress.status='skipped';persist();}
  };
 }

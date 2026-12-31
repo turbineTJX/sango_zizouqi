@@ -65,7 +65,7 @@ async function lessons(){
  await action('priority','agriculture').waitFor();
  await chapterShot('01-affairs');
  await action('priority','agriculture').click();
- await action('appoint').click();
+ await page.locator('[data-action="peach-appoint"][data-peach-target]').click();
  await action('advance').waitFor();
  assert.match(await page.locator('.peach-orders h2').innerText(),/农业/);
  await action('advance').click();
@@ -78,6 +78,7 @@ async function lessons(){
  await action('troop','spear').click();
  assert.equal(await officer.innerText(),'刘备');
  assert.ok((await page.locator('.peach-error').innerText()).trim());
+ assert.equal(await page.locator('.peach-actions [data-peach-target]').getAttribute('data-key'),'archer');
  await chapterShot('03-try-again');
  for(const [name,type] of [['刘备','archer'],['关羽','cavalry'],['张飞','spear']]){
   assert.equal(await officer.innerText(),name);
@@ -114,7 +115,7 @@ async function checkDeployment(view){
  });
 }
 
-async function battle(before){
+async function battle(before,viewport){
  // Exercise the transition unlocked by Liu Bei.
  await page.locator('.peach-actions [data-action="peach-battle"]').click();
  const zhang=page.locator('.battle-unit[data-unit="person-433"]');
@@ -126,13 +127,14 @@ async function battle(before){
  await page.mouse.move(2,2);
  await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
  const results=[];
- for(const [width,height] of [[844,390],[667,375],[1280,720],[1440,900]]){
+ for(const [width,height] of [[844,390],[667,375],[1280,720],[1920,1080]]){
   await page.setViewportSize({width,height});
   await page.waitForTimeout(350);
   results.push(await checkDeployment('05-before-drag'));
  }
  assert.deepEqual(results.map(r=>r.labels),[6,6,6,6]);
  assert.deepEqual(results.filter(r=>r.issues.length),[]);
+ await page.setViewportSize(viewport);
  await zhang.dragTo(cell);
  assert.deepEqual(await position(zhang),await position(cell));
  assert.deepEqual((await checkDeployment('06-deployment')).issues,[]);
@@ -153,7 +155,10 @@ async function battle(before){
  assert.match(await disrupt.innerText(),/关羽/);
  await disrupt.click();
  const enemy=page.locator('.battle-unit.side-1').first();
+ await page.locator('[data-peach-step="aim"]').waitFor();
+ await shot('08-aim');
  await enemy.locator('.map-portrait-row').click();
+ await page.locator('[data-peach-step="cast"]').waitFor();
  assert.ok(await enemy.evaluate(el=>el.classList.contains('stratagem-affected')));
  await shot('08-disrupt');
  await page.locator('[data-area-action="confirm"]').click();
@@ -170,7 +175,7 @@ async function battle(before){
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
- for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}]){
+ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:720},{width:1920,height:1080}]){
   const mobile=viewport.width<900;
   page=await browser.newPage({viewport,serviceWorkers:'block',isMobile:mobile,hasTouch:mobile});
   page.setDefaultTimeout(20000);
@@ -189,7 +194,7 @@ try{
   assert.equal(Object.keys(before.saves).length,mobile?0:3);
   await lessons();
   if(mobile)await action('exit').click();
-  else await battle(before);
+  else await battle(before,viewport);
   await home().waitFor();
   assert.deepEqual(await slots(),before,'返回首页改写存档');
   if(!mobile){

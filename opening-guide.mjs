@@ -33,8 +33,16 @@ function nextHint(doc,id,mode,progress,assigned){
  if(mode!=='strategy'||!find('[data-action=council-open][data-opening=true]'))return;
  if(id==='map'){
   if(assigned||find('[data-action=council-open][data-staffed=true]'))return ['turn','.turn-seal[data-action="campaign-begin"]:enabled','推进十天'];
-  return ['domestic','.world-commands [data-action="council-open"]','入议事厅定方针'];
+  return ['domestic','.world-commands [data-action="council-open"]','进入议事厅'];
  }
+ if(find('.hall')){
+  if(find('.hall-issues'))return;
+  if(assigned||find('[data-action=council-open][data-staffed=true]'))return ['hall-close','.hall>header [data-action="close"]','回地图推进一旬'];
+  if(find('.hall-reports'))return ['orders','.hall>header [data-action="council-orders"]','查看本旬安排'];
+  if(find('.hall [data-action="faction-domestic"]'))return ['staff','.hall [data-action="faction-domestic"]','查看委任安排'];
+  return ['policy','.hall [data-action="council-section"][data-value="domestic"]','选择内政'];
+ }
+ if(id==='affairs'&&assigned&&find('.staffing-summary'))return ['staff-close','#modal-panel-root .modal-header .close-button','核对人数后返回'];
  if(id==='affairs'&&!assigned&&Number(find('.staffing-summary [role="status"] b')?.textContent)===0){
   return ['appoint','.staffing-summary [data-action="faction-appoint"]:enabled','自动选派武将'];
  }
@@ -46,6 +54,18 @@ function hintPosition(key,r,size,viewport,doc){
  const {width,height}=size;
  const top=Math.max(12,Math.min(r.top+(r.height-height)/2,viewport.height-height-12));
  const edge=selector=>doc.querySelector(selector)?.getBoundingClientRect().right||0;
+ if(key==='staff-close'){
+  const right=r.left+r.width+18;
+  if(right+width<=viewport.width-12)return {left:right,top};
+  const help=doc.querySelector('#modal-panel-root .modal-header [data-guide-current]');
+  const left=(help?.getBoundingClientRect().left??r.left)-width-18;
+  if(left>=12)return {left,top};
+ }
+ if(key==='policy'){
+  const left=edge('.hall-chamber')-width-12;
+  if(left>=12)return {left,top};
+ }
+ if(['hall-close','staff','orders'].includes(key)&&r.left>=width+30)return {left:r.left-width-18,top};
  if(['start','domestic','turn','appoint'].includes(key)){
   let right=r.left+r.width;
   if(key==='turn'||key==='domestic')right=Math.max(right,edge('.world-commands'),edge('.world-turn'),edge('.turn-plan-badge'));
@@ -60,7 +80,7 @@ function hintPosition(key,r,size,viewport,doc){
  return placeGuideCard([r],size,viewport);
 }
 
-export function createOpeningGuide(root,storage,hasSaves){
+export function createOpeningGuide(root,storage,hasSaves,{battleGuideCue,skipBattleGuide}={}){
  const doc=root.ownerDocument,win=doc.defaultView,progress=openingProgress(storage,hasSaves);
  let mode=null,assigned=false,readyAt=0,tip=null,frame=0,anchor=null,positionKey='';
  const menu=[['strategy','经营城池'],['campaign-lobby','单场作战']];
@@ -85,7 +105,7 @@ export function createOpeningGuide(root,storage,hasSaves){
   const blocked=!r||!!doc.querySelector('.scene-loading[open],.teamwork-notice');
   if(blocked)readyAt=0;
   else if(!readyAt)readyAt=now+HINT_DELAY;
-  const hidden=blocked||(!progress.replay&&now<readyAt);
+  const hidden=blocked||(!tip.hasAttribute('data-immediate')&&!progress.replay&&now<readyAt);
   if(tip.hidden!==hidden)tip.hidden=hidden;
   if(!hidden){
    const size=card.getBoundingClientRect();
@@ -113,21 +133,25 @@ export function createOpeningGuide(root,storage,hasSaves){
   if(mode==='strategy'&&id==='map'&&doc.querySelector('.harvest-strip')){
    progress.finish(mode);mode=null;
   }
-  const cue=nextHint(doc,id,mode,progress,assigned);
+  const battle=battleGuideCue?.(id);
+  const cue=battle||nextHint(doc,id,mode,progress,assigned);
   const target=cue&&doc.querySelector(cue[1]);
   if(!target){if(tip||id==='saves')hide();return;}
   const [key,,text]=cue;
   if(tip?.dataset.openingHint===key&&anchor===target)return;
   hide();anchor=target;
   tip=doc.createElement('div');tip.className='opening-hint';tip.dataset.openingHint=key;
+  tip.toggleAttribute('data-battle-guide',!!battle);
+  tip.toggleAttribute('data-immediate',!!battle||['orders','policy','staff','appoint','staff-close','hall-close','turn'].includes(key));
   tip.innerHTML='<div class="opening-ring" aria-hidden="true"></div><aside class="opening-advice"><p role="status" aria-atomic="true"></p><button type="button" data-guide-action="skip" aria-label="跳过新手指引" title="跳过新手指引">跳过</button></aside>';
+  if(battle)tip.querySelector('button').setAttribute('aria-label','跳过首战指引');
   tip.querySelector('p').textContent=text;
   tip.hidden=true;root.append(tip);track(win.performance.now());
  }
  return {
   sync,hide,get replay(){return progress.replay;},get visible(){return !!tip&&!tip.hidden;},
   start(){progress.restart();sync('modes');},
-  skip(){mode=null;progress.finish('skip');hide();},
+  skip(){if(tip?.hasAttribute('data-battle-guide')){skipBattleGuide();hide();return;}mode=null;progress.finish('skip');hide();},
   enter(game){mode=game&&progress.offer(game)?game:null;assigned=false;hide();},
   appointed(){if(mode==='strategy')assigned=true;},
   deployed(){if(mode==='hefei'){progress.finish(mode);mode=null;hide();}}

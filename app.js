@@ -111,8 +111,8 @@ import {newMilitaryFlow,militarySteps,previewMilitaryFlow,militaryFlowMarkup,enc
 import {releaseCaptive,ransomCost} from './officer-fates.mjs';
 import {battleUnitSummaryMarkup,battleTacticDetailMarkup,battleTacticAvailability,commandRallyPreview} from './battle-info.mjs';
 import {battleInspectionBriefMarkup,battleInspectionTacticsMarkup,battleInspectionContextMarkup,battleInspectionStatusesMarkup} from './battle-inspection-view.mjs';
-import {battleHelpMarkup,BATTLE_HELP_TOPICS} from './battle-help.mjs';
-import {createBattleOnboarding,BATTLE_ONBOARDING_TOPICS} from './battle-onboarding.mjs';
+import {battleHelpMarkup} from './battle-help.mjs';
+import {createBattleOnboarding} from './battle-onboarding.mjs';
 import {campaignInfoMenu,campaignInfoMarkup,campaignInfoDetail,campaignInfoSections,rememberInfoDirectory,selectInfoDirectory} from './campaign-info.mjs';
 import {mapObjectActions,mapObjectMenu} from './map-object-menu.mjs';
 import {cityForce} from './city-units.mjs';
@@ -228,18 +228,12 @@ let practice=null;
 let guideWasPaused=true;
 let guideStorage;try{guideStorage=localStorage;}catch{}
 const battleOnboarding=createBattleOnboarding(guideStorage);
-let battleOnboardingQueued=false;
-function scheduleBattleOnboarding(){
- if(battleOnboardingQueued)return;
- battleOnboardingQueued=true;
- queueMicrotask(()=>{
-  battleOnboardingQueued=false;
-  const b=state.battle;
-  if(practice||!b||state.testScenario?.lessonId||ui.mode==='lobby'||ui.modal||ui.textDetails||sceneLoading.busy||battlePortrait.matches)return;
-  const topic=battleOnboarding.topicFor({key:`${state.testScenario?.seed??state.seed}:${b.id}`,locked:b.deploymentLocked,result:!!b.result});
-  if(!topic)return;
-  pageGuides.close();ui.battleOnboarding=true;ui.battleHelpTopic=topic;openModal('battle-help');
- });
+function battleGuideCue(id){
+ const b=state.battle;
+ if(practice||!b||state.testScenario?.lessonId||ui.mode==='lobby'||ui.modal||ui.textDetails||battlePortrait.matches||
+    !['deployment','combat'].includes(id)||ui.areaDraft||ui.deploymentSelection||ui.councilOpen)return;
+ return battleOnboarding.cue({key:`${state.testScenario?.seed??state.seed}:${b.id}`,locked:b.deploymentLocked,
+  result:!!b.result,panel:ui.battlePanel,paused:ui.paused});
 }
 const audio=new GameAudio({storage:guideStorage,onChange:refreshAudioControls,onError:message=>toast(message,'error'),onVoice:showOfficerVoice});
 const battleAudio=new BattleAudioReader();
@@ -358,7 +352,7 @@ const tutorial=createPeachTutorial({render,esc,
   if(guides)pageGuides.opening.start();
  }
 });
-const pageGuides=createPageGuideView({hasSavedGames,onIntro:()=>showLobby('tutorial'),root:document.getElementById('page-guide-root'),storage:guideStorage,getTopic:()=>pageGuideId(ui,state),decorate:root=>art.decorate(root),allowAutomatic:()=>!practice&&ui.lobbyPage!=='tutorial'&&!state.battle&&!ui.observedBattleId,openManual:globalThis.sangoDesktop?.openManual?openPlayerManual:null,
+const pageGuides=createPageGuideView({battleGuideCue,skipBattleGuide:()=>battleOnboarding.skip(),hasSavedGames,onIntro:()=>showLobby('tutorial'),root:document.getElementById('page-guide-root'),storage:guideStorage,getTopic:()=>pageGuideId(ui,state),decorate:root=>art.decorate(root),allowAutomatic:()=>!practice&&ui.lobbyPage!=='tutorial'&&!state.battle&&!ui.observedBattleId,openManual:globalThis.sangoDesktop?.openManual?openPlayerManual:null,
  onOpen(){guideWasPaused=ui.paused;cancelCampaignCalculation();ui.paused=true;syncAudioScene();},
  onClose(){ui.paused=guideWasPaused;ui.lastTime=performance.now();pageGuides.schedule();syncAudioScene();},
  onPreferences(){renderModal();},
@@ -845,7 +839,6 @@ function updateBattle() {
     patchMarkup(overlay,preview?.svg||'');patchMarkup(controls,preview?.controls||'');controls.hidden=!preview;
   }
   if (!state.battle || !$('#battle-units')) return;
-  scheduleBattleOnboarding();
   pageGuides.schedule();
   const b = state.battle;
   patchMarkup($('#stratagem-zone-overlay'),stratagemZonesMarkup(b));
@@ -1603,9 +1596,7 @@ function renderModal() {
   }
   if(ui.modal==='stratagem-picker'&&state.battle)html=modalShell('选择军略',practice?.canTeachCommand?'关羽 · 攻心乱敌':'','<div class="stratagem-picker">'+commands(state.battle)+'</div>','<button class="button secondary" data-action="close">取消</button>',true);
   if(ui.modal==='battle-help'&&state.battle){
-   const guided=ui.battleOnboarding,step=battleOnboarding.step,nextLabel=step===3?'完成新手指引':step===1&&!state.battle.deploymentLocked?'先去布阵，开战后继续':`下一项：${BATTLE_HELP_TOPICS[BATTLE_ONBOARDING_TOPICS[step+1]]}`;
-   const footer=guided?`<button class="button secondary" data-action="close">关闭全部新手指引</button>${step%2?'<button class="button secondary" data-action="battle-onboarding-previous">上一项</button>':''}<button class="button primary" data-action="battle-onboarding-next">${nextLabel}</button>`:'<button class="button primary" data-action="close">返回战场</button>';
-   html=modalShell(guided?`首次战斗 · ${step+1}/4 · ${BATTLE_HELP_TOPICS[ui.battleHelpTopic]}`:'战场指引','',battleHelpMarkup(ui.battleHelpTopic,{guided}),footer,true);
+   html=modalShell('战场指引','',battleHelpMarkup(ui.battleHelpTopic),'<button class="button primary" data-action="close">返回战场</button>',true);
   }
   if(ui.modal==='march-mode'){const a=state.armies.find(a=>a.id===ui.marchArmy);html=modalShell('行军方式','',a?`<p>${a.name} · 士气 ${a.morale} · 携粮 ${Math.floor(a.supply)} / ${a.supplyCapacity}</p>${marchModeMetrics(a,ui.marchChoice)}<div class="button-row">${marchModes(a).map(m=>`<button class="button ${ui.marchChoice===m.id?'primary':'secondary'}" data-action="march-mode-select" data-mode="${m.id}">${m.name}</button>`).join('')}</div>`:'军团不存在','<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="march-mode-confirm">确认</button>',true);}
   if(ui.modal==='domestic-interruption')html=modalShell('将打断已有安排','',interruptionMarkup(state,ui.interruption),`<button class="button secondary" data-action="campaign-command-return">返回</button><button class="button secondary" data-action="campaign-order-choice" data-choice="now">立即执行</button>${ui.interruption.immediateOnly||!ui.interruption.work.length?'':'<button class="button primary" data-action="campaign-order-choice" data-choice="after">办完执行</button>'}`,true);
@@ -1794,7 +1785,7 @@ function closeModal() {
  if(ui.modal==='prisoners'&&ui.prisonerReturn==='council'&&hall){ui.prisonerReturn=null;returnToHall();return;}
  if(ui.modal==='court'){ui.courtConfirm=null;renderModal();return;}
  if(ui.modal==='prisoners'){openModal(ui.prisonerReturn||'faction-directory');return;}
- if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='battle-help'&&ui.battleOnboarding){battleOnboarding.skip();ui.battleOnboarding=false;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
+ if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
  if(ui.modal==='campaign-navigation'){cancelCampaignNavigation();return;}
  if(ui.modal==='campaign-confirmation'){restoreCampaignConfirmation();return;}
  if(ui.modal==='office-review'&&!ui.textDetails){openModal('faction-directory');return;}
@@ -2156,12 +2147,7 @@ async function act(action, el) {
   }
   else if(action==='battle-bonds-toggle'){ui.bondDockOpen=ui.bondDockOpen===false;updateBattle();}
   else if(action==='battle-bond-side'){ui.bondSide=ui.bondSide===1?0:1;updateBattle();}
-  else if(action==='battle-help'){ui.battleOnboarding=false;ui.battleHelpTopic='basics';openModal('battle-help');}
-  else if(action==='battle-onboarding-next'||action==='battle-onboarding-previous'){
-   if(!ui.battleOnboarding||ui.modal!=='battle-help')return;
-   if(action==='battle-onboarding-next')battleOnboarding.next(state.battle.deploymentLocked);else battleOnboarding.previous();
-   ui.battleOnboarding=false;ui.modal=null;renderModal();updateBattle();
-  }
+  else if(action==='battle-help'){ui.battleHelpTopic='basics';openModal('battle-help');}
   else if(action==='battle-help-topic'){ui.battleHelpTopic=el.dataset.topic;renderModal();}
   else if(action==='battle-help-tour'){closeModal();pageGuides.open(pageGuideId(ui,state));}
   else if(action==='battle-panel') { ui.battlePanel=ui.battlePanel===el.dataset.panel?null:el.dataset.panel; if(ui.battlePanel==='events') ui.paused=true; updateBattle(); }

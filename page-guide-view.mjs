@@ -48,9 +48,9 @@ export function guideCatalogueMarkup(preferences,{manual=false}={}){
  return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
-export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
+export function createPageGuideView({root,battleGuideCue,skipBattleGuide,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
  const preferences=createGuidePreferences(storage),doc=root.ownerDocument,win=doc.defaultView;
- const opening=createOpeningGuide(root,storage,hasSavedGames);
+ const opening=createOpeningGuide(root,storage,hasSavedGames,{battleGuideCue,skipBattleGuide});
  let active=null,originFocus=null,previousInert=[],queued=false,frame=0,targets=[],resolveAt=0,layoutKey='';
  const persist=result=>{if(!result)onStorageError();};
  function keepBackgroundInert(){for(const el of [doc.getElementById('app'),doc.getElementById('overlay-root')])el?.setAttribute('inert','');}
@@ -67,7 +67,7 @@ export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,o
   if(!rects.length&&note.textContent!==message)note.textContent=message;
   const key=JSON.stringify(rects.map(r=>Object.values(r).map(n=>Math.round(n*10)/10)));
   if(key!==layoutKey){
-   root.querySelector('.page-guide-highlights').innerHTML=rects.map(r=>`<div class="page-guide-highlight" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><span>${active.step+1}</span></div>`).join('');
+   root.querySelector('.page-guide-highlights').innerHTML=rects.map(r=>`<div class="page-guide-highlight" data-arrow="${r.top>34?'down':'up'}" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><span>${active.step+1}</span></div>`).join('');
    layoutKey=key;
   }
   card.dataset.guideTargetCount=String(rects.length);

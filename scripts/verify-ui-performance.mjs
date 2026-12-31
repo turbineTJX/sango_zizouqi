@@ -72,7 +72,7 @@ try{
  });
  await importSaveFixture(page,battle);
  await page.waitForFunction(()=>globalThis.artUnderTest?.models?.objects.size===12&&artUnderTest.models.batches.batches.size>0);
- const onboarding=page.getByRole('button',{name:'关闭全部新手指引',exact:true});
+ const onboarding=page.getByRole('button',{name:'跳过首战指引',exact:true});
  if(await onboarding.isVisible())await onboarding.click();
  await page.waitForTimeout(700);
  const before=await page.evaluate(()=>modelDraws);await page.waitForTimeout(700);assert.equal(await page.evaluate(()=>modelDraws),before,'paused models stop rendering after their invalidation frame');

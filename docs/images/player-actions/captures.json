@@ -1796,8 +1796,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:21.320Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-31T05:36:05.329Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-controls": {
     "title": "战场指引 · 操作",
@@ -1808,8 +1808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T12:01:58.897Z",
-    "sourceHash": "771db6cacc4ebdc6c533391ac04db816561e8e62b056a65bd5a166c6f521571c"
+    "capturedAt": "2026-12-31T05:36:05.745Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-tactics": {
     "title": "战场指引 · 用兵",
@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:28.425Z",
-    "sourceHash": "878a2977b9fff8e2bf8f20fcddb821c222d02781efecca637f7952196e75cb5d"
+    "capturedAt": "2026-12-31T05:36:06.162Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1832,8 +1832,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:22.708Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-31T05:36:06.544Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-buffs": {
     "title": "悬停状态名直接查看效果、来源与剩余期限",
@@ -1844,8 +1844,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:25.764Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-31T05:36:08.354Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-buffs-landscape": {
     "title": "横屏点击状态名固定展开说明",
@@ -1856,11 +1856,11 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T17:45:46.051Z",
-    "sourceHash": "183fab09701dec7a2f99493567473442a56ff9ddc05a31588a0062a317b761b2"
+    "capturedAt": "2026-12-31T05:36:08.886Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-first": {
-    "title": "首次战斗自动显示操作入门与直接关闭入口",
+    "title": "跟随金框打开战况",
     "file": "images/player-actions/battle-help-first.webp",
     "group": "battleHelp",
     "sample": "首次战斗指引",
@@ -1868,23 +1868,23 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:16.856Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-31T05:36:02.029Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-first-landscape": {
-    "title": "手机横屏首次战斗指引",
+    "title": "布阵完成后点开战",
     "file": "images/player-actions/battle-help-first-landscape.webp",
     "group": "battleHelp",
     "sample": "首次战斗指引",
     "viewport": {
-      "width": 844,
-      "height": 390
+      "width": 1440,
+      "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:17.307Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-31T05:36:02.645Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-help-first-combat": {
-    "title": "开战后的实战与状态指引",
+    "title": "打开战斗日志会暂停战斗",
     "file": "images/player-actions/battle-help-first-combat.webp",
     "group": "battleHelp",
     "sample": "首次战斗指引",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T09:42:25.154Z",
-    "sourceHash": "878a2977b9fff8e2bf8f20fcddb821c222d02781efecca637f7952196e75cb5d"
+    "capturedAt": "2026-12-31T05:36:03.160Z",
+    "sourceHash": "07c532aa51fe4871d364e3871d71c79f70d042fb6380afdfe5f6cd390db59e6e"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -4172,8 +4172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:45.902Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:33.184Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "first-lesson": {
     "title": "第 1 战合肥之战，点进入布阵",
@@ -4292,8 +4292,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:46.353Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:33.605Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-harvest": {
     "title": "一旬后的任职成果和府库净增减",
@@ -4304,8 +4304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:47.023Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:34.169Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-troop": {
     "title": "刘备的特性和战法，选弓兵在后排远射",
@@ -4316,8 +4316,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:47.417Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:34.538Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-bench": {
     "title": "关张同阵，猛将还差一点",
@@ -4328,8 +4328,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:47.865Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:34.976Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-bond": {
     "title": "刘备上场，猛将达到五点",
@@ -4340,8 +4340,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:48.226Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:35.338Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-deploy": {
     "title": "拖张飞到亮格，枪兵拦骑兵",
@@ -4352,8 +4352,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:54:29.941Z",
-    "sourceHash": "33340f7604e9dd5aa8c2867f3399ab8668fbcde32efe03e21f62f3e98b0eb929"
+    "capturedAt": "2026-12-31T05:43:36.544Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-command": {
     "title": "军略蓄满，选关羽的攻心乱敌",
@@ -4364,8 +4364,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-29T11:04:45.342Z",
-    "sourceHash": "26be16413f128a9c7caca1df22e002f4464d8e3372f6c0094107646ce10f3898"
+    "capturedAt": "2026-12-31T05:43:49.061Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-aim": {
     "title": "点敌将头像选定范围，确认施放",
@@ -4376,8 +4376,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T16:54:43.374Z",
-    "sourceHash": "33340f7604e9dd5aa8c2867f3399ab8668fbcde32efe03e21f62f3e98b0eb929"
+    "capturedAt": "2026-12-31T05:43:49.575Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "peach-win": {
     "title": "战报中可重打此战或进入普通模式",
@@ -4388,8 +4388,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:06:11.188Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-31T05:43:57.509Z",
+    "sourceHash": "32c0e5a81339b39703b21b372d6c563f9ef3621d12bae19cb97b458044ac083c"
   },
   "observer-strategies": {
     "title": "为各势力交替分配四种策略",

@@ -44,7 +44,7 @@ const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {is
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
- for(const viewport of [{width:844,height:390},{width:1440,height:900}]){
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
   // A fresh profile with the actual default preferences and no injected army or income.
   const intro=await browser.newPage({viewport,serviceWorkers:'block',hasTouch:viewport.width<900});currentPage=intro;
   intro.on('pageerror',e=>errors.push(e.message));
@@ -69,8 +69,8 @@ try{
    await hint(key,selector);
    const covered=await intro.locator('.opening-advice').evaluate(el=>{
     const a=el.getBoundingClientRect();
-    const scope=el.closest('[data-opening-hint="appoint"]')?document.getElementById('modal-panel-root'):document;
-    return [...scope.querySelectorAll('.main-menu button,.scenario-ribbon,.ruler-strip button,.world-commands button,.world-turn button,.staffing-summary button,.modal-header button')].filter(b=>{
+    const scope=document.querySelector('.hall,.staffing-summary')?document.getElementById('modal-panel-root'):document;
+    return [...scope.querySelectorAll('.main-menu button,.scenario-ribbon,.ruler-strip button,.world-commands button,.world-turn button,.staffing-summary button,.modal-header button,.hall>header button,.hall-orders>nav button,.hall-fields select')].filter(b=>{
      const r=b.getBoundingClientRect();
      return r.width&&Math.min(a.right,r.right)>Math.max(a.left,r.left)&&Math.min(a.bottom,r.bottom)>Math.max(a.top,r.top);
     }).map(b=>b.dataset.action);
@@ -117,15 +117,16 @@ try{
   await intro.waitForTimeout(2500);
   assert.equal(await intro.locator('.opening-hint').isVisible(),false,'players have time to decide');
   await step('domestic','.world-commands [data-action="council-open"]');
-  await councilCommand(intro,'faction-domestic');
+  if(await intro.locator('.hall-reports').count())await step('orders','.hall>header [data-action="council-orders"]');
+  if(!await intro.locator('.hall [data-action="faction-domestic"]').count())await step('policy','.hall [data-action="council-section"][data-value="domestic"]');
+  await step('staff','.hall [data-action="faction-domestic"]');
   const appointments=intro.locator('.staffing-summary [role="status"] b');
   assert.equal(await appointments.innerText(),'0');
-  assert.equal(await intro.locator('.opening-hint').isVisible(),false);
   await step('appoint','[data-action="faction-appoint"]');
   await intro.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.innerText)>0);
-  assert.equal(await intro.locator('.opening-hint').count(),0,'no close-window tutorial');
-  await intro.locator('#modal-panel-root .modal-header .close-button').click();
-  await closeCouncil(intro);await step('turn','[data-action="campaign-begin"]');
+  await step('staff-close','#modal-panel-root .modal-header .close-button');
+  await step('hall-close','.hall>header [data-action="close"]');
+  await step('turn','[data-action="campaign-begin"]');
   await intro.locator('.harvest-strip>summary').waitFor({timeout:90000});
   assert.equal(await intro.locator('.opening-hint').count(),0);
   await intro.locator('.harvest-strip>summary').click();

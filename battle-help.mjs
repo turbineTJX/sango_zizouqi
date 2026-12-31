@@ -5,7 +5,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export const BATTLE_HELP_TOPICS={basics:'入门',controls:'操作',tactics:'用兵',statuses:'状态'};
 const row=(symbol,name,operation,effect)=>`<div class="battle-help-row"><span class="battle-help-symbol" aria-hidden="true">${symbol}</span><div><h3>${esc(name)}</h3><p>${esc(operation)}</p>${effect?`<small>${esc(effect)}</small>`:''}</div></div>`;
 const control=(symbol,...args)=>row(icon(symbol),...args);
-export function battleHelpMarkup(topic='basics',{guided=false}={}){
+export function battleHelpMarkup(topic='basics'){
  if(!Object.hasOwn(BATTLE_HELP_TOPICS,topic))topic='basics';
  const pages={
   basics:()=>`<ol class="battle-help-steps">
@@ -14,7 +14,7 @@ export function battleHelpMarkup(topic='basics',{guided=false}={}){
    <li><h3>开战</h3><p>开战后锁定站位，部队自动接敌、施放战法。按空格暂停，点倍率变速。</p></li>
    <li><h3>军略</h3><p>军略条蓄满后可施放。范围军略需确认落点，全军军略选中即施放。</p></li>
    <li><h3>战况</h3><p>点部队暂停并查看详情，点卷轴查日志。关闭详情后点“继续战斗”。</p></li>
-  </ol>${guided?'':'<button class="button secondary" data-action="battle-help-tour">跟随指引</button>'}`,
+  </ol><button class="button secondary" data-action="battle-help-tour">跟随指引</button>`,
   controls:()=>[
    control('play','开战与继续','点底部三角按钮开始战斗或继续。','开战前请检查首发和站位。'),
    control('pause','暂停','点暂停或按空格键暂停战斗。','暂停时，状态剩余回合也停止减少。'),
@@ -53,5 +53,5 @@ export function battleHelpMarkup(topic='basics',{guided=false}={}){
    <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>每种状态都有独立图标。展开状态可查看效果、施加者或能力。</p></li><li><h3>回合与次数</h3><p>“剩余 N 战斗回合”随战斗推进减少，暂停时不变。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
    <details class="profile-disclosure"><summary>状态图例</summary><p class="muted">图例列出基础效果；部队身上的数值和期限请看详情。</p>${Object.entries(STATUS_DISPLAY).map(([key,s])=>row(statusIcon(key),s.name,s.description,'')).join('')}</details>`
  };
- return `<div class="battle-help">${guided?'':`<nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav>`}<section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;
+ return `<div class="battle-help"><nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav><section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;
 }

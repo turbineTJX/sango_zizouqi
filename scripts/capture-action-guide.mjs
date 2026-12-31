@@ -1622,8 +1622,12 @@ const groups={
  async battleHelp(){
   const d=defaultCustomBattle();d.shieldPercent=0;d.ownTeam=['cao','jia','liao'].map(id=>({id,type:'spear',troops:3000,level:5}));d.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));
   await load(generateBattle(d),'首次战斗指引',true,false,true);
-  await page.locator('.battle-help-content[aria-label="入门"]').waitFor();await shot('battle-help-first','首次战斗自动显示操作入门与直接关闭入口');await page.setViewportSize({width:844,height:390});await shot('battle-help-first-landscape','手机横屏首次战斗指引');await page.setViewportSize({width:1440,height:900});
-  await click('battle-onboarding-next');await click('battle-onboarding-next');await click('pause');await page.locator('.battle-help-content[aria-label="用兵"]').waitFor();await shot('battle-help-first-combat','开战后的实战与状态指引');await click('close');
+  await page.locator('[data-opening-hint="battle-intel"]:visible').waitFor();
+  await shot('battle-help-first','跟随金框打开战况');
+  await page.locator('.arena-dock [data-panel="intel"]').click();await click('close-battle-panel');
+  await page.locator('[data-opening-hint="battle-start"]:visible').waitFor();await shot('battle-help-first-landscape','布阵完成后点开战');
+  await click('pause');await page.locator('[data-opening-hint="battle-events"]:visible').waitFor();
+  await shot('battle-help-first-combat','打开战斗日志会暂停战斗');
   await load(generateBattle(d),'战场指引',true);
   await click('battle-help');
   for(const topic of ['basics','controls','tactics','statuses']){await page.locator(`[data-action="battle-help-topic"][data-topic="${topic}"]`).click();await shot('battle-help-'+topic,'战场指引 · '+({basics:'入门',controls:'操作',tactics:'用兵',statuses:'状态'})[topic]);}
