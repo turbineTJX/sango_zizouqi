@@ -1397,10 +1397,15 @@ const groups={
   }
   const s=newCampaign(203,'guandu-200');
   assert.equal(assignDomestic(s,'xuchang','commerce','cao'),null);
+  setDomesticAutoApprove(s,true);beginDomesticTurn(s);setDomesticAutoApprove(s,false);
   await load(s,'官渡剧本，曹操在许昌负责商业');await city();await click('city-domestic');
   await shot('domestic','本城六个方向的负责人和空缺');
   await drag(page.locator('[data-drag-officer=cao]'),page.locator('.domestic-direction[data-direction=agriculture]'),'direct-appointment','把曹操从商业拖到农业，松开后核对改任');
-  assert.ok(await page.locator('[data-personnel-choice=cao]').isChecked());await click('campaign-command-cancel');
+  assert.ok(await page.locator('[data-personnel-choice=cao]').isChecked());
+  await shot('appointment-confirm','原职、在办事务与改任人选');
+  await click('campaign-pick-confirm');await page.locator('.work-conflicts').waitFor();
+  await shot('appointment-conflict','改任前核对中断后果，选择时机或返回');
+  await click('campaign-command-return');await click('campaign-command-cancel');
   await page.locator('[data-vacancy=agriculture]').click();await shot('appointment','从农业的空位直接比较人选');
   const people=page.locator('[data-personnel-choice]:enabled');
   await drag(people.first(),people.nth(1),'appointment-range','沿任用列框选两位负责人');

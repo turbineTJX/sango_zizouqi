@@ -15,6 +15,7 @@
     "verify:scenario-editor": "node scripts/verify-scenario-editor-ui.mjs",
     "verify:scenario-opening": "node scripts/verify-scenario-opening-ui.mjs",
     "ui:style:check": "node scripts/check-ui-style-system.mjs",
+    "ui:interaction:check": "node scripts/check-interaction-audit.mjs",
     "verify:manual-stratagem-ui": "node scripts/verify-manual-stratagem-ui.mjs",
     "verify:ui-style": "node scripts/verify-ui-style-system.mjs",
     "verify:information-panels-ui": "node scripts/verify-information-panels-ui.mjs",

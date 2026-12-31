@@ -2,8 +2,8 @@
   "date": "2026-12-29",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 409,
-  "referenceHash": "76703b09624ef2f7c901cca1ce2d123a8c292036c3ce9f97494d55b94303d96f",
+  "screenshots": 414,
+  "referenceHash": "c421f120f684ec969524c0146c2147ecb29d9147be4bd133153a314364c9abd6",
   "items": [
     {
       "id": "action-115",
@@ -13,7 +13,6 @@
         "start-guide",
         "peach-appoint",
         "peach-harvest",
-        "peach-compare",
         "peach-troop",
         "peach-bench",
         "peach-bond",
@@ -21,6 +20,7 @@
         "peach-command",
         "peach-aim",
         "peach-win",
+        "peach-compare",
         "training-launch",
         "training-appoint",
         "training-result",
@@ -258,12 +258,12 @@
       "screenshots": [
         "affairs-focus",
         "domestic",
-        "domestic-landscape",
         "recovery-city",
         "recovery-mobile",
         "recovery-farms",
         "direction",
         "appointment",
+        "appointment-range",
         "appointment-selected",
         "appointment-column",
         "appointment-probability",
@@ -297,10 +297,11 @@
       "id": "action-9",
       "name": "改任内政方向",
       "screenshots": [
+        "direct-appointment",
+        "appointment-confirm",
+        "appointment-conflict",
         "direction",
-        "appointment",
-        "turn-switch",
-        "timing"
+        "turn-switch"
       ]
     },
     {
@@ -511,6 +512,7 @@
       "id": "action-28",
       "name": "从现有部队出征",
       "screenshots": [
+        "expedition-range",
         "expedition-select",
         "naval-expedition",
         "expedition-roles",
@@ -830,6 +832,7 @@
       "screenshots": [
         "treasures",
         "treasure-recipients",
+        "treasure-drag",
         "treasure-grant",
         "treasure-equipped"
       ]
