@@ -145,6 +145,13 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    // A fixed world margin requests offscreen high-resolution atlases on
    // tight zooms. Cull against the actual footprint, including its apron.
    const size=state.model.layout.mapScale,dx=Math.abs(state.x-(currentView.x+currentView.width/2))-currentView.width/2,dy=Math.abs(state.y-(currentView.y+currentView.height/2))-currentView.height/2;
+   // A solid town beyond the mesh footprint cannot contribute even
+   // when an overview glyph is enabled. Preserve overlay alignment for
+   // any visible apron and re-evaluate normally as it enters the view.
+   if(solid&&(dx>=size*530||dy>=size*375||!node.isConnected)){
+    state.ground.visible=state.container.visible=false;state.lod=-1;
+    continue;
+   }
    state.container.alpha=number(parent,'opacity');
    const symbol=distant&&state.glyph?.style.display==='inline'?distant:0;
    state.siteScale=size;

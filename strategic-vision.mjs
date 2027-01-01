@@ -63,12 +63,17 @@ export function armyVisionRadius(a){
 }
 // Spotting a column in the open is easier than inspecting a garrison.
 export const cityDetailRadius=radius=>Math.round(radius*MOVEMENT_RULES.vision.cityDetailFactor);
+const sightAreas=new WeakMap();
 function sightRegionsByCity(s){
+ if(!s.campaign.scenarioId)return new Map();
+ const regions=metropolitanRegions(s);
+ if(sightAreas.has(regions))return sightAreas.get(regions);
  const areas=new Map();
- if(s.campaign.scenarioId)for(const region of metropolitanRegions(s)){
+ for(const region of regions){
   if(!areas.has(region.ownerId))areas.set(region.ownerId,[]);
   areas.get(region.ownerId).push(region);
  }
+ sightAreas.set(regions,areas);
  return areas;
 }
 // Road sight reveals the field. A settlement, its occupants and its camp
@@ -88,7 +93,7 @@ function collectVisionSources(s,faction,areas){
  if(scope)scope.areas=areas;
  for(const c of s.cities)if(c.owner===faction){
   const tower=regionalWatchtower(c);
-  sources.push({...c,radius:tower?rules.city:cityVisionRadius(c,rules.city),kind:'city',regions:areas.get(c.id)||[]});
+  sources.push({...c,radius:tower?rules.city:cityVisionRadius(c,rules.city),kind:'city',regions:areas.get(c.id)?.slice()||[]});
   if(tower?.radius)sources.push({...tower,kind:'watchtower',object:{location:c.id}});
  }
  for(const a of s.armies)if(a.faction===faction&&!a.disbanded&&a.units.some(u=>u.troops>0))sources.push({...visionPosition(s,a),radius:armyVisionRadius(a),kind:'army',object:a});
@@ -132,19 +137,48 @@ export function initializeVision(s){
  for(const record of Object.values(s.campaign.vision.factions))for(const c of s.cities)record.cities[c.id]={day:null,owner:c.owner,data:null};
  updateVision(s);
 }
+// A fixed city's sight over other settlement locations depends only on
+// public geometry and its current radius. Never cache the controlling
+// faction, mobile observers, tower positions or the resulting reports.
+const citySightByArea=new WeakMap();
+function visibleSettlements(s,sources,areas){
+ // Mixed point fixtures can lack a garrison and use a different
+ // detail radius. Only index the normal settlement topology.
+ if(!s.campaign.scenarioId||s.cities.some(c=>!c.units))
+  return new Set(s.cities.filter(c=>sources.some(v=>sourceContains(v,c))).map(c=>c.id));
+ let index=citySightByArea.get(areas);
+ if(!index){
+  index=new Map();
+  citySightByArea.set(areas,index);
+ }
+ const seen=new Set();
+ for(const source of sources){
+  if(source.kind!=='city'){
+   for(const c of s.cities)if(!seen.has(c.id)&&sourceContains(source,c))seen.add(c.id);
+   continue;
+  }
+  let entry=index.get(source.id);
+  if(!entry||entry.radius!==source.radius){
+   const ids=s.cities.filter(c=>sourceContains(source,c)).map(c=>c.id);
+   index.set(source.id,entry={radius:source.radius,ids});
+  }
+  for(const id of entry.ids)seen.add(id);
+ }
+ return seen;
+}
 export function updateVision(s){
  const vision=s.campaign.vision;if(!vision)return;
  const today=activityByDay(s.campaign.activity?.nodes||[],s.campaign.day);
  const observedCities=new Map(),areas=sightRegionsByCity(s),towers=s.cities.map(regionalWatchtower);
  for(const [f,record]of Object.entries(vision.factions)){
   record.scouted=record.scouted.filter(v=>v.expiresDay>s.campaign.day);
-  const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources),sight=new Map();
+  const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources),sight=visibleSettlements(s,sources,areas);
   observeBanditCamps(s,f,p=>sources.some(v=>['army','scout'].includes(v.kind)&&sourceContains(v,p)));
   for(const [index,c] of s.cities.entries()){const tower=towers[index];if(tower&&(c.owner===f||visible(tower)))record.towers[c.id]={day:s.campaign.day,data:clone(tower)};
    else if(record.towers?.[c.id]?.data.owner===f)record.towers[c.id]={day:s.campaign.day,data:{...record.towers[c.id].data,owner:c.owner}};
   }
-  for(const c of s.cities)sight.set(c.id,c.owner===f||visible(c));
-  for(const c of s.cities)if(sight.get(c.id)){
+  for(const c of s.cities)if(c.owner===f||sight.has(c.id)){
+   sight.add(c.id);
    delete record.dispatches[c.id];
    let observed=observedCities.get(c.id);
    if(!observed){const data=cityReportData(s,c);observed={data,signature:JSON.stringify([s.campaign.day,data])};observedCities.set(c.id,observed);}
@@ -162,13 +196,16 @@ export function updateVision(s){
   // A glimpse of a foreign battle does not reveal its later, unseen outcome.
   for(const r of s.campaign.battles)if((r.battle.sides.some(x=>x.faction===f)||r.settled&&visible(r.point))&&!record.battles.includes(r.id))record.battles.push(r.id);
   record.battles=record.battles.filter(id=>s.campaign.battles.some(r=>r.id===id)||s.campaign.archive?.some(r=>r.id===id));
-  const known=new Set(record.chronicle.map(l=>l.sourceId));
+  const known=new Set(record.chronicle.map(l=>l.sourceId)),unseen=new Set();
   for(const n of today){
    if(known.has(n.sourceId))continue;
    if(n.faction!==f){
     if(!n.cityId||n.result?.submission||n.phase==='revolt-warning'||n.phase.startsWith('SCOUT'))continue;
-    if(!sight.has(n.cityId))sight.set(n.cityId,visible(mapNode(s,n.cityId)));
-    if(!sight.get(n.cityId))continue;
+    if(unseen.has(n.cityId))continue;
+    if(!sight.has(n.cityId)){
+     if(!visible(mapNode(s,n.cityId))){unseen.add(n.cityId);continue;}
+     sight.add(n.cityId);
+    }
     // Each side has its own receipt. A third party with sight sees only the capture.
     if(n.category==='occupation'&&(n.phase==='lost'||n.result.previous===f))continue;
    }
@@ -227,11 +264,12 @@ export function armyIntelligence(s,id,faction=playerFaction(s)){
  const base=s[origin]||s,a=base.armies.find(a=>a.id===id),live=a&&armyVisible(base,a,faction);
  return live?{day:base.campaign.day,receivedDay:base.campaign.day,data:a.faction===faction?a:armyObservation(base,a)}:base.campaign.vision?.factions[faction]?.armies[id]||null;
 }
+const hiddenFields=['gold','grain','manpower','wounded',...Object.keys(BUILDING_DESIGNS),'order','hunger','garrison'];
 function unknownCity(c,owner,scope=null){
  const key=c.id+':'+owner;if(scope?.unknown.has(key))return scope.unknown.get(key);
  const data={...c,owner,units:[],observedArmies:[],governor:null,project:null,domestic:null,buildings:null,payroll:null};
  delete data.pendingArmyGrain;
- for(const key of ['gold','grain','manpower','wounded',...Object.keys(BUILDING_DESIGNS),'order','hunger','garrison'])data[key]=null;
+ for(const key of hiddenFields)data[key]=null;
  scope?.unknown.set(key,data);return data;
 }
 function projectedCity(s,c,faction,visible,scope){
@@ -306,7 +344,7 @@ function readSupplyRoutingWorld(s,faction,blockadesOnly){
 export function intelligenceWorld(s,faction=playerFaction(s)){
  if(!visionEnabled(s)||s[perspective]===faction)return s;
  s=s[origin]||s;const scope=queryScopes.get(s);if(scope?.views.has(faction))return scope.views.get(faction);
- const record=s.campaign.vision.factions[faction],sources=visionSources(s,faction),visibleCities=new Set(s.cities.filter(c=>pointVisible(s,c,faction,sources)).map(c=>c.id));
+ const record=s.campaign.vision.factions[faction],sources=visionSources(s,faction),visibleCities=visibleSettlements(s,sources,scope?.areas||sightRegionsByCity(s));
  const cities=s.cities.map(c=>projectedCity(s,c,faction,visibleCities.has(c.id),scope));
  const armies=observedArmies(s,faction);
  const idle=s.campaign.idle.filter(o=>o.faction===faction||!o.unit.mission&&!o.destination&&!o.retreating&&visibleCities.has(o.location));

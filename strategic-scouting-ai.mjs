@@ -3,7 +3,7 @@ import {cityRoads} from './road-network.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {roadCost} from './road-metrics.mjs';
-import {receivedDispatch,cityIntelligence,cityVisible,directPointVisible,visionEnabled} from './strategic-vision.mjs';
+import {withIntelligenceQueries,receivedDispatch,cityIntelligence,cityVisible,directPointVisible,visionEnabled} from './strategic-vision.mjs';
 import {dispatchScout,recallScout,scoutCandidates,scoutRoute,scoutAssignments,scoutJourney} from './scouting.mjs';
 import {offensivePlans,plannedOfficer} from './strategic-intent.mjs';
 import {factionsHostile,diplomaticAssignment,diplomaticProtection} from './diplomacy-relations.mjs';
@@ -68,35 +68,38 @@ function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospect
  }
  if(scoutAssignments(s).filter(t=>t.faction===faction).length>=RULES.maxAssignments)return;
  const choices=[];
- let preferred=null;
- for(const c of homes.filter(c=>!besieged(s,c.id))){
-  const officer=availableScout(s,c,faction,advice);
-  if(!officer)continue;
-  for(const target of new Set([...adjacent(s,c.id),...planned])){
-   if(advice?.specific&&advice.specific!==target)continue;
-   const value=score(target);
-   const explore=frontierValue&&!planned.size&&!cityIntelligence(s,target,faction).data&&priority(s,faction,target,true,true);
-   if(!value&&!explore||cityVisible(s,target,faction))continue;
-   const path=scoutRoute(s,c.id,target);if(!path?.length)continue;
-   const trip=scoutJourney(s,c.id,path);if(c.gold-cityGoldCommitment(s,c).total<trip.gold)continue;
-   let from=c.id,distance=0;for(const to of path){distance+=roadCost(s,from,to);from=to;}
-   const rank=approved.has(target)?3:planned.has(target)&&goal?.targetCity===target?2:planned.has(target)?1:0;
-   const choice={c,target,officer,value,distance,rank};
-   if(value)choices.push(choice);
-   if(explore){
-    const interest=frontierValue(c.id,target,trip.days);
-    if(!preferred||interest>preferred.interest||interest===preferred.interest&&distance<preferred.distance)
-     preferred={...choice,value:explore,rank:1,interest};
+ // Recall and dispatch both change vision. Share sources only while ranking.
+ withIntelligenceQueries(s,()=>{
+  let preferred=null;
+  for(const c of homes.filter(c=>!besieged(s,c.id))){
+   const officer=availableScout(s,c,faction,advice);
+   if(!officer)continue;
+   for(const target of new Set([...adjacent(s,c.id),...planned])){
+    if(advice?.specific&&advice.specific!==target)continue;
+    const value=score(target);
+    const explore=frontierValue&&!planned.size&&!cityIntelligence(s,target,faction).data&&priority(s,faction,target,true,true);
+    if(!value&&!explore||cityVisible(s,target,faction))continue;
+    const path=scoutRoute(s,c.id,target);if(!path?.length)continue;
+    const trip=scoutJourney(s,c.id,path);if(c.gold-cityGoldCommitment(s,c).total<trip.gold)continue;
+    let from=c.id,distance=0;for(const to of path){distance+=roadCost(s,from,to);from=to;}
+    const rank=approved.has(target)?3:planned.has(target)&&goal?.targetCity===target?2:planned.has(target)?1:0;
+    const choice={c,target,officer,value,distance,rank};
+    if(value)choices.push(choice);
+    if(explore){
+     const interest=frontierValue(c.id,target,trip.days);
+     if(!preferred||interest>preferred.interest||interest===preferred.interest&&distance<preferred.distance)
+      preferred={...choice,value:explore,rank:1,interest};
+    }
    }
   }
- }
+  if(preferred)choices.push(preferred);
+ });
  // One slot for an accessible front, the rest for ordinary exploration.
- if(preferred)choices.push(preferred);
  choices.sort((a,b)=>b.rank-a.rank||b.value-a.value||a.distance-b.distance||(b.officer?.unit.intellect||0)-(a.officer?.unit.intellect||0)||a.target.localeCompare(b.target)||a.c.id.localeCompare(b.c.id));
  for(const x of choices){
   const tasks=scoutAssignments(s).filter(t=>t.faction===faction);
   if(tasks.some(t=>t.targetCity===x.target))continue;
-  if(tasks.length>=RULES.maxAssignments)continue;
+  if(tasks.length>=RULES.maxAssignments)break;
   const trip=scoutJourney(s,x.c.id,scoutRoute(s,x.c.id,x.target));if(x.c.gold-cityGoldCommitment(s,x.c).total<trip.gold)continue;
   // Earlier assignments may have consumed this city's best officer.
   const officer=availableScout(s,x.c,faction,advice);if(!officer)continue;

@@ -54,3 +54,23 @@ test('unscouted town scenery uses only public geography and never exposes facili
  assert.doesNotMatch(markup,/data-city-model|data-map-building|data-city-building|scaffold|watchtower/);
  assert.equal(cityLocationMarkup({...c,owner:'yuan',gold:99999,grain:23456,walls:5,commerce:5,project:{key:'walls',progress:10},domestic:{techs:['watchtower']}}),markup);
 });
+
+test('repeated settlement sight follows coordinate edits, captures and restored geometry',()=>{
+ const s=fixture(),town=s.cities[2],original=town.x,record=s.campaign.vision.factions.cao;
+ const check=()=>{
+  const visible=pointVisible(s,town,'cao');
+  updateVision(s);
+  assert.equal(record.cities[town.id]?.day===s.campaign.day,visible);
+  s.campaign.day++;
+  return visible;
+ };
+ assert.equal(check(),false);
+ town.x=301;
+ assert.equal(check(),true);
+ town.x=original;
+ assert.equal(check(),false);
+ town.owner='cao';
+ assert.equal(check(),true);
+ town.owner='yuan';
+ assert.equal(check(),false);
+});

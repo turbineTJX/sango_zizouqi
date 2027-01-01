@@ -1,12 +1,24 @@
 import {cityRegion} from './strategic-territory.mjs';
 import {metropolitanCenter} from './metropolitan-areas.mjs';
 
-const cache=new Map();
+const cache=new Map(),lastGeometry=new WeakMap();
+// The topology uses array identity. Also check site coordinates so edits
+// in place cannot reuse a polygon from the previous map.
+function unchanged(s,last){
+ if(!last||last.roads!==s.roads||last.segments!==s.roadSegments||last.cities!==s.cities||last.junctions!==s.junctions)return false;
+ let i=0;
+ for(const list of [s.cities,s.junctions||[]])for(const n of list){
+  const p=last.nodes[i++];
+  if(!p||p.id!==n.id||p.x!==n.x||p.y!==n.y||p.kind!==n.kind||p.name!==n.name)return false;
+ }
+ return i===last.nodes.length;
+}
 // Public geography shared by map borders and faction sight. Ownership is read
 // separately, so a capture changes sight without rebuilding or saving geometry.
 export function metropolitanRegions(s){
+ const last=lastGeometry.get(s);if(unchanged(s,last))return last.regions;
  const sites=[...s.cities,...(s.junctions||[]).filter(n=>n.kind==='junction')];
- const key=sites.map(n=>`${n.id}:${n.x}:${n.y}:${metropolitanCenter(s,n).id}`).join('|');
+ const key=sites.map(n=>`${n.id}:${n.kind}:${n.name}:${n.x}:${n.y}:${metropolitanCenter(s,n).id}`).join('|');
  if(!cache.has(key)){
   const regions=sites.map(n=>{
    const polygon=cityRegion(n,sites),centerId=metropolitanCenter(s,n).id;
@@ -16,7 +28,10 @@ export function metropolitanRegions(s){
   });
   if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(key,regions);
  }
- return cache.get(key);
+ const regions=cache.get(key);
+ lastGeometry.set(s,{roads:s.roads,segments:s.roadSegments,cities:s.cities,junctions:s.junctions,
+  nodes:[...s.cities,...(s.junctions||[])].map(({id,x,y,kind,name})=>({id,x,y,kind,name})),regions});
+ return regions;
 }
 export function regionContains(region,p){
  const [left,top,right,bottom]=region.bounds,epsilon=1e-7;

@@ -30,9 +30,17 @@ body, body:has(.campaign-lobby) {
 #app .national-world.map-gpu-active:is([data-map-landscape="mesh"],[data-map-landscape="ink"]) :is(.map-city-scene,.map-city-model,.map-port-model,.overview-architecture) {
   filter:none;
 }
+/* Let each mounted caption move without repainting the other glyphs.
+   Offscreen captions leave this layer once the camera settles. */
+#app .national-world.map-gpu-active [data-map-screen-labels] > g { will-change:transform; }
 /* While panning, use the painted text outlines. Drop shadows otherwise
-   require a separate filtered surface for each moving SVG label. */
-#app .national-world.map-gpu-active[data-map-camera-moving="true"] :is([data-map-camera-scene],[data-map-screen-labels]) * {
+   require a separate filtered surface for each moving SVG label. Target only the
+   effect owners so starting a gesture does not restyle the entire scene. */
+#app .national-world.map-gpu-active[data-map-camera-moving="true"] :is([data-map-camera-scene],[data-map-screen-labels]) :is(
+  [filter],.geography-labels,.metropolis-halo,.city-halo,
+  .national-symbol,.map-city-scene,.map-city-model,.map-port-model,.city-scaffold image,
+  .map-figure-frames,.army-heading path,.army-label-bg,.region-tower-model,.town-foundation
+) {
   filter:none;
   text-shadow:none;
 }

@@ -10,12 +10,16 @@ function copyPaint(original,copy){
 export function prepareMapScreenLabels(svg){
  const camera=svg.querySelector('[data-map-camera-scene]'),layer=document.createElementNS(ns,'g');layer.dataset.mapScreenLabels='';layer.setAttribute('aria-hidden','true');layer.style.pointerEvents='none';
  const transforms=new WeakMap();
- const matrix=node=>{
-  const text=node.getAttribute('transform')||'',cached=transforms.get(node);if(cached?.text===text)return cached.matrix;
+ const matrix=(node,frameMatrices)=>{
+  const text=node.getAttribute('transform');if(!text)return null;
+  const cached=transforms.get(node);if(cached?.text===text)return cached.matrix;
+  // The controller assigns the same new scale to hundreds of glyphs.
+  // Parse each distinct transform at most once during this camera frame.
+  if(frameMatrices.has(text))return frameMatrices.get(text);
   let m=new DOMMatrix();for(const [,name,values]of text.matchAll(/(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g)){
    const a=values.trim().split(/[\s,]+/).map(Number);
    if(name==='matrix')m=m.multiply(new DOMMatrix(a));else if(name==='translate')m=m.translate(a[0],a[1]||0);else if(name==='scale')m=m.scale(a[0],a[1]??a[0]);else if(name==='rotate')m=m.translate(a[1]||0,a[2]||0).rotate(a[0]).translate(-(a[1]||0),-(a[2]||0));else if(name==='skewX')m=m.skewX(a[0]);else m=m.skewY(a[0]);
-  }transforms.set(node,{text,matrix:m});return m;
+  }transforms.set(node,{text,matrix:m});frameMatrices.set(text,m);return m;
  };
  const sources=[...camera.querySelectorAll('[data-map-glyph],[data-map-overview-glyph],.geography-labels text,.atlas-province-labels text')].filter(node=>!node.parentElement.closest('[data-map-glyph],[data-map-overview-glyph]'));
  function readGlyph(source){
@@ -94,17 +98,26 @@ export function prepareMapScreenLabels(svg){
   }},
   apply(view,bounds){
    if(disposed)return;const base=svg.viewBox.baseVal,unit=Math.min(bounds.width/base.width,bounds.height/base.height),scale=Math.min(bounds.width/view.width,bounds.height/view.height),left=(bounds.width-view.width*scale)/2-view.x*scale,top=(bounds.height-view.height*scale)/2-view.y*scale;
-   const projection=new DOMMatrix([scale,0,0,scale,left,top]),moving=svg.dataset.mapCameraMoving==='true';
+   const moving=svg.dataset.mapCameraMoving==='true',frameMatrices=new Map();
    const transform=`matrix(${1/unit},0,0,${1/unit},${base.x-(bounds.width-base.width*unit)/2/unit},${base.y-(bounds.height-base.height*unit)/2/unit})`;
    if(layer.getAttribute('transform')!==transform)layer.setAttribute('transform',transform);
    for(const state of states){
     let opacity=state.leaf||state.source.isConnected?1:0;
+    // A retained town outside the camera has no active labels. Check
+    // the place before walking its glyphs and nested banner groups.
+    if(opacity&&state.place?.style.display==='none')opacity=0;
     if(opacity)for(const {node,opacity:initialOpacity}of state.ancestry){
      if(node.style.display==='none'||node.style.visibility==='hidden'||node.classList.contains('is-marker-hidden')||node.classList.contains('is-label-hidden')){opacity=0;break;}
      opacity*=node.style.opacity===''?initialOpacity:Number(node.style.opacity);
      if(!opacity)break;
     }
-    let p=projection;if(opacity)for(const {node}of state.chain)p=p.multiply(matrix(node));
+    // One mutable projection per visible glyph. Most ancestors have no
+    // transform, so avoid allocating and multiplying identity matrices.
+    let p;
+    if(opacity){
+     p=new DOMMatrix([scale,0,0,scale,left,top]);
+     for(const {node}of state.chain){const local=matrix(node,frameMatrices);if(local)p.multiplySelf(local);}
+    }
     const visible=opacity&&p.e>-200&&p.f>-200&&p.e<bounds.width+200&&p.f<bounds.height+200;
     if(!visible){
      // These labels are in screen space. Hide them at once, but avoid
