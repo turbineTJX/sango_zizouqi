@@ -33,9 +33,11 @@ function marchDays(s,a){
  return (a.travel?remainingMarchDays(s,a):0)+marchItinerary(s,a.travel?.to||a.location,a.travel?a.route.slice(1):a.route,a,a.roadPolicy).days;
 }
 export function marchSummary(s,a){
- if(a.faction!==playerFaction(s)||!a.target||armyBattle(s,a.id))return '';
- const dest=armyDestinationLabel(s,a),next=a.travel?.to||a.route[0],days=marchDays(s,a);
- return [(a.banditTarget?'讨伐':'前往')+dest,next&&next!==a.target?'途经'+town(s,next):'',!next?'本地出击':Number.isFinite(days)?'约 '+remainingDaysText(days)+' 天':'道路不通'].filter(Boolean).join(' · ');
+ if(a.faction!==playerFaction(s)||!a.target)return '';
+ const order=(a.banditTarget?'讨伐':'前往')+armyDestinationLabel(s,a);
+ if(armyBattle(s,a.id))return a.route.length?'交战中 · 原令'+order:'';
+ const next=a.travel?.to||a.route[0],days=marchDays(s,a),rest=a.cooldownDay-s.campaign.day;
+ return [rest>0?'休整 '+rest+' 天后'+order:order,next&&next!==a.target?'途经'+town(s,next):'',!next?'本地出击':Number.isFinite(days)?(rest>0?'行军约 ':'约 ')+remainingDaysText(days)+' 天':'道路不通'].filter(Boolean).join(' · ');
 }
 function armyStatus(s,a){
  const battle=armyBattle(s,a.id),waiting=s.campaign.domestic.orders.find(q=>q.kind==='march'&&q.armyId===a.id),rest=Math.max(0,a.cooldownDay-s.campaign.day);

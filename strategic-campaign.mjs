@@ -373,7 +373,9 @@ function makeEncounter(s,attacker,defenders,cityId,kind,point){
   r.awaiting=canCommandCampaignBattle(s,r);
   if(postBattle)r.postBattle=true;
   if(campId){r.banditCampId=campId;r.name=banditCamp(s,campId).name+'讨伐战';banditCamp(s,campId).battleId=r.id;}
-  members.forEach(a=>{delete a.banditTarget;a.task='交战';a.route=[];a.target=null;});
+  // armyBattle suspends movement. Keep each column's own route, including
+  // the current road segment and any raid beyond this encounter.
+  for(const a of members)a.task='交战';
   r.replay={version:2,frames:[]};
   s.campaign.battles.push(r);initializeRetreatDestinations(s,r);captureDay(s,r);if(!r.awaiting)lockDeployment(b,{validateCount:false});recordCampaignFrame(r);
   log(s,`第 ${s.campaign.day} 天：${needsSiegeDefense(r)?`${real.name}敌军抵城，等待编制守军或放弃守城。`:`${r.name}爆发。`}`,'war');return r;
@@ -381,8 +383,7 @@ function makeEncounter(s,attacker,defenders,cityId,kind,point){
 // Reuse the engine's legal terrain/slot placement without advancing time or intent.
 function initializeBattleSlots(b,{aiSides=[1]}={}){for(const side of [0,1])if(!aiSides.includes(side))fillSlots(b,side,{ai:false});planBattleCouncilsAI(b,aiSides);}
 function joinBattle(s,r,a){
-  delete a.banditTarget;
-  if(r.battle.sides.flatMap(x=>x.units).some(u=>u.status==='withdrawn'&&a.units.some(v=>v.id===u.id))){a.route=[];a.target=null;a.task='已撤离本场，外围待命';return;}
+  if(r.battle.sides.flatMap(x=>x.units).some(u=>u.status==='withdrawn'&&a.units.some(v=>v.id===u.id))){delete a.banditTarget;a.route=[];a.target=null;a.task='已撤离本场，外围待命';return;}
   if(r.armyIds.includes(a.id)||r.settled)return;
   const side=campaignBattleSide(s,r,a);if(side<0)return;
   const leader=a.units.find(u=>u.id===a.leader&&u.troops>0),advisor=a.units.find(u=>u.id===a.advisor&&u.troops>0);
@@ -390,7 +391,7 @@ function joinBattle(s,r,a){
   r.battle.sides[side].commanders.push(...armyCommanders(a));r.battle.sides[side].organizationCommanders.push(...armyCommanders(a));
   for(const source of a.units.filter(u=>u.troops>0))r.battle.sides[side].units.push({...combatUnit(source,a.id,side,a.morale),commandBonus:(leader?.leadership||0)/1000,advisorBonus:(advisor?.intellect||0)/1000,supplyPenalty:hungerPenalty(a),arrivalTick:r.battle.tick,wave:r.armyIds.length});
   if(isAIControlled(s,a.faction)||side===0&&r.control==='auto'){planArrivalAppointmentsAI(r.battle,side);syncEncounterAppointments(s,r);}
-  a.route=[];a.target=null;a.task='交战';log(s,`第 ${s.campaign.day} 天：${a.name}抵达${r.name}，进入预备序列。`,'war');
+  a.task='交战';log(s,`第 ${s.campaign.day} 天：${a.name}抵达${r.name}，进入预备序列。`,'war');
   if(r.battle.deploymentLocked&&side===0&&canCommandCampaignBattle(s,r)&&!r.battle.sides[side].retreat){
     r.battle.reinforcementCouncil='pending';
     s.campaign.lastNotice=`${a.name}抵达${r.name}，可进入军议调整后备。`;
@@ -493,7 +494,9 @@ export function relinquishSiegeDefense(s,id){
  if(!needsSiegeDefense(r)||c?.owner!==playerFaction(s)||s.campaign.allAI||!a)return '只能放弃尚未编制守军的己方守城军议';
  s.campaign.battles=s.campaign.battles.filter(b=>b.id!==id);
  for(const record of Object.values(s.campaign.vision.factions))record.battles=record.battles.filter(b=>b!==id);
- occupyEmptyCity(s,c,a);a.route=[];a.target=null;a.task='驻守';
+ occupyEmptyCity(s,c,a);
+ if(a.route.length)a.task=r.armies[0].task;
+ else{a.target=null;a.task='驻守';}
  if(s.campaign.focusId===id){s.campaign.focusId=null;s.battle=null;}if(s.campaign.resumeId===id)s.campaign.resumeId=null;
  reconcileScouting(s);syncResources(s);updateVision(s);recordOfficerActivities(s);
  log(s,`第 ${s.campaign.day} 天：${c.name}放弃编制守军，敌军直接占领。`,'war');return null;

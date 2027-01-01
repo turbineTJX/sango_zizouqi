@@ -214,11 +214,14 @@ function observeArmyCasualties(s,a,units){
  if(!battle)return;
  const fighting=battle.battle.sides.flatMap(side=>side.units).filter(u=>u.armyId===a.id);
  for(const unit of units){const live=fighting.find(u=>u.id===unit.id);if(live)unit.troops=live.hp;}
+ return battle;
 }
 export function armyObservation(s,a){
  const data=clone(a);
- observeArmyCasualties(s,a,data.units);
- return {...data,route:[],target:null,supplyLine:null,task:a.travel&&a.route.length?'行军中':'驻扎'};
+ const battle=observeArmyCasualties(s,a,data.units);
+ delete data.banditTarget;
+ const moving=a.travel&&a.route.length&&!battle&&a.cooldownDay<=s.campaign.day;
+ return {...data,route:[],target:null,supplyLine:null,task:moving?'行军中':'驻扎'};
 }
 export function armyIntelligence(s,id,faction=playerFaction(s)){
  const base=s[origin]||s,a=base.armies.find(a=>a.id===id),live=a&&armyVisible(base,a,faction);

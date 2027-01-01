@@ -1313,12 +1313,13 @@ function closeMapObjectCard(){
  document.querySelector(`.strategy-world [${key}="${menu?.id}"]`)?.focus({preventScroll:true});
 }
 function positionArmyCard(){
- const card=document.querySelector('.map-selection-card[data-map-object-kind="army"]'),route=document.querySelector('.army-supply-route');if(!card||!route)return;
- const box=card.getBoundingClientRect(),path=route.getBoundingClientRect(),marker=document.querySelector(`.strategy-world [data-campaign-army="${ui.mapSupplyArmy}"]`)?.getBoundingClientRect();
+ const card=document.querySelector('.map-selection-card[data-map-object-kind="army"]');if(!card)return;
+ const box=card.getBoundingClientRect(),path=document.querySelector('.army-supply-route')?.getBoundingClientRect(),marker=document.querySelector(`.strategy-world [data-campaign-army="${ui.mapSupplyArmy}"]`)?.getBoundingClientRect();
+ const directory=document.querySelector('.directory-open .map-quick-directory')?.getBoundingClientRect();
  const overlap=(a,b)=>b?Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)):0;
- if(!overlap(box,path)&&!overlap(box,marker))return;
- const right=Math.max(12,innerWidth-box.width-12),bottom=Math.max(12,innerHeight-380);
- const choices=[{x:box.x,y:box.y},{x:12,y:12},{x:right,y:12},{x:12,y:bottom},{x:right,y:bottom}].map(p=>({...p,width:box.width,height:box.height}));
+ const right=Math.max(12,(directory?.width?directory.left:innerWidth)-box.width-12),bottom=Math.max(12,innerHeight-Math.ceil(box.height)-12);
+ const top=Math.min(96,bottom);
+ const choices=[{x:Math.min(box.x,right),y:Math.min(box.y,bottom)},{x:12,y:top},{x:right,y:top},{x:12,y:bottom},{x:right,y:bottom}].map(p=>({...p,width:box.width,height:box.height}));
  const score=p=>overlap(p,path)*20+overlap(p,marker)*40+Math.hypot(p.x-box.x,p.y-box.y);
  choices.sort((a,b)=>score(a)-score(b));card.style.setProperty('--menu-x',choices[0].x+'px');card.style.setProperty('--menu-y',choices[0].y+'px');
 }

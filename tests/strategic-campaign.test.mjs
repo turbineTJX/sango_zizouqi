@@ -91,8 +91,14 @@ test('a real learned-loadout battle crosses planning boundaries and respects the
   for(const limit of [240,721,undefined]){const bad=JSON.parse(serializeCampaign(s));bad.campaign.battles[0].battle.maxTicks=limit;assert.throws(()=>validateCampaign(bad),/时限/);}
 });
 
+// Leave the mobilized defenders at their cities before the first movement step.
+// Changing a city into a gate would invalidate its walls on reload.
+function defendCities(s){
+  beginExecution(s);
+  for(const a of s.armies.filter(a=>a.faction==='yuan')){a.route=[];a.target=null;a.task='驻守';}
+}
 test('multiple battles and their snapshots share the same global day',()=>{
-  const s=newCampaign();for(const id of ['guandu','baima'])s.cities.find(c=>c.id===id).kind='gate';orderCampaignArmy(s,'a1','guandu');orderCampaignArmy(s,'a3','baima');beginExecution(s);
+  const s=newCampaign();orderCampaignArmy(s,'a1','guandu');orderCampaignArmy(s,'a3','baima');defendCities(s);
   for(const a of s.armies.filter(a=>a.route.length))approachDestination(s,a,2);
   for(let guard=0;activeBattles(s).length<2&&guard<10;guard++){advanceCampaignDay(s);for(const r of activeBattles(s).filter(r=>r.awaiting))chooseEncounter(s,r.id,false);}
   const battles=activeBattles(s);assert.ok(battles.length>=2);const day=s.campaign.day,ticks=battles.map(r=>r.battle.tick);
@@ -183,7 +189,7 @@ test('combat desertions are never healable and dissolved officers are not duplic
 });
 
 test('city capture settles once and can be saved immediately within a day',()=>{
-  const s=newCampaign();for(const c of s.cities.filter(c=>c.owner==='yuan'))c.kind='gate';for(const a of s.armies.filter(a=>a.faction==='yuan'))a.stationary=true;orderCampaignArmy(s,'a1','guandu');approachDestination(s,s.armies.find(a=>a.id==='a1'),2);beginExecution(s);runTo(s,7);
+  const s=newCampaign();orderCampaignArmy(s,'a1','guandu');approachDestination(s,s.armies.find(a=>a.id==='a1'),2);defendCities(s);runTo(s,7);
   const r=s.campaign.battles.find(r=>r.cityId==='guandu');assert.ok(r);
   for(let guard=0;guard<1000&&!r.settled;guard++){
     if(s.campaign.phase==='planning')beginExecution(s);

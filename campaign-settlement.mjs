@@ -34,7 +34,14 @@ import {mapNode as city} from './road-network.mjs';
 
 // A campaign battle has one settlement path, including negotiated ceasefires.
 function returnArmy(s,a,r,lost){
-  a.cooldownDay=s.campaign.day+2;a.route=[];a.target=null;a.task=lost?'撤退':'整队';
+  a.cooldownDay=s.campaign.day+2;
+  // An intermediate post must not absorb a column that still has orders.
+  // Travel progress and waypoints stay on the live army throughout combat.
+  if(!lost&&a.route.length){
+    a.task=r.armies.find(original=>original.id===a.id).task;
+    return;
+  }
+  delete a.banditTarget;a.route=[];a.target=null;a.task=lost?'撤退':'整队';
   if(!lost)return;
   delete a.defense;
   const best=nearestRetreat(s,a.faction,a.location,roadEdgeForArmy(s,a));

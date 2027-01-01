@@ -1203,3 +1203,8 @@ body:has(.strategy-map-first){overflow:hidden}
 #overlay-root .personnel-table .range-hit input {margin:0}
 #overlay-root [data-range-selection] tr.range-add .range-hit {outline:2px solid var(--ui-success);outline-offset:-3px}
 #overlay-root [data-range-selection] tr:is(.range-remove,.range-invalid) .range-hit {outline:2px dashed var(--ui-danger);outline-offset:-3px}
+@media(max-height:800px){
+ .strategy-page.strategy-map-first.directory-open .map-quick-directory:has(.map-quick-actions [data-kind="army"]){top:96px;bottom:84px}
+ .map-quick-actions:has([data-kind="army"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .map-quick-actions:has([data-kind="army"])>:is(b,.button:only-of-type){grid-column:1/-1}
+}

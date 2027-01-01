@@ -91,7 +91,8 @@ function fieldRows(s,kind,directory){
  const town=id=>mapNode(s,id)?.name||'途中';
  if(kind==='army')return (directory?.armies??directoryArmies(s)).map(a=>{
   const {soldiers,unitCount}=armyInfoCounts(s,a);
-  return {id:a.id,name:a.name,place:a.travel?town(a.travel.from)+' → '+town(a.travel.to):town(a.location),mission:marchSummary(s,a),status:(armyBattle(s,a.id)?'交战':a.travel&&a.route.length?(a.banditTarget?'讨伐':'行军'):a.task),troops:soldiers,count:unitCount,supply:a.supply};
+  const status=armyBattle(s,a.id)?'交战':a.cooldownDay>s.campaign.day?'休整':a.travel&&a.route.length?(a.banditTarget?'讨伐':'行军'):a.task;
+  return {id:a.id,name:a.name,place:a.travel?town(a.travel.from)+' → '+town(a.travel.to):town(a.location),mission:marchSummary(s,a),status,troops:soldiers,count:unitCount,supply:a.supply};
  });
  if(kind==='battle')return (directory?.battles??directoryBattles(s)).map(r=>({id:r.id,name:r.name,place:r.cityId?town(r.cityId):'野战',status:r.awaiting?'待布阵':r.battle.reinforcementCouncil?'援军待部署':s.campaign.allAI?'交战中':r.control==='manual'?'亲自指挥':'委托作战',day:r.startedDay}));
  return [];
