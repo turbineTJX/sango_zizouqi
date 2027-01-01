@@ -12,6 +12,18 @@
 
 下文涉及连续攻城、扩张速度、自然统一等长局和平衡验证的步骤，只在用户明确提出正式发布前的数值迭代时执行。届时可用 `npm run test:release-balance` 复测四城连续攻城，或用 `npm run audit:ai-local-loop` 分析多局表现。日常功能改动按相关机制选测。
 
+### 旬初同局复演
+
+战斗版本经常变化。比较策略时，在同一版战斗规则上用[旬初复演工具](../../scripts/compare-strategic-orders.mjs)读取两份策略源码和一份全 AI 筹划存档。也可只用基线生成一次新局。工具复核双方只改动了允许的策略文件、读档后的局面一致，调用游戏的旬初筹划，停在执行阶段开始时。不会推进战斗或写回存档。
+
+```powershell
+$session = ".local/ai-iterations/<会话名>"
+node scripts/compare-strategic-orders.mjs --baseline="$session/baseline" --candidate="$session/candidates/intent-1/edit" --scenario=guandu-200 --seed=417
+node scripts/compare-strategic-orders.mjs --baseline="$session/baseline" --candidate="$session/candidates/intent-1/frozen" --save="$session/diagnosis/origin/campaign-save.json" --all
+```
+
+默认列出发生变化的势力，`--all` 保留其余势力。分别核对告急状态、当前目标、新派斥候的路线与实付费用，以及新增或阶段改变的主攻计划。筹备目标不计作出征。不同战斗版各自重建配对，观察决策是否稳定。该工具只作诊断，历史取向的晋级仍以独立验证为准。
+
 ### 编年观战
 
 按 184 到 263 年的 15 个常规编年剧本排序，在各年正月比较局势。主线先看 190、194、197、200、208。评估只读取观战结果和独立开局，不给对局补城、换主或填人。两处补充开局单独观战，保持步进与完整符合率的比较区间不变。
