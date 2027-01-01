@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "e5a130f38ae28b7cbfaf9f2225d6d7246ff13eba7245c34fe4daaa256c7a2e8d",
+  "revision": "196488808214984afae0481a582dde6f72fe653036c398d992bb24c2e3adc156",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -805,7 +805,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "bond-state.mjs": "f3e24efdea5ab43d91fdf9c392622ac7f336b8dd61efc95445d60ec7ad34eed3",
     "bonds.mjs": "3d3d7e2f7de6652a6205be7cb65528dd574de6f5e84efa1fa02f3090429b6ca0",
     "branch-effects.mjs": "dda80be86474bb4676dee634abd1baf9fe17e2985d3b0f2ec8399b92bc99aeda",
-    "building-condition.mjs": "60e851195fb223283d9cd50d5a6449183840d957fd25859a3428f0f9419d84da",
+    "building-condition.mjs": "9ad583bcac263178a6cd1a4bd6d036838db5719f30ce8cc71efb14f7fb78c7b0",
     "building-durability.mjs": "1ac525ba56f72d5377600305aca66ea18d9da010c21a744dc3fd713a4b471d92",
     "building-rules.mjs": "cd3dea47e246f2b2e91478af2216d2e9907db6678dcf5fc6bb626d7d1a2a9024",
     "campaign-armies.mjs": "c69de23e9cea945143949d4a9eefc35500edcc0d1312876040c73218cb8e870b",
@@ -972,7 +972,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "domestic-reference.mjs": "109098a977b4b5a8e564659eb3de305c9689ca802a15154c4877565e2e2d46b4",
     "domestic-staffing.mjs": "328d72894a8e6a0e3fe6c32ef4d1c301484f5c88ba044209b5f9e8362cc856e1",
     "domestic-state.mjs": "b6cc10bb663b38f7df11e917346774141b841135b58f87126ca6fd78928d68d3",
-    "domestic.mjs": "04b619babab4b19e7ac1fc040f7ba56a881768e32e5a6d363b769e6ea529d3e9",
+    "domestic.mjs": "ee4fbccbc81b876e4c31c7b9f13e4b1464945998f5d6bdd4c28fb816ee570b97",
     "economy.mjs": "e217d3ee1bc6b984f6a6c6c46546ee712a2633dfe549f71e128819aea019ca6a",
     "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
     "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
@@ -1167,7 +1167,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
     "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
     "strategic-army-markers.mjs": "eae1ef3319331e229a51d0b7a3a7c04fe59cce80e1fd2357f1f6b2b4b1ebdb62",
-    "strategic-campaign.mjs": "fe4a5801bc4a173c936f6221aa143d1e7da6a06a4a6533ec45a01292003601f0",
+    "strategic-campaign.mjs": "2eaa1416989708044f84b57a0aedf58c79f77c77b0634c0f1fce033422eccfb6",
     "strategic-combat-assessment.mjs": "b16c0d5f6603b01b41de1b289e263ba1a6a111a0ce9a71f7d6b81582e8aa23cc",
     "strategic-command.mjs": "bcc797c119590468bd1950a782cdc6d794930337eeaa1020fc59635af5a83168",
     "strategic-concentration.mjs": "0c65c6c2fad94eeb126b04a75e3ee9c0aa9463b341827f4844635fcd6e62d2bf",

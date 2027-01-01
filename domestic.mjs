@@ -7,6 +7,7 @@ import {campaignDate,FACTIONS} from './national-scenarios.mjs';
 import {ensureWatchtowerPosition,watchtowerPositionValid} from './regional-watchtower.mjs';
 import {recordTreasureWork} from './treasures.mjs';
 import {buildingDurability,initializeBuildingDurability,buildingWorkQuote,buildingWorkMode,beginBuildingWork,restoreBuilding,validateBuildingDurability,completeTechnologyBuilding} from './building-durability.mjs';
+import {completedWorkDurability} from './building-condition.mjs';
 import {grainCapacity} from './city-resources.mjs';
 import {purchaseReceipt,saleReceipt} from './grain-trade-receipts.mjs';
 import {governorApprover} from './city-governance.mjs';
@@ -526,7 +527,11 @@ function complete(s,a,c){
    details=warLabels[key]+'从'+loss+'降至'+c.domestic.war[key]+(key==='disorder'?'，治安恢复至'+c.order:'%');
    break;
   }
-  case 'build':if(factor>=1){const before=cityBaseIncome(s,c),level=localBuildingLevel(c,def.value,x.siteId),mode=c.project.mode,beforeHp=c.project.startedHp;restoreBuilding(c,def.value,x.siteId,1);creditWorkMerit(s,a,c,c.project,buildingDurability(c,def.value,x.siteId).hp-c.project.meritOriginHp);if(mode==='build'){c[def.value]++;if(x.siteId!==c.id)c.domestic.buildingSites[def.value].push(x.siteId);}c.project=null;expandDomesticStaffing(c);const after=cityBaseIncome(s,c);reward={kind:'building',mode,beforeHp,afterHp:buildingDurability(c,def.value,x.siteId).hp,maxHp:buildingDurability(c,def.value,x.siteId).maxHp,buildingKey:def.value,siteId:x.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,def.value,x.siteId),incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};refund=Math.min(savingLimit(x.cost)-(x.teamSaved||0),Math.floor(x.cost*(factor>1?(work.criticalRefund??.15):(work.completionRefund||0))));if(refund)addCityGold(s,c,refund);details=`${buildingSiteName(s,x.siteId)}的${BUILDINGS[def.value].name}${mode==='repair'?'已修复':'已建成'}，${c.name}设施合计${c[def.value]}级${refund?'，完工节省'+refund+'金':''}`;}
+  case 'build':if(factor>=1){const before=cityBaseIncome(s,c),level=localBuildingLevel(c,def.value,x.siteId),project=c.project,{mode}=project;
+    restoreBuilding(c,def.value,x.siteId,1);creditWorkMerit(s,a,c,project,buildingDurability(c,def.value,x.siteId).hp-project.meritOriginHp);
+    if(mode==='build'){c[def.value]++;if(x.siteId!==c.id)c.domestic.buildingSites[def.value].push(x.siteId);}
+    c.project=null;expandDomesticStaffing(c);const after=cityBaseIncome(s,c);reward={kind:'building',...completedWorkDurability(c,project),buildingKey:def.value,siteId:x.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,def.value,x.siteId),incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};
+    refund=Math.min(savingLimit(x.cost)-(x.teamSaved||0),Math.floor(x.cost*(factor>1?(work.criticalRefund??.15):(work.completionRefund||0))));if(refund)addCityGold(s,c,refund);details=`${buildingSiteName(s,x.siteId)}的${BUILDINGS[def.value].name}${mode==='repair'?'已修复':'已建成'}，${c.name}设施合计${c[def.value]}级${refund?'，完工节省'+refund+'金':''}`;}
    else {x.remaining=work.setbackDays??Math.ceil(def.days*ECONOMY_RULES.work.constructionSetbackShare);c.project.remaining=x.remaining/10;details=`工程受阻，保留进度，延长${x.remaining}天，不追加费用`; }break;
   case 'cash':{const raw=Math.round(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'gold')));actual=creditCityWork(s,c,'gold',raw>x.cost?boost(raw,Infinity,Math.round,'gold'):raw,productionCapacity);addCityGold(s,c,actual);details=`收入${actual}金，净${actual>=x.cost?'收益':'亏损'}${Math.abs(actual-x.cost)}金`;break;}
   case 'effect':if(factor){const amount=boost(managementPower(o.unit,def)*factor,1,n=>Math.round(n*10000)/10000);addEffect(c,def.value,amount,turn(s),work.duration||0);effectiveTrade=x.key==='merchants'&&amount>0&&hasStrategicTrait(o.unit,'marketNetwork');details=`未来${3+(work.duration||0)}次旬末的${def.value==='gold'?'金':'粮'}产出加成${integerText(amount*100)}%（已覆盖同类加成）`;}else details='未获得额外产出加成';break;
@@ -680,7 +685,7 @@ export function completeBattleBuildingWork(s,cityIds){
   const durability=buildingDurability(c,p.key,p.siteId);if(durability.hp!==durability.maxHp)continue;
   const before=cityBaseIncome(s,c),level=localBuildingLevel(c,p.key,p.siteId),a=s.campaign.domestic.assignments.find(a=>a.action?.id===p.actionId);
   c[p.key]++;if(p.siteId!==c.id)c.domestic.buildingSites[p.key].push(p.siteId);expandDomesticStaffing(c);
-  const after=cityBaseIncome(s,c),reward={kind:'building',mode:'build',buildingKey:p.key,siteId:p.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,p.key,p.siteId),beforeHp:p.startedHp,afterHp:durability.hp,maxHp:durability.maxHp,incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};
+  const after=cityBaseIncome(s,c),reward={kind:'building',...completedWorkDurability(c,p),buildingKey:p.key,siteId:p.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,p.key,p.siteId),incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};
   emit(s,a||{cityId:c.id},'complete',`${buildingSiteName(s,p.siteId)}的${BUILDINGS[p.key].name}在战场修缮后达到完整耐久，工程完成。`,{siteId:p.siteId,reward});
   if(a){a.lastKey=a.action.key;a.action=null;a.routineDay=day(s)+1;a.waiting='工程已完成，待接续无需批准的事务';}
   delete c.domestic.suspended;c.project=null;
