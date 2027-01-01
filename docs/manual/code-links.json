@@ -483,6 +483,7 @@
     {
       "name": "调任与运输",
       "sources": [
+        "grain-relief.mjs",
         "campaign-personnel.mjs",
         "campaign-routes.mjs",
         "personnel-movement.mjs",

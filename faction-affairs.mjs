@@ -107,16 +107,32 @@ export function prepareCityAppointments(s){
 }
 // Focused cities may reallocate an unoccupied automatic post during a
 // faction-wide appointment. Use the same selection and exclusions as execution.
-export function factionAppointmentChanges(s){
+export function factionAppointmentChanges(s,preview=null){
  const focused=new Set(s.cities.filter(c=>c.owner===playerFaction(s)&&c.domestic.focus).map(c=>c.id));
  const previous=s.campaign.domestic.assignments.filter(a=>focused.has(a.cityId)&&a.automatic&&!a.action&&!a.proposal);
  if(!previous.length)return [];
- const preview=structuredClone(s);
- fillFactionAppointments(preview);
+ if(!preview){preview=structuredClone(s);fillFactionAppointments(preview);}
  return previous.flatMap(a=>{
   const next=assignmentFor(preview,a.officerId)?.direction;
   return next===a.direction?[]:[{officerId:a.officerId,cityId:a.cityId,from:a.direction,to:next}];
  });
+}
+// The council's unapproved assignments are separate from real, active orders.
+export function appointmentReview(s,hall){
+ if(!hall?.proposal||hall.manual)return {changes:factionAppointmentChanges(s)};
+ const next=structuredClone(s);
+ const result=fillFactionAppointments(next),changes=factionAppointmentChanges(s,next);
+ if(!result.count&&!changes.length)return {changes};
+ const own=new Set(s.cities.filter(c=>c.owner===playerFaction(s)).map(c=>c.id));
+ const assignments=world=>new Map(world.campaign.domestic.assignments.filter(a=>own.has(a.cityId)).map(a=>[a.officerId,a]));
+ const before=assignments(hall.proposal.draft),after=assignments(next);
+ const scouts=hall.rows.scout.filter(row=>row.change);
+ const differences=[];
+ for(const officerId of new Set([...before.keys(),...after.keys()])){
+  const a=before.get(officerId),b=after.get(officerId);
+  if(a?.cityId!==b?.cityId||a?.direction!==b?.direction)differences.push({officerId,from:a,to:b});
+ }
+ return {changes,draft:{original:before.size,appointed:after.size,scouts,differences}};
 }
 // Fill missing directions before a second shift. Never displace hand-picked staff.
 export function fillCityAppointments(s,c,{scheduled=false,reserved}={}){

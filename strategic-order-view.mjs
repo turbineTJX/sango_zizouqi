@@ -50,7 +50,20 @@ export function orderRisks(s,{kind,cityId,officerIds,armyId,direction,target,rou
  }
  return rows;
 }
+export function draftComparisonMarkup(s,draft){
+ if(!draft)return '';
+ const {original,appointed,differences,scouts}=draft;
+ const duty=a=>a?esc(mapNode(s,a.cityId).name)+' · '+esc(DIRECTIONS[a.direction]):'未委任';
+ const table=(head,rows)=>rows.length?'<table class="order-comparison"><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>':'';
+ const unassigned=scouts.map(q=>`<tr><td>${esc(q.label)}</td><td>${esc(q.where)}</td><td>${esc(q.what)}</td></tr>`);
+ const jobs=differences.map(q=>`<tr><td>${esc(OFFICER_BY_ID[q.officerId].name)}</td><td>${duty(q.from)}</td><td>${duty(q.to)}</td></tr>`);
+ return `<p class="decision-risk">仅执行统一委任，返回议事厅将显示现令。拟案中其他未批准的安排不会执行。</p>
+  ${scouts.length?'<h3>拟案侦察 · '+scouts.length+' 队不会派出</h3>'+table(['负责人','原定行程','预计耗时与费用'],unassigned):''}
+  <h3>内政委任 · 拟案 ${original} 人 → 委任后 ${appointed} 人</h3>
+  ${table(['武将','拟案','统一委任后'],jobs)||'<p>内政分工与拟案相同</p>'}`;
+}
 export function reassignmentMarkup(s,changes,consequence){
+ if(!changes.length)return '';
  const rows=changes.map(q=>[OFFICER_BY_ID[q.officerId].name,mapNode(s,q.cityId).name,DIRECTIONS[q.from],DIRECTIONS[q.to]||'空闲']);
  const details=listDetail('将调整的自动委任',['姓名','据点','原任','改任'],rows,'人','全部明细');
  return `<p class="decision-risk">${esc(consequence)}　${details}</p>`+rows.map(([,city,from,to],i)=>{

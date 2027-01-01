@@ -3318,7 +3318,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd": {
+    "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "4c5b2f52ce20f97fb8d0b217133c17a22d7fa6028d40902b8beed049c01c6a44",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -3372,7 +3372,7 @@
       "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
       "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-      "app.js": "fe8538f4be3654ad7caab59b0eb3a6a1eda2bf62833e00b0f0081219bc4391b6",
+      "app.js": "2bdd5502472f5850e5a9421025c6c41d518a5d79dea6cd83b7aacae90c52e657",
       "appointment-methods.mjs": "76d163055425a86e17df901426ba418c5ebcdf20c683efd6e86b477d1ed867ca",
       "aptitude-display.mjs": "f92e4cb567b69e2d8070b09d30c4b4b413166726fd267e26cbacd79ca6a5a4ed",
       "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -3667,7 +3667,7 @@
       "engine.mjs": "7e90d81b7b6975b41697ff30de09d5fab1b8d641a14397d89423342a60f4684b",
       "event-roll.mjs": "a70ffbf97485eb2037a6b31c3a800e16eee26b267715428d71c6b17c38e0d1c3",
       "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
-      "faction-affairs.mjs": "a13abfc1786c6e3bbe824adf318bee8053f2e0af454422830eab74c497f8ba6e",
+      "faction-affairs.mjs": "18704cd8d6100b15b322229f53599dd3a2057d988b95719cc478fd509664bb9d",
       "faction-directory.mjs": "014f9cd0285254b0aa15c4526fc043a4e21c6818b80639b1470d5d82f69750a3",
       "faction-lord.mjs": "2ad76841f34079e7dead88dd5e18657572a01e6f51e886f30517792837ae859d",
       "faction-registry.mjs": "bb46f4528ac40f480367b6049f1d7b82b25c1a684bba1c53c964d94fec1d52b6",
@@ -3686,6 +3686,7 @@
       "game-save-validation.mjs": "2d2a03f4e5907d41e3fe0bd1d067e072b29473fc2dfffd43b12607d1de5cd5e8",
       "generated-officers.mjs": "3eba3fcd1ed65be17e589f4a84ae1d881575b11bbd20a277ac5d0f7a36e51082",
       "governor-supervision.mjs": "22af67ff50f54cce746d53cfce416a4b98d6a1ad93c6344ec9540bb80463d82e",
+      "grain-relief.mjs": "cd9c87fa768f1c331ca90c0f3bbd5e7574830d2492fa5254c79ed5bb8aee2dca",
       "grain-trade-receipts.mjs": "78803d7dc0d267d670e958b65fab564151f4e4852d5a5604b70358214cb97fca",
       "harvest-summary.mjs": "2b5ba6f0c7f99cb298c0c987fcec28128ed318096e81dd171802362edef54d43",
       "hex-grid.mjs": "b3db3ae4c1b97c6cabbc055844130fdb40620407b13d10d71218dd65813b63de",
@@ -3874,7 +3875,7 @@
       "strategic-map-figures.mjs": "1ff7ef2578bf2781d58f4b8c3cfa7853cd2e2ddf994dee563554d56ec7ff33f0",
       "strategic-movement.mjs": "a8e5df0d74269faaafb246feb11438f5a3ae6a78514ed06f6cbaf4aae6dbb7ff",
       "strategic-opposition.mjs": "c1f056e3af69791580a0b86707b4ac19d15349ce6f097b02dfd68d15bb8a78c8",
-      "strategic-order-view.mjs": "197f7769beb159ce9a7939fb5b5768cfe4e3cb2086ecb53c2d706f510785915b",
+      "strategic-order-view.mjs": "b2fee8eb3907e04b38e03bb7b929a3d913ef33ebedd41f077cfc373c9866a28a",
       "strategic-orders.mjs": "61062346f65887fe8ea4f506209eba4dca7a6af85221e4a72e345ad0eac9f364",
       "strategic-page.mjs": "437938d0e487af635dc2b6414b6f34225a8370e60bf3fa8cf1e17c8cd71e5a60",
       "strategic-personnel.mjs": "ada7665bbbb281797e920acc564bb8de7c0d3c268d3d8638d90a4c4690f594b6",
@@ -3894,9 +3895,9 @@
       "strategic-threats.mjs": "ed232798a14e404b7d976773f2327db435ba670a2bc1c6d5ec63bad05ad00f39",
       "strategic-traits.mjs": "b541d8691c687aacbfb61960de23212167a1c9458fea772be00e5f0fdd166368",
       "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
-      "strategic-view.mjs": "2ffc7f036d7f1f55e0b2291a7802542c2fd56e32a5fbcf46f09c0feec8ded074",
+      "strategic-view.mjs": "fa53b4be63711b00b3ea2ab4eb73094ccbf8b8f8f09b761ef34c73ab82eab9a5",
       "strategic-vision.mjs": "c69bd7b71b858dfb2a6e7b5cc14cfedc1898d0f49a713e8bbcb74b0275ab0746",
-      "strategic-workspace.css": "6ea93f10d5e93529364da8393137e8e2ab39c42ef1898757d33591e09160fbeb",
+      "strategic-workspace.css": "9df796ac59fda284e26389eb9803710217242fcaf5278818700c72a0d0244854",
       "strategic.css": "7205c08da8201619cec146c8530438aed94c46ad06ef70926ae07c0820f02d80",
       "styles.css": "130910c5b281439175d23edb34935af10a7071144cb897fd7eafd17ffbec763a",
       "submission-settlement.mjs": "1abbb8874e0d13f1817358f9131a7b241a96eab7a8f64a5bec044ba589e4b083",
@@ -3991,11 +3992,11 @@
   },
   "actions": {
     "action-85": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5ab6c9df0bc6fd73583400f728b2fafbff407cb6eb2f7f36da6ae662a32c8ef8",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-86": {
@@ -4055,27 +4056,27 @@
       "screenshots": "unchanged"
     },
     "action-1": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "dca975291dd02e0261bb260df4dc6eda85bad9fb85d3d1f648c9c0413249f1c3",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9c0ad40cd1ca4e4612282320ad91b13310a368b69aa1d395a9bd5ba1240c5c32",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-3": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "e7c0df06cb0f806296e78e6d59d8fc5ee7f61e09fa435529be1b1fd8ccd00b7e",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-4": {
@@ -4159,12 +4160,12 @@
       "screenshots": "recaptured"
     },
     "action-14": {
-      "revision": "87a9899fe79a4b92e17f25a05f026ceb98af348a0598de89e97429c39af6e27a",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
-      "contentHash": "123dca99815528d2222d486d97854f770d50d99e5effd6cd962f057842f290c3",
-      "reviewedAt": "2026-12-31T10:45:10.527Z",
-      "note": "许昌主城实拍核对六方向、改任与中断后果、重建、任用列框选和调序。府无独立委任。对照协作、重心和自动委任步骤。",
-      "screenshots": "recaptured"
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
+      "contentHash": "4a49679ee12de71f125da8f085d78a234b38a0fabf63d2db4f413e4c3892afb4",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
+      "screenshots": "unchanged"
     },
     "action-15": {
       "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
@@ -4271,67 +4272,67 @@
       "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "7017cf62baba2a8a26879b773dc2b4138fed044eb8532e3aee190bb6bbaeeb78",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "323a968141dd875d88f8f2a73ce3061b728270dd76f5ac24e6113aa4ac883b9a",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-30": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "48bf3129dca7deb0a37ddfb00b696e265fadb74d1808652f32a5078ce6ec2b33",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-31": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "cc761009f1ac26dd5e9c6338bb94854fa9ee96a2ed639b790170d482f69ed8c7",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-32": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c74db0f5f4a1f7cc6e7a0d391c42b84273cf788f933db0394226f330083f44d1",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "98dca227161a104adc223725be8e78465f268a6dddd64a09e08b2083c5a19873",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-34": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "43999331ed20ec90d10f3dff03a35c73d900a822e974301d313af9a8d460d435",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-35": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "06a1dc2201113668f9cfdccd3145dec489f0de4740fcb1b79d958f4f3f4679db",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-36": {
@@ -4383,11 +4384,11 @@
       "screenshots": "unchanged"
     },
     "action-42": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "e25272c56a209d68e36289b7d38ad1eac390923afbb43f6dcdde880ab1ec630b",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
+      "contentHash": "26680817687948a785b7d8c4f0fead6925d04d38b340aef8254c59656ec7d685",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-43": {
@@ -4655,11 +4656,11 @@
       "screenshots": "unchanged"
     },
     "action-76": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "fa5058de75fc6bb29d2c676123a534c1984598a0a4bba9660298ffba4703ce1d",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-77": {
@@ -4671,19 +4672,19 @@
       "screenshots": "unchanged"
     },
     "action-78": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "e8713a7b055a05bb650e9e06427fe7ea44dc9a9032a6860b98c46bc133ee9e24",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
+      "contentHash": "8feed2d734736a7f360a9501df2d80dfb3b3a3dd29c701bc44fa54b9f52cce39",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-79": {
-      "revision": "294115a60b209bda07769753d576bbb2084e248e80cb7a9833637c0273f4eb54",
-      "bindingHash": "1d5ec20ca3f611c5fa0b532e476813c045b53243c036fabee50ae041e629b7d5",
-      "contentHash": "e0b44d5d33402c240bb22290485b5c923d421e3184492ca36c0e2c56e43a6def",
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
+      "contentHash": "570e3e7f4751a123792360782c9a8e51134818dbb885ebb9428fd5875c7f9f9e",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-80": {
@@ -4711,11 +4712,11 @@
       "screenshots": "unchanged"
     },
     "action-83": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
-      "contentHash": "37faa89f1356ebd1677361ba0e0e6eb9a794cdefbfddce86142c051c89f5eef9",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
+      "contentHash": "388fd0ee6706f3f8641273e872cf3cbe69cf04542b712b012255ad3390bc9f44",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-84": {
@@ -4727,11 +4728,11 @@
       "screenshots": "recaptured"
     },
     "action-93": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "4baa5351ed7b863812611f7b810d8077c2c0eeb649e0b3d45bb81e7702603d6d",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-94": {
@@ -4743,11 +4744,11 @@
       "screenshots": "recaptured"
     },
     "action-95": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6775a73f0a78fff1a9633a9e385f539af0edf93d890cca33f8b093fcc91521b8",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-96": {
@@ -4775,19 +4776,19 @@
       "screenshots": "unchanged"
     },
     "action-99": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ff80dc05fc20e12106187ed2e0c2b4320c2885625a0f61549923771c233fc388",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-100": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "de7d00272982f9958d65f9f7bf783946bc0edda22bc0adfc8ad50e09bf8afe8a",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-101": {
@@ -4895,11 +4896,11 @@
       "screenshots": "unchanged"
     },
     "action-115": {
-      "revision": "1deb8811a6528da0e24a8d176ad6862148f0b72d6728d2eead7560b6aa0ec6cd",
-      "bindingHash": "08b944961da80bf1878a36f33a7eaf718faef65138edda6fab1ec0ff5a7220f8",
+      "revision": "c20942195b769b2e59604e69f936054b04f732b60a28d8116497d41d2a6805c4",
+      "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "3d967ec1e21f0ee956b7f584701e56da6159d8d3a5637d9127e5fadfa485b0f1",
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged"
     },
     "action-116": {

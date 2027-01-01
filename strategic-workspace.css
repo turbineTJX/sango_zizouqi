@@ -1208,3 +1208,27 @@ body:has(.strategy-map-first){overflow:hidden}
  .map-quick-actions:has([data-kind="army"]){grid-template-columns:repeat(2,minmax(0,1fr))}
  .map-quick-actions:has([data-kind="army"])>:is(b,.button:only-of-type){grid-column:1/-1}
 }
+.order-comparison{width:100%;border-collapse:collapse;margin-block:12px 20px;text-align:left;font-variant-numeric:tabular-nums}
+.order-comparison :is(td,th){padding:9px 12px;border-bottom:1px solid var(--ui-line-soft);text-align:left}
+.order-comparison th,.grain-columns{color:var(--ui-accent);background:var(--ui-panel-recessed)}
+.grain-relief{display:grid;grid-template-columns:minmax(350px,1fr) minmax(320px,1fr);gap:20px;font-variant-numeric:tabular-nums}
+.grain-destination{grid-column:1/-1;display:flex;align-items:center;gap:30px;border-bottom:1px solid var(--ui-line);padding-bottom:14px}
+.grain-destination strong{font-size:21px}
+.grain-destination b{color:var(--ui-hot-gold)}
+.grain-columns,.grain-sources button{display:grid;grid-template-columns:1fr 1fr 1.35fr;align-items:center;gap:8px;padding:11px 12px;text-align:left;width:100%;font-size:16px}
+.grain-sources{max-height:min(42dvh,420px);overflow:auto}
+.grain-sources button{border:1px solid transparent;border-bottom-color:var(--ui-line-soft);background:transparent;color:inherit}
+.grain-sources button:enabled:hover{background:var(--ui-row-hover)}
+.grain-sources button[aria-pressed="true"]{border-color:var(--ui-accent);background:var(--ui-command-active)}
+.grain-sources button:disabled{opacity:1;color:var(--ui-muted)}
+.grain-dispatch{display:grid;align-content:start;gap:12px;padding:16px;background:var(--ui-panel-recessed)}
+.grain-dispatch h3{margin:0}
+.grain-dispatch label{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:8px}
+.grain-dispatch :is(input,select){width:100%;min-width:0;font-size:16px}
+.grain-dispatch :is(select,input[type=number]){min-height:40px}
+.grain-dispatch output{color:var(--ui-accent)}
+@media(max-height:800px){
+ .modal-body:has(.order-comparison){padding-block:16px}
+ .order-comparison{margin-block:8px 12px}
+ .order-comparison :is(td,th){padding-block:6px}
+}

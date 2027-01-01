@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 98,
+  "pending": 94,
   "missing": [],
   "items": [
     {
@@ -82,8 +82,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -181,8 +181,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "council",
@@ -355,6 +355,7 @@
       "name": "开始历史战役",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -1761,8 +1762,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityStats",
@@ -1879,8 +1880,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1987,8 +1988,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -2755,6 +2756,7 @@
       "name": "委任内政负责人",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -2762,6 +2764,7 @@
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "page-visuals.mjs",
         "progression.mjs",
         "strategic-army-markers.mjs",
@@ -2944,6 +2947,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -3120,6 +3124,7 @@
       "name": "改任内政方向",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3129,6 +3134,7 @@
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "page-visuals.mjs",
         "progression.mjs",
         "strategic-army-markers.mjs",
@@ -3311,6 +3317,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -3512,6 +3519,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -3723,6 +3731,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -3900,6 +3909,7 @@
       "name": "调整全势力内政优先级",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -3907,6 +3917,7 @@
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "page-visuals.mjs",
         "progression.mjs",
         "strategic-army-markers.mjs",
@@ -4047,26 +4058,9 @@
     {
       "id": "action-14",
       "name": "补齐全势力委任",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "council-plan.mjs",
-        "council-view.mjs",
-        "domestic-feedback.mjs",
-        "domestic-governance-view.mjs",
-        "engine.mjs",
-        "page-visuals.mjs",
-        "progression.mjs",
-        "reward-presentation.mjs",
-        "strategic-army-markers.mjs",
-        "strategic-hud.mjs",
-        "strategic-page.mjs",
-        "strategic-workspace.css",
-        "ui-theme.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "拖动委任、调序、授予与框选",
         "本旬安排与改派",
@@ -4203,9 +4197,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-31T10:45:10.527Z",
-      "note": "许昌主城实拍核对六方向、改任与中断后果、重建、任用列框选和调序。府无独立委任。对照协作、重心和自动委任步骤。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
         "directInteraction",
@@ -4250,6 +4244,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -4450,6 +4445,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -4650,6 +4646,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -4850,6 +4847,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "faction-affairs.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -6564,8 +6562,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionRange",
@@ -6674,8 +6672,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionRange",
@@ -6778,8 +6776,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionRange"
@@ -6885,8 +6883,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits",
@@ -6986,8 +6984,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -7089,8 +7087,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders"
@@ -7341,8 +7339,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders"
@@ -7442,8 +7440,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders"
@@ -8328,6 +8326,7 @@
         "data/officers.mjs",
         "design-catalog.mjs",
         "engine.mjs",
+        "grain-relief.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -8387,6 +8386,7 @@
         "data/design/road-network.mjs",
         "data/design/supply-rules.mjs",
         "decision-items.mjs",
+        "grain-relief.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -8457,71 +8457,9 @@
     {
       "id": "action-42",
       "name": "携兵或携物资运输",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "app.js",
-        "art-strategic-map.mjs",
-        "asset-catalog.mjs",
-        "battle-labels.mjs",
-        "bond-display.mjs",
-        "bond-hover.mjs",
-        "bond-reference.mjs",
-        "campaign-personnel.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/atlas-layout.mjs",
-        "data/design/cities.mjs",
-        "data/design/officers.mjs",
-        "data/design/road-prefectures.mjs",
-        "data/design/settlement-tier-proposal.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "design-catalog.mjs",
-        "engine.mjs",
-        "list-sort.mjs",
-        "map-figure-layout.mjs",
-        "map-node-data.mjs",
-        "metropolitan-areas.mjs",
-        "metropolitan-regions.mjs",
-        "officer-catalog.mjs",
-        "officer-recommendation.mjs",
-        "opening-guide.mjs",
-        "page-guide-targets.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "page-guides.mjs",
-        "page-visuals.mjs",
-        "progression.mjs",
-        "random-officers-view.mjs",
-        "road-geometry.mjs",
-        "row-order.mjs",
-        "s11-lineup-reference.mjs",
-        "status-display.mjs",
-        "strategic-army-markers.mjs",
-        "strategic-command.mjs",
-        "strategic-map-figures.mjs",
-        "strategic-page.mjs",
-        "strategic-roster.mjs",
-        "strategic-scout-model.mjs",
-        "strategic-workspace.css",
-        "strategic.css",
-        "styles.css",
-        "town-layout.mjs",
-        "trait-display.mjs",
-        "troop-training.mjs",
-        "ui-icons.mjs",
-        "ui-theme.css",
-        "ui-tokens.css",
-        "unit-stats.mjs",
-        "visual-metrics.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "调任与运输"
@@ -8544,6 +8482,7 @@
         "data/design/road-network.mjs",
         "data/design/supply-rules.mjs",
         "decision-items.mjs",
+        "grain-relief.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -8604,8 +8543,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -8643,6 +8582,7 @@
         "data/officers.mjs",
         "design-catalog.mjs",
         "engine.mjs",
+        "grain-relief.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -8702,6 +8642,7 @@
         "data/design/road-network.mjs",
         "data/design/supply-rules.mjs",
         "decision-items.mjs",
+        "grain-relief.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -8801,6 +8742,7 @@
         "data/officers.mjs",
         "design-catalog.mjs",
         "engine.mjs",
+        "grain-relief.mjs",
         "list-sort.mjs",
         "map-figure-layout.mjs",
         "map-node-data.mjs",
@@ -8860,6 +8802,7 @@
         "data/design/road-network.mjs",
         "data/design/supply-rules.mjs",
         "decision-items.mjs",
+        "grain-relief.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -12015,6 +11958,7 @@
       "name": "授予宝物",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12138,6 +12082,7 @@
       "name": "收回国库",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -12404,6 +12349,7 @@
       "name": "查看效果与锁定",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14182,8 +14128,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -14201,6 +14147,7 @@
       "name": "查看战场指引",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14450,65 +14397,9 @@
     {
       "id": "action-78",
       "name": "施放全军型军略",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "app.js",
-        "battle-council.mjs",
-        "battle-help.mjs",
-        "battle-inspection-view.mjs",
-        "battle-labels.mjs",
-        "battle-onboarding.mjs",
-        "battle-presentation.css",
-        "bond-display.mjs",
-        "bond-hover.mjs",
-        "bond-reference.mjs",
-        "campaign-recording.mjs",
-        "campaign-settlement.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/atlas-layout.mjs",
-        "data/design/cities.mjs",
-        "data/design/officers.mjs",
-        "data/design/road-prefectures.mjs",
-        "data/design/settlement-tier-proposal.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "design-catalog.mjs",
-        "engine.mjs",
-        "list-sort.mjs",
-        "map-node-data.mjs",
-        "metropolitan-areas.mjs",
-        "metropolitan-regions.mjs",
-        "officer-catalog.mjs",
-        "officer-recommendation.mjs",
-        "opening-guide.mjs",
-        "page-guide-targets.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "page-guides.mjs",
-        "page-visuals.mjs",
-        "progression.mjs",
-        "random-officers-view.mjs",
-        "row-order.mjs",
-        "s11-lineup-reference.mjs",
-        "status-display.mjs",
-        "strategic-scout-model.mjs",
-        "styles.css",
-        "trait-display.mjs",
-        "troop-training.mjs",
-        "ui-icons.mjs",
-        "ui-theme.css",
-        "ui-tokens.css",
-        "unit-stats.mjs",
-        "visual-metrics.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战斗与战后",
         "军略"
@@ -14596,8 +14487,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -14606,65 +14497,9 @@
     {
       "id": "action-79",
       "name": "施放范围军略",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "app.js",
-        "battle-council.mjs",
-        "battle-help.mjs",
-        "battle-inspection-view.mjs",
-        "battle-labels.mjs",
-        "battle-onboarding.mjs",
-        "battle-presentation.css",
-        "bond-display.mjs",
-        "bond-hover.mjs",
-        "bond-reference.mjs",
-        "campaign-recording.mjs",
-        "campaign-settlement.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/atlas-layout.mjs",
-        "data/design/cities.mjs",
-        "data/design/officers.mjs",
-        "data/design/road-prefectures.mjs",
-        "data/design/settlement-tier-proposal.mjs",
-        "data/design/troops.mjs",
-        "data/officers-source.json",
-        "data/officers.mjs",
-        "design-catalog.mjs",
-        "engine.mjs",
-        "list-sort.mjs",
-        "map-node-data.mjs",
-        "metropolitan-areas.mjs",
-        "metropolitan-regions.mjs",
-        "officer-catalog.mjs",
-        "officer-recommendation.mjs",
-        "opening-guide.mjs",
-        "page-guide-targets.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "page-guides.mjs",
-        "page-visuals.mjs",
-        "progression.mjs",
-        "random-officers-view.mjs",
-        "row-order.mjs",
-        "s11-lineup-reference.mjs",
-        "status-display.mjs",
-        "strategic-scout-model.mjs",
-        "styles.css",
-        "trait-display.mjs",
-        "troop-training.mjs",
-        "ui-icons.mjs",
-        "ui-theme.css",
-        "ui-tokens.css",
-        "unit-stats.mjs",
-        "visual-metrics.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战斗与战后",
         "军略"
@@ -14752,8 +14587,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-30T13:25:58.154Z",
-      "note": "按操作清单与源码差异核对，变更仅限议事厅异议裁决完毕的页脚和批准回图处理。其余操作均不经过该按钮，截图及步骤无变化，沿用原核对记录。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders",
@@ -15308,8 +15143,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -15580,8 +15415,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "council",
@@ -15920,8 +15755,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -16530,8 +16365,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -16587,8 +16422,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T02:26:03.076Z",
-      "note": "逐项核对开局、教学、地图与出征、战场、收获、存读示例。旧图没有演示途中胜后休整，原有步骤保留。补充原令续行说明，另在两档桌面实测军团卡、驻守确认与取消。",
+      "reviewedAt": "2027-01-01T03:45:17.682Z",
+      "note": "逐项核对原配图。补充未批准拟案、从缺粮方发起运输、施放后保留播放状态、关闭独立战报回列表的步骤。实测官渡、合肥及任城缺粮，原配图所示操作仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
