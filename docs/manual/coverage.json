@@ -2,8 +2,8 @@
   "date": "2026-12-31",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 421,
-  "referenceHash": "04e71453b1c087686d4fc462125232e5bb78cd8a1221438aefe9dbd8f425ffb9",
+  "screenshots": 423,
+  "referenceHash": "829902170c1751622d561d70fa15b7166baa7ed6f32c08e802aee3da43314cb8",
   "items": [
     {
       "id": "action-115",
@@ -189,7 +189,8 @@
         "army-units",
         "army-menu",
         "army-shortage",
-        "battle-history"
+        "battle-history",
+        "planning-resume"
       ]
     },
     {
@@ -1091,6 +1092,7 @@
       "name": "进行",
       "screenshots": [
         "turn-overview",
+        "planning-pay",
         "council-remaining",
         "council-hearing",
         "opening-ready",

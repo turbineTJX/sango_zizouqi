@@ -1,3 +1,4 @@
+import {mapQuickDirectory} from '../faction-directory.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {peacefulCities,fieldCampaign as newCampaign,approachDestination,approachFieldContact,marchTestTurns} from './helpers/field-campaign.mjs';
@@ -75,7 +76,9 @@ test('delegating locks deployment; takeover does not rewind date, RNG, casualtie
 test('manual battle suspends at the next planning phase and resumes the same battle',()=>{
   const s=prolongedEncounter(),r=activeBattles(s)[0];chooseEncounter(s,r.id,true);assert.equal(r.battle.tick,0);assert.equal(advanceCampaignStep(s).deployment,true);lockDeployment(r.battle);
   runTo(s,11,{planning:false});assert.equal(s.campaign.phase,'planning');assert.equal(s.battle,null);assert.equal(s.campaign.resumeId,r.id);const before=JSON.stringify(r.battle);
-  assert.ok(takeOverBattle(s,r.id));assert.equal(beginExecution(s),null);assert.equal(s.battle.id,r.id);assert.equal(JSON.stringify(s.battle),before);resume(s);
+  const quick=()=>mapQuickDirectory(s,{mapQuickKind:'battle',directoryBattle:r.id});
+  assert.match(quick(),/续战将推进全局.*data-action="campaign-begin"/);
+  assert.ok(takeOverBattle(s,r.id));assert.equal(beginExecution(s),null);assert.doesNotMatch(quick(),/开始本旬并续战/);assert.equal(s.battle.id,r.id);assert.equal(JSON.stringify(s.battle),before);resume(s);
 });
 
 test('a real learned-loadout battle crosses planning boundaries and respects the thirty-day limit',()=>{

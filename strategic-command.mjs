@@ -128,17 +128,20 @@ function reliefJourney(view,from,to){
  const fast=estimate('cavalry'),slow=estimate('halberd');
  return Number.isFinite(slow)?(fast===slow?String(fast):fast+'–'+slow)+'天':null;
 }
-export function approachBriefing(s,destination,days){
+export function approachBriefing(s,destination,days,route=[]){
  const f=playerFaction(s),view=intelligenceWorld(s,f),city=view.cities.find(c=>c.id===destination);
  if(!city||!Number.isFinite(days))return '';
  const target=approachReport(s,city.id,f);
  if(target.owner===f||target.owner==='neutral')return '';
  const rows=[],troopText=r=>r.troops===null?r.source:r.troops.toLocaleString('zh-CN')+'人 · '+r.source;
  rows.push([city.name+'驻兵',troopText(target)]);
+ const relevant=new Set([target.owner]);
+ for(const id of route)if(view.cities.some(c=>c.id===id))relevant.add(approachReport(s,id,f).owner);
+ for(const a of view.armies)if(!a.disbanded&&a.travel?.to===destination)relevant.add(a.faction);
  const protection=new Map();
  for(const {p,c} of diplomaticClauses(s)){
   const other=p.factions.find(x=>x!==f);
-  if(!p.factions.includes(f)||!activeDiplomaticClause(s,p,c)||!clausePreventsWar(c,other,f)||c.untilDay===null)continue;
+  if(!relevant.has(other)||!p.factions.includes(f)||!activeDiplomaticClause(s,p,c)||!clausePreventsWar(c,other,f)||c.untilDay===null)continue;
   protection.set(other,Math.max(protection.get(other)||0,c.untilDay-s.campaign.day+1));
  }
  for(const [other,left] of [...protection].sort((a,b)=>a[1]-b[1])){
@@ -179,7 +182,7 @@ function routeItineraryMarkup(s,p,route,speed,departureRation=null){
  if(!route)return notice;
  if(continuing)speed=commandMarchPreview(s,speed,p);
  const trip=marchItinerary(s,route.from,route.route,speed,p.policy),days=trip.days+(typeof speed==='number'?0:remainingMarchDays(s,speed));
- const briefing=['expedition','march'].includes(p.task)&&!p.banditTarget?approachBriefing(s,p.destination,days):'';
+ const briefing=['expedition','march'].includes(p.task)&&!p.banditTarget?approachBriefing(s,p.destination,days,[route.from,...route.route]):'';
  const food=departureRation===null?'':departureFoodMarkup(s,p,route,speed,departureRation,days);
  const raid=p.banditTarget?'<p>只攻贼寨，胜后携获返城。府的归属不变。</p>':'';
  return `${raid}<p class="route-itinerary">${p.banditTarget&&!route.route.length?'本地出击 · 执行时接战':Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}${briefing}${departureCoverage(s,p)}`;

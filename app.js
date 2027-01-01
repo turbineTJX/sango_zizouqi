@@ -45,7 +45,7 @@ import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.
 import {domesticPriority,setDomesticPriority,fillFactionAppointments,appointmentReview,setCityFocus,keepCityAppointment} from './faction-affairs.mjs';
 import {assignDiplomat,dismissDiplomat,setDiplomaticGoal,setDiplomaticBudget,approveDiplomaticProposal,decideDiplomaticProposal,cancelDiplomaticOrder} from './diplomacy.mjs';
 import {replayFrames} from './campaign-replay.mjs';
-import {battleDay,battleDays,battleTimeText,battleSteps} from './player-time.mjs';
+import {battleDay,battleDays,battleClock,commandTiming,battleSteps} from './player-time.mjs';
 import {customArmyColumns,arrivalLabel,battleArrivalLabel,hasArrivedAtBattle,removeCustomReinforcement} from './reinforcement-arrival.mjs';
 import {BATTLE_EVENTS,battleEventSummary} from './battle-events.mjs';
 import {campaignLesson,lessonInstruction,nextCampaignLesson,completedLessons,rememberLessonVictory} from './campaign-lessons.mjs';
@@ -153,7 +153,7 @@ import {cityDomesticMarkup,campaignJournalMarkup,campaignBattleBar,snapshotMarku
 import {campaignTurnControl,factionNavigation,mapPlayback} from './strategic-hud.mjs';
 import {turnPlan} from './turn-planning.mjs';
 import {turnPlanMarkup} from './turn-plan-view.mjs';
-import {openCouncil,changePolicy,conveneCouncil,answerCouncil,adoptCouncil,canDraftCouncil} from './council-plan.mjs';
+import {openCouncil,refreshCouncilDraft,changePolicy,conveneCouncil,answerCouncil,adoptCouncil,canDraftCouncil} from './council-plan.mjs';
 import {councilMarkup,councilReports} from './council-view.mjs';
 import {domesticDirectionMarkup} from './domestic-direction-view.mjs';
 import {governorApprovalControl} from './domestic-governance-view.mjs';
@@ -593,7 +593,7 @@ function battleHeader(b) {
   const day=Math.min(battleDay(b.tick),limit);
   const objective=b.holdUntil?(b.deploymentLocked?`守城 第 ${day}/${limit} 天`:`守住城门 ${limit} 天`):'';
   const instruction=lesson?`<div class="lesson-instruction">${objective?`<strong data-day="${day}">${objective}</strong>`:''}<button data-action="lesson-hints" aria-expanded="${!!ui.lessonHintsOpen}">${lesson.skill}</button>${ui.lessonHintsOpen?`<span>${lessonInstruction(lesson,b)}</span>`:''}</div>`:'';
-  return `<div class="arena-header"><div class="arena-title"><h1>${esc(title)}</h1><span>${BATTLE_TERRAINS[b.terrain]} · ${battleTimeText(b)}</span>${practice?peachBattleHint(b,ui,practice):''}</div><div class="arena-strength" aria-label="双方兵力：在场、后备、未抵达">${strengths}</div><div class="battle-header-tools"><button class="button secondary toolbar-icon-button" data-action="battle-help" title="战场指引" aria-label="战场指引">${icon('help')}</button><button class="button secondary toolbar-icon-button" data-action="lobby" title="${practice?'退出教学':'保存并返回模式首页'}" aria-label="${practice?'退出教学':'保存并返回模式首页'}">${icon('home')}</button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="tools" title="战斗工具" aria-label="战斗工具">${icon('gear')}</button></div></div>${instruction}`;
+  return `<div class="arena-header"><div class="arena-title"><h1>${esc(title)}</h1><div class="battle-clock">${battleClock(b)}</div>${practice?peachBattleHint(b,ui,practice):''}</div><div class="arena-strength" aria-label="双方兵力：在场、后备、未抵达">${strengths}</div><div class="battle-header-tools"><button class="button secondary toolbar-icon-button" data-action="battle-help" title="战场指引" aria-label="战场指引">${icon('help')}</button><button class="button secondary toolbar-icon-button" data-action="lobby" title="${practice?'退出教学':'保存并返回模式首页'}" aria-label="${practice?'退出教学':'保存并返回模式首页'}">${icon('home')}</button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="tools" title="战斗工具" aria-label="战斗工具">${icon('gear')}</button></div></div>${instruction}`;
 }
 
 function battlePlayback(b){
@@ -643,7 +643,7 @@ function commands(b) {
   const command = (action, symbol, name, hint, cost, meta='') => {
     const reason=reasons.get(action),cd=Math.max(0,(b.commandReady?.[action]||0)-b.tick);
     const used=STRATAGEMS[action]?.maxUses&&b.sides[0].stratagemUses?.[action]>=STRATAGEMS[action].maxUses;
-    const detail=used?'本场已使用':cd&&cost?'冷却剩余 '+cd+' 回合':progress>=1&&cost&&!isDeploying(b)?reason:'';
+    const detail=cost&&(used||cd||!reason)?commandTiming(b,action,STRATAGEMS[action],battleStratagemSource(b,action)):progress<1?'':reason;
     return `<button class="command-button" data-command="${action}" ${reason?'disabled':''}>${icon(symbol)}<span><b>${name}</b><small>${esc(hint)}</small>${meta?`<small class="command-meta">${esc(meta)}</small>`:''}${detail?`<small>${esc(detail)}</small>`:''}</span><em>${cost ? b.sides[0].field?.second?'再令':'满条' : '免费'}</em></button>`;
   };
   const strategies = Object.entries(STRATAGEMS).filter(([key])=>available.includes(key)).map(([key,s])=>{const source=battleStratagemSource(b,key);return `<article class="stratagem-choice">${command(key,s.icon,s.name,stratagemEffectSummary(source),s.cost,(source?.name||'')+' · '+stratagemScopeText(s))}${abilityButton('stratagem',key,'详情',stratagemEffectText(source))}</article>`;}).join('');
@@ -653,7 +653,7 @@ function commands(b) {
   const percent=Math.floor(progress*100);
   const status=isDeploying(b)?'战前筹备':b.sides[0].field?.second?'枭雄再令':progress<1?'蓄势中':ready?'可施放':'暂不可施放';
   const resource=available.length?`<div class="command-resource"><b>${percent}%</b><div class="meter" role="progressbar" aria-label="军略积累" aria-valuemin="0" aria-valuemax="${progress>1?200:100}" aria-valuenow="${percent}"><i style="width:${Math.min(100,percent)}%"></i></div><span>${status}</span></div>`:'';
-  return `${resource}${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}${recoveryHint}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
+  return `${resource}${available.length?`<p class="command-clock">当前第 ${b.tick} 回合 · 每天 ${battleSteps(1)} 回合。冷却结束后仍需蓄满军略。</p>`:''}${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}${recoveryHint}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
 }
 function updateDeploymentSupport(draft=null){
  const b=state.battle,overlay=$('#deployment-support-overlay'),info=$('#deployment-support-info');
@@ -1971,8 +1971,8 @@ function returnToHall(){
  const {section,reports,source}=hall;
  ui.diplomacyReportReturn=null;
  if(source!==JSON.stringify(state)){
-  hall={...openCouncil(state,{manual:true}),section,reports};
-  toast('已保留手动安排，可重新拟定其余事务');
+  hall={...refreshCouncilDraft(state,hall),section,reports};
+  toast(hall.manual?'已保留手动安排，可重新拟定其余事务':'已按原方针更新拟案，请重新核对');
  }else{delete hall.source;delete hall.back;}
  openModal('council');
 }

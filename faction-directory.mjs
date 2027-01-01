@@ -144,7 +144,11 @@ export function mapQuickDirectory(s,ui,directory=mapDirectoryData(s)){
  const current=rows.find(r=>String(r.id)===String(selected)),battle=kind==='battle'&&current?s.campaign.battles.find(r=>r.id===current.id):null;
  const manage=current&&isPlanning(s)?`<button class="button secondary" data-action="map-quick-manage" data-kind="${kind}" data-id="${esc(current.id)}">管理</button>`:'';
  const appoint=current&&!current.post&&kind==='city'&&isPlanning(s)?`<button class="button primary" data-action="city-idle-assign" data-town="${esc(current.id)}">委任</button>`:'';
- const quick=current?'<div class="map-quick-actions"><b>'+esc(current.name)+'</b>'+(kind==='battle'?(s.campaign.allAI?'':'<button class="button primary" data-action="campaign-focus" data-battle="'+esc(current.id)+'" '+(isPlanning(s)?'disabled':'')+'>'+(battle.awaiting?'战前布阵':'进入战场')+'</button>')+'<button class="button secondary" data-action="campaign-history" data-battle="'+esc(current.id)+'">每日战况</button>':'<button class="button primary" data-action="campaign-info-detail" data-kind="'+kind+'" data-id="'+esc(current.id)+'">详情</button>'+manage)+'</div>':'';
+ const resume=battle&&isPlanning(s)&&battle.control==='manual'&&s.campaign.resumeId===battle.id;
+ const enter=!battle||s.campaign.allAI?'':resume?
+  '<span>旬初暂停 · 续战将推进全局</span><button class="button primary" data-action="campaign-begin">开始本旬并续战</button>':
+  '<button class="button primary" data-action="campaign-focus" data-battle="'+esc(battle.id)+'" '+(isPlanning(s)?'disabled':'')+'>'+(isPlanning(s)?'旬初暂停，进行后可进入':battle.awaiting?'战前布阵':'进入战场')+'</button>';
+ const quick=current?'<div class="map-quick-actions"><b>'+esc(current.name)+'</b>'+(kind==='battle'?enter+'<button class="button secondary" data-action="campaign-history" data-battle="'+esc(current.id)+'">每日战况</button>':'<button class="button primary" data-action="campaign-info-detail" data-kind="'+kind+'" data-id="'+esc(current.id)+'">详情</button>'+manage)+'</div>':'';
 
 
  const staff=kind==='city'&&current?`<div class="map-quick-staff"><b>${esc(current.name)}</b>${idleOfficers(current.idle,current.idle?listDetail(current.name+'尚未受命的武将',['序号','姓名'],current.idleNames.map((name,i)=>[i+1,name]),'人',current.idle):0)}<div class="map-staff-actions">${appoint}${manage}<button class="button secondary" data-action="campaign-info-detail" data-kind="city" data-id="${esc(current.id)}">详情</button></div></div>`:'';

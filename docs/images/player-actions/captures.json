@@ -1131,8 +1131,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:47:36.121Z",
-    "sourceHash": "f35de54683f3e61b140d8741aac5a00e14f86831a00984b9dcf2c40e25d3474d",
+    "capturedAt": "2027-01-01T12:23:06.947Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "stratagem-area": {
@@ -1144,8 +1144,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:47:36.745Z",
-    "sourceHash": "f35de54683f3e61b140d8741aac5a00e14f86831a00984b9dcf2c40e25d3474d",
+    "capturedAt": "2027-01-01T12:23:07.524Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "stratagem-landscape": {
@@ -1157,8 +1157,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2027-01-01T03:47:37.811Z",
-    "sourceHash": "f35de54683f3e61b140d8741aac5a00e14f86831a00984b9dcf2c40e25d3474d",
+    "capturedAt": "2027-01-01T12:23:08.450Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "stratagem-result": {
@@ -1170,8 +1170,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:47:38.887Z",
-    "sourceHash": "f35de54683f3e61b140d8741aac5a00e14f86831a00984b9dcf2c40e25d3474d",
+    "capturedAt": "2027-01-01T12:23:09.533Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "reinforcement": {
@@ -1643,27 +1643,27 @@
   "stratagem-army": {
     "title": "郭嘉施放奇兵突入，一队后备可额外获得10点入场战意",
     "file": "images/player-actions/stratagem-army.webp",
-    "group": "refinements",
+    "group": "reserveOrder",
     "sample": "郭嘉任军师且有后备在场外待命，军略充能已满的操作演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:58:08.428Z",
-    "sourceHash": "165773b328eca252c5831331887db3456c00650dfcb1a4a0d70ce39f9b454f04",
+    "capturedAt": "2027-01-01T12:27:56.349Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "stratagem-army-result": {
     "title": "曹操任军团长，郭嘉用奇兵突入让一队后备上场",
     "file": "images/player-actions/stratagem-army-result.webp",
-    "group": "refinements",
+    "group": "reserveOrder",
     "sample": "郭嘉任军师且有后备在场外待命，军略充能已满的操作演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:58:09.069Z",
-    "sourceHash": "165773b328eca252c5831331887db3456c00650dfcb1a4a0d70ce39f9b454f04",
+    "capturedAt": "2027-01-01T12:27:56.927Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "custom-select": {
@@ -4305,8 +4305,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2027-01-01T03:47:43.674Z",
-    "sourceHash": "f35de54683f3e61b140d8741aac5a00e14f86831a00984b9dcf2c40e25d3474d",
+    "capturedAt": "2027-01-01T12:23:14.323Z",
+    "sourceHash": "f06a311f6802143048d6f1802992fab7afd591c502ad2d5dd1fda2f8c626f97c",
     "playtestArt": false
   },
   "defense-edit": {
@@ -4679,8 +4679,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:27:58.353Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-01T12:28:08.432Z",
+    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
     "playtestArt": false
   },
   "peach-command": {
@@ -4692,8 +4692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:28:11.354Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-01T12:28:21.065Z",
+    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
     "playtestArt": false
   },
   "peach-aim": {
@@ -4705,8 +4705,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:28:12.131Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-01T12:28:21.582Z",
+    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
     "playtestArt": false
   },
   "peach-win": {
@@ -5890,6 +5890,32 @@
     },
     "capturedAt": "2027-01-01T03:28:27.885Z",
     "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "playtestArt": false
+  },
+  "planning-resume": {
+    "title": "旬初恢复亲自指挥的战场，同时推进全局",
+    "file": "images/player-actions/planning-resume.webp",
+    "group": "planningReturn",
+    "sample": "许昌道跨旬遭遇战演示",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2027-01-01T12:43:11.209Z",
+    "sourceHash": "6dfdacc3a740a6a12ea5aa0e5597c64cfcc3b67b05cf81c1303076cd124856af",
+    "playtestArt": false
+  },
+  "planning-pay": {
+    "title": "调阶后回到人事，核对按原方针刷新的拟案",
+    "file": "images/player-actions/planning-pay.webp",
+    "group": "planningReturn",
+    "sample": "刘备在议事厅给糜竺升至四阶",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2027-01-01T12:43:19.483Z",
+    "sourceHash": "6dfdacc3a740a6a12ea5aa0e5597c64cfcc3b67b05cf81c1303076cd124856af",
     "playtestArt": false
   }
 }

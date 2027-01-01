@@ -213,6 +213,14 @@ export function openCouncil(s,{manual=false}={}){
  }
  return review(s,h,councilTerms(s));
 }
+export function refreshCouncilDraft(s,h){
+ if(h.manual||!canDraftCouncil(s))return openCouncil(s,{manual:true});
+ const next=review(s,{seat:councilSeat(s),issues:[]},{...h.terms});
+ for(const key of ['people','partner','scout']){
+  if(next.terms[key]!==h.terms[key])next.notes.push('原'+({people:'用人',partner:'外交',scout:'侦察'})[key]+'选择已失效，请重新核对。');
+ }
+ return next;
+}
 export function changePolicy(s,h,key,value){
  if(h.manual||!Object.hasOwn(h.choices,key)||!draftKey(value,h.choices[key]))throw Error('方针无效');
  const t={...h.terms,[key]:value};

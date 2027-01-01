@@ -236,6 +236,7 @@ export function attachStrategicMap(root,ui,onFailure){
   const nameHit=node.classList.contains('node-junction')&&glyph?.querySelector('.junction-hit');
   if(nameHit)labels.push(nameHit);
   if(glyph&&!glyph.querySelector('.command-target-hit')){const hit=document.createElementNS('http://www.w3.org/2000/svg','circle');hit.setAttribute('class','command-target-hit');hit.setAttribute('r','20');glyph.prepend(hit);}
+  item.hit=glyph?.querySelector('.command-target-hit');
  }
 
  const cullSlots=new Map(nodes.map(item=>{const slot=document.createComment('map-place');item.node.before(slot);return [item.node,slot];}));
@@ -342,7 +343,7 @@ export function attachStrategicMap(root,ui,onFailure){
   if(!close&&buildingCard?.dataset.compact!=='true')closeBuilding();
   const center={x:view.x+view.width/2,y:view.y+view.height/2},nearby=places.filter(p=>p.source&&visible(p,40));
   const sceneFocus=blend.interior>0?nearby.reduce((best,p)=>!best||Math.hypot(p.x-center.x,p.y-center.y)<Math.hypot(best.x-center.x,best.y-center.y)?p:best,null)?.node:null;
-  const cityFocus=close?sceneFocus:null;
+  const cityFocus=close&&!commandMap?sceneFocus:null;
   const unit=Math.min(screenWidth/view.width,screenHeight/view.height)||1,left=screenBox.x+(screenWidth-view.width*unit)/2,top=screenBox.y+(screenHeight-view.height*unit)/2;
   const pixelScale=(overview?1.05:Math.min(1.45,Math.max(1.05,screenHeight/720)))/unit;
   const uiBlocks=occluders.map(r=>({x:view.x+(r.x-left)/unit,y:view.y+(r.y-top)/unit,w:r.width/unit,h:r.height/unit}));
@@ -388,6 +389,21 @@ export function attachStrategicMap(root,ui,onFailure){
   // The route editor is mounted after this layout. Reserve the node centres
   // and draggable midpoint of each leg before placing any selectable names.
   const routeBlocks=[];
+  // Reserve selectable centers even before there is a route to draw.
+  if(commandMap){
+   const targets=nodes.filter(item=>visible(item,100*pixelScale)&&placeByNode.get(item.node)?.renderable!==false);
+   for(const {node,x,y,hit} of targets){
+    let radius=20*pixelScale;
+    for(const other of targets){
+     if(node===other.node||Math.abs(other.x-x)>2*radius||Math.abs(other.y-y)>2*radius)continue;
+     radius=Math.min(radius,Math.hypot(other.x-x,other.y-y)/2);
+    }
+    if(hit)attr(hit,'transform',`scale(${radius/(20*pixelScale)})`);
+    if(node.dataset.mapTarget==='unavailable')continue;
+    const r=Math.min(radius,12*pixelScale);
+    routeBlocks.push({node,x:x-r,y:y-r,w:2*r,h:2*r});
+   }
+  }
   if(commandMap&&ui.commandRoute){
    const route=ui.commandRoute.map(id=>places.find(p=>p.id===id));
    const reserve=(x,y,r,node)=>routeBlocks.push({x:x-r,y:y-r,w:2*r,h:2*r,node});
@@ -427,7 +443,7 @@ export function attachStrategicMap(root,ui,onFailure){
    // A short leg often ends between two close prefectures. Let their
    // captions flank the road while their selection circles stay on the map.
    const offsets=!commandMap?[[0,0]]:routeBlocks.length&&node.classList.contains('node-junction')?
-    [[0,0],[-50,0],[14,0],[0,-46],[0,24],[0,-70],[0,48]]:[[0,0],[0,-46],[0,24],[0,-70]];
+    [[0,0],[-50,0],[14,0],[0,-46],[0,24],[0,-70],[0,48]]:[[0,0],[0,-46],[0,24],[0,-70],[-56,0],[56,0],[0,48]];
    const offset=overLimit?null:offsets.find(clear),hidden=!required&&!offset,[dx,dy]=offset||[0,0];
    // A displaced seal belongs to its caption, not to an adjacent town.
    if(item.seal){

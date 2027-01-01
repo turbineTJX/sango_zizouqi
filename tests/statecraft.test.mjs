@@ -103,8 +103,10 @@ test('同盟六十可独立签署，追加派军仍须七十，玩家保留最�
  s.campaign.diplomacy.relations[pair]=60;conclude(s,p);
  assert.equal(factionsAllied(s,own,partner),false);
  next(s,2);assert.ok(factionsAllied(s,own,partner));
- assert.match(approachBriefing(s,'atlas-hefei',23),/余180天 · 覆盖去程/);
- next(s,161);assert.match(approachBriefing(s,'atlas-hefei',23),/余21天 · 比去程短2天/);
+ assert.doesNotMatch(approachBriefing(s,'atlas-hefei',23),/停战/);
+ assert.match(approachBriefing(s,'town-29',23),/注意进攻限制/);
+ assert.match(approachBriefing(s,'atlas-hefei',23,['town-29']),/余180天 · 覆盖去程/);
+ next(s,161);assert.match(approachBriefing(s,'atlas-hefei',23,['town-29']),/余21天 · 比去程短2天/);
 });
 
 test('使臣只拟互换范围，两方有新报才同时交付。转报保持原日期，不能转卖或开实时视野',()=>{

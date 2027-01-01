@@ -715,6 +715,7 @@ body:has(.strategy-map-first){overflow:hidden}
 .expedition-selection .personnel-table tr.selected td:nth-child(-n+2){background:#494535}
 .expedition-selection .personnel-table td{padding-top:6px;padding-bottom:6px;vertical-align:middle}.expedition-selection .personnel-table td:nth-child(2)>button{display:block;line-height:1.4;text-align:left}.expedition-selection .personnel-table td:nth-child(2)>button small{margin-top:4px;white-space:nowrap}
 .approval-policy{display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:8px 0 14px;border-bottom:1px solid #bba57244;margin-bottom:12px}.approval-policy [aria-checked="true"]{border-color:#cfb36f;background:#5b6535;color:#fff4d5}
+.map-command-screen [data-command-city] :is(.city-halo,.city-size-mark){pointer-events:none!important}
 .command-target-hit{display:none;fill:transparent;stroke:none;pointer-events:none}.map-command-screen .command-target-hit{display:inline;pointer-events:all}.map-command-screen [data-map-target="selected"] .command-target-hit{stroke:#ffe3a0;stroke-width:2;fill:#e4c16b22}.map-command-screen [data-map-target]:focus-visible .command-target-hit{stroke:#fff3c8;stroke-width:3}
 /* A junction's hit area must not paint over the draggable stop underneath. */
 .strategy-world .strategy-junction circle.command-target-hit{r:20px}

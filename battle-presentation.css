@@ -618,6 +618,9 @@ body.battle-view{overflow:hidden}
   box-shadow: 0 2px 6px var(--ui-shadow-color);
   text-shadow: none;
 }
+.arena-page .arena-title .battle-clock{font-size:var(--ui-text-sm);line-height:1.45;color:var(--ui-porcelain)}
+#overlay-root .stratagem-picker .command-button small{font-size:var(--ui-text-sm)}
+.stratagem-picker .command-clock{margin:var(--ui-space-2) 0;font-size:var(--ui-text-base)}
 .arena-page .arena-title {
   display: block;
   min-width: 0;

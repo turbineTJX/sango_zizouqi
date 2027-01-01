@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,validateCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {councilSeat,goalKey,policyFields} from '../council-policy.mjs';
-import {openCouncil,changePolicy,conveneCouncil,answerCouncil,adoptCouncil} from '../council-plan.mjs';
+import {changeOfficerGrade} from '../officer-salaries.mjs';
+import {openCouncil,refreshCouncilDraft,changePolicy,conveneCouncil,answerCouncil,adoptCouncil} from '../council-plan.mjs';
 import {councilMarkup,councilReports} from '../council-view.mjs';
 import {dispatchScout,scoutCandidates} from '../scouting.mjs';
 import {scoutOrigins} from '../scouting-options.mjs';
@@ -10,6 +11,21 @@ import {residentOfficer,cityPersonnel} from '../city-personnel.mjs';
 import {assignDomestic} from '../domestic-appointments.mjs';
 import {strategicHUD} from '../strategic-hud.mjs';
 import {prepareGrainBuyer,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
+test('加俸后按原方针更新拟案，批准时不回滚官阶',()=>{
+ const s=newCampaign(31,'guandu-200','force-2');
+ const h=changePolicy(s,openCouncil(s),'approach','guard');
+ const id='person-533'; // 糜竺
+ assert.equal(s.campaign.stipends[id].grade,3);
+ assert.equal(changeOfficerGrade(s,id,4),null);
+ const before=serializeCampaign(s),next=refreshCouncilDraft(s,h);
+ assert.equal(serializeCampaign(s),before);
+ assert.deepEqual(next.terms,h.terms);
+ assert.ok(next.proposal&&!next.manual);
+ adoptCouncil(s,next);
+ assert.equal(s.campaign.stipends[id].grade,4);
+ assert.equal(s.campaign.day,1);
+ assert.ok(refreshCouncilDraft(s,openCouncil(s,{manual:true})).manual);
+});
 const world=()=>newCampaign(203,'guandu-200','cao');
 const roundTrip=s=>{const next=JSON.parse(serializeCampaign(s));validateCampaign(next);return next;};
 test('five directions share one hall, draft and hearing never touch the live world',()=>{

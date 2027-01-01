@@ -23,7 +23,7 @@ import {recordOfficerActivities} from '../officer-activity.mjs';
 import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
 import {updateCityBudgetAlerts} from '../city-budget.mjs';
 import {chooseCommandTarget,chooseMapTarget,panMapTo} from './map-target-ui-helpers.mjs';
-import {fieldFromCity,approachDestination,peacefulCities} from '../tests/helpers/field-campaign.mjs';
+import {fieldFromCity,approachDestination,approachFieldContact,peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {reinforcementCampaign} from '../tests/helpers/reinforcement-campaign.mjs';
 import {rewardReportFixture} from './reward-report-fixture.mjs';
 import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
@@ -276,6 +276,31 @@ async function showAllianceGoal(s){
   await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
 }
 const groups={
+ async planningReturn(){
+  const s=newCampaign(1),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'guandu');
+  setDomesticAutoApprove(s,true);
+  for(let day=2;day<=9;day++){s.campaign.day=day;recordOfficerActivities(s);}
+  for(const army of [own,enemy]){army.target=army===own?'guandu':'xuchang';army.route=[army.target];}
+  beginExecution(s);approachFieldContact(s,own,enemy);
+  for(let i=0;i<24&&!activeBattles(s).length;i++)advanceCampaignStep(s);
+  const r=activeBattles(s)[0];
+  assert.equal(chooseEncounter(s,r.id,true),null);assert.equal(lockDeployment(r.battle),null);
+  for(let i=0;i<48&&s.campaign.phase!=='planning';i++)advanceCampaignStep(s);
+  assert.equal(s.campaign.resumeId,r.id);
+  await load(s,'许昌道跨旬遭遇战演示');
+  await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="battle"]').click();
+  await page.locator('[data-action="map-quick-select"][data-id="'+r.id+'"]').click();
+  const resume=page.locator('.map-quick-actions [data-action="campaign-begin"]');
+  await resume.waitFor();await shot('planning-resume','旬初恢复亲自指挥的战场，同时推进全局');
+  await resume.click();await page.locator('#battle-board[data-battle-id="'+r.id+'"]').waitFor();
+  await load(newCampaign(31,'guandu-200','force-2'),'刘备在议事厅给糜竺升至四阶');
+  await click('council-open');await page.locator('.hall [data-value=people]').click();
+  await page.locator('.hall [data-action=faction-directory]').click();await page.locator('[data-tab=payroll]').click();
+  await page.locator('[data-payroll-grade="person-533"]').selectOption('4');
+  await click('campaign-confirm-action');await page.locator('[data-payroll-officer="person-533"] [data-field=pay]').filter({hasText:'90'}).waitFor();
+  await page.keyboard.press('Escape');await page.locator('.hall header').filter({hasText:'拟案'}).waitFor();
+  await shot('planning-pay','调阶后回到人事，核对按原方针刷新的拟案');
+ },
  async upgradeTraits(){
   const s=newCampaign(42,'guandu-200','force-2');
   await load(s,'官渡，刘备军张飞');
