@@ -59,17 +59,21 @@ test('dispatch deducts the quoted fee once from the actual source city and save/
 });
 
 test('scout alerts identify surveyed prefectures and show the observed bandit garrison',()=>{
- const {s,home,target,officer}=fixture();
+ const s=newCampaign(203,'coalition-190'),home=s.cities.find(c=>c.id==='chenliu'),officer=scoutCandidates(s,home.id)[0];
  const targets=assignmentCandidates(s,{kind:'scout-target',city:home.id,officer:officer.unit.id});
  assert.equal(targets.find(n=>n.name==='鄢陵').kind,'府');
- assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);
+ const via='junction:atlas-qiao:xuchang',route=scoutRoute(s,home.id,'xuchang',[via]);
+ assert.equal(dispatchScout(s,home.id,officer.unit.id,'xuchang',{route}),null);
  const task=scoutAssignment(s,officer.unit.id);
- while(task.location===home.id)step(s);
- const prefecture=task.contacts.find(c=>c.name==='尉氏'),camp=task.contacts.find(c=>c.kind==='bandit');
+ for(let i=0;i<19;i++)step(s);
+ assert.equal(task.location,via);
+ const prefecture=task.contacts.find(c=>c.id===via),camp=task.contacts.find(c=>c.kind==='bandit'&&c.report.data.nodeId===via);
  const alert=c=>s.campaign.personnelEvents.find(e=>e.id===`scout:${task.id}:${c.key}:intel`).text;
  const detail=c=>scoutingReportMarkup(s,{task:task.id,key:c.key}).body;
- assert.ok(alert(prefecture).includes('尉氏（府）'));
+ assert.ok(alert(prefecture).includes('鄢陵（府）'));
  assert.match(detail(prefecture),/<dt>类型<\/dt><dd>府<\/dd>/);
+ assert.match(detail(prefecture),/存粮.*主将在城兵力/);
+ assert.doesNotMatch(detail(prefecture),/城门耐久|本城金|预备兵/);
  const troops=camp.report.data.units.reduce((sum,u)=>sum+u.troops,0);
  assert.ok(alert(camp).includes(`${camp.name}，守兵${troops}人`));
  assert.match(detail(camp),/<h3>贼寨守军<\/h3>/);

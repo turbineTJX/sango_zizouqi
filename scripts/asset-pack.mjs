@@ -10,7 +10,7 @@ import {validateFaceSet} from '../map-art-delivery.mjs';
 import {validateMapModels} from '../map-3d-geometry.mjs';
 import {validateMapGPUManifest} from '../map-gpu-assets.mjs';
 
-export async function validateAssetPack(root=ASSET_ROOT){
+export async function validateAssetPack(root=ASSET_ROOT,sizes=null){
  const base=await realpath(root),catalogRaw=JSON.parse(await readFile(resolve(base,'manifest.json'),'utf8')),catalog=sanitizeAssetCatalog(catalogRaw);
  for(const name of ['art','terrains','foundations'])for(const [key,value] of Object.entries(catalogRaw.town?.[name]||{})){
   if(!Object.hasOwn(catalog.town[name],key)||(value!==''&&!publicAssetURL(value)))throw Error('Invalid town asset: '+name+'.'+key);
@@ -27,7 +27,10 @@ export async function validateAssetPack(root=ASSET_ROOT){
  const files=new Map();
  const add=async(url,sha256)=>{
   const path=await realpath(assetFile(url,base));
-  if(!path.startsWith(base+sep)||!(await stat(path)).isFile())throw Error('Asset leaves pack: '+url);
+  if(!path.startsWith(base+sep))throw Error('Asset leaves pack: '+url);
+  const info=await stat(path);
+  if(!info.isFile())throw Error('Not an asset file: '+url);
+  sizes?.set(url,info.size);
   if(sha256){
    if(!/^[a-f0-9]{64}$/.test(sha256)||createHash('sha256').update(await readFile(path)).digest('hex')!==sha256)throw Error('Asset hash mismatch: '+url);
   }
@@ -64,12 +67,52 @@ export async function validateAssetPack(root=ASSET_ROOT){
 // Never edit the source catalog. Some ancient officers in the base roster share a
 // recording under its original speaker key, so keep those clips and their credits.
 const sharedSpeakers=new Set(NAMED_VOICE_ROSTER.filter(v=>v.counterpart&&!v.counterpart.id.startsWith('s11-')).map(v=>v.id));
+// A filename alone cannot identify a renamed copy of a playtest texture.
+// Size is only a prefilter. A match requires the complete content digest.
+export async function playtestGuard(){
+ const {files,sources}=JSON.parse(await readFile(resolve(PROJECT_ROOT,'art/playtest/manifest.json'),'utf8'));
+ const hashes=new Map(),sizes=new Set();
+ for(const id of Object.keys(files)){
+  const entry=sources[id];
+  if(!/^[0-9a-f]{64}$/.test(entry?.sha256)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||!entry.source)throw Error('Missing playtest source record: '+id);
+  hashes.set(entry.sha256,entry.source);sizes.add(entry.bytes);
+ }
+ function check(name,bytes){
+  const source=hashes.get(createHash('sha256').update(bytes).digest('hex'));
+  if(source)throw Error('Playtest file in release: '+name+' ('+source+')');
+ }
+ return {check,sizes,count:hashes.size};
+}
 const localClip=id=>{
  const speaker=/^character-(s11-\d+)-/.exec(id)?.[1];
  return speaker&&!sharedSpeakers.has(speaker);
 };
+// The studio record includes prompts, casting notes and reference dialogue.
+// Publish only attribution and the identities of recordings actually shipped.
+function publishedVoiceCredits(raw,voices){
+ const fields=(row,keys)=>Object.fromEntries(keys.filter(key=>['number','string'].includes(typeof row?.[key])).map(key=>[key,row[key]]));
+ const publicRecord=fields(raw,['version','kind','language','source','text','usage','license']);
+ if(raw.tool){
+  publicRecord.tool=fields(raw.tool,['name','url','model','license','generation','demo']);
+  if(raw.tool.characterModels)publicRecord.tool.characterModels=fields(raw.tool.characterModels,['design','reuse','license','method']);
+ }
+ if(raw.characterReference)publicRecord.characterReference=fields(raw.characterReference,['title','url','method']);
+ if(raw.characters)publicRecord.characters=Object.fromEntries(Object.entries(raw.characters)
+  .filter(([id])=>!localClip('character-'+id+'-'))
+  .map(([id,voice])=>[id,fields(voice,['name','speaker','method','clips'])]));
+ if(raw.delivery){
+  const ids=new Set(Object.keys(voices));
+  publicRecord.delivery=raw.delivery.filter(clip=>!localClip(clip.id)).map(clip=>{
+   if(!ids.delete(clip.id))throw Error('Unexpected or duplicate voice credit: '+clip.id);
+   return fields(clip,['id','speaker','character']);
+  });
+  if(ids.size)throw Error('Missing voice credit: '+ids.values().next().value);
+  publicRecord.clips=publicRecord.delivery.length;
+ }
+ return publicRecord;
+}
 export async function releaseAssetPack(root=ASSET_ROOT){
- const pack=await validateAssetPack(root),{catalog,officers,files}=pack;
+ const sizes=new Map(),pack=await validateAssetPack(root,sizes),{catalog,officers,files}=pack;
  const replacements=new Map(),removed=new Set(),keep=new Set();
  const replace=(url,value)=>replacements.set(url,Buffer.from(JSON.stringify(value)));
  if(officers){
@@ -95,23 +138,18 @@ export async function releaseAssetPack(root=ASSET_ROOT){
   const clip=catalog.voices[id];
   removed.add(clip.url);delete catalog.voices[id];
  }
- if(catalog.voiceCredits&&excludedClips.length){
+ if(catalog.voiceCredits){
   const credits=JSON.parse(await readFile(files.get(catalog.voiceCredits),'utf8'));
-  if(Array.isArray(credits.delivery)){
-   credits.delivery=credits.delivery.filter(v=>!localClip(v.id));
-   credits.clips=credits.delivery.length;
-   for(const [id,voice] of Object.entries(credits.characters||{}))if(localClip('character-'+id+'-')){
-    if(credits.namedExpansion){
-     credits.namedExpansion.characters--;
-     credits.namedExpansion.clips-=voice.clips;
-    }
-    delete credits.characters[id];
-   }
-   replace(catalog.voiceCredits,credits);
-  }
+  replace(catalog.voiceCredits,publishedVoiceCredits(credits,catalog.voices));
  }
  for(const url of catalogAssetURLs(catalog))keep.add(url);
  for(const url of removed)if(!keep.has(url))files.delete(url);
+ const guard=await playtestGuard();
+ for(const [url,path] of files){
+  if(/\/(?:playtest|local-art|candidates?|identity|batches|receipts-history)\/|\/(?:receipts|identities|art-direction)\.json$/i.test(url))throw Error('Private asset path: '+url);
+  const replacement=replacements.get(url);
+  if(guard.sizes.has(replacement?.length??sizes.get(url)))guard.check(url,replacement??await readFile(path));
+ }
  return {...pack,replacements};
 }
 export async function bundleAssetPack(out,root=ASSET_ROOT){

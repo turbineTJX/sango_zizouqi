@@ -8,7 +8,7 @@ const restored=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 // Natural combat timing is observed separately from mechanism regressions.
 for(const spec of NATIONAL_SCENARIOS.filter(s=>['guandu-200','heroes-251'].includes(s.id))){
  test(`${spec.name}: connected national map, valid unique officers and reproducible saves`,()=>{
-  const s=newCampaign(203,spec.id);assert.equal(s.cities.length,NATIONAL_MAP_COUNTS.city);assert.ok(s.cities.every(c=>c.kind==='city'));assert.deepEqual(['gate','port','junction'].map(k=>s.junctions.filter(c=>c.kind===k).length),[NATIONAL_MAP_COUNTS.gate,NATIONAL_MAP_COUNTS.port,nationalWorld(spec.id).junctions.filter(c=>c.kind==='junction').length]);
+  const s=newCampaign(203,spec.id);assert.equal(s.cities.length,172);assert.equal(s.cities.filter(c=>c.citySize==='large').length,49);assert.ok(s.cities.every(c=>c.kind==='city'));assert.deepEqual(['gate','port','junction'].map(k=>s.junctions.filter(c=>c.kind===k).length),[NATIONAL_MAP_COUNTS.gate,NATIONAL_MAP_COUNTS.port,0]);
   for(const c of s.cities)assert.ok(findCampaignRoute(s,'xuchang',c.id),c.name);
   assert.equal(s.armies.length,0);assert.ok(s.cities.filter(c=>c.units.length).length>15);const first=serializeCampaign(s);assert.equal(serializeCampaign(restored(s)),first);
   const ids=[...s.cities.flatMap(c=>c.units.map(u=>u.id)),...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)];assert.equal(ids.length,new Set(ids).size);

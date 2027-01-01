@@ -58,7 +58,7 @@ test('caster attributes scale variable effects but never grant a second reserve 
  }
 });
 test('ordinary wounds distinguish actual healers, respect plague and use the remaining wounded on repeat casts',()=>{
- const expectedByHolder={'person-443':[234,117],'person-668':[500,250]};
+ const expectedByHolder={'person-443':[237,119],'person-668':[500,250]};
  for(const [holder,[normal,reduced]] of Object.entries(expectedByHolder)){
   const {battle:b}=charged(pairs.heal,holder),u=b.sides[0].units.find(v=>v.id==='dun');
   const point={x:u.x,y:u.y};
@@ -75,7 +75,7 @@ test('ordinary wounds distinguish actual healers, respect plague and use the rem
    assert.ok(issueCommand(b,'heal',point));assert.equal(b.commandProgress,COMMAND_RESOURCE.capacity);
   }else{
    assert.equal(issueCommand(b,'heal',point),null);
-   assert.equal(u.healed,normal+125);assert.equal(battleWounded(u),141);
+   assert.equal(u.healed,normal+125);assert.equal(battleWounded(u),138);
   }
  }
 });

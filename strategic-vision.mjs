@@ -402,7 +402,7 @@ export function validateVision(s){
  for(const [f,r]of Object.entries(v.factions)){
   fail(r.towers&&typeof r.towers==='object'&&!Array.isArray(r.towers)&&Object.keys(r.towers).length<=s.cities.length);
   for(const [id,t]of Object.entries(r.towers||{})){
-   const a=t?.data,c=s.cities.find(c=>c.id===id),area=c&&metropolitanRegions(s).find(p=>p.id===a?.siteId&&p.ownerId===id);
+   const a=t?.data,c=s.cities.find(c=>c.id===id),area=c&&metropolitanRegions(s).find(p=>p.id===a?.siteId&&p.centerId===id);
    fail(c&&a?.cityId===id&&area&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&regionContains(area,a)&&Number.isSafeInteger(t.day)&&t.day>=1&&t.day<=s.campaign.day&&(a.owner==='neutral'||Object.hasOwn(FACTIONS,a.owner))&&typeof a.name==='string'&&['active','damaged','construction'].includes(a.phase)&&Number.isFinite(a.progress)&&a.progress>=0&&a.progress<=100&&[0,32,38].includes(a.radius)&&Number.isSafeInteger(a.hp)&&a.hp>=0&&Number.isSafeInteger(a.maxHp)&&a.maxHp>0&&a.hp<=a.maxHp);
   }
   fail(Object.hasOwn(FACTIONS,f)&&r&&r.cities&&Object.keys(r.cities).length===s.cities.length&&Array.isArray(r.battles)&&new Set(r.battles).size===r.battles.length&&r.battles.length<=1100&&r.battles.every(id=>s.campaign.battles.some(b=>b.id===id)||s.campaign.archive?.some(b=>b.id===id))&&Array.isArray(r.chronicle)&&r.chronicle.length<=chronicleLimit);

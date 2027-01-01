@@ -5,6 +5,7 @@ import {resolve,join,extname,sep,dirname,basename} from 'node:path';
 import {serveAssets} from '../asset-server.mjs';
 import {loadPlaytestArt,serveLocalArt} from '../local-art-server.mjs';
 import {MAX_SAVE_BYTES} from '../save-storage.mjs';
+import {writeSaveExport} from './save-export.mjs';
 import {createLoadingWindow} from './preview-loading.mjs';
 
 protocol.registerSchemesAsPrivileged([{scheme:'sango',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
@@ -71,7 +72,7 @@ else{
    let path;
    if(process.env.SANGO_VERIFY==='1'){const out=join(app.getPath('userData'),'exports');await mkdir(out,{recursive:true});path=join(out,payload.name);}
    else{const result=await dialog.showSaveDialog(window,{title:'导出君临存档',defaultPath:join(app.getPath('documents'),payload.name),filters:[{name:'JSON 存档',extensions:['json']}]});if(result.canceled)return false;path=result.filePath;}
-   await writeFile(path,payload.data,'utf8');return true;
+   await writeSaveExport(path,payload.data);return true;
   });
   const area=screen.getPrimaryDisplay().workAreaSize;
   ipcMain.handle('sango:open-manual',event=>{

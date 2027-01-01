@@ -57,7 +57,7 @@ export function adjacentCityPath(s,a,b){
   scope?.paths.set(key,null);
   return null;
 }
-export const junctionBlocked=(s,id,faction)=>isJunction(s,id)&&s.armies.some(a=>!a.disbanded&&!a.travel&&a.location===id&&factionsHostile(s,a.faction,faction)&&a.units.some(u=>u.troops>0));
+export const junctionBlocked=(s,id,faction)=>(isJunction(s,id)||mapNode(s,id)?.citySize==='small')&&s.armies.some(a=>!a.disbanded&&!a.travel&&a.location===id&&factionsHostile(s,a.faction,faction)&&a.units.some(u=>u.troops>0));
 
 // Nodes have no independent economy; metropolitan construction is saved by cities.
 // The neutral label is solely for shared map labels; they never enter cities[].

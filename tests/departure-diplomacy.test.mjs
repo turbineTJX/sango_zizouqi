@@ -31,7 +31,7 @@ function reviewGuards(s,id){
  const before=serializeCampaign(s),html=commandMarkup(s,{officerPick:p},'').body;
  assert.equal(serializeCampaign(s),before);
  assert.doesNotMatch(html,/role="alert"/);
- const field=html.match(/<dt>可用守军<\/dt><dd>([\d,]+) 人<\/dd>/);
+ const field=html.match(/可用守军<\/dt><dd>([\d,]+) 人<\/dd>/);
  assert.ok(field);
  return Number(field[1].replaceAll(',',''));
 }

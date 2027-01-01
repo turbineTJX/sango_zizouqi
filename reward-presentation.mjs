@@ -1,3 +1,4 @@
+import {isMainCity} from './city-classification.mjs';
 import {metricLabel} from './visual-metrics.mjs';
 import {attributeValue,columnFace} from './page-visuals.mjs';
 import {relationChange} from './officer-bands.mjs';
@@ -205,7 +206,8 @@ export function outcomeReportMarkup(s,e){
  const officer=OFFICER_BY_ID[e.officerId],name=officer?.name||'纪事',reward=e.result?.reward,body=rewardBody(s,e),data=outcomeReportData(s,e);
  const portrait=reward?.kind==='building'?`<svg class="reward-building-art" viewBox="-70 -105 140 130" role="img" aria-label="${esc(BUILDINGS[reward.buildingKey].name)}">${townSprite(reward.buildingKey,{width:130,id:e.id+'-reward'})}</svg>`:`<div class="report-portrait" ${officer?`data-art-portrait="${esc(e.officerId)}" data-art-scene="${reward?.kind==='officer'?'detail':reportArtScene(e)}"`:''}><span>${esc(name.slice(0,1))}</span></div>`;
  const pairing=teamworkFacts(s,[e])[0];
- const reassure=['loyalty-low','revolt-warning'].includes(e.phase)&&e.result?.revolt!=='mandate'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s);
+ const seat=s.cities.find(c=>c.id===e.cityId);
+ const reassure=['loyalty-low','revolt-warning'].includes(e.phase)&&e.result?.revolt!=='mandate'&&isMainCity(seat)&&seat.owner===playerFaction(s)&&seat.units.some(u=>u.id===e.officerId);
  const original=`<p>${reportText(e.text,e.officerIds?.map(id=>OFFICER_BY_ID[id]?.name).filter(Boolean)|| (officer?[name]:[]))}</p>`+(reassure?link('domestic-direction-open','人才事务',`data-town="${esc(e.cityId)}" data-direction="talent"`):'');
  const many=data.facts.length>3;
  const overview=many?link('activity-alert-record','查看事项 '+data.facts.length+' 项',`data-node="${esc(e.id)}"`):link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`);

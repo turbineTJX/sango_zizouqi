@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
-import {NATIONAL_SCENARIOS} from '../national-scenarios.mjs';
+import {NATIONAL_SCENARIOS,scenarioCityOverrides} from '../national-scenarios.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {BUILDING_DESIGNS} from '../data/design/buildings.mjs';
 import {trainingCost} from '../troop-training.mjs';
@@ -14,7 +14,7 @@ const changbanDonors={'town-3':19200,jinyang:18000,ye:19200,'town-12':19800,chen
 test('original scenarios share player and AI headroom while neutral cities start with small local stocks',()=>{
  for(const spec of NATIONAL_SCENARIOS){
   const s=newCampaign(20261011,spec.id),observer=newCampaign(20261011,spec.id,spec.factions[0],{allAI:true});
-  const changban=spec.id==='changban-208';
+  const changban=spec.id==='changban-208',stores=new Map(scenarioCityOverrides(spec).map(c=>[c.id,c]));
   for(const c of s.cities){
    const size=c.citySize==='small'?'small':'large',opening=c.owner==='neutral'?ECONOMY_RULES.neutralOpening:ECONOMY_RULES.opening;
    if(changban&&Object.hasOwn(changbanDonors,c.id)){
@@ -22,10 +22,11 @@ test('original scenarios share player and AI headroom while neutral cities start
    }else if(changban&&c.id==='town-31'){
     assert.deepEqual([c.owner,c.gold,c.grain],['cao',10000+7*1500-10500,18000+7*1000],c.name);
    }else if(changban&&c.id==='town-27'){
-    assert.deepEqual([c.owner,c.gold,c.grain],['sunquan',5000-875-700,19000],c.name);
+    assert.deepEqual([c.owner,c.gold,c.grain],['sunquan',10000-875-700,19000],c.name);
    }else{
     assert.equal(c.gold,opening.gold[size]);
-    assert.ok(c.grain>=opening.grain[size]&&c.grain<=20000);
+    const grain=stores.get(c.id)?.grain;
+    if(grain!==undefined)assert.equal(c.grain,grain);else assert.ok(c.grain>=opening.grain[size]&&c.grain<=20000,spec.id+' '+c.id+' '+c.grain);
    }
    assert.equal(c.manpower,opening.manpower[size]);
    if(c.owner==='neutral')assert.equal(c.grain,opening.grain[size]);
@@ -33,7 +34,7 @@ test('original scenarios share player and AI headroom while neutral cities start
   }
   if(changban){
    const cao=s.cities.filter(c=>c.owner==='cao'),total=key=>cao.reduce((n,c)=>n+c[key],0);
-   assert.deepEqual([total('gold')+10500,total('grain'),total('manpower')],[335000,630200,603000]);
+   assert.deepEqual([total('gold')+10500,total('grain'),total('manpower')],[220000,1214200,396000]);
   }
   assert.equal(s.gold,s.cities.filter(c=>c.owner===s.campaign.playerFaction).reduce((n,c)=>n+c.gold,0));
   const saved=serializeCampaign(s);assert.equal(serializeCampaign(validateCampaign(JSON.parse(saved))),saved);

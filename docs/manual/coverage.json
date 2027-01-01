@@ -2,8 +2,8 @@
   "date": "2026-12-31",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 420,
-  "referenceHash": "7578e9c5b56b4f06774fb0e7986db4bfe410d5ac53fe31290a59013e6853e73b",
+  "screenshots": 421,
+  "referenceHash": "04e71453b1c087686d4fc462125232e5bb78cd8a1221438aefe9dbd8f425ffb9",
   "items": [
     {
       "id": "action-115",
@@ -23,6 +23,7 @@
         "peach-compare",
         "training-launch",
         "training-appoint",
+        "training-review",
         "training-result",
         "field-start",
         "field-send",

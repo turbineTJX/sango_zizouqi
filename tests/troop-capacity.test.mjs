@@ -27,9 +27,9 @@ test('each merit level opens the same number of places without creating soldiers
 
 test('command and merit define individual capacity; fielded troops are independent',()=>{
  const lv=makeOfficer('person-661',8500,0,8),diao=makeOfficer('person-425',2000,0,8);
- assert.equal(troopCapacity(lv),12900);assert.equal(troopCapacity(diao),9100);
- assert.equal(troopCapacity({...lv,level:10}),14500);
- assert.throws(()=>makeOfficer('person-661',12901,0,8),/带兵/);
+ assert.equal(troopCapacity(lv),12800);assert.equal(troopCapacity(diao),9000);
+ assert.equal(troopCapacity({...lv,level:10}),14400);
+ assert.throws(()=>makeOfficer('person-661',troopCapacity(lv)+1,0,8),/带兵/);
  for(const soldiers of [-1,NaN,2.5])assert.throws(()=>makeOfficer('cao',soldiers));
  const s=generateBattle({...defaultCustomBattle(),seed:1,ownTeam:[{id:'person-661',type:'cavalry',troops:troopCapacity(lv),level:8}],enemyTeam:[{id:'cao',type:'spear',troops:3000,level:8}]});validateSave(structuredClone(s));
  assert.equal(s.battle.sides[0].units[0].initial,troopCapacity(lv));

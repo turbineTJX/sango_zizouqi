@@ -27,7 +27,7 @@ for(const spec of NATIONAL_SCENARIOS)for(const faction of spec.factions.filter(f
  assert.ok(rows.length>0);const expected=[...s.cities.filter(c=>c.owner===faction).flatMap(c=>c.units.map(u=>u.id)),...s.campaign.idle.filter(o=>o.faction===faction).map(o=>o.unit.id)];assert.deepEqual(rows.map(r=>r.unit.id).sort(),expected.sort());
  assert.deepEqual(Object.keys(s.campaign.ai.factions).sort(),spec.factions.filter(f=>f!==faction).sort());
  assert.equal(s.grain,Math.floor(s.cities.filter(c=>c.owner===faction).reduce((n,c)=>n+c.grain,0)));
- const own=s.cities.find(c=>c.owner===faction&&rows.some(r=>r.location===c.id));
+ const own=s.cities.find(c=>c.owner===faction&&c.citySize==='large'&&rows.some(r=>r.location===c.id));
  const officer=rows.find(r=>r.location===own.id);assert.equal(assignDomestic(s,own.id,'agriculture',officer.unit.id),null);
  assert.ok(assignDomestic(s,s.cities.find(c=>c.owner!==faction).id,'agriculture',officer.unit.id));
  assert.equal(restore(s).campaign.playerFaction,faction);

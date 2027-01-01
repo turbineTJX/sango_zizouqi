@@ -4,7 +4,7 @@ import {afterGanNingDefects} from './helpers/guandu-defection.mjs';
 import {newCampaign,serializeCampaign,settleCityEconomy,validateCampaign} from '../strategic-campaign.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,domesticOutlook,setDomesticAutoApprove} from '../domestic.mjs';
 import {mapNode} from '../road-network.mjs';
-import {factionLord,expectedGrade,persuasionEligibility,projectNeed,servingPeople,talentEligibility,talentKey,transferLoyaltyLimit} from '../talent-core.mjs';
+import {factionLord,expectedGrade,persuasionEligibility,projectNeed,servingPeople,talentEligibility,talentKey,transferLoyaltyLimit,localTalentFit} from '../talent-core.mjs';
 import {finishTalentDay,startTalentProject,completeTalentProject,resolveTalentOffers,talentCandidates} from '../talent-lifecycle.mjs';
 import {officerGrade,repayPayroll,setHireGrade} from '../officer-salaries.mjs';
 import {setRelationshipType} from '../relationships.mjs';
@@ -66,6 +66,9 @@ test('张辽及与原主极亲近者须低于五十，旧交和真实缺人各�
  const s=newCampaign(417,'warlords-194','yuan');
  assert.equal(transferLoyaltyLimit(s,'liao','force-11'),50);
  const check=()=>talentEligibility(s,'person-431','yuan','ye','persuade');
+ // Keep the roster below the severe overcrowding tier. The existing old
+ // friendship, not a general local vacancy, must still qualify the approach.
+ s.campaign.talent.demands.yuan.demand=33;
  s.campaign.domestic.loyalty['person-431']=69;
  assert.equal(check().transferPath,'patron');
  assert.equal(setRelationshipType(s,'person-431',factionLord(s,'force-11'),'sworn',90),null);
@@ -76,6 +79,12 @@ test('张辽及与原主极亲近者须低于五十，旧交和真实缺人各�
  const officer=servingPeople(other).get('person-68').unit;
  officer.intellect=65;
  scholar.location=scholar.unit.homeCity='town-30';
+ // Jiyang now occupies the road between Wan and Xinye. Stage Lou Gui in
+ // that adjacent garrison instead of asking the envoy to skip over it.
+ const post=mapNode(other,'junction:town-29:wan'),guest=other.campaign.idle.find(o=>o.unit.id==='person-666');
+ assert.equal(post.units.length,0);
+ post.owner=guest.faction;guest.location=guest.unit.homeCity=post.id;
+ assert.equal(localTalentFit(other,guest.unit.id,guest.faction,post.id),null,'府不产生内政岗位空缺');
  const vacancy=()=>talentEligibility(other,'person-666',old,'town-29','persuade');
  other.campaign.domestic.loyalty['person-666']=49;
  assert.equal(vacancy().transferPath,'vacancy');

@@ -57,8 +57,8 @@ test('urgent real food transport may release staffing while lost ownership and d
  const duplicate=transfer();duplicate.s.campaign.ai.staffing.push(structuredClone(duplicate.s.campaign.ai.staffing[0]));assert.throws(()=>validateStrategicAI(duplicate.s),/战略AI/);
 });
 
-test('AI redistributes an idle prepared garrison to a small city that already has three residents, then performs real work',()=>{
- const {s,home,rear}=distribution({residents:3});assert.equal(rear.citySize,'small');
+test('AI redistributes an idle prepared garrison to a main city that already has three residents, then performs real work',()=>{
+ const {s,home,rear}=distribution({residents:3});assert.equal(rear.citySize,'large');
  const before=home.units.reduce((n,u)=>n+u.troops+u.wounded,0),gold=home.gold;
  const copy=JSON.parse(serializeCampaign(s));
  for(const world of [s,copy])planStrategicPersonnel(world,'yuan');

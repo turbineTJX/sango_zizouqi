@@ -3,6 +3,7 @@ import {factionsHostile,diplomaticPassage,passageContract} from './diplomacy-rel
 import {FACTIONS} from './national-scenarios.mjs';
 import {mapNodes,mapNode as town} from './road-network.mjs';
 import {roadCost} from './road-metrics.mjs';
+import {isMainCity} from './city-classification.mjs';
 
 // Route queries, mission records and escort movement are independent of order dispatch.
 const roadAdjacency=new WeakMap();let routeSession=null;
@@ -35,7 +36,7 @@ export function beginMission(s,unit,{faction,homeCity,targetCity,other,projectId
 export function beginReturn(s,u,{lostHome=false,partner}={}){
  const m=u.mission;if(!m||m.phase==='return'&&!lostHome)return;
  const from=m.location,next=m.route[0],progress=m.progress,other=partner??town(s,m.targetCity)?.owner;
- const homes=s.cities.filter(c=>c.owner===m.faction).map(c=>({c,path:diplomaticRoute(s,from,c.id,m.faction,other,m.cargo?'trade':'envoy',passageContract(m))})).filter(x=>x.path).sort((a,b)=>routeDays(s,from,a.path)-routeDays(s,from,b.path)||a.c.id.localeCompare(b.c.id));
+ const homes=s.cities.filter(c=>c.owner===m.faction&&isMainCity(c)).map(c=>({c,path:diplomaticRoute(s,from,c.id,m.faction,other,m.cargo?'trade':'envoy',passageContract(m))})).filter(x=>x.path).sort((a,b)=>routeDays(s,from,a.path)-routeDays(s,from,b.path)||a.c.id.localeCompare(b.c.id));
  const home=homes.find(x=>x.c.id===m.homeCity)||homes[0];if(!home){m.blocked='无合法返城路线';return;}
  m.phase='return';m.workDone=true;m.homeCity=home.c.id;delete m.blocked;
  if(lostHome&&progress>0&&home.path[0]===next)m.route=home.path;

@@ -47,7 +47,10 @@ export const S11_SEATS=Object.freeze((
  '建业 吴 京口 庐江 武昌 平阳 广陵 襄阳 江陵 长沙 豫章 洛阳 临川 永安 汉中 梓潼 江州 成都 侯官 会稽'
 ).split(' '));
 export function scenarioTown(document,town){
- if(document?.mapVariant!=='s11-sp11'||town?.citySize!=='small'||!S11_SEATS.includes(town.name))return town;
+ if(document?.mapVariant!=='s11-sp11'||town?.citySize!=='small')return town;
+ // The distributed opening also seats rulers in Feiru and Fuling. Only the
+ // opening document determines a capital's size, never a later relocation.
+ if(!S11_SEATS.includes(town.name)&&!document.forces?.some(f=>f.capitalId===town.id))return town;
  return {...town,citySize:'large',subtitle:town.province+' · 主城'};
 }
 

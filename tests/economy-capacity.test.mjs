@@ -11,9 +11,9 @@ import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 test('income uses the authoritative economy and applies equally to player and AI ownership',()=>{
  const s=newCampaign(417,'heroes-251'),c=s.cities.find(c=>c.id==='ye');c.governor=null;c.domestic.effects=[];
  const actual=cityIncome(s,c),p=ECONOMY_RULES.income;
- const tax=p.gold.richBase+c.commerce*p.gold.perCommerce;
- assert.deepEqual(actual,{gold:tax,grain:p.grain.base+c.farm*p.grain.perFarm,manpower:p.manpower.base+c.barracks*p.manpower.perBarracks});
- c.owner='cao';assert.deepEqual(cityIncome(s,c),actual);
+ const tax=p.gold.richBase+c.commerce*p.gold.perCommerce,bonus=ECONOMY_RULES.prefecture;
+ assert.deepEqual(actual,{gold:tax+4*bonus.gold,grain:4*bonus.grain+p.grain.base+c.farm*p.grain.perFarm,manpower:p.manpower.base+c.barracks*p.manpower.perBarracks});
+ for(const t of s.cities.filter(t=>t.owner===c.owner))t.owner='cao';assert.deepEqual(cityIncome(s,c),actual);
  const t=structuredClone(DESIGN_TABLES);t.economy.income.grain.base=-1;assert.ok(validateDesignTables(t).some(x=>x.includes('economy.income.grain')));
  t.economy.income.gold.seatGrant=.5;assert.ok(validateDesignTables(t).some(x=>x.includes('economy.income.gold.seatGrant')));
 });
@@ -26,7 +26,7 @@ test('one fixed grant per faction follows control of the original seat and never
  seat.domestic.techs.push('taxation');
  seat.domestic.effects.push({key:'gold',amount:.35,untilTurn:3});
  const original=cityIncomeBreakdown(s,seat),managed=cityManagementBaseIncome(s,seat);
- assert.equal(cityLocalIncome(s,seat).gold,original.base.gold-p.seatGrant);
+ assert.equal(cityLocalIncome(s,seat).gold,original.base.gold-p.seatGrant-original.prefectures.gold);
  assert.ok(original.governor.gold>0&&original.management.gold>0);
  assert.equal(grant('cao'),p.seatGrant);
  s.campaign.diplomacy.contacts.cao=alt.id;

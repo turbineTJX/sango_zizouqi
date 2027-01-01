@@ -111,6 +111,10 @@ try{
   await step('appoint');
   assert.match(await page.locator('.turn-lesson b').innerText(),/农业/);
   await click('[data-action=faction-appoint]');
+  if(await page.locator('[data-action=campaign-confirm-action]').isVisible()){
+   await page.getByText('统一委任 · 核对拟案',{exact:true}).waitFor();
+   await click('[data-action=campaign-confirm-action]');
+  }
   await step('staff-close','#modal-panel-root .modal-header .close-button');
   await step('hall-close','.hall>header [data-action=close]');
   await step('turn','[data-action=campaign-begin]');

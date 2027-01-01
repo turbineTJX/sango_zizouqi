@@ -24,7 +24,7 @@ function days(s,n){for(let i=0;i<n;i++){if(s.campaign.phase==='planning')assert.
 
 test('all cities have fixed partial technology trees; buildings cannot create new affinities',()=>{
  assert.equal(Object.keys(TECHS).length,23);const s=newCampaign(20,'guandu-200');
- for(const c of s.cities){const available=localTechnologies(c);assert.ok(available.length>=10&&available.length<=13,c.name);const profile=structuredClone(cityTechnologyProfile(c));for(const key of ['barracks','commerce','farm','granary','workshop','walls','drill'])c[key]=5;assert.deepEqual(cityTechnologyProfile(c),profile);assert.deepEqual(localTechnologies(c),available);}
+ for(const c of s.cities){const available=localTechnologies(c);if(!cityTechnologyProfile(c)){assert.equal(c.citySize,'small');assert.deepEqual(available,[]);continue;}assert.ok(available.length>=10&&available.length<=13,c.name);const profile=structuredClone(cityTechnologyProfile(c));for(const key of ['barracks','commerce','farm','granary','workshop','walls','drill'])c[key]=5;assert.deepEqual(cityTechnologyProfile(c),profile);assert.deepEqual(localTechnologies(c),available);}
  const c=s.cities.find(c=>c.id==='xuchang');assert.ok(!technologyAllowed(c,'whiteHorse'));assert.ok(!technologyAllowed(c,'shipbuilding'));
  const bad=structuredClone(DESIGN_TABLES);bad.technologies.records.find(r=>r.id==='militaryRegistry').parameters.buildings={barracks:1};assert.ok(validateDesignTables(bad).some(e=>e.includes('不能以兵营')));
 });
@@ -121,13 +121,13 @@ test('destroyed workshops lose their actual research speed bonus until repaired'
   assert.ok(city.domestic.techs.includes('militaryRegistry'));assert.equal(elapsed,remaining);
   progress[state]=[firstDay,elapsed];restore(world);
  }
- assert.deepEqual(progress.absent,[12.25,9]);assert.deepEqual(progress.intact,[15.925,7]);
+ assert.deepEqual(progress.absent,[12.3,9]);assert.deepEqual(progress.intact,[15.99,7]);
  assert.deepEqual(progress.destroyed,progress.absent);assert.deepEqual(progress.repaired,progress.intact);
 });
 
 test('a paid research project can only draw the bonus of reachable working external workshops',()=>{
  const s=newCampaign(2,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
- const site=metropolitanMembers(s,c).find(n=>n.kind==='junction');
+ const site=metropolitanMembers(s,c).find(n=>n.citySize==='small'&&constructionSiteAvailable(s,c,n.id));
  s.campaign.ai.lastPlanDay=s.campaign.day;
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='research')c.domestic.cooldowns[key]=100;
  assert.equal(assignDomestic(s,c.id,'technology','dun'),null);assert.equal(beginExecution(s),null);

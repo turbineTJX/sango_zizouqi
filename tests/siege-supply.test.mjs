@@ -7,10 +7,9 @@ function nextDays(s,count=2){const end=s.campaign.day+count;for(let i=0;i<20&&s.
 
 function siege(columns=1){
  const s=fieldCampaign();
- for(const c of s.cities.filter(c=>c.owner==='yuan'))c.kind='gate';
- for(const a of s.armies.filter(a=>a.faction==='yuan'))a.stationary=true;
  const ids=['a1'];for(let i=1;i<columns;i++){const first=s.armies.find(a=>a.id==='a1');assert.equal(splitCampaignArmy(s,'a1',[first.units.at(-1).id]),null);ids.push(s.armies.at(-1).id);}
  for(const id of ids){assert.equal(orderCampaignArmy(s,id,'guandu'),null);approachDestination(s,s.armies.find(a=>a.id===id));}beginExecution(s);
+ for(const a of s.armies.filter(a=>a.faction==='yuan')){a.route=[];a.target=null;a.task='驻守';}
  for(let i=0;i<20&&!activeBattles(s).some(r=>r.cityId==='guandu'&&ids.every(id=>r.armyIds.includes(id)));i++){for(const b of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,b.id,false);if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
  const r=activeBattles(s).find(r=>r.cityId==='guandu');assert.ok(r);assert.equal(r.kind,'siege');
  const a=s.armies.find(a=>a.id==='a1');assert.equal(a.travel,null);
@@ -33,7 +32,6 @@ test('a real siege receives daily grain outside the enemy city and resumes deter
 
 test('siege supplies stop when the single connecting road is cut',()=>{
  const {s,a,r}=siege(),c=s.cities.find(c=>c.id==='baima'),ids=c.units.filter(u=>u.troops>0&&!u.mission).slice(0,2).map(u=>u.id);assert.equal(ids.length,2);
- s.cities.find(c=>c.id==='guandu').kind='city';
  for(const [i,road] of ['main'].entries()){
   const blocker=fieldFromCity(s,c.id,{ids:[ids[i]]});blocker.location='guandu';blocker.travel={from:'guandu',to:'xuchang',progress:20,road};blocker.route=[];blocker.stationary=true;
 

@@ -36,22 +36,25 @@ export async function openSaveStorage({database=SAVE_DATABASE,indexedDB:factory}
   // an asynchronous queue. IndexedDB serializes writes in submission order.
   return new Promise((resolve,reject)=>{
    let tx,request;
+   const fail=error=>{try{tx?.abort();}catch{}reject(error);};
    try{
     tx=db.transaction(['slots','slot-versions'],mode,mode==='readwrite'?{durability:'strict'}:undefined);
     tx.oncomplete=()=>resolve(typeof request==='function'?request():request?.result);
     tx.onabort=()=>reject(tx.error||new Error('存档写入未完成，原存档已保留'));
-    request=operation(tx.objectStore('slots'),tx.objectStore('slot-versions'));
-   }catch(error){try{tx?.abort();}catch{}reject(error);}
+    request=operation(tx.objectStore('slots'),tx.objectStore('slot-versions'),fail);
+   }catch(error){fail(error);}
   });
  }
  function changeSlot(key,expectedVersion,change){
   if(expectedVersion===undefined)return transaction('readwrite',change);
   // Check the selected revision and update both stores in one transaction.
-  return transaction('readwrite',(slots,versions)=>{
+  return transaction('readwrite',(slots,versions,fail)=>{
    const current=versions.get(key);let applied=false;
    current.onsuccess=()=>{
     if((current.result??null)!==expectedVersion)return;
-    change(slots,versions);applied=true;
+    // This callback runs after transaction()'s try block. Keep any synchronous
+    // failure (including metadata writes) on the same rollback path.
+    try{change(slots,versions);applied=true;}catch(error){fail(error);}
    };
    return ()=>applied;
   }).then(applied=>{if(!applied)throw new Error('存档已更新，请重新选择');});

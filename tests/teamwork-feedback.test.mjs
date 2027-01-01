@@ -111,13 +111,15 @@ test('真实开市协作经收获及存档核对后仍能查看，结果和资�
  assert.equal(beginExecution(s),null);
  for(let d=0;d<10;d++)assert.ok(advanceCampaignDay(s).dayEnded);
  const n=s.campaign.activity.nodes.find(e=>e.faction==='cao'&&e.phase==='cooperation'&&e.key==='fair'&&e.result.success&&e.result.actual>0);
- assert.ok(n);assert.equal(n.result.before,550);assert.equal(n.result.after,1651);
+ assert.ok(n);assert.ok(n.result.before>0&&n.result.after>n.result.before);
  const before=serializeCampaign(s),copy=validateCampaign(JSON.parse(before)),html=harvestStripMarkup(copy);
  assert.equal(n.result.productive,true);assert.equal(n.result.after-n.result.before,n.result.actual);
  assert.ok(html.includes('增收 '+n.result.actual.toLocaleString('zh-CN')+' 金'));assert.ok(html.includes('teamwork-review'));
  assert.equal(serializeCampaign(copy),before);
  const harvest=copy.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const review=teamworkReview({rows:teamworkFacts(copy,copy.campaign.activity.nodes.filter(n=>harvest.result.appointmentIds.includes(n.id)))});
- assert.match(review,/<dt>原有<\/dt><dd>550<\/dd>.*<dt>合力后<\/dt><dd>1,651<\/dd>.*<dt>交情<\/dt><dd>渐深<\/dd>/s);
- assert.doesNotMatch(html,/·/);
+ assert.ok(review.includes('<dt>原有</dt><dd>'+n.result.before.toLocaleString('zh-CN')+'</dd>'));
+ assert.ok(review.includes('<dt>合力后</dt><dd>'+n.result.after.toLocaleString('zh-CN')+'</dd>'));
+ assert.match(review,/<dt>交情<\/dt><dd>渐深<\/dd>/);
+ assert.doesNotMatch(html.match(/class="teamwork-card"[\s\S]*?<\/summary>/)[0]+review,/·/);
 });

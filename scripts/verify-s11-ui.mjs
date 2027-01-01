@@ -1,9 +1,12 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 // Run in an isolated browser context. Pass --release to test the binary data pack.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
+import {isMainCity} from '../city-classification.mjs';
+import {newCampaign} from '../strategic-campaign.mjs';
 import {BUILTIN_SCENARIOS} from '../national-scenarios.mjs';
 import {buildCodeRelease,buildLocalPreview,ROOT} from './release-lib.mjs';
 
@@ -57,7 +60,7 @@ try{
  await page.screenshot({path:join(out,'mobile.png')});
  await page.setViewportSize({width:1366,height:768});
  await page.locator('[data-scenario="'+entries[0].id+'"]').click();
- const rows=page.locator('.opening-directory tbody tr');
+ const rows=page.locator('.opening-directory tbody tr'),opening=newCampaign(15,entries[0].id);
  for(const [lord,cities,posts,freeAgent] of [
   ['赵匡胤',{陈留:9,谯:8,小沛:8},{赵匡胤:'陈留',岳飞:'谯',韩世忠:'小沛'},'王安石'],
   ['刘邦',{成都:11,汉中:9,梓潼:9},{韩信:'汉中',卫青:'梓潼',萧何:'成都'},'贾谊']
@@ -66,7 +69,10 @@ try{
   await page.locator('.force-numbers [data-tab="cities"]').click();
   await rows.first().waitFor();
   const counts=await rows.evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.cells[0].textContent,Number(r.cells[3].textContent)])));
-  assert.deepEqual(counts,cities);
+  const owner=opening.cities.find(c=>c.name===Object.keys(cities)[0]).owner;
+  const expected={...cities};
+  for(const c of opening.cities)if(c.owner===owner&&!isMainCity(c))expected[c.name]=0;
+  assert.deepEqual(counts,expected);
   if(lord==='赵匡胤')await page.screenshot({path:join(out,'song-cities.png')});
   await page.locator('.opening-directory [data-tab="officers"]').click();
   for(const [name,city] of Object.entries(posts)){
@@ -192,10 +198,9 @@ try{
  if(process.argv.includes('--manual')){
   const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs');
   const sourceHash=sha(JSON.stringify(await runtimeSources(ROOT)));
-  const file='images/player-actions/s11-pursuits.webp',path=join(ROOT,'docs/images/player-actions/captures.json');
-  await sharp(join(out,'pursuits-mobile.png')).webp({quality:90}).toFile(join(ROOT,'docs',file));
-  const captures=JSON.parse(await readFile(path,'utf8'));
-  captures['s11-pursuits']={title:'血色衣冠 · 在羁绊一览中查求贤搭档',file,group:'s11-pursuits',
+  const file='images/player-actions/s11-pursuits.webp',{path,captures,imagePath}=await manualCaptureOutput('http://127.0.0.1:'+port);
+  await sharp(join(out,'pursuits-mobile.png')).webp({quality:90}).toFile(imagePath('s11-pursuits'));
+  captures['s11-pursuits']={playtestArt:false,title:'血色衣冠 · 在羁绊一览中查求贤搭档',file,group:'s11-pursuits',
    sample:'本篇开局，查闽的求贤建议。两人同阵按无宝物试算，实际出仕和配船另计。',
    viewport:{width:390,height:844},capturedAt:new Date().toISOString(),sourceHash};
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');

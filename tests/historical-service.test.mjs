@@ -113,7 +113,9 @@ test('本城接待按预览收费，普通接洽两次，失败冷却，满进�
 });
 
 test('在野者仍能接受别家，失去主城、曾经任职或主君交恶均不享受初仕便利',()=>{
- const s=world(),p=applicant(s,'luoyang'),r=s.campaign.talent.records[id];
+ // Chang'an borders Chenliu on the current graph. Luoyang now has
+ // intervening field posts, so it cannot supply a local contact.
+ const s=world(),p=applicant(s,'town-18'),r=s.campaign.talent.records[id];
  assert(discoverTalent(s,id,'force-6'));
  assert(willingness(s,id,'cao').interest>0);
  assert.equal(willingness(s,id,'force-6').interest,undefined);

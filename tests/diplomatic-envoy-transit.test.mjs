@@ -31,8 +31,8 @@ function visit(duration=90){
  const {p,o}=proposeDiplomatic(s,{goal:'alliance',other:'yuan',relation:62,clauses:[
   {kind:'nonaggression',from:'cao',to:'yuan',duration:180},
   {kind:'nonaggression',from:'yuan',to:'cao',duration:180},
-  {kind:'restrictAid',from:'cao',to:'yuan',duration:180,enemy:'force-14'},
-  {kind:'restrictAid',from:'yuan',to:'cao',duration:180,enemy:'force-14'},
+  // The two courts have no common frontier with force-14 in this opening.
+  // Negotiate the alliance itself without an unrelated pledge to bar aid.
   {kind:'alliance',from:'cao',to:'yuan',duration:180,enemy:'force-14'}
  ]});
  assert.ok(o.unit.mission.route.includes(gate));

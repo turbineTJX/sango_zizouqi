@@ -38,10 +38,10 @@ test('projected sites follow their own kind and replacement road lengths',()=>{
 });
 
 test('contact queries separate worlds and expire before a new blockade or exception',()=>{
- const s=newCampaign(217,'guandu-200'),enemy=fieldFromCity(s,'ye'),path=adjacentCityPath(s,'xuchang','chenliu');assert.ok(path);
- assert.equal(withReadQueries(()=>localContact(s,'xuchang','chenliu')),true);
+ const s=newCampaign(217,'guandu-200'),enemy=fieldFromCity(s,'ye'),path=adjacentCityPath(s,'xuchang','junction:chenliu:xuchang');assert.ok(path);
+ assert.equal(withReadQueries(()=>localContact(s,'xuchang','junction:chenliu:xuchang')),true);
  enemy.travel={from:'xuchang',to:path[0],road:'main',progress:1};
- withReadQueries(()=>{assert.equal(localContact(s,'xuchang','chenliu'),false);assert.equal(localContact({...s,armies:[]},'xuchang','chenliu'),true);});
- assert.throws(()=>withReadQueries(()=>{localContact(s,'xuchang','chenliu');throw Error('closed');}),/closed/);
- enemy.travel=null;assert.equal(localContact(s,'xuchang','chenliu'),true);
+ withReadQueries(()=>{assert.equal(localContact(s,'xuchang','junction:chenliu:xuchang'),false);assert.equal(localContact({...s,armies:[]},'xuchang','junction:chenliu:xuchang'),true);});
+ assert.throws(()=>withReadQueries(()=>{localContact(s,'xuchang','junction:chenliu:xuchang');throw Error('closed');}),/closed/);
+ enemy.travel=null;assert.equal(localContact(s,'xuchang','junction:chenliu:xuchang'),true);
 });

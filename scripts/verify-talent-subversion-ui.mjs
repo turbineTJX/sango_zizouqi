@@ -1,3 +1,4 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -45,10 +46,10 @@ try{
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,cases:['visible','fogged','captive'],desktop:true,mobile:true,readOnly:true,reload:true,errors},null,2));console.log('Live officer sight and captive loyalty UI passed on desktop/mobile, including fog, read-only browsing and reload.');
  if(process.argv.includes('--manual')){
   const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs'),sources=await runtimeSources(process.cwd()),sourceHash=sha(JSON.stringify(sources));
-  const path='docs/images/player-actions/captures.json',captures=JSON.parse(await readFile(path,'utf8'));
+  const {path,captures,imagePath}=await manualCaptureOutput(process.env.GAME_URL||'http://127.0.0.1:4285');
   for(const [kind,id,title]of [['visible','officer-current-sight','当前视野内实时查看敌方武将能力与忠诚'],['captive','captive-current-loyalty','我方关押的俘虏可查看当前能力与忠诚'],['fogged','officer-lost-sight','失去视野后人物详情退出当前名册']]){
-   await sharp(`${out}/${kind}-desktop.png`).webp({quality:85}).toFile(`docs/images/player-actions/${id}.webp`);
-   captures[id]={title,file:`images/player-actions/${id}.webp`,group:'talent-subversion',sample:'实时视野与俘虏机制演示输入，不是自然局验收',viewport:{width:1440,height:1000},capturedAt:new Date().toISOString(),sourceHash};
+   await sharp(`${out}/${kind}-desktop.png`).webp({quality:85}).toFile(imagePath(id));
+   captures[id]={playtestArt:false,title,file:`images/player-actions/${id}.webp`,group:'talent-subversion',sample:'实时视野与俘虏机制演示输入，不是自然局验收',viewport:{width:1440,height:1000},capturedAt:new Date().toISOString(),sourceHash};
   }
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');
  }

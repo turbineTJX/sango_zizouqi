@@ -35,7 +35,7 @@ function outcomes(s,city,key){
 
 function checkFinanceRow(html,resource,recurring,immediate){
  const cells=[recurring,immediate,recurring+immediate].map(n=>'<td>'+n.toLocaleString('zh-CN')+'</td>').join('');
- assert.ok(html.includes('<tr><th>'+resource+'</th>'+cells+'</tr>'),resource+' ledger row '+cells);
+ assert.ok(html.replace(/<(?!\/?(?:tr|th|td)\b)[^>]*>/g,'').includes('<tr><th>'+resource+'</th>'+cells+'</tr>'),resource+' ledger row '+cells);
 }
 
 function checkLedger(s,city,resource,label,recurring,immediate){
@@ -87,9 +87,9 @@ test('two sales credit their actual net cash alongside market work while grain s
  assert.deepEqual(sales.map(n=>[n.result.actual,n.result.spent]),[[1200,30],[1200,30]]);
  assert.equal(outcomes(s,city,'fair')[0].result.actual,225);
  assert.equal(city.domestic.production.gold,225);
- assert.equal(city.gold,gold+225+186*2+612-city.payroll.lastPaid);
- assert.equal(city.grain,grain-rations-2400+2339);
- const row=checkLedger(s,city,'gold','金',612,225+186*2);
+ assert.equal(city.gold,gold+225+186*2+615-city.payroll.lastPaid);
+ assert.equal(city.grain,grain-rations-2400+2352);
+ const row=checkLedger(s,city,'gold','金',615,225+186*2);
  assert.equal(row.work.grain,0);
  for(const {result} of sales){
   assert.equal(result.saleGross,216);
@@ -142,8 +142,8 @@ test('when only 310 grain is left for two promised sales, only the first 25 net 
  city.budget.grainReserve=grain-rations-protection-310;
  advanceTo(s,11);
  assert.deepEqual(outcomes(s,city,'sell').map(n=>[n.result.actual,n.result.saleGross,n.result.spent]),[[310,55,30],[0,0,0]]);
- const row=checkLedger(s,city,'gold','金',612,225+25);
- assert.equal(city.gold,gold+225+25+612-city.payroll.lastPaid);
+ const row=checkLedger(s,city,'gold','金',615,225+25);
+ assert.equal(city.gold,gold+225+25+615-city.payroll.lastPaid);
  assert.equal(city.grain,grain-rations-310+row.credited.grain);
  assert.equal(city.grain-row.credited.grain,city.budget.grainReserve+protection);
 });

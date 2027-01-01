@@ -29,7 +29,7 @@ import {siegeDefensePlan} from './siege-defense.mjs';
 import {planPrisoners} from './captive-affairs.mjs';
 import {settleCourt,pendingCourt,validateCourt} from './succession.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
-import {isMainCity,factionHasMainCity} from './city-classification.mjs';
+import {isMainCity,factionHasMainCity,unifyingFaction} from './city-classification.mjs';
 import {missionOfficer,residentOfficer} from './city-personnel.mjs';
 import {validateOfficerMission} from './officer-missions.mjs';
 import {updateCaptives,displaceCityOfficers} from './officer-fates.mjs';
@@ -622,8 +622,8 @@ function finishPreparedDay(s){
   if(boundary)advanceBanditCamps(s);
   updateVision(s);
   const focused=battleRecord(s,c.focusId);if(focused&&!battleVisible(s,focused)){delegateCurrent(s);c.resumeId=null;}
-  if(s.campaign.allAI){const winner=s.cities.find(isMainCity)?.owner;if(winner&&winner!=='neutral'&&s.cities.filter(isMainCity).every(c=>c.owner===winner))s.finished='victory';}
-  else if(s.cities.filter(isMainCity).every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
+  if(s.campaign.allAI){if(unifyingFaction(s))s.finished='victory';}
+  else if(unifyingFaction(s)===playerFaction(s))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
   if(boundary){c.planningStocks=harvestStocks(s);c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
   if(pendingCourt(s))return {paused:true,court:true,dayEnded:true};
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
@@ -656,7 +656,7 @@ function validateCampaignInCatalog(value){
   fail(!c?.scenarioId?.startsWith('custom-play:')||!!c.scenarioDocument,'自建剧本缺少开局快照');
   fail(c?.scenarioId===undefined||!!nationalScenario(c.scenarioId),'天下剧本无效');
   fail(typeof c.allAI==='boolean'&&(!c.allAI||!!c.scenarioId),'全 AI 观战状态无效');
-  fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities.find(isMainCity)?.owner!=='neutral'&&value.cities.filter(isMainCity).every(t=>t.owner===value.cities.find(isMainCity).owner),'全 AI 观战结束状态无效');
+  fail(!c.allAI||value.finished===null||value.finished==='victory'&&!!unifyingFaction(value),'全 AI 观战结束状态无效');
   fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'全 AI 观战不能接管战场');
   fail(value.testScenario===undefined&&value.pending===null&&value.report===null,'战略存档状态不一致');
   validateRevolts(value,fail);

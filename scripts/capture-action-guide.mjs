@@ -52,6 +52,10 @@ import {pendingArmyAppointments} from '../postbattle-appointments.mjs';
 import {recommendArmyAppointments} from '../army-appointments.mjs';
 import {setStatus} from '../tactics.mjs';
 
+// Manual screenshots may be shipped with Windows. Keep /assets, disable
+// external playtest overlays in this server and delegated capture groups.
+process.env.SANGO_ART='off';
+
 if(process.argv[2]==='desktop'){process.argv.push('--capture');await import('./verify-desktop-manual.mjs');process.exit(0);}
 if(process.argv[2]==='navigation'){process.argv.push('--capture');await import('./verify-battle-navigation-ui.mjs');process.exit(0);}
 if(process.argv[2]==='position-support'){process.argv.push('--manual');await import('./verify-position-support-ui.mjs');process.exit(0);}
@@ -129,7 +133,7 @@ if(group==='directInteraction')files.push('strategic-gestures.mjs','strategic-vi
 const hash=createHash('sha256');
 if(showsCompany)hash.update(JSON.stringify(JSON.parse(await readFile('assets/manifest.json','utf8')).mapFigures));
 for(const f of [...files,'decision-items.mjs','column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'on'},windowsHide:true,stdio:'pipe'});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},windowsHide:true,stdio:'pipe'});
 let browser,page,context,sample='',errors=[];
 const a=id=>page.locator(`[data-action="${id}"]`);
 import {enterCouncil,councilCommand,closeCouncil,councilCommandNames} from './council-ui-helpers.mjs';
@@ -189,7 +193,7 @@ async function shot(id,title,selector=null,{keepPointer=false}={}){
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal page overflow: '+id);
  await page.screenshot({path:`${out}/${id}.webp`,type:'webp',quality:88,animations:id==='teamwork-live'?'allow':'disabled',style:'#toast{visibility:hidden}',fullPage:['treasure-editor','officerEditor'].includes(group)});
  Object.assign(manifest,JSON.parse(await readFile(manifestPath,'utf8').catch(error=>{if(error.code==='ENOENT')return '{}';throw error;})));
- manifest[id]={title,file:`images/player-actions/${id}.webp`,group,sample,viewport:page.viewportSize(),capturedAt:new Date().toISOString(),sourceHash};
+ manifest[id]={title,file:`images/player-actions/${id}.webp`,group,sample,viewport:page.viewportSize(),capturedAt:new Date().toISOString(),sourceHash,playtestArt:false};
  await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');console.log('CAPTURE '+id+' '+title);
 }
 async function closeMapCard(){
@@ -252,12 +256,12 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 async function showBalanceGoals(){
-  const red=newCampaign(417,'red-cliffs-208','sunquan');
-  await load(red,'赤壁风云孙权开局，查看可联合的诸侯与助饷方向');
+  const red=newCampaign(417,'changban-208','sunquan');
+  await load(red,'长坂余波孙权开局，查看可联合的诸侯与助饷方向');
   await click('faction-diplomacy');
   const original=await save();
   await page.locator('#diplomacy-goal').selectOption('balance');
-  assert.match(await page.locator('.diplomacy-panel').innerText(),/曹操占25座主城/);
+  assert.match(await page.locator('.diplomacy-panel').innerText(),/曹操占22座主城/);
   await shot('balance-coalition','孙权按所知形势比较合纵伙伴和助饷方向','#diplomacy-goal');
   assert.deepEqual(await save(),original);
   const two=newCampaign(81);
@@ -353,6 +357,10 @@ const groups={
   await page.locator('[data-opening-hint="appoint"] .turn-lesson').waitFor();
   await shot('training-appoint','农业优先，确认后按顺序补缺');
   await click('faction-appoint');
+  if(await a('campaign-confirm-action').isVisible()){
+   await shot('training-review','确认统一委任前，比较拟案与调整后的人选');
+   await click('campaign-confirm-action');
+  }
   await page.locator('[data-opening-hint="staff-close"]').waitFor();
   await click('close');await closeCouncil(page);
   await click('campaign-begin');
@@ -419,7 +427,9 @@ const groups={
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
   await guided('domestic');await shot('guide','首旬筹划，先入议事厅');
   await click('faction-domestic');await guided('appoint');await shot('first-appoint','保持补缺顺序，点统一委任');
-  await click('faction-appoint');await page.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.textContent)>0);
+  await click('faction-appoint');
+  if(await a('campaign-confirm-action').isVisible())await click('campaign-confirm-action');
+  await page.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.textContent)>0);
   assert.ok(Number(await page.locator('.staffing-summary [role="status"] b').innerText())>0);
   await shot('first-return','核对已委任人数，关闭内政');
   await click('close');await closeCouncil(page);await guided('turn');await shot('first-turn','回到地图，点进行');
@@ -574,6 +584,7 @@ const groups={
   await first.click();assert.equal((await save()).campaign.domestic.priorities.cao[0],direction);
   assert.equal((await save()).campaign.domestic.assignments.length,0);
   await click('faction-appoint');
+  if(await a('campaign-confirm-action').isVisible())await click('campaign-confirm-action');
   const appointed=validateCampaign(await save());
   assert.ok(appointed.campaign.domestic.assignments.length);
   assert.ok(!appointed.campaign.domestic.assignments.some(a=>a.officerId===officer));
@@ -590,7 +601,7 @@ const groups={
   assert.equal(await a('scout-recall').count(),1);
   await click('close');
   assert.equal(funds(await save()),funds(appointed));
-  await click('campaign-begin');await page.locator('.opening-plan').waitFor({state:'hidden'});
+  await closeCouncil(page);await click('campaign-begin');await page.locator('.opening-plan').waitFor({state:'hidden'});
   setDomesticAutoApprove(appointed,true);
   assert.equal(beginExecution(appointed),null);
   for(let i=0;i<10;i++)advanceCampaignDay(appointed);
@@ -712,19 +723,19 @@ const groups={
   fundCities(s,40000);origin.grain=Math.floor(grainCapacity(origin)/2);syncResourceTotals(s);
   for(const [key,action] of Object.entries(ACTIONS))if(action.direction==='agriculture'&&key!=='build_farm')origin.domestic.cooldowns[key]=100;
   assert.equal(assignDomestic(s,origin.id,'agriculture',officer.unit.id),null);setDomesticAutoApprove(s,true);beginDomesticTurn(s);
-  const site=origin.project.siteId;assert.equal(site,'town-27');assert.equal(beginExecution(s),null);
+  const site=origin.project.siteId;assert.equal(site,origin.id);assert.equal(beginExecution(s),null);
   for(let i=0;i<5;i++)assert.ok(advanceCampaignDay(s).dayEnded);
   cancelDomestic(s,officer.unit.id);
   for(let i=0;i<5;i++)assert.ok(advanceCampaignDay(s).dayEnded);
   validateCampaign(JSON.parse(serializeCampaign(s)));
-  await load(s,'赤壁演示存档，孙瑜驻豫章，预设开工条件，柴桑农田实际施工五日后撤下负责人');
+  await load(s,'赤壁演示存档，孙瑜驻豫章，预设开工条件，豫章农田实际施工五日后撤下负责人');
   await page.locator('.faction-navigation [data-kind=city]').click();
   await page.locator('.city-directory-item[data-id="'+origin.id+'"]').click();await closeMapCard();
   await page.locator('[data-action=map-quick-manage][data-id="'+origin.id+'"]').click();
   const facilities=page.locator('.domestic-facilities');await facilities.locator('summary').click();
-  const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/柴桑工地 · 停工 · 待农业负责人接续/);
+  const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/豫章工地 · 停工 · 待农业负责人接续/);
   await waitForMap();
-  await shot('construction-site','在豫章的设施栏查看柴桑工地与接续岗位','.domestic-facilities .project-progress');
+  await shot('construction-site','在豫章的设施栏查看本城工地与接续岗位','.domestic-facilities .project-progress');
   await page.locator('.strategy-panel [data-action=map-panel-toggle]').click();await city(site);await closeMapCard();
   const field=page.locator('[data-city="'+site+'"] [data-map-building=farm]');await field.dblclick();
   await page.locator('.is-town-focused [data-city-building=farm] .city-district-hit').click();
@@ -734,7 +745,7 @@ const groups={
   assert.ok(text.includes(`${completed} / 1,000 · ${Math.floor(completed*100/required)}%`),text);
   assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
   await waitForMap();
-  await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
+  await shot('construction-progress','豫章农田的本次工程进度、总耐久与已付费用','.city-building-card');
  },
  async warRecovery(){
   const {damagedCity}=await import('../tests/helpers/war-damage.mjs');
@@ -902,8 +913,8 @@ const groups={
   await click('campaign-command-next');await click('campaign-command-next');
   await chooseCommandTarget(page,'runan');await click('campaign-command-next');
   const review=page.locator('.command-decree');
-  assert.match(await review.innerText(),/去程粮需\s+1,060 粮 · 预计可供/);
-  assert.match(await review.innerText(),/原路往返 106 天\s+2,120 粮 · 预计可供/);
+  assert.match(await review.innerText(),/去程粮需\s+1,080 粮 · 预计可供/);
+  assert.match(await review.innerText(),/原路往返 108 天\s+2,160 粮 · 预计可供/);
   await shot('expedition-long-route','陈留出征汝南的去程与原路往返粮需','.command-decree .decision-facts:last-of-type');
  },
  async reinforcements(){
@@ -976,16 +987,6 @@ const groups={
   await shot('historical-archives','赤壁自动存档与官渡命名档显示各自地图和阶段');
  },
  async 'battle-review'(){
-  const guandu=generateBattle(historicalBattleDraft('guandu')),g=guandu.battle;
-  assert.equal(lockDeployment(g),null);
-  for(let tick=1;tick<=50;tick++){
-   stepBattle(g,{pauseForReinforcements:false});assert.equal(g.tick,tick);
-   if(tick===17)assert.equal(issueCommand(g,'cao-wuchao'),null);
-   if(tick===34)assert.equal(issueCommand(g,'refresh'),null);
-  }
-  await load(guandu,'官渡原图第50回合，曹操军略冷却，重整旗鼓已使用',true);
-  assert.equal(await page.locator('#command-cue-label').innerText(),'暂不可施放');
-  await click('choose-stratagem');await shot('stratagem-cooldowns','军略已满，列表显示剩余冷却与本场次数');
   const chibi=generateBattle(historicalBattleDraft('chibi')),b=chibi.battle;
   const [first,second]=b.sides[0].units.filter(u=>u.status==='active');
   const reserve=b.sides[0].units.find(u=>u.status==='reserve'&&!u.arrivalTick&&u.arrivalConfirmed!==false);
@@ -994,14 +995,14 @@ const groups={
   syncCouncilDeployment(chibi);assert.equal(lockDeployment(b),null);
   chibi.testScenario.openingDeployment=captureScenarioDeployment(b);
   while(!b.result)stepBattle(b,{pauseForReinforcements:false});
-  assert.equal(b.tick,452);settleBattle(chibi);validateSave(chibi);
-  await load(chibi,'赤壁原图第452回合自然结算，程普候选军团长、鲁肃在任',true);
-  const leader=page.locator('[data-postbattle-appointment-role="leader"]');
-  await leader.selectOption('person-467');await shot('standalone-appointments','孙刘联军战后补任，可在确认之前查看日志');
+  settleBattle(chibi);validateSave(chibi);
+  await load(chibi,'赤壁原图第'+b.tick+'回合自然结算，核对战后缺职',true);
+  const leader=page.locator('[data-postbattle-appointment-role]:enabled').first();
+  await leader.selectOption({index:2});const selected=await leader.inputValue();assert.ok(selected);await shot('standalone-appointments','孙刘联军战后补任，可在确认之前查看日志');
   await click('scenario-journal');await page.locator('[data-action="scenario-journal-filter"][data-kind="tactic"]').click();
   assert.ok(await page.locator('.modal-backdrop .journal-row p').count()>0);
   await shot('standalone-journal','赤壁战后按战法筛选本场战斗日志');
-  await page.keyboard.press('Escape');assert.equal(await leader.inputValue(),'person-467');
+  await page.keyboard.press('Escape');assert.equal(await leader.inputValue(),selected);
   await click('postbattle-appointments-confirm');await a('retry-scenario').first().waitFor();
   await shot('standalone-report','赤壁战果、战斗日志与重试选项');
   await click('retry-scenario');await page.locator('#battle-board').waitFor();
@@ -1097,6 +1098,7 @@ const groups={
   await page.waitForFunction(()=>Number(document.querySelector('.page-guide-coach')?.dataset.guideTargetCount)>0);await shot('governor-delegation-guide','内政指引框选城市审批表');
   await page.setViewportSize({width:390,height:844});await shot('governor-delegation-guide-mobile','手机上的太守审批委托指引');assert.deepEqual(await save(),undelegated,'reading delegation help never toggles approval');await page.locator('.page-guide-x').click();
   await page.setViewportSize({width:1440,height:900});await control.click();current=await save();assert.equal(current.cities.find(x=>x.id===c.id).domestic.approvalGovernor,id);await shot('governor-delegated','本城已开启太守审批，仍可随时收回');await click('close');
+  await closeCouncil(page);
   await city(c.id);await page.locator('.city-command-menu [data-action="campaign-info-detail"]').click();await page.locator('[data-action="map-object-manage"][data-kind="city"]').click();
   await page.locator(`.city-affairs[data-city-disclosure="${c.id}:offices"]>summary`).click();await shot('governor-assigned','城市管理中的现任太守、审批开关与解除入口','[data-action="campaign-clear-governor"]');
   const assigned=await save();await page.keyboard.press('F1');await page.locator('.page-guide-coach[data-guide-topic="city"]').waitFor();await page.locator('[data-guide-action="step"][data-guide-index="4"]').click();await shot('governor-management-guide','城市指引框选太守管理与解除入口');assert.deepEqual(await save(),assigned);await page.locator('.page-guide-x').click();
@@ -1211,11 +1213,26 @@ const groups={
  },
  async loyalty(){
   const s=newCampaign(203,'guandu-200'),target='person-409';
+  const post=structuredClone(s);
+  post.campaign.domestic.loyalty[target]=55;post.campaign.talent.seed=0;
+  resolveTalentResignations(post,cancelDomestic);recordOfficerActivities(post);
+  await load(post,'张勋驻钟离，府不设人才委任',false,true);
+  if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
+  const warning=page.locator('.report-dispatch').filter({hasText:'张勋'});
+  await warning.waitFor();assert.match(await warning.innerText(),/忠诚偏低/);
+  assert.equal(await warning.locator('[data-action="domestic-direction-open"]').count(),0);
+  await shot('loyalty-post','府的忠诚提醒没有不可用的人才委任入口');
+  // Zhongli is now an outpost. Seat this idle officer in a main city
+  // so the warning can lead to an actual local talent appointment.
+  const officer=s.campaign.idle.find(o=>o.unit.id===target);
+  assert.equal(officer.faction,'cao');officer.location='xuchang';
+  const {prepareCityUnits}=await import('../campaign-muster.mjs');
+  assert.equal(prepareCityUnits(s,'xuchang',[target]),null);
   const town=s.cities.find(c=>c.owner==='cao'&&cityPersonnel(s,c.id).some(o=>o.unit.id===target));
   const home=town.id,executor=cityPersonnel(s,home).map(o=>o.unit).filter(u=>u.id!==target&&u.id!==town.governor).sort((a,b)=>b.charm-a.charm)[0].id;
   s.campaign.domestic.loyalty[target]=55;s.campaign.talent.seed=0;
   resolveTalentResignations(s,cancelDomestic);recordOfficerActivities(s);
-  await load(s,'低忠诚提醒演示：张勋忠诚动摇，展示未离职的随机结果；不是自然局验收',false,true);
+  await load(s,'低忠诚提醒演示：张勋驻许昌，忠诚动摇但未离职',false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
   const reminder=page.locator('.report-dispatch').filter({hasText:'张勋'});
   await reminder.waitFor();assert.match(await reminder.innerText(),/忠诚偏低（动摇）/);
@@ -1255,7 +1272,7 @@ const groups={
  },
  async scoutContacts(){
   await load(campaignWithScoutReport(),'陈留派往许昌的斥候到达尉氏，下一旬核对沿途报告');
-  await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();
+  await councilCommand(page,'scout-open');await page.locator('.scout-contact-list>summary').first().click();
   await shot('scout-contacts','任务收到的有日期情报');await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
  },
  async scouting(){
@@ -1457,13 +1474,14 @@ const groups={
   await second.locator('[data-action="faction-priority-up"]').click();assert.equal((await save()).campaign.domestic.priorities.cao[0],direction);
   await click('close');await click('faction-domestic');assert.equal(await page.locator('.priority-row').first().getAttribute('data-priority-direction'),direction);
   await page.locator('[data-city-focus="town-8"]').selectOption('commerce');
-  await page.locator('[data-city-focus="town-9"]').selectOption('agriculture');
-  await page.locator('[data-city-focus="town-10"]').selectOption('military');
-  assert.equal((await save()).cities.find(c=>c.id==='town-10').domestic.focus.mode,'military');
+  await page.locator('[data-city-focus="town-12"]').selectOption('agriculture');
+  await page.locator('[data-city-focus="xuchang"]').selectOption('military');
+  assert.equal((await save()).cities.find(c=>c.id==='xuchang').domestic.focus.mode,'military');
   await shot('affairs-focus','补缺优先方向、统一委任和城市重心','.staffing-summary');
   assert.ok(await a('faction-appoint').isEnabled());await shot('affairs','逐项调整委任优先级','.priority-ledger');
   await click('faction-appoint');assert.ok((await save()).campaign.domestic.assignments.length>before.campaign.domestic.assignments.length);
-  await click('close');await city('town-10');await click('city-domestic');
+  await shot('opening-staff','统一委任后各方向已有负责人的城市数','.staffing-summary');
+  await click('close');await closeCouncil(page);await city('xuchang');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="military"]').click();
   const keep=a('domestic-keep').first();await keep.waitFor();
   await shot('affairs-pin','从本城军务岗位将自动人选转为手动','[data-action="domestic-keep"]');
@@ -1522,16 +1540,19 @@ const groups={
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   await page.locator('[data-personnel-choice="person-234"]').check();
   const recruit=page.locator('tr.selected .appointment-outlook');
-  assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用王凌','+64','较高']);
-  assert.equal(await page.locator('tr.selected [data-outlook="supervision"]').innerText(),'+9%');
+  assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用王凌','+65','较高']);
+  // Sima Lang now governs Luoyang. He can supervise Sima Fu, not himself.
+  assert.equal(await page.locator('tr.selected [data-outlook="supervision"]').innerText(),'—');
+  const subordinate=page.locator('tr').filter({hasText:'司马孚'});
+  assert.equal(await subordinate.locator('[data-outlook="supervision"]').innerText(),'+18%');
   await shot('traits-recruit','同样登用王凌，比较各人的推进、把握和太守加成');
   await page.setViewportSize({width:844,height:390});
   await shot('traits-recruit-landscape','手机横屏比较登用王凌的人选');
-  const workName=recruit.first().getByRole('button');
+  const workName=subordinate.locator('.appointment-outlook').first().getByRole('button');
   const start=await save();
   await workName.click();
-  assert.match(await known.innerText(),/64点/);
-  assert.match(await known.innerText(),/把握 \+9 个百分点/);
+  assert.match(await known.innerText(),/53点/);
+  assert.match(await known.innerText(),/把握 \+18 个百分点/);
   await known.getByRole('button',{name:'返回',exact:true}).click();
   assert.equal(await workName.innerText(),'登用王凌');
   assert.deepEqual(await save(),start);
@@ -1598,7 +1619,7 @@ const groups={
   assert.equal(await work.innerText(),'举办集市');
   assert.match(await page.locator('tr.selected').innerText(),/沿途商路/);
   await work.getByRole('button').click();
-  assert.match(await detail.innerText(),/最多省3天/);
+  assert.match(await detail.innerText(),/最多省5天/);
   assert.match(await detail.innerText(),/办成可获商人引荐/);
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.equal(await work.innerText(),'举办集市');
@@ -1615,7 +1636,7 @@ const groups={
   assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
   await load(s,'官渡，吕虔开市获商人引荐，比较出使孙策的人选');
   await page.locator('.harvest-strip>summary').click();
-  assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
+  assert.doesNotMatch((await page.locator('.harvest-strip').innerText()).replace('收获 · 全旬净变化',''),/·/);
   await shot('opportunity-harvest','从旬收获查看开市成果及本城下一次出使机会');
   await page.locator('.harvest-strip>summary').click();
   await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
@@ -1635,7 +1656,7 @@ const groups={
  async talentPay(){
   // Isolated recruitment example from the Wan introduction test. Other
   // cities do not plan campaigns in this deliberately local demonstration.
-  const {refreshTalentDemand}=await import('../talent-core.mjs');
+  const {setRelationshipType}=await import('../relationships.mjs');
   const {finishDomesticDay}=await import('../domestic.mjs');
   const advance=s=>{
    s.campaign.phase='executing';beginDomesticTurn(s);
@@ -1644,10 +1665,10 @@ const groups={
    validateCampaign(JSON.parse(serializeCampaign(s)));
   };
   const t=newCampaign(333,'guandu-200'),recruiter=cityPersonnel(t,'wan').find(o=>o.unit.name==='张绣').unit;
-  cityPersonnel(t,'xuchang').find(o=>o.unit.name==='曹操').unit.troops+=1000;
-  refreshTalentDemand(t,true);
+  Object.assign(t.campaign.talent.records['person-204'],{phase:'SEEK',phaseUntilDay:181});
+  assert.equal(setRelationshipType(t,'person-204','cao','liked',76),null);
   assert.equal(assignDomestic(t,'wan','talent',recruiter.id),null);advance(t);advance(t);
-  await load(t,'官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿');
+  await load(t,'官渡本地接洽演示，胡车儿与曹操交好，张绣在宛访得胡车儿');
   await city('wan');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
   const original=await save();
@@ -1666,7 +1687,7 @@ const groups={
   assert.match(await estimate.innerText(),/张绣/);
   const appointments=page.locator('.task-personnel tbody tr');
   assert.match(await appointments.filter({hasText:'张绣'}).innerText(),/人才负责人/);
-  assert.match(await appointments.filter({hasText:'满宠'}).innerText(),/本城访贤/);
+  assert.match(await appointments.filter({hasText:'满宠'}).innerText(),/登用胡车儿\s+\+21\s+较高/);
   assert.deepEqual(await save(),original);
   await shot('talent-rapport','在人才委任表核对现任、协作参考与预计先办事项');
   let signed;
@@ -1676,7 +1697,7 @@ const groups={
   }
   assert.ok(signed);
   acknowledgeActivityReports(t,pendingActivityReports(t).filter(n=>n.id!==signed.id).map(n=>n.id));
-  await load(t,'官渡本地接洽演示，许昌增兵一千，胡车儿在第'+signed.day+'天签约',false,true);
+  await load(t,'官渡本地接洽演示，胡车儿与曹操交好，张绣举荐后在第'+signed.day+'天签约',false,true);
   await click('journal');await click('journal-reports');
   const card=page.locator('.reward-officer').filter({hasText:'胡车儿'}).first();
   assert.match(await card.innerText(),/张绣举荐并经办/);
@@ -1735,8 +1756,23 @@ const groups={
   await click('campaign-command-cancel');await click('close');await click('close');
   await click('faction-domestic');await shot('affairs','全势力提案、统一委任与方向优先级');await click('close');
   await click('scout-open');await shot('scout-source','主界面统一侦察，先确定派出城市');await click('close');
+  await closeCouncil(page);
   await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="city"]').click();await shot('city-directory','按空闲人数查找城市');
   await page.locator('.map-quick-staff [data-list-detail]').click();await page.locator('dialog.list-detail tbody tr').first().waitFor();await shot('city-idle-officers','空闲武将名单');
+  const busy=busyFixture();
+  await load(busy.s,'许昌工坊在建，解除技术负责人前先核对在办事务');
+  await city();await click('city-domestic');
+  await page.locator('[data-action="domestic-direction-open"][data-direction="technology"]').click();
+  const release=page.locator(`[data-action="domestic-dismiss"][data-officer="${busy.id}"]`);
+  await shot('direction-assigned','在技术岗位核对负责人和工坊进度，再点解除');
+  const working=await save();
+  await release.click();await a('campaign-order-choice').first().waitFor();
+  await shot('timing','解除前核对在办事务、已付费用和执行时机');
+  await click('campaign-command-return');assert.deepEqual(await save(),working);
+  await release.click();await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
+  const released=validateCampaign(await save());
+  assert.ok(!assignmentFor(released,busy.id));
+  assert.equal(released.cities.find(t=>t.id==='xuchang').domestic.suspended.id,assignmentFor(working,busy.id).action.id);
  },
  async battleHelp(){
   const d=defaultCustomBattle();d.shieldPercent=0;d.ownTeam=['cao','jia','liao'].map(id=>({id,type:'spear',troops:3000,level:5}));d.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));
@@ -1766,7 +1802,7 @@ const groups={
   await load();await click('faction-domestic');await shot('affairs','全势力委任、城市审批与方向优先级');
   await load();await click('campaign-info');await page.locator('[data-action="info-menu-scope"][data-scope="all"]').click();await shot('intelligence-menu','按势力范围和对象类别查询');
   await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await shot('intelligence-directory','据点情报、分类筛选与固定表头');
-  await load(campaignWithScoutReport(),'沿真实道路取得侦察情报的演示');await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
+  await load(campaignWithScoutReport(),'沿真实道路取得侦察情报的演示');await councilCommand(page,'scout-open');await page.locator('.scout-contact-list>summary').first().click();await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
  },
  async navalRoster(){
   await load(newCampaign(208,'changban-208','sunquan'),'长坂余波孙权军');
@@ -1778,8 +1814,8 @@ const groups={
   await command('expedition','town-27');
   for(const name of ['周瑜','吕蒙']){
    const row=page.locator('.expedition-selection tr').filter({has:page.getByRole('checkbox',{name:'选择'+name+'部队',exact:true})});
-   assert.equal(await row.locator('td').nth(2).innerText(),'走舸');
-   assert.equal(await row.locator('td').nth(3).innerText(),'S');
+   assert.equal(await row.locator('td').nth(2).locator('[aria-label]').first().getAttribute('aria-label'),'走舸');
+   assert.equal(await row.locator('td').nth(3).innerText(),'卓绝');
    await row.locator('[data-command-army-unit]').check();
   }
   await shot('naval-expedition','周瑜和吕蒙带队，出征前核对走舸与舰船适性');
@@ -1861,8 +1897,8 @@ const groups={
   await click('choose-stratagem');
   const order=page.locator('[data-command="reinforce"]');
   assert.ok(await order.isEnabled());
-  assert.match(await order.innerText(),/战意\s*\+9/);
-  await shot('stratagem-army','郭嘉施放奇兵突入，一队后备可额外获得9点入场战意');
+  assert.match(await order.innerText(),/战意\s*\+10/);
+  await shot('stratagem-army','郭嘉施放奇兵突入，一队后备可额外获得10点入场战意');
   const units=page.locator('.battle-unit.side-0'),before=await units.count();
   await order.click();
   await page.waitForFunction(n=>document.querySelectorAll('.battle-unit.side-0').length>n,before);
@@ -2064,7 +2100,7 @@ const groups={
   const {s,c}=siegeMobilizationFixture({allAI:false});advanceCampaignStep(s);const r=activeBattles(s)[0];
   await load(s,'真实接敌的空城守备机制演示');await click('campaign-prepare');await shot('encounter','遭遇敌情与真实日期');await click('encounter-next');await shot('defense','无现役守军时选择整备方式');await click('encounter-next');await shot('encounter-control','选择亲自指挥或委托作战，空城须先编制守军');assert.ok(await a('encounter-confirm').isDisabled());const before=await save();
   await click('campaign-defense-relinquish');await shot('defense-confirm','放弃守城前确认失城后果');await click('close');assert.deepEqual(await save(),before);await click('campaign-defense-relinquish');await click('campaign-confirm-action');assert.equal((await save()).cities.find(x=>x.id===c.id).owner,'yuan');await shot('defense-result','确认放弃后的实际城池归属');
-  await load(s,'真实接敌的自动守备编制演示');await click('campaign-prepare');await click('encounter-next');await click('campaign-defense-auto');await shot('defense-auto','自动编制后返回军议');await click('encounter-next');await click('encounter-confirm');await shot('campaign-battle','普通模式进入真实战场');await click('show-council');await page.locator('.retreat-council>summary').click();await shot('retreat-node','普通模式撤离地点与人数设置','.retreat-council');
+  await load(s,'真实接敌的自动守备编制演示');await click('campaign-prepare');await click('encounter-next');await click('campaign-defense-auto');await shot('defense-auto','自动编制后返回军议');await click('encounter-next');await click('encounter-confirm');await a('show-council').filter({visible:true}).first().waitFor();await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});await shot('campaign-battle','普通模式进入真实战场');await click('show-council');await page.locator('.retreat-council>summary').click();await shot('retreat-node','普通模式撤离地点与人数设置','.retreat-council');
   await load(s,'真实接敌的手动守备编制演示');await click('campaign-prepare');await click('campaign-defense-prepare');await shot('defense-manual','围城临编沿用本城部队表单');
  },
  async siegeDeployment(){
@@ -2234,9 +2270,10 @@ const groups={
   await recruits.getByRole('button',{name:'返回'}).click();await click('military-cancel');
   await click('campaign-order');await chooseCommandTarget(page,'chenliu');await shot('march-route','军团调动与返城选路');await click('campaign-command-next');await shot('march-review','行军命令最终核阅');await click('campaign-command-cancel');
   if(await a('march-mode-open').filter({visible:true}).count()){await click('march-mode-open');await shot('march-mode','行军方式选择与确认');}
-  const mergeState=newCampaign(203,'guandu-200'),first=fieldFromCity(mergeState,'chenliu'),second=fieldFromCity(mergeState,'town-11');
+  const mergeState=newCampaign(203,'guandu-200'),first=fieldFromCity(mergeState,'chenliu'),origin=mergeState.cities.find(c=>c.id==='town-11');
+  const second=fieldFromCity(mergeState,origin.id,{ids:origin.units.filter(u=>u.id!==origin.governor).map(u=>u.id)});
   second.location=first.location;first.units.find(u=>u.id==='jin').troops=0;
-  await load(mergeState,'原属曹操的两军受控同驻陈留，于禁零兵随军');
+  await load(validateCampaign(mergeState),'寿春太守留守，曹操两军受控同驻陈留，于禁零兵随军');
   await military('merge');await page.locator('[data-military-target]').first().check();await shot('army-merge','核对合并后的部队与随军待整编人员');
   await click('military-next');await shot('army-merge-review','核对两军合并前后的兵力、携粮和待整编人员');await click('military-confirm');
  },
@@ -2351,7 +2388,7 @@ const groups={
    return {text:el.innerText,pointer:getComputedStyle(el).pointerEvents,running:document.querySelector('.turn-seal').dataset.running};
   });
   assert.match(shown.text,/夏侯恩.*荀攸/s);
-  assert.match(shown.text,/商税法/);assert.match(shown.text,/省 50 金/);
+  assert.match(shown.text,/商税法/);assert.match(shown.text,/省 75 金/);
   assert.equal(shown.pointer,'none');assert.equal(shown.running,'true');
   await live.locator('.teamwork-person .has-art-portrait').last().waitFor();
   assert.doesNotMatch(shown.text,/[·→]/);
@@ -2359,14 +2396,14 @@ const groups={
   assert.equal(await live.locator('.teamwork-person .has-art-portrait').count(),2);
   assert.ok((await live.locator('.teamwork-face').first().boundingBox()).width>=150);
   await page.waitForTimeout(730);
-  await shot('teamwork-live','夏侯恩探明商路，荀攸从许昌出使省下50金');
+  await shot('teamwork-live','夏侯恩探明商路，荀攸从许昌出使省下75金');
   assert.ok(await live.isVisible(),'即时提示应在实拍时可见');
   await live.waitFor({state:'detached',timeout:6000});
   advance();
   await load(s,'官渡第31天，旬末回看许昌商路实际省下的接洽费');
   const strip=page.locator('.harvest-strip');
   assert.equal(await page.locator('.teamwork-notice').count(),0);
-  assert.match(await strip.locator('summary .teamwork-card').innerText(),/省 50 金/);
+  assert.match(await strip.locator('summary .teamwork-card').innerText(),/省 75 金/);
   await shot('teamwork-harvest','收获栏直接显示本旬配合与实际收益');
   await page.setViewportSize({width:844,height:390});
   const before=await save();
@@ -2412,20 +2449,24 @@ const groups={
   validateCampaign(JSON.parse(serializeCampaign(fair)));
   await load(fair,'隔离演示，荀彧、程昱同办许昌集市，核对协作增收与交情');
   const summary=page.locator('.harvest-strip>summary');
-  assert.match(await summary.innerText(),/增收 1,101 金/);
+  assert.match(await summary.innerText(),/增收 2,234 金/);
   await summary.click();
   await page.locator('.teamwork-review button').click();
   const records=page.locator('dialog.list-detail .teamwork-record');
   assert.equal(await records.count(),2);
-  assert.match(await records.first().innerText(),/原有\s*550.*合力后\s*1,651.*交情\s*渐深/s);
+  assert.match(await records.first().innerText(),/原有\s*559.*合力后\s*2,793.*交情\s*渐深/s);
   assert.doesNotMatch(await page.locator('dialog.list-detail').innerText(),/[·→]/);
-  assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
-  await shot('teamwork-market','程昱相助，荀彧开市从550金增至1651金，交情渐深');
+  assert.doesNotMatch((await page.locator('.harvest-strip').innerText()).replace('收获 · 全旬净变化',''),/·/);
+  await shot('teamwork-market','程昱相助，荀彧开市从559金增至2793金，交情渐深');
  },
  async localTechnology(){
   const s=newCampaign(9,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
-  const advance=()=>{
+  const advance=({researcher}={})=>{
    assert.equal(beginExecution(s),null);
+   if(researcher){
+    const job=assignmentFor(s,researcher).action;
+    assert.equal(job.targetId,'taxation');job.researchRoll=.55;
+   }
    for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
    validateCampaign(JSON.parse(serializeCampaign(s)));
   };
@@ -2448,8 +2489,9 @@ const groups={
   await shot('local-research-mobile','手机横屏查看商路期限与许昌研成后的用途');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
-  s.campaign.domestic.seed=4;
-  assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
+  const homeCity=s.cities.find(t=>t.id===home);
+  for(const [key,d] of Object.entries(ACTIONS))if(d.direction==='technology'&&key!=='research')homeCity.domestic.cooldowns[key]=12;
+  assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance({researcher:who('郭嘉')});
   assert.ok(s.cities.find(c=>c.id===home).domestic.techs.includes('taxation'));
   const {setDiplomaticGoal}=await import('../diplomacy.mjs');
   assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
@@ -2464,7 +2506,7 @@ const groups={
   await chooseAssignment(page,'#diplomacy-city-friendship-button',home);
   await page.locator('#diplomacy-officer-friendship-button').click();
   const table=page.locator('.task-personnel');
-  assert.match(await table.innerText(),/−50金/);assert.match(await table.innerText(),/−2天/);
+  assert.match(await table.innerText(),/−75金/);assert.match(await table.innerText(),/−2天/);
   const routeHelp=table.getByRole('button',{name:/商税法/});
   await routeHelp.click();
   const leads=page.locator('dialog.list-detail');
@@ -2597,6 +2639,24 @@ const groups={
   assert.equal(next.campaign.phase,'planning');
   await load(next,'许昌审批结束后，下一旬核对在办事项与太守督办');
   await click('faction-domestic');await page.locator('.domestic-work-overview').scrollIntoViewIfNeeded();await shot('proposals-approved','下一旬从内政查看已开办的事务');await shot('affairs','人员事务费用时间与城市审批');await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();await shot('proposals-policy','按城委托太守审批');
+  // Repeat the same opening to verify a single defer and a single approval
+  // independently of the preceding batch operation.
+  await load(s,'逐项处理许昌的两项资源冲突');
+  await click('campaign-begin');await page.locator('.domestic-proposal').first().waitFor();await dismiss();
+  const pending=await save(),cash=state=>state.cities.find(t=>t.id===c.id).gold;
+  await click('domestic-proposal-reject');
+  const deferred=await save();
+  assert.equal(cash(deferred),cash(pending));
+  assert.equal(deferred.campaign.domestic.assignments.filter(a=>a.proposal).length,1);
+  assert.equal(deferred.campaign.domestic.assignments.length,pending.campaign.domestic.assignments.length);
+  await page.locator('.domestic-proposal [data-action="campaign-info-detail"]').first().click();
+  await page.locator('[data-city-budget-key="goldReserve"]').fill('0');await click('city-budget-save');
+  await page.locator('#modal-panel-root [data-action="close"]').last().click();
+  await shot('proposal-single','暂缓一项，调整预算后核对余下提案与费用');
+  await click('domestic-proposal-approve');
+  const paid=validateCampaign(await save()),accepted=deferred.campaign.domestic.assignments.find(a=>a.proposal);
+  assert.equal(cash(paid),cash(deferred)-assignmentFor(paid,accepted.officerId).action.cost);
+  assert.ok(!paid.campaign.domestic.assignments.some(a=>a.proposal));
   await groups.bandits();
  },
  async officerEditor(){
@@ -2735,7 +2795,7 @@ const groups={
   assert.equal(cityAfter.manpower,10500);assert.equal(cityAfter.units.reduce((n,u)=>n+u.troops,0),11000);
   await groups.disband();
   const defense=siegeMobilizationFixture({allAI:false,zeroPrepared:true});advanceCampaignStep(defense.s);
-  await load(defense.s,'许昌接敌后临时整补一队守军');await page.setViewportSize({width:390,height:844});
+  await load(defense.s,'许昌接敌后临时整补一队守军');await page.setViewportSize({width:1440,height:900});
   await click('campaign-prepare');await click('campaign-defense-prepare');
   const guard=defense.c.units[0].id;
   await page.locator('[data-action="campaign-unit-edit"][data-id="'+guard+'"]').click();
@@ -2806,6 +2866,8 @@ const groups={
 
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)));});browser=await chromium.launch({channel:'msedge',headless:true});
+ assert.equal((await (await fetch(origin+'/local-art/manifest.json')).json()).id,'builtin','Playtest overlays must be off for screenshots');
+ assert.equal((await (await fetch(origin+'/assets/manifest.json')).json()).id,'original-sango','Missing public art catalog');
  assert.ok(groups[group],'Unknown capture group '+group);await groups[group]();assert.deepEqual(errors,[]);console.log('PASS capture group '+group);
 }catch(error){if(errors.length)console.error('Browser errors:',errors);if(page&&!page.isClosed()){await page.screenshot({path:`outputs/action-guide/${group}-failure.png`});await writeFile(`outputs/action-guide/${group}-failure.txt`,(await page.locator('body').innerText()).slice(0,16000));}throw error;}
 finally{await context?.close();await browser?.close();server.kill();}

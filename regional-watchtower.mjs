@@ -21,15 +21,17 @@ export function watchtowerLand(p){
   return Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy)<r.width/2+2;
  }));
 }
+// The tower belongs to the main city's geographic district. A field post
+// has its own sight owner, but remains part of the same public district.
 export function watchtowerPositionValid(s,c,p){
- const region=metropolitanRegions(s).find(r=>r.id===p?.siteId&&r.ownerId===c.id);
+ const region=metropolitanRegions(s).find(r=>r.id===p?.siteId&&r.centerId===c.id);
  return !!region&&Object.keys(p).sort().join(',')==='siteId,x,y'&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&regionContains(region,p)&&watchtowerLand(p)&&
   [...s.cities,...(s.junctions||[])].every(n=>Math.hypot(p.x-n.x,p.y-n.y)>=(n.kind==='city'?n.citySize==='large'?18:13:7));
 }
 // Called only on actual construction, using public geography and saved RNG.
 export function ensureWatchtowerPosition(s,c,draw){
  if(!s.campaign.scenarioId||c.domestic.watchtowerPosition)return c.domestic.watchtowerPosition;
- const regions=metropolitanRegions(s).filter(r=>r.ownerId===c.id),candidates=[];
+ const regions=metropolitanRegions(s).filter(r=>r.centerId===c.id),candidates=[];
  for(const r of regions){
   const [left,top,right,bottom]=r.bounds;let found=false;
   for(let i=0;i<192;i++){

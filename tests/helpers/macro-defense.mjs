@@ -17,7 +17,7 @@ export function macroDefenseScene({reserves=0,enemyMen=18000,localMen=1000,junct
  rear.units=['yan','wen','he','gao','person-72','person-73'].map(id=>unit(id,4500,rear));
  enemy.units=['cao','dun','chu'].map((id,i)=>unit(id,Math.floor(enemyMen/3)+(i<enemyMen%3?1:0),enemy));
  s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>!['shao','ju','tian','yan','wen','he','gao','person-72','person-73','cao','dun','chu'].includes(p.id));
- const node=s.junctions.find(n=>n.kind==='junction');Object.assign(node,{x:4,y:0});
+ const node={id:'guard-road',name:'守路',kind:'junction',x:4,y:0};s.junctions.push(node);
  s.roads=[[home.id,rear.id],...(junction?[[home.id,node.id],[node.id,enemy.id]]:[[home.id,enemy.id]])];
  for(const edge of s.roads)s.roadSegments[[...edge].sort().join(':')]={distance:edge.includes(rear.id)?rearDistance:1};
  const foe=fieldFromCity(s,enemy.id,{target:home.id});

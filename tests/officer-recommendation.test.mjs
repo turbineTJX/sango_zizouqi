@@ -30,7 +30,7 @@ test('recommendation reads and roster rendering do not mutate saves or draw rand
  assert.equal(html.match(/data-personnel-choice="([^"]+)"/)[1],ranked[0].unit.id);assert.equal(serializeCampaign(s),before);assert.deepEqual(rankOfficerCandidates(s,units,p),ranked);
 });
 test('AI secures needed food staffing with shared task scores, preserves appointments and uses each actor once',()=>{
- const s=scene(),c=s.cities.find(c=>!['cao','neutral'].includes(c.owner)),units=cityPersonnel(s,c.id).map(o=>o.unit);
+ const s=scene(),c=s.cities.find(c=>c.citySize==='large'&&!['cao','neutral'].includes(c.owner)&&cityNeedsAgriculture(s,c)),units=cityPersonnel(s,c.id).map(o=>o.unit);
  assert.ok(cityNeedsAgriculture(s,c));const expected=rankOfficerCandidates(s,units,{task:'domestic',city:c.id,direction:'agriculture'}).find(x=>x.recommendation.available);assert.ok(expected);
  prepareEnemyDomestic(s);const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);assert.equal(assignments[0].officerId,expected.unit.id);assert.equal(assignments[0].direction,'agriculture');assert.equal(new Set(assignments.map(a=>a.officerId)).size,assignments.length);assert.equal(new Set(s.campaign.domestic.assignments.map(a=>a.officerId)).size,s.campaign.domestic.assignments.length);const first=structuredClone(assignments);prepareEnemyDomestic(s);assert.deepEqual(s.campaign.domestic.assignments.filter(a=>first.some(b=>b.id===a.id)),first);
 });

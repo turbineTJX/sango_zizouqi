@@ -1,3 +1,4 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -55,6 +56,7 @@ try{
  await page.keyboard.press('Escape');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.setViewportSize({width:1600,height:1000});
+ await page.getByRole('button',{name:'战斗工具'}).click();
  await importSaveFixture(page,pending);
  const aim=page.locator('.hex-grid [data-tactic-aim="'+shooter.id+'"]');
  assert.equal(await aim.count(),shooter.tacticAim.cells.length);
@@ -72,10 +74,9 @@ try{
  if(process.argv.includes('--manual')){
   const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs');
   const sourceHash=sha(JSON.stringify(await runtimeSources(process.cwd())));
-  const file='images/player-actions/reserve-entry-change.webp',path='docs/images/player-actions/captures.json';
-  await sharp(out+'/saved-and-draft.png').webp({quality:88}).toFile('docs/'+file);
-  const captures=JSON.parse(await readFile(path,'utf8'));
-  captures['reserve-entry-change']={title:'法正原定第五列入场，预览改至第三列',file,group:'reserve-entry',sample:'平原布阵，法正已在后备席，手动指定入场位置后再次打开调整。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
+  const file='images/player-actions/reserve-entry-change.webp',{path,captures,imagePath}=await manualCaptureOutput('http://127.0.0.1:'+port);
+  await sharp(out+'/saved-and-draft.png').webp({quality:88}).toFile(imagePath('reserve-entry-change'));
+  captures['reserve-entry-change']={playtestArt:false,title:'法正原定第五列入场，预览改至第三列',file,group:'reserve-entry',sample:'平原布阵，法正已在后备席，手动指定入场位置后再次打开调整。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');
  }
  await writeFile(out+'/result.json',JSON.stringify({passed:true,preferred,errors,mechanismFixture:true},null,2));

@@ -114,10 +114,10 @@ function storeContact(s,t,kind,id,data){
   const u=scoutOperator(s,t).unit;
   let message;
   if(kind==='node')message=`${u.name}所派斥候已查勘${contact.name}（${nodeKindName(data)}）。`;
-  else if(kind==='city')message=`${u.name}收到${contact.name}的侦察情报：主将在城兵力${reportedCityMilitary(data).troops}人，存粮${Math.floor(data.grain)}。`;
+  else if(kind==='city')message=`${u.name}收到${contact.name}${data.citySize==='small'?'（府）':''}的侦察情报：主将在城兵力${reportedCityMilitary(data).troops}人，存粮${Math.floor(data.grain)}。`;
   else{
    const troops=data.units.reduce((sum,unit)=>sum+unit.troops,0);
-   message=kind==='bandit'?`${u.name}所派斥候发现${contact.name}，守兵${troops}人。`:`${u.name}收到${contact.name}的侦察情报：兵力${troops}人。`;
+   message=kind==='bandit'?`${u.name}所派斥候发现${contact.name}，守兵${troops}人。`:`${u.name}收到${contact.name}${data.citySize==='small'?'（府）':''}的侦察情报：兵力${troops}人。`;
   }
   personnelEvent(s,`scout:${t.id}:${key}:intel`,'SCOUT_INTEL',u,message);
  }

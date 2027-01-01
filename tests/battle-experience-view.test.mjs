@@ -129,7 +129,10 @@ test('standalone playback seeks actual entries and exits after a save; the repor
  assert.ok(replayLineupAt(record,0).entries.every(e=>e.action==='首发'));
  assert.ok(record.replay.frames.some((_,i)=>replayLineupAt(record,i)?.entries.some(e=>e.action==='上阵')));
  const report=battleReportMarkup(loaded.report);
- assert.equal((report.match(/<th scope="row">/g)||[]).length,2+b.sides.flatMap(t=>t.units).length);
+ // Shield receipts and casualty totals have their own rows, separate from the roster.
+ const roster=report.split('class="battle-report-units growth-report"')[1].split('</details>')[0];
+ const names=[...roster.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(match=>match[1]);
+ assert.deepEqual(names.sort(),b.sides.flatMap(t=>t.units.map(u=>u.name)).sort());
  for(const [side,team] of b.sides.entries())for(const u of team.units){
   assert.deepEqual(loaded.report.participation[side].find(row=>row.id===u.id).contribution,u.contribution);
  }

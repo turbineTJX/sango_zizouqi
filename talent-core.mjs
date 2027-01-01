@@ -57,7 +57,9 @@ export function refreshTalentDemand(s,force=false){
  const factions=new Set([...s.cities.map(c=>c.owner),...servingPeople(s).values()].map(x=>typeof x==='string'?x:x.faction));
  for(const f of factions){
   if(f==='neutral')continue;
-  const cities=s.cities.filter(c=>c.owner===f&&(!c.kind||c.kind==='city')).length,seen=new Set();let soldiers=0;
+  // Only main cities have civil posts. Troops and wounded at a 府 still
+  // require officers, so keep the military count over every holding below.
+  const cities=s.cities.filter(c=>c.owner===f&&isMainCity(c)).length,seen=new Set();let soldiers=0;
   for(const a of s.armies.filter(a=>a.faction===f&&!a.disbanded)){
    const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
    for(const u of a.units){if(seen.has(u.id))continue;seen.add(u.id);const live=battle?.battle.sides.flatMap(x=>x.units).find(x=>x.armyId===a.id&&x.id===u.id);soldiers+=live?live.hp+u.wounded+battleWounded(live):u.troops+u.wounded;}
@@ -159,7 +161,7 @@ export function willingToTalk(r,w){
 const roles={leadership:'军务',force:'武备',politics:'农商',intellect:'研究',charm:'人才'};
 export function localTalentFit(s,id,faction,cityId,context=talentContext(s),departing=null){
  const city=s.cities.find(c=>c.id===cityId&&c.owner===faction);
- if(!city)return null;
+ if(!isMainCity(city))return null;
  const candidate=context.serving.get(id)?.unit||OFFICER_BY_ID[id];
  const staff=[...context.serving.values()].filter(o=>o.faction===faction&&o.location===cityId&&o.unit.id!==id&&
   !departing?.has(o.unit.id)&&o.unit.id!==city.governor&&!o.destination&&!o.army&&!o.unit.mission&&!o.unit.scouting&&!o.retreating);

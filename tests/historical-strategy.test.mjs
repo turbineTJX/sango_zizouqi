@@ -33,9 +33,13 @@ test('不同君主使用同一个地理判断，须有本方立足点和通路',
 });
 
 test('陈留选策时，编年方向能影响相近选项',async()=>{
- const {choose}=await chenliuChoices(fileURLToPath(new URL('..',import.meta.url)));
- assert.equal(choose({scenarioId:'custom'}).targetCity,'town-12');
- assert.equal(choose().targetCity,'xuchang');
+ const {ctx,choose}=await chenliuChoices(fileURLToPath(new URL('..',import.meta.url)));
+ // Weishi separates Chenliu and Xuchang. The map no longer gives Chenliu
+ // a direct-front bonus there. Isolate the preference with both fronts open.
+ assert.equal(choose().targetCity,'town-12');
+ const context={...ctx,territory:{...ctx.territory,edges:[...ctx.territory.edges,['chenliu','xuchang']]}};
+ assert.equal(choose({context,scenarioId:'custom'}).targetCity,'town-12');
+ assert.equal(choose({context}).targetCity,'xuchang');
 });
 
 test('同一条长短行军、对手志向、交情分歧由单项数值决定，负收益与已下达军令受保护',()=>{

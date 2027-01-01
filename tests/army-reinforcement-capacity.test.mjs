@@ -35,7 +35,7 @@ test('two armies can merge with ten formed units and a follower, while eleven fo
  const units=[...a.units,...b.units],sum=units.reduce((n,u)=>n+u.troops,0),grain=a.supply+b.supply,gold=c.gold;
  const displayed=militaryFlowMarkup(s,p);assert.match(displayed.body,/合并后 10 队 · 随军待整编 1 人/);
  const draft=serializeCampaign(s);assert.equal(militarySelectionError(s,p),null);assert.equal(previewMilitaryFlow(s,p).error,undefined);assert.equal(serializeCampaign(s),draft);
- p.step='review';assert.match(militaryFlowMarkup(s,p).body,/10 队[^<]+随军待整编 1 人/);
+ p.step='review';assert.match(militaryFlowMarkup(s,p).body.replace(/<[^>]+>/g,''),/10 队[^<]+随军待整编 1 人/);
  const {army}=applyMilitaryFlow(s,p);
  assert.equal(army.units.length,11);assert.equal(formedUnitCount(army.units),10);assert.equal(army.units.find(u=>u.id===follower.id).troops,0);
  assert.equal(army.units.reduce((n,u)=>n+u.troops,0),sum);assert.equal(army.supply,grain);assert.equal(c.gold,gold);restore(s);

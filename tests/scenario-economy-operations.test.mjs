@@ -20,24 +20,24 @@ test('a small AI roster assigns a farmer before filling optional departments',()
 });
 test('AI diplomacy leaves the last necessary resident farmer at work while explicit player choices remain available',()=>{
  const s=newCampaign(417,'guandu-200'),q=diplomaticAIPlan(s,'yuan')[0];assert.ok(q);
- const c=s.cities.find(c=>cityPersonnel(s,c.id).some(o=>o.unit.id===q.officerId));c.farm=0;
+ const c=s.cities.find(c=>cityPersonnel(s,c.id).some(o=>o.unit.id===q.officerId));setBuildingLevel(c,'farm',0);
  assert.equal(assignDomestic(s,c.id,'agriculture',q.officerId,{scheduled:true,faction:'yuan'}),null);
  assert.ok(diplomaticOfficerCandidates(s,'yuan',q.direction).some(o=>o.unit.id===q.officerId));
  assert.ok(!diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
  // Vary farm capacity while keeping the city's available defenders in place.
- c.farm=localBuildingLimit(s,c,'farm');assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
+ setBuildingLevel(c,'farm',localBuildingLimit(s,c,'farm'));assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
 });
 test('food staffing forecasts domestic full-capacity replenishment beyond the strategic 4500 target',()=>{
  const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='chenliu');
- setBuildingLevel(c,'farm',2);
+ setBuildingLevel(c,'farm',1);
  assert.equal(c.units.length,6);
  // Six ordinary 4500-person units fit these fields, but the actual officers'
  // legal full-capacity units do not. Existing money and grain remain plentiful.
  assert.ok(c.grain>10000);assert.ok(cityRecurringIncome(s,c).grain>=6*4500/100*10);assert.ok(cityNeedsAgriculture(s,c));
- setBuildingLevel(c,'farm',3);
+ setBuildingLevel(c,'farm',2);
  assert.ok(!cityNeedsAgriculture(s,c),'the current stronger fields can sustain full-capacity replenishment');
- setBuildingLevel(c,'farm',3,c.id,{hp:2500});
- assert.ok(cityNeedsAgriculture(s,c),'damage to the third field leaves full-strength units short of food again');
+ setBuildingLevel(c,'farm',2,c.id,{hp:1500});
+ assert.ok(cityNeedsAgriculture(s,c),'damage to the second field leaves full-strength units short of food again');
 });
 
 function agricultureFixture(){
@@ -55,7 +55,7 @@ test('food below the work buffer makes cashless food production precede expansio
  assert.equal(choices[0].key,'cultivate');assert.ok(good.every(x=>['cultivate','buy'].includes(x.key)),JSON.stringify(good));
 });
 test('natural risks vary in size, paid rescue only protects real grain and a marginal job is skipped',()=>{
- for(const [seed,key,expiry,amount] of [[12,'harvest',20,1655],[27,'store',15,554],[2,'store',15,427]]){
+ for(const [seed,key,expiry,amount] of [[12,'harvest',20,1664],[27,'store',15,554],[2,'store',15,427]]){
   const results=[];
   for(const treat of [false,true]){
    const s=peacefulCities(newCampaign(seed)),c=s.cities.find(t=>t.id==='xuchang');

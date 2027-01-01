@@ -7,7 +7,9 @@ import {roadCost} from '../road-metrics.mjs';
 import {DIPLOMACY_RULES} from '../data/design/diplomacy-rules.mjs';
 import {proposeDiplomatic} from './helpers/diplomacy-campaign.mjs';
 
-const junction='junction:town-29:wan',lost='town-29',home='wan';
+// A friendly post has no gold. Even while standing in it, the envoy must
+// find a real treasury and pay the fare before moving on to Pengcheng.
+const junction='junction:atlas-pengcheng:town-10',lost='town-10',home='atlas-pengcheng';
 function load(){
  const s=newCampaign(281,'guandu-200'),{p,o}=proposeDiplomatic(s);
  const posting=s.campaign.diplomacy.assignments.find(a=>a.officerId===o.unit.id);
@@ -34,6 +36,9 @@ function facts(s){
 test('an envoy whose home fell reaches a friendly city and pays there only once',()=>{
  const s=load(),{officer,project,posting,city}=facts(s);
  assert.notEqual(city(lost).owner,officer.faction);
+ assert.equal(city(junction).owner,officer.faction);
+ assert.equal(city(junction).citySize,'small');
+ assert.equal(city(junction).gold,0);
  const oldGold=city(lost).gold,newGold=city(home).gold,paid=project.expenses.cao;
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
  advanceDiplomacy(s);advanceDiplomacy(copy);

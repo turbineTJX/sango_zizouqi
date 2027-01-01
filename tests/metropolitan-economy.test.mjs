@@ -16,12 +16,12 @@ import {domesticStaffingLimit} from '../domestic-staffing.mjs';
 test('small cities, rich centers and large metropolises have different physical development ceilings',()=>{
  const s=newCampaign(417,'guandu-200'),city=id=>s.cities.find(c=>c.id===id);
  const xuchang=city('xuchang'),outer=metropolitanMembers(s,xuchang).filter(n=>n.id!==xuchang.id);
- assert.deepEqual(outer.map(n=>n.kind),['junction']);
+ assert.deepEqual(outer.map(n=>n.citySize),['small','small']);
  for(const key of ['commerce','farm','barracks']){
-  assert.equal(buildingLimit(s,city('town-1'),key),2);
+  assert.equal(buildingLimit(s,outer[0],key),2);
   assert.equal(localBuildingLimit(s,xuchang,key,xuchang.id),6);
   assert.equal(localBuildingLimit(s,xuchang,key,outer[0].id),2);
-  assert.equal(buildingLimit(s,xuchang,key),8);
+  assert.equal(buildingLimit(s,xuchang,key),10);
   const largest=Math.max(...s.cities.map(c=>buildingLimit(s,c,key)));
   assert.ok(largest>buildingLimit(s,xuchang,key));
   assert.ok(largest<=ECONOMY_RULES.development.metropolitanMax);
@@ -29,8 +29,8 @@ test('small cities, rich centers and large metropolises have different physical 
  const big=city('jinyang'),small=metropolitanMembers(s,big).find(n=>n.citySize==='small');
  assert.equal(localBuildingLimit(s,big,'farm',small.id),2);
  assert.ok(canExpandBuilding(s,big,'farm',small.id));
- big.farm++;big.domestic.buildingSites.farm.push(small.id);
- assert.ok(!canExpandBuilding(s,big,'farm',small.id),'the native small-city farm and external farm share one physical limit');
+ setBuildingLevel(big,'farm',2,small.id);
+ assert.ok(!canExpandBuilding(s,big,'farm',small.id),'the main city cannot exceed the site limit at its post');
  assert.equal(localBuildingLimit(s,big,'walls',small.id),0);
  const d=structuredClone(DESIGN_TABLES);d.economy.development.richCities.push('missing');
  assert.ok(validateDesignTables(d).some(e=>e.includes('richCities')));
@@ -53,17 +53,18 @@ test('cash scheduling reserves a shared saved turn allowance and continuation ca
  assert.equal(s.campaign.day,11,'all delegated decisions must allow the world to advance');
  const current=s.cities.find(x=>x.id===c.id),results=s.campaign.activity.nodes.filter(e=>e.category==='domestic'&&e.cityId===c.id&&e.key==='fair'&&['complete','failure'].includes(e.phase));
  assert.equal(results.length,started);assert.equal(current.domestic.production.gold,results.reduce((n,e)=>n+(e.result.resourceCredit?.gold||0),0));
- assert.ok(current.domestic.production.gold>0&&current.domestic.production.gold<=cityWorkLimit(s,current,'gold'));
+ const pair=s.campaign.domestic.cooperation[c.id+':commerce'];
+ assert.ok(current.domestic.production.gold>0&&current.domestic.production.gold<=cityWorkLimit(s,current,'gold',pair?.success?1+pair.gain:1),JSON.stringify([current.domestic.production,pair]));
  // Viewing the following month's unused allowance does not rewrite history.
  const before=serializeCampaign(s);assert.equal(cityWorkRemaining(s,c,'gold'),cityWorkLimit(s,c,'gold'));assert.match(cityProductionMarkup(s,c),/本旬剩余产能/);assert.equal(serializeCampaign(s),before);
 });
 
 test('disrupted external farms stop income and conquest transfers facilities without duplicating productivity',()=>{
- const s=newCampaign(417,'guandu-200'),c=s.cities.find(c=>c.id==='jinyang'),small=metropolitanMembers(s,c).find(n=>n.citySize==='small');c.governor=null;
+ const s=newCampaign(417,'guandu-200'),c=s.cities.find(c=>c.id==='jinyang'),small=metropolitanMembers(s,c).find(n=>n.id==='atlas-chengle');c.governor=null;
  setBuildingLevel(c,'farm',1);setBuildingLevel(c,'farm',1,small.id);const before=cityIncome(s,c).grain;
- small.owner='cao';assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm);
- reconcileDomestic(s);assert.equal(c.farm,1);assert.equal(small.farm,2);
- assert.equal(c.farm+small.farm,3);assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm);
+ small.owner='cao';assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm-ECONOMY_RULES.prefecture.grain);
+ reconcileDomestic(s);assert.equal(c.farm,1);assert.equal(small.farm,1);
+ assert.equal(c.farm+small.farm,2);assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm-ECONOMY_RULES.prefecture.grain);
  const poor=s.cities.find(c=>c.id==='runan'),rich=s.cities.find(c=>c.id==='xuchang');
  for(const key of ['commerce','farm','barracks']){poor[key]=buildingLimit(s,poor,key);rich[key]=buildingLimit(s,rich,key);}
  const value=x=>resourceValue(cityIncome(s,x))+resourceValue(Object.fromEntries(['gold','grain','manpower'].map(k=>[k,cityWorkLimit(s,x,k)])));

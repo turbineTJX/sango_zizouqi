@@ -81,3 +81,10 @@ test('an already engaged expedition settles its real battle after extinction wit
  for(const id of ids)assert.ok(s.campaign.domestic.people.some(p=>p.id===id&&p.status==='FREE'));
  syncResourceTotals(s);validateCampaign(JSON.parse(serializeCampaign(s)));
 });
+
+test('unification requires every main city, regardless of order or neutral posts',async()=>{
+ const {unifyingFaction}=await import('../city-classification.mjs');
+ const post={owner:'neutral',citySize:'small'},seat={owner:'cao',citySize:'large'};
+ for(const cities of [[],[post],[seat,{owner:'neutral'}],[seat,{owner:'yuan'}]])assert.equal(unifyingFaction({cities}),null);
+ assert.equal(unifyingFaction({cities:[post,seat,{owner:'cao'}]}),'cao');
+});

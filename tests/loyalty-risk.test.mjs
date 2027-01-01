@@ -71,11 +71,23 @@ test('risk RNG and reminder state survive a current save and produce identical r
 });
 
 test('a scouting officer who suddenly resigns releases the real task and leaves a valid unique person',()=>{
- const s=newCampaign(203,'guandu-200'),id='person-409',home=core.servingPeople(s).get(id).location;
+ const s=newCampaign(203,'guandu-200'),id='person-80',home=core.servingPeople(s).get(id).location;
  for(const o of core.servingPeople(s).values())s.campaign.domestic.loyalty[o.unit.id]=100;
  assert.equal(dispatchScout(s,home,id,scoutTargets(s,home)[0].id),null);
  s.campaign.domestic.loyalty[id]=0;s.campaign.talent.seed=1972;resolveTalentResignations(s,cancelDomestic);
  assert.equal(core.servingPeople(s).has(id),false);assert.equal(scoutAssignment(s,id),undefined);
  const person=s.campaign.domestic.people.find(p=>p.id===id);assert.ok(person);assert.equal(person.unit.scouting,undefined);
  const text=serializeCampaign(s);assert.equal(serializeCampaign(validateCampaign(JSON.parse(text))),text);
+});
+
+test('a post cannot provide a domestic appointment and a stale warning cannot open an empty seat',()=>{
+ const s=newCampaign(15,'guandu-200','cao'),id='liao',city=s.cities.find(c=>c.units.some(u=>u.id===id));
+ s.campaign.domestic.loyalty[id]=55;
+ const post=s.cities.find(c=>c.citySize==='small'&&c.owner===city.owner);
+ const unit=city.units.splice(city.units.findIndex(u=>u.id===id),1)[0];
+ post.units.push(unit);
+ s.campaign.talent.seed=0;resolveTalentResignations(s,cancelDomestic);
+ const note=s.campaign.activity.nodes.find(n=>n.phase==='loyalty-low'&&n.officerId===id);
+ assert.match(note.text,/回到己方主城/);
+ for(const cityId of [post.id,city.id])assert.doesNotMatch(outcomeReportMarkup(s,{...note,cityId}),/domestic-direction-open/);
 });

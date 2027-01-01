@@ -59,6 +59,9 @@ function makeCurve(a,b){
  }
  return best||baseline;
 }
+// Keep the last approach straight where neighboring curves would cross
+// twice just outside the settlement (襄平 and the northern road to 邺).
+const approachRadius=node=>node.id==='town-1'?37:node.id==='junction:town-4:ye'?15:node.kind==='junction'?10:0;
 export function roadCurve(from,to){
  const a=from.id<to.id?from:to,b=from.id<to.id?to:from,originalA=atlas.get(a.id),originalB=atlas.get(b.id);
  // A separately projected theater and synthetic battle fixtures retain their own coordinates.
@@ -75,7 +78,8 @@ export function roadCurve(from,to){
   }else points=baseCurve(a,b);
   // Approaches converge inside the village instead of crossing each other
   // again just outside it. Countryside bends retain their authored terrain path.
-  points=[points[0],...points.slice(1,-1).filter(p=>(a.kind!=='junction'||Math.hypot(p.x-a.x,p.y-a.y)>10)&&(b.kind!=='junction'||Math.hypot(p.x-b.x,p.y-b.y)>10)),points.at(-1)];
+  const startRadius=approachRadius(originalA),endRadius=approachRadius(originalB);
+  points=[points[0],...points.slice(1,-1).filter(p=>(!startRadius||Math.hypot(p.x-a.x,p.y-a.y)>startRadius)&&(!endRadius||Math.hypot(p.x-b.x,p.y-b.y)>endRadius)),points.at(-1)];
   const lengths=[0];
   for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y));
   cache.set(key,{points,lengths,length:lengths.at(-1)});

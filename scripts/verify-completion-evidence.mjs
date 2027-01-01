@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {isMainCity} from '../city-classification.mjs';
 import {validateCampaign} from '../strategic-campaign.mjs';
 import {RULES_VERSION} from '../combat-rules.mjs';
 import {PERFORMANCE_BUDGETS} from './performance-budgets.mjs';
@@ -13,7 +14,7 @@ for(const directory of directories){
  assert.equal(result.status,'unified','A day limit, interruption or incomplete observation is not unification');assert.equal(result.sourceHash,config.sourceHash);assert.equal(result.scenario,config.scenario);assert.equal(result.seed,config.seed);
  assert.equal(sha(JSON.stringify(config.sourceHashes)),config.sourceHash);for(const [path,hash]of Object.entries(config.sourceHashes))assert.equal(sha(await readFile(resolve(path))),hash,'Completion belongs to different current runtime: '+path);
  const roots=(await readdir('.')).filter(p=>p.endsWith('.mjs'));assert.ok(roots.every(path=>Object.hasOwn(config.sourceHashes,path)),'Runtime module set changed');
- assert.equal(state.campaign.allAI,true);assert.equal(state.finished,'victory');assert.equal(state.campaign.day,result.completedDay);assert.ok(state.cities.every(c=>c.owner===result.winner&&c.owner!=='neutral'));
+ assert.equal(state.campaign.allAI,true);assert.equal(state.finished,'victory');assert.equal(state.campaign.day,result.completedDay);const seats=state.cities.filter(isMainCity);assert.ok(seats.length&&result.winner&&result.winner!=='neutral'&&seats.every(c=>c.owner===result.winner));
  assert.equal(perf.sourceHash,config.sourceHash);assert.ok(perf.p95DayMs<=PERFORMANCE_BUDGETS.desktop.dayMs,'Natural long-game day p95 exceeds budget');
  const storage=perf.storage;assert.ok(storage.length>=2);const first=storage[0],last=storage.at(-1);assert.ok((last.bytes-first.bytes)/Math.max(1,last.day-first.day)<=PERFORMANCE_BUDGETS.growth.averageBytesPerDay,'Natural full-history growth exceeds budget');
  assert.ok(storage.every(p=>p.bytes<=PERFORMANCE_BUDGETS.growth.maxSaveBytes&&p.serializeMs<=PERFORMANCE_BUDGETS.desktop.serializeMs&&p.loadMs<=PERFORMANCE_BUDGETS.desktop.validateMs),'Natural save timing/size budget exceeded');

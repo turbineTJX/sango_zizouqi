@@ -78,15 +78,15 @@ test('a manual successor takes priority while the incumbent finishes an active a
  assert.ok(!assignmentFor(s,successor).automatic);
  assert.deepEqual(jobs(s).filter(x=>x.direction==='technology').map(x=>x.officerId),[id,successor]);restore(s);
 });
-test('changing one small city focus reuses its free officer and cannot borrow from another city',()=>{
- const s=newCampaign(203,'hanzhong-219','cao'),c=city(s,'atlas-jingxing');
+test('changing one single-officer main city focus reuses its free officer and cannot borrow from another city',()=>{
+ const s=newCampaign(203,'warlords-194','force-17'),c=city(s,'town-8');
  assert.equal(cityPersonnel(s,c.id).length,1);
  setCityFocus(s,c.id,'commerce');prepareCityAppointments(s);
  const first=jobs(s,c.id)[0];assert.equal(first.direction,'commerce');
  setCityFocus(s,c.id,'agriculture');prepareCityAppointments(s);
  const next=jobs(s,c.id);assert.equal(next.length,1);assert.equal(next[0].direction,'agriculture');assert.equal(next[0].officerId,first.officerId);
  const before=serializeCampaign(s);prepareCityAppointments(s);assert.equal(serializeCampaign(s),before);
- assert.equal(jobs(s).length,0);restore(s);
+ assert.equal(s.campaign.domestic.assignments.length,1);restore(s);
 });
 test('same input continues identically, new turns refill but daily execution never appoints',()=>{
  const s=newCampaign(31),c=city(s);setCityFocus(s,c.id,'military');const other=restore(s);
@@ -121,4 +121,21 @@ test('automatic selection observes pending orders, scouting, diplomacy and manua
  setCityFocus(s,c.id,'military');prepareCityAppointments(s);
  for(const u of [a,b,d])assert.equal(assignmentFor(s,u.id),undefined);
  assert.deepEqual(jobs(s).filter(x=>x.direction==='military').map(x=>x.officerId),[e.id]);
+});
+
+test('跨区统一委任只处理主城，府不可设置内政重心，预览与实派一致',()=>{
+ for(const [scenario,faction,seats]of [['guandu-200','cao',9],['jiange-263','caohuan',29]]){
+  const s=newCampaign(417,scenario,faction),before=serializeCampaign(s);
+  const holdings=s.cities.filter(c=>c.owner===faction),eligible=new Set(holdings.filter(c=>c.citySize==='large').map(c=>c.id));
+  assert.equal(eligible.size,seats);
+  for(const c of holdings)if(!eligible.has(c.id))assert.ok(setCityFocus(s,c.id,'commerce'));
+  const preview=structuredClone(s),proposal=fillFactionAppointments(preview);
+  assert.equal(serializeCampaign(s),before);
+  assert.deepEqual(fillFactionAppointments(s),proposal);
+  const assignments=s.campaign.domestic.assignments;
+  assert.equal(assignments.length,proposal.count);
+  assert.deepEqual(new Set(assignments.map(a=>a.cityId)),eligible);
+  assert.equal(new Set(assignments.map(a=>a.officerId)).size,proposal.count);
+  assert.deepEqual(restore(s).campaign.domestic.assignments,preview.campaign.domestic.assignments);
+ }
 });

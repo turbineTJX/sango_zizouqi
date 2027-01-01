@@ -1,4 +1,5 @@
 import {settleSubmission} from './submission-settlement.mjs';
+import {isMainCity} from './city-classification.mjs';
 import {validSubmission} from './diplomatic-submission.mjs';
 import {createOpportunity,envoyReturns,opportunityName,opportunityUse,validOpportunityReceipt} from './city-opportunities.mjs';
 import {runDecisionModule} from './ai-policy/action-runtime.mjs';
@@ -111,7 +112,7 @@ const strategicClause=(p,c)=>['peace','alliance','trade','deploy'].includes(c.ki
 function completeClause(s,p,c,text,phase='delivery'){c.status='done';emit(s,p,phase,text,{faction:c.to,officerId:null,result:{clauseId:c.id,actual:c.delivered}});emit(s,p,phase,text,{faction:c.from,officerId:null,result:{clauseId:c.id,actual:c.delivered}});}
 function carrier(s,p,c,location,purpose='cargo',target=p.sites[c.to]){
  const choices=[...servingPeople(s).values()].filter(o=>o.faction===c.from&&!o.army&&!o.destination&&availableForDiplomaticMission(s,o.unit)&&!assignmentFor(s,o.unit.id)&&!pendingDomesticOrder(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)&&!s.cities.some(c=>c.governor===o.unit.id)&&o.unit.id!==factionLord(s,c.from)).sort((a,b)=>Number(b.location===location)-Number(a.location===location)||a.unit.id.localeCompare(b.unit.id));
- const o=choices.find(o=>diplomaticRoute(s,o.location,location,c.from,c.to,'envoy',p.id));if(!o)return null;
+ const o=choices.find(o=>isMainCity(town(s,o.location))&&diplomaticRoute(s,o.location,location,c.from,c.to,'envoy',p.id));if(!o)return null;
  if(!beginMission(s,o.unit,{faction:c.from,homeCity:o.location,targetCity:o.location===location?target:location,other:c.to,projectId:p.id,purpose:o.location===location?purpose:'collect-'+purpose,clauseId:c.id}))return null;
  const m=o.unit.mission;m.sourceCity=location;m.deliveryCity=target;
  if(o.location===location&&purpose==='cargo'){const h=holding(p,c);m.cargo={kind:c.kind,amount:h.amount};h.amount=0;}

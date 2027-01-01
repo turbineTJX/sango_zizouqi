@@ -1,15 +1,29 @@
 import assert from 'node:assert/strict';
 import {newCampaign,recruitCityUnits} from '../../strategic-campaign.mjs';
 import {servingPeople,factionLord} from '../../talent-core.mjs';
-import {resolveOfficerLoss,officerLossResult,fateRoll} from '../../officer-fates.mjs';
+import {displaceCityOfficers,resolveOfficerLoss,officerLossResult,fateRoll} from '../../officer-fates.mjs';
+import {reconcileDomestic} from '../../domestic.mjs';
+import {initializeVision} from '../../strategic-vision.mjs';
+import {syncResourceTotals} from '../../city-resources.mjs';
 import {pendingCourt,settleCourt,decideCourt} from '../../succession.mjs';
 import {proposeDiplomatic,untilDiplomatic} from './diplomacy-campaign.mjs';
 
-// A mechanism fixture only. Resolve a real vacancy; do not transplant any
-// city, waive the envoy journey or write either ruler's approval.
-export function disputedCourt(player='cao',scenario='red-cliffs-208'){
+// Controlled opening only. The unmodified 19:7 seats fall short of 3:1.
+// Start with Guiyang lost to a third party, so Cao neither gains a seat nor
+// qualifies through a recent conquest. Resolve the vacancy and embassy normally.
+export function disputedCourt(player='cao',scenario='red-cliffs-208',{lostGuiyang=true}={}){
  const s=newCampaign(917,scenario,player==='observer'?undefined:player,{allAI:player==='observer'});
  const faction='force-7',id=factionLord(s,faction),o=servingPeople(s).get(id);
+ if(lostGuiyang){
+  const c=s.cities.find(t=>t.id==='town-34');
+  assert.equal(c.owner,faction);
+  c.owner='sunquan';
+  displaceCityOfficers(s,c.id,faction,'test:guiyang');
+  c.governor=null;
+  reconcileDomestic(s);
+  syncResourceTotals(s);
+  initializeVision(s);
+ }
  let eventId;
  for(let i=0;i<10000;i++){
   eventId='test:'+i;

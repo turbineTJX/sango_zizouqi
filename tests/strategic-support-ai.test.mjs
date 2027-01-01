@@ -19,11 +19,11 @@ import {assignDomestic,beginDomesticTurn,assignmentFor} from '../domestic.mjs';
 function scene({alternative=false}={}){
  const s=newCampaign(517,'heroes-251');s.armies=[];s.campaign.idle=[];s.campaign.domestic.assignments=[];s.campaign.domestic.orders=[];s.campaign.diplomacy.assignments=[];
  for(const c of s.cities){c.owner='neutral';c.domestic.owner='neutral';c.governor=null;c.units=[];c.gold=6000;c.grain=12000;c.manpower=20000;c.project=null;gateDurability(c).hp=0;}
- const [source,front,rear,enemy]=['ye','town-5','town-8','xuchang'].map(id=>s.cities.find(c=>c.id===id)),node=s.junctions.find(n=>n.kind==='junction');
+ const [source,front,rear,enemy]=['ye','town-5','town-8','xuchang'].map(id=>s.cities.find(c=>c.id===id)),node=s.junctions.find(n=>n.id==='atlas-jundu');
  for(const c of [source,front,rear]){c.owner='yuan';c.domestic.owner='yuan';}enemy.owner='cao';enemy.domestic.owner='cao';
  for(const [c,x,y]of [[source,0,0],[node,10,0],[front,20,0],[rear,10,10],[enemy,30,0]])Object.assign(c,{x,y});front.grain=900;rear.grain=0;source.grain=20000;
  s.roads=[[source.id,node.id],[node.id,front.id],[enemy.id,node.id],...(alternative?[[source.id,rear.id],[rear.id,front.id]]:[])];
- for(const e of s.roads)s.roadSegments[[...e].sort().join(':')]={distance:1};
+ for(const e of s.roads)s.roadSegments[[...e].sort().join(':')]={distance:1,terrain:'land'};
  source.units=['shao','yan','he','ju','tian'].map((id,i)=>({...makeOfficer(id,3000,i,3),homeCity:source.id}));front.units=[{...makeOfficer('wen',1000,0,3),homeCity:front.id}];enemy.units=[{...makeOfficer('cao',1000,0,3),homeCity:enemy.id}];
  const client=fieldFromCity(s,front.id),foe=fieldFromCity(s,enemy.id);foe.location=node.id;
  initializeVision(s);initializeStrategicAI(s);for(const [faction,p] of Object.entries(s.campaign.ai.factions)){drawFactionTemperament(s.campaign.ai,faction,s.turn,factionStrategicProfile(s,faction),0);p.lastReviewTurn=s.turn;}for(const p of Object.values(s.campaign.diplomacy.policies))p.feeBudget=0;

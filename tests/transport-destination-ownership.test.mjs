@@ -13,7 +13,7 @@ import {campaignInfoDetail} from '../campaign-info.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
 
 const xiapi = 'town-9', pengcheng = 'atlas-pengcheng', zhongli = 'atlas-zhongli';
-const commander = 'person-347', cargo = {gold:153, grain:500, manpower:239};
+const commander = 'person-347', cargo = {gold:0, grain:500, manpower:239};
 const city = (s,id) => s.cities.find(c=>c.id===id);
 const carrier = (s,id=commander) => s.campaign.idle.find(o=>o.unit.id===id);
 const stock = c => ({gold:c.gold, grain:c.grain, manpower:c.manpower});
@@ -188,9 +188,9 @@ test('a stranded convoy at a foreign node still meets a hostile army arriving by
   assert.equal(o.location,pengcheng);
   assert.equal(o.journey.progress,0);
   assert.equal(o.journey.route[0],zhongli);
-  const otherBranch = 'atlas-qiao';
+  const otherBranch = 'post-atlas-pengcheng-atlas-qiao';
   assert.ok(Number.isFinite(roadCost(s,otherBranch,pengcheng)));
-  for(const id of [xiapi,zhongli,pengcheng,otherBranch,'town-10'])owner(s,id,'sunce');
+  for(const id of [xiapi,zhongli,pengcheng,otherBranch,'junction:atlas-pengcheng:town-10','town-10'])owner(s,id,'sunce');
   advancePersonnel(s,o);
   assert.ok(o.journey.blocked);
   const stores = s.cities.map(stock);
@@ -228,7 +228,7 @@ test('after a partial domestic unload only the grain still on the convoy leaves 
   const remaining = {gold:0,grain:405,manpower:0};
   assert.equal(o.location,zhongli);
   assert.deepEqual(o.cargo,remaining);
-  assert.deepEqual(stock(target),{gold:before.gold+153,grain:before.grain+95,manpower:before.manpower+239});
+  assert.deepEqual(stock(target),{gold:before.gold,grain:before.grain+95,manpower:before.manpower+239});
   owner(s,zhongli,'sunce');
   // Give the foreign warehouse space to accept the entire remainder if the
   // arrival branch mistakenly runs after the handover.
@@ -255,7 +255,7 @@ test('loss of a relay, final warehouse or cycle destination ends the old plan wi
   const relay = 'atlas-qiao', batch = {gold:0,grain:500,manpower:0};
   for(const [options,lost] of [[{relay},relay],[{relay},zhongli],[{cycles:2},zhongli]]){
     const s = world(), source = city(s,'xuchang'), target = city(s,zhongli);
-    assert.equal(appointGovernor(s,relay,null),null);
+    assert.equal(city(s,relay).governor,null);
     const id=options.relay?'person-13':'person-195';
     if(options.cycles){assert.equal(transferOfficer(s,id,source.id),null);finish(s,id);}
     assert.equal(transferOfficer(s,id,target.id,{cargo:batch,...options}),null);

@@ -66,9 +66,9 @@ test('a city links a single count to the complete work table, including paused w
 });
 
 test('visible foreign city work page does not turn hidden assignments into an empty work roster',()=>{
- const s=newCampaign(203,'guandu-200'),city='atlas-jingkou';
+ const s=newCampaign(203,'guandu-200'),city=s.cities.find(t=>t.owner==='sunce'&&t.citySize==='large').id;
  assert.equal(s.cities.find(c=>c.id===city).owner,'sunce');
- // Knowing who owns 京口 does not grant current sight of its personnel.
+ // Knowing who owns the main city does not grant current sight of its personnel.
  observeFixtureCity(s,city,'cao');
  assert.ok(cityVisible(s,city));
  const before=serializeCampaign(s),detail=campaignInfoDetail(s,'city',city),work=detail.sections.find(x=>x.id==='work').html;

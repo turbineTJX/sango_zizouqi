@@ -9,7 +9,8 @@ import {intelligenceWorld} from '../strategic-vision.mjs';
 import {createOpportunity,availableOpportunity,opportunityEnd,localOpportunities} from '../city-opportunities.mjs';
 import {opportunityPanel} from '../city-opportunities-view.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
-import {willingness,servingPeople,talentKey,projectNeed,refreshTalentDemand} from '../talent-core.mjs';
+import {willingness,servingPeople,talentKey,projectNeed} from '../talent-core.mjs';
+import {setRelationshipType} from '../relationships.mjs';
 import {completeTalentProject,seekTalent,talentSummary} from '../talent-lifecycle.mjs';
 import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
@@ -26,7 +27,7 @@ function openMarketOnly(s){
 }
 const lead=(s,kind)=>localOpportunities(s,town(s)).find(o=>o.kind===kind);
 const envoy=(s,name)=>({officerId:officer(s,name).id,direction:'friendship',homeCity:'xuchang',faction:'cao'});
-function turn(s,afterStart){
+function turn(s,afterStart,afterDay){
  assert.equal(beginExecution(s),null);
  afterStart?.();
  for(let i=0;i<10;i++){
@@ -38,6 +39,7 @@ function turn(s,afterStart){
    result=advanceCampaignDay(s);
   }
   assert.ok(result.dayEnded);
+  afterDay?.();
  }
  assert.equal(s.campaign.phase,'planning');
 }
@@ -49,7 +51,7 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  assert.equal(lead(s,'market'),undefined);
  turn(s);s=restore(s);
  assert.equal(lead(s,'market').day,5);
- assert.equal(lead(s,'market').amount,3);
+ assert.equal(lead(s,'market').amount,5);
  const before=serializeCampaign(s);
  assert.equal(domesticOutlook(s,town(s),officer(s,'吕虔'),'commerce').key,'fair');
  assert.equal(domesticOutlook(s,town(s),officer(s,'袁涣'),'commerce').key,'build_commerce');
@@ -60,7 +62,7 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  turn(s);s=restore(s);
  assert.equal(lead(s,'market'),undefined);
  const receipt=s.campaign.activity.nodes.find(n=>n.key==='fair'&&n.officerId===worker&&n.phase==='complete');
- assert.equal(receipt.day,17);assert.equal(receipt.result.actual,225);assert.equal(receipt.result.assistance.amountUsed,3);
+ assert.equal(receipt.day,15);assert.equal(receipt.result.actual,225);assert.equal(receipt.result.assistance.amountUsed,5);
  assert.deepEqual(lead(s,'merchant').people,[scout,worker]);
  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
  const saved=serializeCampaign(s);
@@ -99,7 +101,7 @@ test('商路可以节省时间，部分开市仍按实入库，不能冒领商�
  openMarketOnly(s);
  s.campaign.phase='executing';
  beginDomesticTurn(s);
- for(let day=11;day<17;day++){s.campaign.day=day;finishDomesticDay(s);}
+ for(let day=11;day<15;day++){s.campaign.day=day;finishDomesticDay(s);}
  assert.equal(assignmentFor(s,worker.id).action.remaining,1);
  // Two consecutive draws of the original fixture stream bracket the chance.
  // The isolated branches pay and use the same market lead.
@@ -107,15 +109,15 @@ test('商路可以节省时间，部分开市仍按实入库，不能冒领商�
  const full=structuredClone(s);
  domesticRandom(s);
  for(const branch of [full,s]){
-  for(let day=17;day<=20;day++){branch.campaign.day=day;finishDomesticDay(branch);}
+  for(let day=15;day<=20;day++){branch.campaign.day=day;finishDomesticDay(branch);}
   assert.equal(lead(branch,'market'),undefined);
  }
  const success=full.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key==='fair'&&n.phase==='complete');
- assert.equal(success.day,17);assert.equal(success.result.resourceCredit.gold,225);
+ assert.equal(success.day,15);assert.equal(success.result.resourceCredit.gold,225);
  assert.ok(lead(full,'merchant'));
  const result=s.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key==='fair'&&n.phase==='failure');
- assert.equal(result.day,17);assert.equal(result.result.resourceCredit.gold,173);
- assert.equal(result.result.factor,.45);assert.equal(result.result.assistance.amountUsed,3);
+ assert.equal(result.day,15);assert.equal(result.result.resourceCredit.gold,178);
+ assert.equal(result.result.factor,.45);assert.equal(result.result.assistance.amountUsed,5);
  assert.equal(lead(s,'merchant'),undefined);assert.match(result.text,/未获商人引荐/);
 });
 test('出使报价、经费不足和取消侦察不消费机会；改派急使改变实际首轮工量',()=>{
@@ -181,14 +183,25 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
  assert.equal(localTalentLink(s,c),localTalentLink(empty,town(empty,c.id)));
  assert.equal(serializeCampaign(s),before);
 });
+function seekHuCheer(s){
+ // The base Cao roster is crowded. A friendly patron alone leaves W below
+ // the hiring threshold, while Zhang Xiu's real introduction crosses it.
+ const id='person-204';
+ Object.assign(s.campaign.talent.records[id],{phase:'SEEK',phaseUntilDay:181});
+ setRelationshipType(s,id,'cao','liked',76);
+ assert.ok(willingness(s,id,'cao').W<60);
+}
 test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',()=>{
  const s=state(333),id='person-204',u=officer(s,'张绣','wan');
  // The seed fixes the national stream, not which draws the hall receives.
- Object.assign(s.campaign.talent.records[id],{phase:'SEEK',phaseUntilDay:181});
+ seekHuCheer(s);
+ // Keep the talent appointment free for inquiry even if another officer
+ // becomes eligible for reassurance while the hall is under construction.
+ for(const [k,def] of Object.entries(ACTIONS))if(def.direction==='talent'&&!['build_hall','hire'].includes(k))town(s,'wan').domestic.cooldowns[k]=41;
  s.campaign.domestic.seed=1;
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);
  const key=talentKey(id,'cao');
- let buildId;
+ let buildId,built;
  assert.equal(town(s,'wan').hall,0);
  for(let i=0;i<3&&!town(s,'wan').hall;i++){
   turn(s,()=>{
@@ -196,13 +209,15 @@ test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',
    assert.equal(job.key,'build_hall');
    buildId??=job.id;
    assert.equal(job.id,buildId);
+  },()=>{
+   // The temporary work ledger can be compacted before the next turn.
+   built??=s.campaign.domestic.workHistory[u.id]?.find(r=>r.actionId===buildId&&r.status==='completed');
   });
   assert.equal(willingness(s,id,'cao').sponsor,undefined);
   assert.equal(s.campaign.talent.projects[key],undefined);
   assert.ok(!servingPeople(s).has(id));
  }
  assert.equal(town(s,'wan').hall,1);
- const built=s.campaign.domestic.workHistory[u.id].find(r=>r.actionId===buildId);
  assert.equal(built.status,'completed');assert.equal(built.startedDay,1);
  // Only a full idle appointment can introduce the applicant.
  const inquiryDay=s.campaign.day;
@@ -256,10 +271,7 @@ function localTurn(s){
 }
 test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
  let s=state(333);
- // 固定胡车儿的求仕期，并为本城后续签约保留人手需求。
- Object.assign(s.campaign.talent.records['person-204'],{phase:'SEEK',phaseUntilDay:181});
- officer(s,'曹操').troops+=1000;
- refreshTalentDemand(s,true);
+ seekHuCheer(s);
  const id='person-204',u=officer(s,'张绣','wan');
  assert.ok(willingness(s,id,'cao').W<60);assert.doesNotMatch(localTalentLink(s,town(s,'wan')),/胡车儿/);
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);

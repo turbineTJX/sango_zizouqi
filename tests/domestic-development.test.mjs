@@ -63,7 +63,7 @@ test('warehouse pressure accounts for real consumption, pending baggage and expo
 });
 
 test('a border depot considers delivery distance even when the same stores suffice inland',()=>{
- const s=newCampaign(417,'guandu-200'),border=s.cities.find(c=>c.id==='xuchang'),rear=s.cities.find(c=>c.id==='atlas-qiao');
+ const s=newCampaign(417,'guandu-200'),border=s.cities.find(c=>c.id==='chenliu'),rear=s.cities.find(c=>c.id==='xuchang');
  assert.equal(border.granary,rear.granary);
  const before=serializeCampaign(s);
  assert.equal(needsSupplyDepot(s,rear),false);

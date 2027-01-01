@@ -21,7 +21,7 @@ test('reference cities extend the real city roster and same-city labels keep one
  }
  const lobby=nationalLobby(null);
  assert.match(lobby,/占领全部主城/);
- for(const [kind,count] of [['大城',49],['府',123],['关隘',12],['港口',42]]){
+ for(const [kind,count] of [['主城',49],['府',123],['关隘',12],['港口',42]]){
   assert.ok(lobby.includes(`<dt>${kind}</dt><dd>${count}</dd>`));
  }
 });

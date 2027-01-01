@@ -3,13 +3,17 @@ import {beginExecution,orderCampaignArmy,advanceCampaignDay,advanceCampaignStep,
 import {pendingArmyAppointments,confirmPostbattleAppointments} from '../../postbattle-appointments.mjs';
 import {recommendArmyAppointments} from '../../army-appointments.mjs';
 export function recordedCampaign(){
- const s=fieldCampaign();for(const id of ['guandu','baima'])s.cities.find(c=>c.id===id).kind='gate';
+ const s=fieldCampaign();
  orderCampaignArmy(s,'a1','guandu');orderCampaignArmy(s,'a3','baima');beginExecution(s);
+ // Keep both garrisons in place without changing the cities' facilities.
+ for(const a of s.armies.filter(a=>a.faction==='yuan')){a.route=[];a.target=null;a.task='驻守';}
  for(const a of s.armies.filter(a=>a.route.length))approachDestination(s,a,2);
  for(let i=0;i<10&&activeBattles(s).length<2;i++){
   advanceCampaignDay(s);for(const r of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,r.id,false);
  }
- const r=activeBattles(s)[0];if(!r)throw Error('Expected two real encounters');return {s,r};
+ const battles=activeBattles(s),r=battles.find(b=>b.cityId==='guandu');
+ if(!r||!battles.some(b=>b.cityId==='baima')||battles.some(b=>b.battle.tick!==0))throw Error('Expected simultaneous encounters at Guandu and Baima');
+ return {s,r};
 }
 export function completedRecording(){
  const {s,r}=recordedCampaign();

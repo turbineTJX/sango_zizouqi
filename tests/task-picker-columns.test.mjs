@@ -17,7 +17,7 @@ import {diplomaticOfficerCandidates} from '../diplomacy.mjs';
 import {appointmentFields} from '../army-appointments-view.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {militaryFlowMarkup,newMilitaryFlow} from '../military-flow.mjs';
-const heads=html=>[...html.match(/<thead><tr>(.*?)<\/tr><\/thead>/s)[1].matchAll(/<th[^>]*>(.*?)<\/th>/gs)].map(m=>m[1].replace(/<[^>]*>/g,'').replace(/[↑↓↕]/g,'').trim());
+const heads=html=>[...html.match(/<thead><tr>(.*?)<\/tr><\/thead>/s)[1].matchAll(/<th[^>]*>(.*?)<\/th>/gs)].map(m=>m[1].replace(/<[^>]*>/g,'').replace(/[↑↓↕]/g,'').trim()||m[1].match(/data-column-title="([^"]+)"/)?.[1]);
 const scene=()=>newCampaign(203,'guandu-200');
 
 test('civil appointments show only their relevant attribute and transfers show the five abilities and work context',()=>{

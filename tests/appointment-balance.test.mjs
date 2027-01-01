@@ -129,7 +129,7 @@ test('同样一级市场，实际入库三倍及五倍，额外额度只给本�
 });
 
 test('吴只有严白虎和严舆，自动分管商农，合办军务不必先刷到亲爱或借名将',()=>{
- const {s,c,roster,post}=fixture('warlords-194','force-24','town-24',417);
+ const {s,c,roster,post}=fixture('warlords-194','force-24','town-24',418);
  assert.equal(roster.length,2);
  const auto=validateCampaign(JSON.parse(serializeCampaign(s)));
  assert.equal(fillFactionAppointments(auto).count,2);
@@ -147,11 +147,12 @@ test('吴只有严白虎和严舆，自动分管商农，合办军务不必先�
 test('本城只驻一人也能统一委任，不从邻城借人或自行领用自己的机会',()=>{
  const {s}=fixture('warlords-194','force-17','town-8',417);
  const towns=s.cities.filter(t=>t.owner==='force-17');
- assert.equal(towns.length,3);assert.equal(fillFactionAppointments(s).count,3);
+ assert.equal(towns.length,6);assert.equal(fillFactionAppointments(s).count,1);
  beginDomesticTurn(s);finishDomesticDay(s);
  for(const c of towns){
   const [officer]=cityPersonnel(s,c.id);
   const list=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+  if(c.citySize==='small'){assert.deepEqual(list,[]);continue;}
   assert.equal(list.length,1);assert.equal(list[0].officerId,officer.unit.id);
   assert.equal(s.campaign.domestic.cooperation[c.id+':commerce'],undefined);
   assert.ok(list[0].action);

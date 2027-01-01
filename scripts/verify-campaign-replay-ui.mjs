@@ -1,3 +1,4 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 import {councilCommand} from './council-ui-helpers.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
@@ -9,6 +10,7 @@ import sharp from 'sharp';
 import {completedRecording} from '../tests/helpers/recorded-campaign.mjs';
 import {serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
+import {pendingCourt} from '../succession.mjs';
 const {s,r}=completedRecording();acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
 const raw=serializeCampaign(s);validateCampaign(JSON.parse(raw));
 const out='work/shared-time-replay',port=Number(process.env.CAMPAIGN_REPLAY_PORT||4498),origin=`http://127.0.0.1:${port}`;await mkdir(out,{recursive:true});
@@ -171,6 +173,9 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
  await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},raw);
  await page.goto(origin+'/#strategy');await page.locator('dialog.scene-loading[open]').waitFor({state:'detached'});
+ // A captured ruler must be dealt with before the council can open.
+ const court=pendingCourt(s);
+ if(court?.kind==='ransom'&&court.funded)await page.locator('[data-action="court-decide"][data-choice="ransom"]').click();
  await councilCommand(page,'campaign-battles');
  await page.locator(`[data-action="campaign-replay"][data-battle="${r.id}"]`).click();
  const timeline=page.locator('#campaign-replay-frame');await timeline.waitFor();const max=Number(await timeline.getAttribute('max'));
@@ -197,10 +202,10 @@ try{
  const appointments=await appointmentReturn();
  assert.deepEqual(errors,[]);
  if(process.argv.includes('--capture')){
-  const path='docs/images/player-actions/captures.json',manifest=JSON.parse(await readFile(path,'utf8')),id='battle-replay';
+  const {path,captures:manifest,imagePath}=await manualCaptureOutput('http://127.0.0.1:'+port),id='battle-replay';
   const files=['app.js','detail-panels.mjs','campaign-recording.mjs','campaign-replay.mjs','strategic-campaign.mjs','strategic-view.mjs','battle-presentation.css','ui-theme.css'];const hash=createHash('sha256');for(const file of files)hash.update(file).update(await readFile(file));
-  const file=`images/player-actions/${id}.webp`;await sharp(out+'/replay-desktop.png').webp({quality:86}).toFile('docs/'+file);
-  manifest[id]={title:'战后只读回放与可拖动时间条',file,group:'replay',sample:'真实战斗完成后的记录；接敌位置使用机制夹具，不作为自然局成绩',viewport:{width:1440,height:900},capturedAt:new Date().toISOString(),sourceHash:hash.digest('hex')};await writeFile(path,JSON.stringify(manifest,null,2)+'\n');
+  const file=`images/player-actions/${id}.webp`;await sharp(out+'/replay-desktop.png').webp({quality:86}).toFile(imagePath(id));
+  manifest[id]={playtestArt:false,title:'战后只读回放与可拖动时间条',file,group:'replay',sample:'真实战斗完成后的记录；接敌位置使用机制夹具，不作为自然局成绩',viewport:{width:1440,height:900},capturedAt:new Date().toISOString(),sourceHash:hash.digest('hex')};await writeFile(path,JSON.stringify(manifest,null,2)+'\n');
  }
  await writeFile(out+'/result.json',JSON.stringify({passed:true,recordedSteps:max,recordingBytes:Buffer.byteLength(JSON.stringify(r.replay)),scrub:true,playPause:true,unchangedWorld:true,layouts,speed,returns:[context,appointments],errors},null,2));
  console.log('PASS campaign and standalone playback, mouse and keyboard seeking, speed, pause, reset, readable desktop/mobile map, journal and replay return to report and pending appointments, retry and byte-identical saves.');

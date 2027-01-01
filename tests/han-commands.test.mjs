@@ -91,7 +91,10 @@ test('陈留与蓟分镇只交接现有驻军，互不侵犯到期前共同讨�
  assert.deepEqual(r.foundings.map(f=>[f.day,f.leader,f.kind]),[[50,'cao','mandate'],[70,'person-636','mandate']]);
  const [cao,bei]=r.foundings.map(f=>f.id);
  assert.equal(city(s,'chenliu').owner,cao);
- assert.equal(city(s,'atlas-qiao').owner,cao);
+ // Qiao is no longer directly connected to Chenliu. Reaching it now
+ // crosses another command's seat, so both the post and its guard stay Han.
+ assert.equal(city(s,'atlas-qiao').owner,HAN_COURT);
+ assert.equal(servingPeople(s).get('dun').faction,HAN_COURT);
  assert.equal(city(s,'town-3').owner,bei);
  for(const id of ['xuchang','town-12','atlas-zhongshan'])assert.equal(city(s,id).owner,YELLOW_TURBANS);
  assert.deepEqual(inventory(s),before);

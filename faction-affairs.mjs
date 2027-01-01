@@ -2,6 +2,7 @@ import {reliefPosts} from './war-recovery.mjs';
 import {assignDomestic,setDomesticPriority,cancelDomestic,prioritizeManualAppointment} from './domestic-appointments.mjs';
 import {assignmentFor,besieged,pendingDomesticOrder,domesticPriority} from './domestic-state.mjs';
 import {domesticWorkBudget} from './domestic-candidates.mjs';
+import {isMainCity} from './city-classification.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {firstDomesticMatch} from './ai-policy/rule-match.mjs';
@@ -19,6 +20,7 @@ export {domesticPriority,setDomesticPriority};
 export function setCityFocus(s,cityId,mode,{faction=playerFaction(s),scheduled=false}={}){
  const c=s.cities.find(c=>c.id===cityId);
  if(!isAITurnStart(s)||!(scheduled?isAIControlled(s,faction):isPlayerControlled(s,faction))||c?.owner!==faction||c.domestic.owner!==faction)return '须在筹划阶段设置己方城市重心';
+ if(!isMainCity(c))return '府不设内政委任';
  if(typeof mode!=='string'||!Object.hasOwn(CITY_FOCUS,mode))return '内政重心无效';
  if(mode===cityFocus(c))return null;
  if(mode==='manual')delete c.domestic.focus;
@@ -136,12 +138,13 @@ export function appointmentReview(s,hall){
 }
 // Fill missing directions before a second shift. Never displace hand-picked staff.
 export function fillCityAppointments(s,c,{scheduled=false,reserved}={}){
- if(!isAITurnStart(s)||c.domestic.owner!==c.owner||besieged(s,c.id))return 0;
+ if(!isMainCity(c)||!isAITurnStart(s)||c.domestic.owner!==c.owner||besieged(s,c.id))return 0;
  const faction=c.owner;
  if(!(scheduled?isAIControlled(s,faction):isPlayerControlled(s,faction)))return 0;
  if(c.domestic.focus)return staffFocusedCity(s,c,reserved);
  const units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!assignmentFor(s,u.id)&&availableForAppointment(s,u,reserved));
  let count=0;
+ if(!units.length)return 0;
  const {needs,demand}=staffDemand(s,c),priorities=domesticPriority(s,faction);
  const order=[...new Set([...needs,...priorities])];
  for(let shift=1;shift<=Math.max(...Object.values(demand));shift++)for(const direction of order){

@@ -10,6 +10,7 @@ import {mapTargetField} from './map-target-picker.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {reportedCityMilitary} from './city-military.mjs';
+import {isMainCity} from './city-classification.mjs';
 import {mapNode,nodeKindName} from './map-node-data.mjs';
 import {scoutCandidates,scoutTargets,scoutRoute,scoutAssignments,scoutSightRange,scoutJourney} from './scouting.mjs';
 import {scoutOperator,scoutStatus,scoutPreviewRoute} from './scouting-state.mjs';
@@ -28,14 +29,14 @@ export function scoutSelection(s,selection={}){
  const route=target?scoutPreviewRoute(s,city.id,target.id,selection):null;
  return {cities,city,candidates,officer,targets,target,route};
 }
-// A road stop can be extended. A city can only end a scouting trip, so a
+// A post or road stop can be extended. A main city can only end a scouting trip, so a
 // subsequent road stop goes before it. Never silently discard a chosen stop.
 export function scoutPointPlan(s,draft,{city,target,route,targets},id){
  const point=targets.find(n=>n.id===id);
  if(!point||route?.includes(id))return null;
- if(!target||target.units&&point.units)return {target:id,route:null,waypoints:[]};
- const end=target.units?target.id:id;
- const waypoints=[...(draft.waypoints||[]),target.units?id:target.id];
+ if(!target||isMainCity(target)&&isMainCity(point))return {target:id,route:null,waypoints:[]};
+ const end=isMainCity(target)?target.id:id;
+ const waypoints=[...(draft.waypoints||[]),isMainCity(target)?id:target.id];
  const path=scoutRoute(s,city.id,end,waypoints);
  return path?{target:end,route:path,waypoints}:null;
 }
@@ -58,10 +59,10 @@ export function scoutRouteControls(draft){
 }
 export function scoutDetours(s,draft,selected){
  const {city,target,targets,route}=selected;
- if(!target?.units||!route)return '';
+ if(!isMainCity(target)||!route)return '';
  const options=[];
  for(const n of targets){
-  if(n.units)continue;
+  if(isMainCity(n))continue;
   const plan=scoutPointPlan(s,draft,selected,n.id);
   if(!plan)continue;
   const trip=scoutJourney(s,city.id,plan.route);
@@ -155,7 +156,7 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
 export function scoutingReportMarkup(s,selection={}){
  const t=scoutAssignments(s).find(t=>t.id===selection.task&&t.faction===playerFaction(s)),c=t?.contacts.find(c=>c.key===selection.key);
  if(!c)return {title:'侦察情报',body:'<p>该侦察记录已结束。</p>'};
- const d=c.report.data,fields=c.kind==='city'?[['势力',FACTIONS[d.owner]?.name||'无主'],['本城金',number(d.gold)],['存粮',number(d.grain)],['预备兵',number(d.manpower)],['城门耐久',number(gateDurability(d).hp)],['主将在城兵力',number(reportedCityMilitary(d).troops)]]:c.kind==='army'?[['势力',FACTIONS[d.faction]?.name||'无主'],['兵力',number(d.units.reduce((n,u)=>n+u.troops,0))],['士气',number(d.morale)],['携粮',number(d.supply)],['观察位置',d.travel?mapNode(s,d.travel.from).name+' → '+mapNode(s,d.travel.to).name:mapNode(s,d.location).name]]:[['类型',nodeKindName(d)],['地域',d.province]];
+ const d=c.report.data,fields=c.kind==='city'?[['势力',FACTIONS[d.owner]?.name||'无主'],...(isMainCity(d)?[['本城金',number(d.gold)],['存粮',number(d.grain)],['预备兵',number(d.manpower)],['城门耐久',number(gateDurability(d).hp)]]:[['类型',nodeKindName(d)],['存粮',number(d.grain)]]),['主将在城兵力',number(reportedCityMilitary(d).troops)]]:c.kind==='army'?[['势力',FACTIONS[d.faction]?.name||'无主'],['兵力',number(d.units.reduce((n,u)=>n+u.troops,0))],['士气',number(d.morale)],['携粮',number(d.supply)],['观察位置',d.travel?mapNode(s,d.travel.from).name+' → '+mapNode(s,d.travel.to).name:mapNode(s,d.location).name]]:[['类型',nodeKindName(d)],['地域',d.province]];
  if(c.kind==='bandit')fields.splice(0,fields.length,['类型','固定贼寨'],['所在',mapNode(s,d.nodeId).name],['兵力',number(d.units.reduce((n,u)=>n+u.troops,0))],['贼将',d.units.length]);
  const troopsHeading={army:'所属部队',bandit:'贼寨守军',city:'驻城部队（主将在城）'}[c.kind];
  return {title:c.name,body:`<p>${campaignDate(s,{day:c.report.day})} · ${esc(scoutOperator(s,t)?.unit.name)}</p><dl class="info-fields">${fields.map(([k,v])=>`<div><dt>${metricLabel(k,esc(k))}</dt><dd>${k==='势力'?factionFlag(FACTIONS[c.kind==='city'?d.owner:d.faction]):''}${esc(v)}</dd></div>`).join('')}</dl>${d.units?`<h3>${troopsHeading}</h3><div class="personnel-table-wrap"><table><thead><tr><th>武将</th><th>兵种</th><th>士兵</th></tr></thead><tbody>${d.units.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(TROOP_DESIGNS[u.type]?.name)}</td><td>${number(u.troops)}</td></tr>`).join('')||'<tr><td colspan="3">未发现驻军</td></tr>'}</tbody></table></div>`:''}`};

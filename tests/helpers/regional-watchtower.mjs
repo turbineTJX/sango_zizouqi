@@ -16,5 +16,10 @@ export function watchtowerConstructionFixture(faction='cao'){
  // This exercises paid research execution; an unrelated strategic review must
  // not replace the selected foreign research officer before work starts.
  s.campaign.ai.lastPlanDay=s.campaign.day;assert.equal(beginExecution(s),null);
- assert.equal(assignmentFor(s,u.id).action.targetId,'watchtower');return {s,c,u};
+ const job=assignmentFor(s,u.id).action;
+ assert.equal(job.targetId,'watchtower');
+ // Isolate placement, payment and continuity from the separate research
+ // failure branch. Use an ordinary successful roll for both factions.
+ job.researchRoll=.25;
+ return {s,c,u};
 }

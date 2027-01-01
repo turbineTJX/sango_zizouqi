@@ -16,6 +16,7 @@ await mkdir(out,{recursive:true});
 const load=file=>import(pathToFileURL(join(root,file)));
 const {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign,activeBattles}=await load('strategic-campaign.mjs');
 const {NATIONAL_SCENARIOS,NATIONAL_FACTIONS}=await load('national-scenarios.mjs');
+const {unifyingFaction,isMainCity}=await load('city-classification.mjs');
 const {pendingDomesticProposals}=await load('domestic.mjs');
 const {isAIControlled}=await load('player-faction.mjs');
 const {RULES_VERSION}=await load('combat-rules.mjs');
@@ -40,7 +41,7 @@ let cityHungerDays=0,armyHungerDays=0,lastCaptureDay=startDay,lastBattleDay=star
 const dailyPerformance=[],storagePerformance=[];
 let maxObservedBattles=0;
 const atomicJSON=async(name,value)=>{const path=join(out,name);await writeFile(path+'.tmp',typeof value==='string'?value:JSON.stringify(value,null,2));await rename(path+'.tmp',path);};
-const counts=()=>Object.fromEntries(['neutral',...spec.factions].map(f=>[f,s.cities.filter(c=>c.owner===f).length]));
+const counts=(mainOnly=false)=>Object.fromEntries(['neutral',...spec.factions].map(f=>[f,s.cities.filter(c=>c.owner===f&&(!mainOnly||isMainCity(c))).length]));
 const seconds=()=>Math.round((performance.now()-start)/1000);
 function inspect(){
  assert.equal(s.campaign.allAI,true);assert.equal(pendingDomesticProposals(s).length,0);
@@ -58,7 +59,7 @@ function inspect(){
  for(const r of newlySettledBattles(s.campaign,seenBattles)){battles.push({id:r.id,name:r.name,startedDay:r.startedDay,endedDay:r.endedDay,reason:r.report?.reason||r.reason});lastBattleDay=s.campaign.day;}
  for(const [f,p]of Object.entries(s.campaign.ai.factions))if(revisions.get(f)!==p.strategy.revision){revisions.set(f,p.strategy.revision);const t=p.strategy.trace.at(-1);if(t)admissions.push({day:s.campaign.day,faction:f,goal:structuredClone(p.strategy.goal),admission:structuredClone(t.admission)});}
  const quiet=s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay);maxQuietDays=Math.max(maxQuietDays,quiet);
- if(s.finished){assert.equal(s.finished,'victory');assert.notEqual(s.cities[0].owner,'neutral');assert.ok(s.cities.every(c=>c.owner===s.cities[0].owner));}
+ if(s.finished){assert.equal(s.finished,'victory');assert.ok(unifyingFaction(s));}
 }
 async function saveCheckpoint({verifyContinuation=false}={}){
  const saveStart=performance.now(),saved=serializeCampaign(s),serializeMs=performance.now()-saveStart,loadStart=performance.now(),copy=validateCampaign(JSON.parse(saved)),loadMs=performance.now()-loadStart;assert.equal(serializeCampaign(copy),saved,'Current save cannot round-trip');
@@ -67,13 +68,13 @@ async function saveCheckpoint({verifyContinuation=false}={}){
  await atomicJSON('checkpoint-save.json',saved);checkpoints.push({day:s.campaign.day,roundTrip:true,continuation:verifyContinuation&&!s.finished,bytes:Buffer.byteLength(saved)});
 }
 async function progress(event='progress'){
- const row={event,day:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),territory:counts(),survivingFactions:spec.factions.filter(f=>s.cities.some(c=>c.owner===f)),captures:captures.length,departures:departures.length,battles:battles.length,activeBattles:activeBattles(s).length,activeOffensives:s.campaign.ai.plans.filter(p=>!['complete','cancelled','consolidate'].includes(p.phase)).length,cityHungerDays,armyHungerDays,quietDays:s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay)};
+ const row={event,day:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),territory:counts(),mainCities:counts(true),survivingFactions:spec.factions.filter(f=>s.cities.some(c=>c.owner===f)),captures:captures.length,departures:departures.length,battles:battles.length,activeBattles:activeBattles(s).length,activeOffensives:s.campaign.ai.plans.filter(p=>!['complete','cancelled','consolidate'].includes(p.phase)).length,cityHungerDays,armyHungerDays,quietDays:s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay)};
  territoryHistory.push(row);await appendFile(join(out,'progress.jsonl'),JSON.stringify(row)+'\n');await atomicJSON('progress.json',row);console.log(JSON.stringify(row));lastProgressDay=s.campaign.day;
  const ordered=dailyPerformance.map(x=>x.ms).sort((a,b)=>a-b);
  await atomicJSON('performance-progress.json',{sourceHash,day:s.campaign.day,p95DayMs:ordered[Math.max(0,Math.ceil(ordered.length*.95)-1)]||0,maxConcurrentBattles:maxObservedBattles,storage:storagePerformance});
 }
 try{
- await atomicJSON('run-config.json',{scenario,scenarioName:spec.name,seed,requestedDays:days,startDay,startUTC,source:root,sourceHash,rulesVersion:RULES_VERSION,sourceHashes,checkpointDays,inputSave:args.save?resolve(args.save):null,scope:'Fresh ordinary scenario or exact current continuation. All AI, normal fog and incidents. Original victory requires every city to have one non-neutral owner. No injected war, resources, rosters, roads, actions or outcomes.'});
+ await atomicJSON('run-config.json',{scenario,scenarioName:spec.name,seed,requestedDays:days,startDay,startUTC,source:root,sourceHash,rulesVersion:RULES_VERSION,sourceHashes,checkpointDays,inputSave:args.save?resolve(args.save):null,scope:'Fresh ordinary scenario or exact current continuation. All AI, normal fog and incidents. Original victory requires every main city to have one non-neutral owner. No injected war, resources, rosters, roads, actions or outcomes.'});
  inspect();await saveCheckpoint();await progress('start');
  while(s.campaign.day<endDay&&!s.finished){
   const before=s.campaign.day,replay=(before-startDay)%180===179?validateCampaign(JSON.parse(serializeCampaign(s))):null;
@@ -92,8 +93,8 @@ try{
  for(const file of files)assert.equal(await digest(file),sourceHashes[file],'Frozen runtime changed: '+file);
  if(referenceText)assert.ok(referenceMatched,'Reference checkpoint was not reached');
  const recent=admissions.filter(a=>a.day>=s.campaign.day-360),reasons=recent.flatMap(a=>a.admission).reduce((o,a)=>(o[a.stage+':'+a.reason]=(o[a.stage+':'+a.reason]||0)+1,o),{});
- const winner=s.finished?s.cities[0].owner:null;
- const result={status:s.finished?'unified':'limit',scenario,scenarioName:spec.name,seed,sourceHash,rulesVersion:RULES_VERSION,startUTC,endUTC:new Date().toISOString(),startDay,completedDay:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),reference:referenceText?{day:referenceDay,matched:referenceMatched,path:resolve(args.reference)}:null,winner,winnerName:winner?NATIONAL_FACTIONS[winner]?.name||winner:null,territory:counts(),cities:s.cities.length,captures:captures.length,newArmies:departures.length,settledBattles:battles.length,cityHungerDays,armyHungerDays,lastCaptureDay,lastBattleDay,lastDepartureDay,maxQuietDays,checkpoints,territoryHistory,recentAdmission:reasons,recentStrategies:Object.fromEntries(Object.entries(s.campaign.ai.factions).map(([f,p])=>[f,p.strategy])),captureEvents:captures,departures,battles,hungerExamples};
+ const winner=s.finished?unifyingFaction(s):null;
+ const result={status:s.finished?'unified':'limit',scenario,scenarioName:spec.name,seed,sourceHash,rulesVersion:RULES_VERSION,startUTC,endUTC:new Date().toISOString(),startDay,completedDay:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),reference:referenceText?{day:referenceDay,matched:referenceMatched,path:resolve(args.reference)}:null,winner,winnerName:winner?NATIONAL_FACTIONS[winner]?.name||winner:null,territory:counts(),mainCities:counts(true),cities:s.cities.length,captures:captures.length,newArmies:departures.length,settledBattles:battles.length,cityHungerDays,armyHungerDays,lastCaptureDay,lastBattleDay,lastDepartureDay,maxQuietDays,checkpoints,territoryHistory,recentAdmission:reasons,recentStrategies:Object.fromEntries(Object.entries(s.campaign.ai.factions).map(([f,p])=>[f,p.strategy])),captureEvents:captures,departures,battles,hungerExamples};
  await atomicJSON('unification-result.json',result);await atomicJSON('campaign-save.json',serializeCampaign(s));
  const ordered=dailyPerformance.map(x=>x.ms).sort((a,b)=>a-b),p95=ordered[Math.max(0,Math.ceil(ordered.length*.95)-1)]||0;
  await atomicJSON('performance.json',{sourceHash,scenario,seed,device:'Node '+process.version+' '+process.platform,p95DayMs:p95,maxDayMs:ordered.at(-1)||0,maxConcurrentBattles:Math.max(0,...dailyPerformance.map(x=>x.concurrentBattles)),daily:dailyPerformance,storage:storagePerformance});

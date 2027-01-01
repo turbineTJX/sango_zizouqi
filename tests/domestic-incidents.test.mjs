@@ -52,10 +52,10 @@ test('close same-work officers gain a strong, saved joint effect on both real op
  // Both results keep the same event even though the loop settles one first.
  for(const id of f.ids)assert.equal(result(f.s,id).result.incidentId,f.r.id);
  const pair=f.s.campaign.domestic.cooperation['xuchang:commerce'];
- assert.equal(pair.success,true);assert.equal(pair.gain,2);
+ assert.equal(pair.success,true);assert.equal(pair.gain,4);
  assert.equal(f.c.domestic.production.gold,f.ids.reduce((n,id)=>n+result(f.s,id).result.actual,0));
  assert.ok(f.c.domestic.production.gold>cityWorkLimit(f.s,f.c,'gold'));
- assert.ok(f.c.domestic.production.gold<=cityWorkLimit(f.s,f.c,'gold',3));restore(f.s);
+ assert.ok(f.c.domestic.production.gold<=cityWorkLimit(f.s,f.c,'gold',1+pair.gain));restore(f.s);
 });
 test('hostile same-work officers can obstruct both participants without new fees',()=>{
  const f=example(fixture(['fair','fair'],'disliked'),'rivalry');for(const a of f.s.campaign.domestic.assignments){assert.equal(incidentModifiers(f.s,a).quantity,.35);assert.ok(effectiveDomesticChance(f.s,a)<a.action.chance);}

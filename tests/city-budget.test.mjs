@@ -55,7 +55,7 @@ test('every original scenario and playable faction starts without false reserve 
   for(const c of s.cities.filter(c=>c.owner===faction)){
    const b=cityBudget(s,c);assert.deepEqual(b.fundingShortages,{gold:0,grain:0},spec.id+' '+c.name);
    assert.equal(b.reserveGaps.gold,0,'opening stock covers the reserve target');
-   assert.equal(c.budget.goldReserve,500);assert.equal(c.budget.warning,'');
+   assert.equal(c.budget.goldReserve,c.citySize==='small'?0:500);assert.equal(c.budget.warning,'');
   }
  }
 });

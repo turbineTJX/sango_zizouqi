@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ATLAS_REFERENCE,ATLAS_CITY_POINTS,ATLAS_JUNCTION_POINTS,atlasPoint,atlasPosition} from '../data/design/ancient-atlas.mjs';
 import {CITY_DESIGNS} from '../data/design/cities.mjs';
+import {nationalWorld} from '../national-scenarios.mjs';
 import {NATIONAL_MAP} from '../data/national-map.mjs';
 import {ROAD_NETWORK_DESIGN} from '../data/design/road-network.mjs';
 import {ROAD_DISTANCE_DESIGNS} from '../data/design/road-distances.mjs';
@@ -27,10 +28,12 @@ test('the supplied atlas projects all places and junctions without stretching th
 });
 test('atlas reprojection preserves every authored travel length and supports current deterministic saves',()=>{
  for(const scenario of ['guandu-200','heroes-251']){
-  const s=newCampaign(217,scenario);assert.equal(s.cities.length,76);assert.equal(s.junctions.length,78);assert.equal(s.roads.length,223);
+  const s=newCampaign(217,scenario),atlas=nationalWorld(scenario);
+  assert.equal(atlas.cities.length,76);assert.equal(atlas.junctions.length,78);assert.equal(atlas.roads.length,223);
+  assert.equal(s.cities.length,172);assert.equal(s.junctions.length,54);assert.equal(s.roads.length,295);
   const base=buildRoadNetwork(CITY_DESIGNS,NATIONAL_ROAD_DESIGNS,{includeCrossings:false});
   assert.equal(Object.keys(ROAD_DISTANCE_DESIGNS).length,base.roads.length);
-  for(const [a,b] of s.roads){const section=crossingRoadSection(a,b),reconnected=ROAD_NETWORK_DESIGN.historical.reconnect.find(r=>edgeKey(r.from,r.to)===edgeKey(a,b)),expected=reconnected?.distance??(section?ROAD_DISTANCE_DESIGNS[edgeKey(...section.source)]*(section.end-section.start):ROAD_DISTANCE_DESIGNS[edgeKey(a,b)]);assert.ok(Math.abs(roadDistance(s,a,b)-expected)<1e-8);}
+  for(const [a,b] of atlas.roads){const section=crossingRoadSection(a,b),reconnected=ROAD_NETWORK_DESIGN.historical.reconnect.find(r=>edgeKey(r.from,r.to)===edgeKey(a,b)),expected=reconnected?.distance??(section?ROAD_DISTANCE_DESIGNS[edgeKey(...section.source)]*(section.end-section.start):ROAD_DISTANCE_DESIGNS[edgeKey(a,b)]);assert.ok(Math.abs(roadDistance(atlas,a,b)-expected)<1e-8);}
   for(const edge of UNPLACED_ROAD_LINKS)assert.ok(!s.roads.some(e=>edgeKey(...e)===edgeKey(...edge)));
   const saved=serializeCampaign(s);assert.equal(serializeCampaign(validateCampaign(JSON.parse(saved))),saved);
   s.campaign.version=28;assert.throws(()=>validateCampaign(s),/重新开始/);

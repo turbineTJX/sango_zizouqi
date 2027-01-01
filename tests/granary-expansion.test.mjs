@@ -32,17 +32,17 @@ test('granary capacity scales through all metropolitan levels without changing g
  }
 });
 
-test('a granary in a prefecture expands its parent depot in both city views and the strategic forecast',()=>{
+test('a granary in a prefecture expands its parent depot in the strategic forecast while the post keeps independent stocks',()=>{
  const {s,c}=depot();
  setBuildingLevel(c,'granary',5);
- const site=availableConstructionSites(s,c,'granary').find(x=>x.node.kind==='junction').node;
+ const site=availableConstructionSites(s,c,'granary').find(x=>x.node.citySize==='small').node;
  setBuildingLevel(c,'granary',1,site.id);
  c.grain=130000;syncResourceTotals(s);
  assert.equal(citySupplyCapacity(c,s),960);
  for(const place of [c,site]){
   const view=citySceneState(s,place);
-  assert.equal(view.levels.granary,place===c?5:1);
-  assert.deepEqual([view.grain,view.capacity],[130000,135000]);
+  assert.equal(view.levels.granary,place===c?5:site.granary+1);
+  assert.deepEqual([view.grain,view.capacity],place===c?[130000,135000]:[site.grain,grainCapacity(site)]);
  }
  const forecast=strategicContext(s,c.owner).ownCities.find(t=>t.id===c.id);
  assert.equal(forecast.grainCapacity,135000);

@@ -32,7 +32,7 @@ test('Zhang Liao gives rapid advance in either office without creating a slot',(
  }
 });
 test('only the summoned reserve gets the commander’s previewed intent on top of normal entry bonuses',()=>{
- for(const [advisor,bonus] of [['person-147',4],['jia',9],['person-482',12]]){
+ for(const [advisor,bonus] of [['person-147',4],['jia',10],['person-482',12]]){
   const state=chargedArmy('cao',advisor),b=state.battle,profile=battleStratagemProfile(b,'reinforce');
   assert.equal(profile.strength,bonus);
   assert.ok(stratagemEffectSummary(profile).includes('战意 +'+bonus));

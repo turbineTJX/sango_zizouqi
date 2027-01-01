@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {exercise} from '../scripts/ai-validation/cases/allied-relief.mjs';
 import {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {diplomaticAccessError,mutualPortDefense} from '../diplomatic-access.mjs';
+import {assignDiplomat,diplomaticCandidates,prepareDiplomaticProposal} from '../diplomatic-proposals.mjs';
 import {diplomaticClauseText} from '../diplomacy-view.mjs';
 import {pendingAidDeployments} from '../ai-policy/resource-commitments.mjs';
 
@@ -16,8 +17,16 @@ test('协防双方协商守港，接洽前只预留提议方，双方批准后�
  const s=newCampaign(643,'changban-208',undefined,{allAI:true});
  const advance=day=>{while(s.campaign.day<day)advanceCampaignDay(s);};
  const d=s.campaign.diplomacy;
+ // Fix the envoy before ordinary AI reassignments can change the eligible
+ // fleet. Let the common appointment and negotiation rules pick both armies.
+ const envoy='person-114';
+ assert.ok(assignDiplomat(s,envoy,'negotiation',{faction:'sunquan',choice:'now',scheduled:true}).applied);
+ const assignment=d.assignments.find(a=>a.officerId===envoy);
+ const offer=diplomaticCandidates(s,assignment).find(x=>x.goal==='alliance'&&x.other==='force-2'&&x.clauses.some(c=>c.kind==='deploy'));
+ assert.ok(offer);
+ const p=prepareDiplomaticProposal(s,assignment,offer);
+ assert.ok(p,assignment.waiting);
  advance(272);
- const p=d.proposals.find(x=>x.goal==='alliance'&&x.factions[0]==='sunquan'&&x.factions[1]==='force-2');
  const deployments=()=>p.clauses.filter(c=>c.kind==='deploy');
  assert.equal(deployments().length,1);
  assert.deepEqual([...pendingAidDeployments(s)].map(x=>x.clause.from),['sunquan']);

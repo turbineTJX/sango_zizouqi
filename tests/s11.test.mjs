@@ -100,14 +100,14 @@ test('mapped cities and positive calendar are confined to the imported scenario'
  const sample={字:'',性别:'男',性格:'冷静',相性:12,义理值:3,统率:80,武力:100,智力:110,政治:85,魅力:90,忠诚:150,枪:'熟',戟:'精',弩:'绝',骑:'初',器:'极',水:'绝'};
  const origin={概要:{剧本号:6,剧本:'测试',年:-361,月:10,日:1},
   势力:[{城市数:1,势力编号:3,君主编号:0,君主:'甲',国号:'燕',势力色:1}],
-  据点:Array.from({length:42},(_,i)=>({地点编号:i,类别:'城市',势力编号:i===0?3:null,钱:50,粮:120000,士兵:20000})),
-  武将:[{...sample,编号:0,姓名:'甲',所属编号:0,分类:'在仕',身份码:0,势力编号:3},{...sample,编号:1,姓名:'乙',分类:'待登场',所属编号:0,登场年:-358}],
+  据点:Array.from({length:42},(_,i)=>({地点编号:i,类别:'城市',势力编号:i===4?3:null,钱:50,粮:120000,士兵:20000})),
+  武将:[{...sample,编号:0,姓名:'甲',所属编号:4,分类:'在仕',身份码:0,势力编号:3},{...sample,编号:1,姓名:'乙',分类:'待登场',所属编号:4,登场年:-358}],
   关系:[{编号:0,亲爱编号:'1'},{编号:1,父亲编号:0}],列传:[]};
- const d=convertS11(origin),id=registerCustomScenario(d),town=id=>nationalWorld(id).cities.find(c=>c.name==='襄平');
+ const d=convertS11(origin),id=registerCustomScenario(d),town=id=>nationalWorld(id).cities.find(c=>c.name==='中山');
  assert.equal(town(id).citySize,'large');
  assert.equal(town(d.sourceScenario).citySize,'small');
  const large=nationalWorld(id).cities.filter(c=>c.citySize==='large').length;
- assert.ok(nationalLobby(null,{scenarioId:id},[d]).includes('<dt>大城</dt><dd>'+large+'</dd>'));
+ assert.ok(nationalLobby(null,{scenarioId:id},[d]).includes('<dt>主城</dt><dd>'+large+'</dd>'));
  assert.match(nationalLobby(null,{scenarioId:id,step:'faction'},[d]),/燕·甲/);
  assert.equal(d.year,1);
  assert.equal(d.officers[1].debutDate.year,4);
@@ -197,6 +197,7 @@ test('six SP11 openings are available in a fresh lobby, without touching the loc
   assert.ok(home.includes(name));
   const world=nationalWorld(id),spec=nationalScenario(id);
   assert.equal(spec.name,name);
+  for(const force of spec.customDocument.forces)assert.equal(world.cities.find(c=>c.id===force.capitalId)?.citySize,'large',force.name);
   assert.deepEqual([spec.factions.length,world.cities.filter(c=>c.owner!=='neutral').length,spec.customDocument.officerLibrary.officers.length],expected[i]);
   const faction=spec.factions.at(-1),detail=nationalDetail({scenarioId:id,faction},'officers');
   assert.ok(detail.officers.length&&detail.cities.length);
@@ -259,8 +260,10 @@ test('血色衣冠在野人才分布到本城、分城和中立城，能在当�
   assert.equal(free.length,250);
   assert.equal(new Set([...active.keys(),...free.map(p=>p.id)]).size,746);
   assert.ok(free.every(p=>!p.unit.troops&&!p.unit.wounded));
+  const original=new Set(doc.cities.map(c=>c.id));
   for(const c of s.cities){
    const count=free.filter(p=>p.cityId===c.id).length;
+   if(!original.has(c.id)){assert.equal(count,0,c.name);continue;}
    assert.ok(count>=3&&count<=4,c.name);
   }
   const city=name=>s.cities.find(c=>c.name===name);

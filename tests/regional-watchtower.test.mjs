@@ -12,12 +12,13 @@ import {regionalWatchtowersMarkup} from '../regional-watchtower-view.mjs';
 
 import {watchtowerConstructionFixture as fixture,advanceWatchtowerDay as tick} from './helpers/regional-watchtower.mjs';
 
-test('every town can place a regional tower on land, outside settlements, using only public geography and saved RNG',()=>{
+test('every main city can place a regional tower on land, outside settlements, using only public geography and saved RNG',()=>{
  for(const seed of [81,1029,5052]){
   const s=newCampaign(seed,'guandu-200'),copy=structuredClone(s);
   for(const c of copy.cities)if(c.owner!=='cao'){c.grain=999999;c.owner='neutral';c.units=[];}
   for(const c of s.cities){
    const p=ensureWatchtowerPosition(s,c,()=>domesticRandom(s)),other=copy.cities.find(n=>n.id===c.id);
+   if(c.citySize==='small'){assert.equal(p,null);continue;}
    assert.ok(watchtowerPositionValid(s,c,p),c.name);assert.notDeepEqual({x:p.x,y:p.y},{x:c.x,y:c.y});
    assert.deepEqual(ensureWatchtowerPosition(copy,other,()=>domesticRandom(copy)),p);
    assert.deepEqual(ensureWatchtowerPosition(s,c,()=>{throw Error('must not reroll');}),p);
@@ -77,7 +78,7 @@ test('an interrupted regional tower resumes at the original worksite without ano
 
 test('bounded placement still finds coastal land when random samples miss, and invalid positions are rejected',()=>{
  const s=newCampaign(81,'guandu-200');
- for(const c of s.cities){assert.ok(ensureWatchtowerPosition(s,c,()=>0),c.name);assert.ok(watchtowerPositionValid(s,c,c.domestic.watchtowerPosition));}
+ for(const c of s.cities.filter(c=>c.citySize==='large')){assert.ok(ensureWatchtowerPosition(s,c,()=>0),c.name);assert.ok(watchtowerPositionValid(s,c,c.domestic.watchtowerPosition));}
  const c=s.cities.find(c=>c.id==='xuchang');c.domestic.techs=['watchtower'];completeTechnologyBuilding(c,'watchtower',s);updateVision(s);
  const raw=serializeCampaign(s);validateCampaign(JSON.parse(raw));
  const bad=JSON.parse(raw);bad.cities.find(n=>n.id===c.id).domestic.watchtowerPosition.x=2000;assert.throws(()=>validateCampaign(bad),/瞭望塔位置/);

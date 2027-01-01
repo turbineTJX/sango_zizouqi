@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign,transferOfficer,appointGovernor} from '../strategic-campaign.mjs';
+import {isMainCity} from '../city-classification.mjs';
 import {diplomaticCandidates,diplomaticAIPlan,approveDiplomaticProposal,decideDiplomaticProposal,
  diplomaticApprovalError,advanceDiplomacy,validateDiplomacy,signProposal} from '../diplomacy.mjs';
 import {context,clauseError,reviewFinalProposal,evaluateDiplomaticProposal} from '../diplomatic-proposals.mjs';
@@ -17,7 +18,7 @@ import {resolveOfficerLoss,officerLossResult,fateRoll} from '../officer-fates.mj
 import {cancelDomestic} from '../domestic-appointments.mjs';
 import {disputedCourt,submissionAudience} from './helpers/submission.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
-import {diplomaticDay} from './helpers/diplomacy-campaign.mjs';
+import {diplomaticDay,stationDiplomaticRuler} from './helpers/diplomacy-campaign.mjs';
 
 const f='cao',g='force-7',ally='force-2';
 const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -42,6 +43,9 @@ function approve(s,p){
 test('使团只据己方情报拟案，稳定开局、同盟、大国和资金不足不能轻取全境',()=>{
  const ordinary=newCampaign(917,'red-cliffs-208',f);
  assert.ok(probe(ordinary).error);
+ const original=disputedCourt(f,'red-cliffs-208',{lostGuiyang:false});
+ assert.deepEqual([f,g].map(side=>holdings(original,side).filter(isMainCity).length),[19,7]);
+ assert.match(probe(original).error,/主城数/);
  const s=disputedCourt(),a={homeCity:'xuchang',faction:f,direction:'negotiation',officerId:'dun'};
  assert.equal(probe(s).error,null);
  const later=structuredClone(s);
@@ -53,6 +57,10 @@ test('使团只据己方情报拟案，稳定开局、同盟、大国和资金�
  const read=()=>diplomaticCandidates(s,a).find(p=>p.goal==='submission'&&p.other===g);
  const before=serializeCampaign(s),offer=read();
  assert.ok(offer);
+ const holdingsShown=holdings(s,g),seats=holdingsShown.filter(isMainCity).length;
+ assert.equal(seats,6);
+ assert.ok(holdingsShown.length>seats);
+ assert.equal(offer.clauses[0].amount,900+650*seats+150*(holdingsShown.length-seats));
  assert.equal(offer.clauses[0].amount,submissionCost(holdings(s,g)));
  assert.ok(diplomaticPlanPreview(s,'submission',g).hint.includes('刘琮'));
  assert.equal(serializeCampaign(s),before);
@@ -111,12 +119,30 @@ test('受控继位后双方 AI 自主遣使、改赴新驻城并签署，盟友�
  const s=disputedCourt('observer'),d=s.campaign.diplomacy;
  assert.ok(factionsAllied(s,g,ally));
  assert.equal(diplomaticAIPlan(s,f)[0].goal,'submission');
+ // Relocate the ruler by an actual journey instead of relying on the AI
+ // picking a particular new posting before the delegation arrives.
  const known=new Set(holdings(s,ally).map(c=>c.id));
  let revised=false;
  for(let i=0;i<50&&!d.contracts.some(q=>q.goal==='submission');i++){
-  advanceCampaignDay(s);
+  // Keep the relocated court in Jiangling through this turn instead of
+  // allowing a new offensive to take the ruler out during the audience.
+  if(s.campaign.day===11)diplomaticDay(s);
+  else advanceCampaignDay(s);
   const p=find(s);
-  if(p?.attempts&&p.status==='outbound'){
+  if(i===0){
+   assert.equal(p.sites[g],'town-30');
+   assert.equal(transferOfficer(s,factionLord(s,g),'town-31',{faction:g,scheduled:true}),null);
+  }
+  if(s.campaign.day===11){
+   assert.equal(appointGovernor(s,'town-31',factionLord(s,g),{faction:g,scheduled:true}),null);
+   stationDiplomaticRuler(s,g);
+  }
+  if(p?.attempts&&!revised){
+   assert.equal(p.sites[g],'town-31');
+   const mission=servingPeople(s).get(p.officerId).unit.mission;
+   assert.equal(mission.targetCity,'town-31');
+   assert.equal(mission.route.at(-1)??mission.location,'town-31');
+   assert.ok(['outbound','negotiating'].includes(p.status));
    assert.equal(Object.keys(p.approvals).length,0);
    revised=true;
   }
@@ -245,7 +271,7 @@ test('交出全境必须玩家明确批准，拒绝与超期均保留主权和�
  assert.equal(end.handover.ceded,p.clauses[1].territory.length);
  assert.equal(end.territory.initial,end.handover.ceded);
  const html=campaignEndingMarkup(s,{});
- assert.ok(html.includes('刘琮归附曹操')&&html.includes('归附交出 10 城'));
+ assert.ok(html.includes('刘琮归附曹操')&&html.includes('归附交出 '+end.handover.ceded+' 城'));
  assert.equal(end.title,'举境归附');
 });
 

@@ -71,7 +71,7 @@ test('官渡许昌，同一路线曹纯带回商路和图志，陈群访得两�
    assert.ok(marks.every(v=>v.expiresDay-v.seenDay===scoutingDurationRange(100).max));
    assert.equal(scoutSightRange({...u,intellect:50}).min,scoutingDurationRange(100).max);
   }
-  assert.equal(task.plannedDays,43);
+  assert.equal(task.plannedDays,40);
   assert.equal(Object.keys(intelligenceWorld(s,'sunce').campaign.talent.knowledge).includes('cao'),false);
  }
 });

@@ -99,13 +99,17 @@ export async function exercise({source,save}){
   Object.assign(home,{grain:50000,gold:30000,manpower:30000});target.manpower=0;
   assert.equal(launchExpedition(s,{cityId:target.id,officerIds:['cao'],leader:'cao',advisor:'cao',target:home.id,policy:'auto'},{faction:'cao'}),null);
   assert.equal(beginExecution(s),null);
+  // Delay contact until day nine, so the original objective is up for review
+  // at the turn boundary before the winner can reach the city.
+  for(const a of s.armies)a.cooldownDay=9;
   for(let i=0;i<20&&s.campaign.phase==='executing';i++){
    for(const b of activeBattles(s))if(b.awaiting)assert.equal(chooseEncounter(s,b.id,false),null);
    advanceCampaignDay(s);
   }
   assert.equal(s.campaign.day,11);
-  const victim=s.armies.find(a=>a.faction==='yuan'&&a.task==='整队'&&a.travel);
+  const victim=s.armies.find(a=>a.faction==='yuan'&&a.target===target.id&&a.travel);
   assert.ok(victim);
+  assert.ok(s.campaign.battles.some(b=>b.kind==='field'&&b.endedDay===9&&b.armyIds.includes(victim.id)));
   target.x=1000;target.y=970;
   s.campaign.vision.factions.yuan.cities[target.id].day=5;
   delete s.campaign.diplomacy.wars['sunce:yuan'];

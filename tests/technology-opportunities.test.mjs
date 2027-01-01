@@ -76,7 +76,7 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  const peek=name=>envoyOutlook(s,actor(name),who(s,name));
  const snapshot=serializeCampaign(s);
  assert.equal(peek('荀攸').date,31);assert.equal(peek('夏侯惇').date,31);
- assert.equal(peek('荀攸').fee,50);assert.equal(peek('夏侯惇').days,2);
+ assert.equal(peek('荀攸').fee,25);assert.equal(peek('夏侯惇').days,2);
  assert.match(peek('夏侯惇').introEffect,/商税法/);assert.match(opportunityPanel(s,{envoys:true}),/沿途商路/);
  assert.equal(serializeCampaign(s),snapshot);
  const env=actor('荀攸'),pick=diplomaticCandidates(s,env)[0],policy=s.campaign.diplomacy.policies.cao;
@@ -86,7 +86,7 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  turn(s);
  const copy=restore(s),p=copy.campaign.diplomacy.proposals.find(p=>p.officerId===env.officerId);
  assert.equal(p.status,'pending');assert.equal(p.introduction.viaTech,'taxation');
- assert.equal(p.introduction.amountUsed,50);assert.equal(p.introduction.kind,'market');
+ assert.equal(p.introduction.amountUsed,75);assert.equal(p.introduction.kind,'market');
  assert.equal(availableOpportunity(copy,town(copy),u.id,'cash'),undefined);
 });
 

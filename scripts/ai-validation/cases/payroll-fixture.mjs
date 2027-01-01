@@ -9,7 +9,7 @@ import {gunzipSync} from 'node:zlib';
 
 export async function payrollFixture(source,name){
  const load=id=>import(pathToFileURL(join(source,id+'.mjs')));
- const {withOfficerLibrary}=await load('officer-catalog');
+ const {withOfficerLibrary,OFFICER_BY_ID}=await load('officer-catalog');
  const {advanceBonds,validBondGrowth}=await load('bonds');
  const {advanceTacticLearning,validTacticLearning}=await load('tactic-learning');
  const {RULES_VERSION}=await load('combat-rules');
@@ -31,6 +31,28 @@ export async function payrollFixture(source,name){
  // Fixed bonds and tactics are copied into troops, observations and battle
  // templates. Refresh only those copies, retaining the original evidence.
  const previous=[];
+ // Retain the decision's actual five attributes via a normal officer library.
+ // Replacing them on the troops would change their capacity and invalidate
+ // mobilised rosters. Require every snapshot of a person to agree.
+ const {officerEdit,emptyOfficerLibrary,OFFICER_STATS}=await load('officer-library-data');
+ const library=state.officerLibrary,edits=new Map();
+ withOfficerLibrary(library,()=>{
+  function collect(node){
+   if(!node||typeof node!=='object')return;
+   if(node.bondGrowth&&Object.hasOwn(OFFICER_BY_ID,node.id)){
+    const officer=OFFICER_BY_ID[node.id];
+    if(OFFICER_STATS.some(([key])=>node[key]!==officer[key])){
+     const edit=officerEdit(officer);
+     for(const [key] of OFFICER_STATS)edit[key]=node[key];
+     if(edits.has(node.id))assert.deepEqual(edits.get(node.id),edit);
+     edits.set(node.id,edit);
+    }
+   }
+   for(const child of Object.values(node))collect(child);
+  }
+  collect(state);
+ });
+ state.officerLibrary={...emptyOfficerLibrary(),officers:[...(library?.officers||[]).filter(o=>!edits.has(o.id)),...edits.values()]};
  // Rule 171 measured progress on each road before the port discounts.
  // Preserve the exact fraction travelled on the same leg of each journey.
  const {chosenRoad,roadDistance}=await load('road-metrics');
@@ -117,6 +139,7 @@ export async function payrollFixture(source,name){
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
  state.rulesVersion=171;c.version=74;delete c.revolts;delete c.stipends;delete c.districts;
+ if(library)state.officerLibrary=library;else delete state.officerLibrary;
  delete c.court;c.bandits=originalBandits;c.diplomacy.version=2;
  for(const view of Object.values(c.vision.factions))delete view.dispatches;
  for(const town of state.cities){delete town.domestic.war;delete town.domestic.watch;}

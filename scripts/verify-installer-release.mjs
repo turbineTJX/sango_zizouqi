@@ -6,6 +6,7 @@ import {dirname,join,relative,resolve} from 'node:path';
 import {getPath7za} from 'app-builder-lib/out/toolsets/7zip.js';
 import {listPackage} from '@electron/asar';
 import {ROOT,sha256} from './release-lib.mjs';
+import {auditDesktopMedia} from './audit-release-assets.mjs';
 
 if(!process.argv[2])throw Error('Pass the native release directory');
 const directory=resolve(process.argv[2]),manifest=JSON.parse(await readFile(join(directory,'native-release.json'),'utf8')),artifact=manifest.artifacts.windowsInstaller;
@@ -21,6 +22,7 @@ assert.ok(!paths.some(path=>/(^|\/)(playtest|local-art)(\/|$)/i.test(path)),'No 
 const scratch=resolve(process.env.SANGO_BUILD_ROOT||ROOT,'.local');
 await mkdir(scratch,{recursive:true});
 const unpacked=await mkdtemp(join(scratch,'verify-installer-'));
+let media;
 try{
  run(['x',installer,'-o'+unpacked,'-y']);
  for(const file of ['SangoSovereign.exe','resources/app.asar'])assert.equal(sha256(await readFile(join(unpacked,file))),sha256(await readFile(join(directory,'win-unpacked',file))),file+' matches the tested desktop build');
@@ -45,10 +47,11 @@ try{
   }
  }
  const names=listPackage(join(unpacked,'resources/app.asar')).map(path=>path.replaceAll('\\','/'));
+ media=await auditDesktopMedia(join(unpacked,'resources/app.asar'));
  assert.ok(names.includes('/code/game-data.bin'));assert.ok(!names.some(path=>/\/(?:data|assets|art|scripts|tests|\.local)\//.test(path)||path.endsWith('.map')));
 }finally{
  assert.equal(dirname(unpacked),scratch);
  await rm(unpacked,{recursive:true,force:true,maxRetries:3});
 }
-await writeFile(join(directory,'installer-verification.json'),JSON.stringify({passed:true,file:artifact.file,sha256:artifact.sha256,artFiles:manifest.art?.files?Object.keys(manifest.art.files).length:0,checks:['installer hash and executable header','x64 application payload','same runtime and ASAR as tested desktop build','public artwork hashes and exclusion of local artwork','no source tables or production work directory']},null,2)+'\n');
+await writeFile(join(directory,'installer-verification.json'),JSON.stringify({passed:true,file:artifact.file,sha256:artifact.sha256,media,artFiles:manifest.art?.files?Object.keys(manifest.art.files).length:0,checks:['installer hash and executable header','x64 application payload','same runtime and ASAR as tested desktop build','public artwork hashes and exclusion of local artwork','no source tables or production work directory']},null,2)+'\n');
 console.log('Windows installer payload verified: '+installer);

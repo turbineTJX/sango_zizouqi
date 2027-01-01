@@ -52,11 +52,11 @@ function finish(s,drawSeed){
 }
 test('徐奕与徐宣政治同为81，常规收入相同，袁涣巡查城防时的把握和实效不同',()=>{
  let income;
- for(const [name,chance,shield] of [['徐奕',.643,.0714],['徐宣',.598,.0297]]){
+ for(const [name,chance,shield] of [['徐奕',.639,.0714],['徐宣',.594,.0297]]){
   const s=fixture('patrol'),c=town(s),worker=person(s,'袁涣');
   // Seat each governor at the same test city and use the shared appointment rules.
   const officer=s.campaign.idle.find(o=>o.unit.name===name);
-  assert.equal(appointGovernor(s,officer.location,null),null);
+  assert.equal(s.cities.find(t=>t.id===officer.location).governor,null);
   officer.location=c.id;appoint(s,name);
   assert.equal(officer.unit.politics,81);
   const forecast=cityIncomeBreakdown(s,c).governor;
@@ -74,12 +74,12 @@ test('安抚按太守本局实际适用的专长提高把握，满额截断，�
  for(const name of ['徐奕','徐宣']){
   const s=fixture('reassure'),c=town(s),target=person(s,'郭嘉'),worker=person(s,'袁涣');
   const officer=s.campaign.idle.find(o=>o.unit.name===name);
-  assert.equal(appointGovernor(s,officer.location,null),null);
+  assert.equal(s.cities.find(t=>t.id===officer.location).governor,null);
   officer.location=c.id;appoint(s,name);
   const specialty=taskTraits(officer.unit,ACTIONS.reassure).includes('calmChain');
   const plan=domesticOutlook(s,c,worker,assignment(s).direction);
   // 两位太守当前都没有安众。用同一次抽签检查实际专长和安抚反应。
-  assert.ok(Math.abs(plan.chance-(specialty?.937:.892))<1e-8);
+  assert.ok(Math.abs(plan.chance-(specialty?.94:.896))<1e-8);
   beginDomesticTurn(s);
   assert.equal(assignment(s).action.targetId,target.id);
   const result=finish(s,1720),loyalty=specialty?15:6;
@@ -89,13 +89,13 @@ test('安抚按太守本局实际适用的专长提高把握，满额截断，�
  }
 });
 test('同城同一经办人，每日督办改变正常成功时真正入库的金，满额不记额外增收',()=>{
- for(const [governor,actual] of [[null,376],['许褚',406],['曹操',410],['荀彧',414],['袁涣',376]]){
+ for(const [governor,actual] of [[null,378],['许褚',408],['曹操',416],['荀彧',416],['袁涣',378]]){
   const s=fixture('fair',{governor});
   beginDomesticTurn(s);assert.equal(assignment(s).action.key,'fair');
   const r=finish(s);
   assert.equal(r.factor,1);assert.equal(r.actual,actual);assert.equal(r.resourceCredit.gold,actual);
-  assert.equal(r.supervision?.gain||0,actual-376);
-  if(actual===376)assert.equal(r.supervision,undefined);
+  assert.equal(r.supervision?.gain||0,actual-378);
+  if(actual===378)assert.equal(r.supervision,undefined);
  }
  const limited=fixture('fair',{market:1});beginDomesticTurn(limited);
  const capped=finish(limited);assert.equal(capped.actual,225);assert.equal(capped.supervision.gain,0);
@@ -105,7 +105,7 @@ test('实际研究工作日带来进度，完工前过量部分不计，原有�
  // Compare the same ordinary success across governors, independent of the opening RNG sequence.
  const roll=.25;
  assignment(source).action.researchRoll=roll;
- for(const [governor,elapsed] of [[null,10],['许褚',9],['荀彧',8]]){
+ for(const [governor,elapsed] of [[null,9],['许褚',9],['荀彧',8]]){
   const s=structuredClone(source);appoint(s,governor);
   const c=town(s),a=assignment(s),rate=researchDailyRate(s,c,a),base=researchDailyRate(s,c,a,0);
   assert.equal(a.action.researchRoll,roll);assert.equal(c.domestic.research.spent,200);
@@ -136,7 +136,7 @@ test('在岗按日累计，前任和接任分别署名，末日任命不能补�
  assert.equal(supervisionRate(x),.032);
  const r=finish(s);
  assert.deepEqual(r.supervision.supervisors.map(o=>o.days),[4,1]);
- assert.equal(r.supervision.points,2.1);assert.equal(r.actual,392);
+ assert.equal(r.supervision.points,2.1);assert.equal(r.actual,394);
 });
 test('督办与审批独立，围城停工、太守离开或兼办本人工作均不提供督办',()=>{
  const s=fixture('irrigate'),c=town(s),u=person(s,'曹操');

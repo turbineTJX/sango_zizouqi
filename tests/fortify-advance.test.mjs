@@ -86,7 +86,7 @@ test('同一局官渡可以先调辛评入场或先给在场部队加盾，电�
  validateSave(s);validateSave(other);
 });
 
-test('张辽实放疾风迅雷，高顺贯甲削去曹仁的盾并护住同伴，读档后重复结算一致',()=>{
+test('张辽实放疾风迅雷，高顺贯甲削去曹洪的盾并护住同伴，读档后重复结算一致',()=>{
  const team=(names,types,sizes)=>names.split(' ').map((name,i)=>({
   id:OFFICER_CATALOG.find(o=>o.name===name).id,type:types.split(' ')[i],troops:sizes[i]*1000,
   level:8,first:true,retreatAt:null
@@ -97,18 +97,20 @@ test('张辽实放疾风迅雷，高顺贯甲削去曹仁的盾并护住同伴�
   ownTeamRoles:{leader:ownTeam[0].id,advisor:ownTeam[4].id},enemyTeamRoles:{leader:enemyTeam[0].id,advisor:enemyTeam[5].id}});
  const b=s.battle;
  assert.equal(chooseBattleFormation(b,'a1','wedge'),null);
- // Keep Diao Chan behind the front so Gao Shun engages Cao Ren's shield.
- for(const [i,c] of ['31','41','42','40','32','34'].entries())assert.equal(deployUnit(b,ownTeam[i].id,+c[0],+c[1]),null);
+ for(const [i,c] of ['31','41','42','40','32','46'].entries())assert.equal(deployUnit(b,ownTeam[i].id,+c[0],+c[1]),null);
  assert.equal(lockDeployment(b),null);
  while(b.tick<24)stepBattle(b);
  assert.equal(issueCommand(b,'swift',{x:7,y:2,rotation:0}),null);
- const copy=validateSave(structuredClone(s));
- while(b.tick<28){stepBattle(b);stepBattle(copy.battle);}
+ const copy=validateSave(structuredClone(s)),until=b.tick+battleStratagemProfile(b,'swift').duration;
+ let hit;
+ while(!hit&&!b.result&&b.tick<until){
+  stepBattle(b);stepBattle(copy.battle);
+  hit=b.effects.find(e=>e.from===ownTeam[1].id&&e.to===enemyTeam[2].id&&e.shieldRemoved);
+ }
  assert.deepEqual(copy.battle,b);
- const hit=b.effects.find(e=>e.from===ownTeam[1].id&&e.to===enemyTeam[1].id&&e.shieldRemoved);
  assert.ok(hit?.shieldRemoved>0);
  assert.equal(hit.label,'贯甲');
  assert.ok(hit.outcome.some(o=>o.id===ownTeam[0].id&&o.changes.some(change=>change.startsWith('护盾 '))));
- assert.ok(b.moments.some(m=>m.tick===28&&/高顺.*护盾.*曹仁.*突进多削盾/.test(m.text)));
+ assert.ok(b.moments.some(m=>m.tick===b.tick&&/高顺.*护盾.*曹洪.*突进多削盾/.test(m.text)));
  validateSave(s);
 });

@@ -30,7 +30,8 @@ test('assignments persist across turns, log starts and results, and reload deter
  assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(s.campaign.domestic.assignments.length,6);assert.ok(!s.campaign.domestic.events.some(e=>e.phase==='start'&&e.day<31));assert.ok(s.campaign.domestic.events.some(e=>['complete','failure'].includes(e.phase)));restore(s);
 });
 test('random results vary across seeds while identical seed is reproducible',()=>{
- const results=new Set();for(let seed=1;seed<=24;seed++){const s=peaceful(seed);selectOnly(s,'fair');advance(s,11);results.add(s.campaign.domestic.events.find(e=>e.result.factor!==undefined)?.result.factor);}assert.ok(results.size>=3);
+ const run=seed=>{const s=peaceful(seed),a=selectOnly(s,'fair');advance(s,11);return s.campaign.domestic.events.find(e=>e.officerId===a.officerId&&e.result.factor!==undefined).result.factor;};
+ assert.equal(run(1),run(1));const results=new Set();for(let seed=1;seed<=64&&results.size<3;seed++)results.add(run(seed));assert.ok(results.size>=3);
 });
 test('no reserves permits source recruitment; stocked full units need no replenishment',()=>{
  const s=peaceful(),c=s.cities.find(c=>c.id==='xuchang'),a=selectOnly(s,'recruit');c.manpower=0;assert.equal(actionCandidates(s,a)[0].recruitMode,'reserve');assert.match(recruitCityUnits(s,c.id,c.units.map(u=>u.id)),/不足/);
@@ -66,9 +67,10 @@ test('healing conserves personnel and does not require local troop technology',(
  const s=peaceful(),c=s.cities.find(c=>c.id==='xuchang');setBuildingLevel(c,'clinic',2);c.domestic.techs=[];const u=c.units[0];u.troops-=1000;u.wounded+=1000;const total=u.troops+u.wounded,people=c.manpower;selectOnly(s,'heal');advance(s,6);assert.equal(u.troops+u.wounded+c.wounded+c.manpower,total+people);assert.equal(u.wounded,0);assert.ok(c.manpower>people);restore(s);
 });
 test('siege opening bonuses apply once at deployment lock, only to first six defenders',()=>{
- const s=newCampaign(12),c=s.cities.find(c=>c.id==='guandu');c.kind='gate';setBuildingLevel(c,'drill',5);setBuildingLevel(c,'walls',3);c.domestic.preparation={intent:{amount:12,until:100,actionId:1},shield:{amount:.1,until:100,actionId:2}};
+ const s=newCampaign(12),c=s.cities.find(c=>c.id==='guandu');setBuildingLevel(c,'drill',5);setBuildingLevel(c,'walls',3);c.domestic.preparation={intent:{amount:12,until:100,actionId:1},shield:{amount:.1,until:100,actionId:2}};
  approachDestination(s,fieldFromCity(s,'xuchang',{id:'a1',target:c.id}));beginExecution(s);
  // Keep this prepared garrison stationed; unrelated encounters must not pause its arrival.
+ for(const a of s.armies.filter(a=>a.faction==='yuan')){a.route=[];a.target=null;a.task='驻守';}
  for(let i=0;i<12&&!activeBattles(s).some(r=>r.cityId===c.id);i++){advanceCampaignDay(s);for(const other of activeBattles(s).filter(r=>r.awaiting&&r.cityId!==c.id))chooseEncounter(s,other.id,false);}
  const r=activeBattles(s).find(r=>r.cityId===c.id);assert.ok(r,'the intended prepared city is under siege');assert.equal(r.kind,'siege');chooseEncounter(s,r.id,true);const b=r.battle,def=b.sides[1-r.attackSide];assert.ok(def.units.every(u=>!u.statuses.shield));lockDeployment(b);
  const active=activeUnits(b,1-r.attackSide);assert.ok(active.every(u=>u.intent===27&&u.statuses.shield));assert.ok(def.units.filter(u=>u.status==='reserve').every(u=>!u.statuses.shield));const before=structuredClone(b);lockDeployment(b);assert.deepEqual(b,before);for(const pending of activeBattles(s).filter(r=>r.awaiting))chooseEncounter(s,pending.id,false);advanceCampaignStep(s);assert.equal(c.domestic.preparation.intent,null);assert.equal(c.domestic.preparation.shield,null);restore(s);

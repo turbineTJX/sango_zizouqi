@@ -1,5 +1,6 @@
 import {strategicTravelDays} from '../strategic-ai.mjs';
 import {fundCities} from './resource-fixtures.mjs';
+import {isMainCity} from '../city-classification.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -154,7 +155,7 @@ test('reassigning an envoy from an unversioned save preserves the original fact'
 });
 
 test('expiry of an actual garrison permission sends the same army physically home',()=>{
- const s=fresh();for(const c of s.cities.filter(c=>c.owner==='cao'&&canEquip(c,'ship')))for(const u of c.units.filter(u=>u.troops>0))assert.equal(equipCityUnit(s,c.id,u.id,{...u.equipment,ship:'ship'}),null);
+ const s=fresh();for(const c of s.cities.filter(c=>c.owner==='cao'&&isMainCity(c)&&canEquip(c,'ship')))for(const u of c.units.filter(u=>u.troops>0))assert.equal(equipCityUnit(s,c.id,u.id,{...u.equipment,ship:'ship'}),null);
  // Border cities need not share a single edge in the junction road graph.
  const choices=[];for(const home of s.cities.filter(c=>c.owner==='cao'&&c.units.length>1))for(const foreign of s.cities.filter(c=>c.owner==='sunce')){
   const selected=home.units.filter(u=>!u.mission&&u.troops>0&&u.id!==factionLord(s,'cao')).slice(0,1),path=diplomaticRoute(s,home.id,foreign.id,'cao','sunce','military');if(!selected.length||!path)continue;
@@ -218,7 +219,7 @@ test('peace stops an actual live battle while preserving casualties and physical
 });
 
 test('wartime city exchange waits for actual receivers, preserves stocks and construction, and does not end the war',()=>{
- const s=fresh(),first=s.cities.find(c=>c.id==='atlas-zhongli'),second=s.cities.find(c=>c.id==='atlas-linchuan'),grain=first.grain,techs=[...first.domestic.techs],levels=first.farm;
+ const s=fresh(),first=s.cities.find(c=>c.id==='atlas-pengcheng'),second=s.cities.find(c=>c.id==='atlas-linchuan'),grain=first.grain,techs=[...first.domestic.techs],levels=first.farm;
  lordCity(s,'cao').gold=250000;
  assert.equal(commissionProject(s,first.id,'farm'),null);const paid=first.project;
  // This checks physical handover, not pricing. Pay real compensation for the
@@ -433,7 +434,7 @@ test('real allied aid keeps its faction and joins the recipient battle on the co
  const s=fresh(),choices=[];
  // Both the relief force and the opposing march may cross rivers. Equip
  // actual boats at eligible cities before selecting a traversable route.
- for(const c of s.cities.filter(c=>['yuan','sunce'].includes(c.owner)&&canEquip(c,'ship')))for(const u of c.units.filter(u=>u.troops>0))assert.equal(equipCityUnit(s,c.id,u.id,{...u.equipment,ship:'ship'},{faction:c.owner}),null);
+ for(const c of s.cities.filter(c=>['yuan','sunce'].includes(c.owner)&&isMainCity(c)&&canEquip(c,'ship')))for(const u of c.units.filter(u=>u.troops>0))assert.equal(equipCityUnit(s,c.id,u.id,{...u.equipment,ship:'ship'},{faction:c.owner}),null);
  for(const target of s.cities.filter(c=>c.owner==='cao'&&c.units.length)){
   // The raid is staged at the last approach below. Only the relief
   // force has to obtain passage across the full route.

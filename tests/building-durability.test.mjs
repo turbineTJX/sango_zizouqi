@@ -29,7 +29,7 @@ function fixture({level=0,hp=null,key='workshop',seed=81}={}){
 function days(s,n){for(let i=0;i<n;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}}
 
 test('all current facilities and gates save actual current and maximum durability',()=>{
- for(const scenario of [null,'guandu-200']){const s=newCampaign(81,scenario);for(const c of s.cities){assert.equal(Object.keys(c.buildings).length,13);assert.equal(gateDurability(c).maxHp,12000+c.walls*3000);assert.equal(buildingDurability(c,'commerce').hp,1000);assert.equal(Object.hasOwn(c,'gateHp'),false);}restore(s);}
+ for(const scenario of [null,'guandu-200']){const s=newCampaign(81,scenario);for(const c of s.cities){assert.equal(Object.keys(c.buildings).length,13);assert.equal(gateDurability(c).maxHp,c.citySize==='small'?0:12000+c.walls*3000);assert.equal(buildingDurability(c,'commerce').hp,c.citySize==='small'?0:1000);assert.equal(Object.hasOwn(c,'gateHp'),false);}restore(s);}
 });
 test('new construction advances actual durability daily and inspection cannot advance it',()=>{
  const {s,c}=fixture();beginExecution(s);assert.deepEqual(buildingDurability(c,'workshop'),{hp:0,maxHp:1000});days(s,8);

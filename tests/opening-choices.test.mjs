@@ -18,7 +18,7 @@ test('opening suggestions offer an affordable early return and an unknown city w
  assert.equal(new Set(officers.map(scoutMethod)).size,3);
  const draft={city:city.id,officer:officers[0].id},choices=scoutingMarkup(s,draft);
  const frontier=scoutDestinations(s,city).find(r=>r.unknown);
- assert.equal(frontier.target.name,'汝南');
+ assert.equal(frontier.target.name,'临颍');
  assert.match(choices,/本旬可达/);assert.match(choices,/探明守军/);
  assert.match(openingPlan(s,{}),/本旬查探鄢陵/);
  assert.equal(serializeCampaign(s),before);
@@ -74,7 +74,7 @@ test('first harvest reports completed scouting only from our current receipt and
  for(let i=0;i<10;i++)advanceCampaignDay(s);
  const harvest=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const before=serializeCampaign(s),summary=scoutTurnSummary(s,harvest);
- assert.match(summary,/鄢陵/);assert.match(summary,/商路/);assert.match(summary,/汝南/);assert.match(summary,/侦察还需7天/);
+ assert.match(summary,/鄢陵/);assert.match(summary,/商路/);assert.match(summary,/临颍/);assert.match(summary,/侦察还需1天/);
  assert.equal(scoutTurnSummary(s,{...harvest,faction:'other'}),'');
  assert.doesNotMatch(scoutTurnSummary(s,{...harvest,result:{appointmentIds:[]}}),/鄢陵/);
  assert.equal(serializeCampaign(s),before);

@@ -11,8 +11,11 @@ import {fieldFromCity} from './helpers/field-campaign.mjs';
 for(const allAI of [false,true])test((allAI?'纯 AI':'玩家')+'委任的使臣途中被截后脱身，返城时解除原外交委任',()=>{
  const s=newCampaign(281,'guandu-200','cao',{allAI}),options={faction:'cao',scheduled:allAI};
  assert.equal(setDiplomaticGoal(s,'peace','sunce',options),null);
- // 陈珪从广陵出发。选择固定开局和使臣，使实际遇敌判定走脱身分支。
- const envoy=diplomaticOfficerCandidates(s,'cao','negotiation').find(o=>o.unit.id==='person-450');
+ // 广陵已是府，无法支付行资。改用许昌的郭嘉，实际遇敌判定仍走脱身分支。
+ const candidates=diplomaticOfficerCandidates(s,'cao','negotiation');
+ assert.ok(s.cities.some(c=>c.owner==='cao'&&c.citySize==='small'&&c.units.length));
+ assert.ok(candidates.every(o=>s.cities.find(c=>c.id===o.location).citySize==='large'));
+ const envoy=candidates.find(o=>o.unit.id==='jia');
  assert.ok(envoy);
  const id=envoy.unit.id;
  assert.ok(assignDiplomat(s,id,'negotiation',{...options,choice:'now'}).applied);

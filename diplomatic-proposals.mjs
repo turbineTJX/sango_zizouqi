@@ -51,7 +51,10 @@ export function setDiplomaticBudget(s,values,{faction=playerFaction(s),scheduled
 function shared_setDiplomaticGoal(s,goal,target=null,{faction=playerFaction(s),scheduled=false}={}){if(!GOALS[goal]||!s.campaign.diplomacy.policies[faction]||target&&(target===faction||!factions(s).includes(target)))return '外交目标无效';if(s.finished||!scheduled&&(s.campaign.allAI||s.campaign.phase!=='planning'))return '须在筹划阶段调整方向';if(target&&goal!=='auto'){const error=diplomaticAccessError(s,{factions:[faction,target],goal,clauses:[]});if(error)return error;}Object.assign(s.campaign.diplomacy.policies[faction],{goal,target});return null;}
 export function diplomaticOfficerCandidates(s,faction,direction){
  const def=DIRECTIONS[direction];if(!def)return [];
- return [...servingPeople(s).values()].filter(o=>o.faction===faction&&!o.army&&!o.destination&&availableForDiplomaticMission(s,o.unit)&&o.unit.id!==factionLord(s,faction)&&!s.cities.some(c=>c.governor===o.unit.id)&&!pendingDomesticOrder(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)).map(o=>({...o,score:diplomaticRate(o.unit,direction)*50-(assignmentFor(s,o.unit.id)?.action?AI.activeWorkCost:assignmentFor(s,o.unit.id)?AI.occupationCost:0),work:assignmentFor(s,o.unit.id)})).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));
+ // The dispatch city pays the opening fee and daily travel costs. Posts
+ // have no gold store and cannot be used as an embassy's home.
+ const homes=new Set(s.cities.filter(c=>c.owner===faction&&isMainCity(c)).map(c=>c.id));
+ return [...servingPeople(s).values()].filter(o=>o.faction===faction&&!o.army&&!o.destination&&homes.has(o.location)&&availableForDiplomaticMission(s,o.unit)&&o.unit.id!==factionLord(s,faction)&&!s.cities.some(c=>c.governor===o.unit.id)&&!pendingDomesticOrder(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)).map(o=>({...o,score:diplomaticRate(o.unit,direction)*50-(assignmentFor(s,o.unit.id)?.action?AI.activeWorkCost:assignmentFor(s,o.unit.id)?AI.occupationCost:0),work:assignmentFor(s,o.unit.id)})).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));
 }
 function shared_assignDiplomat(s,officerId,direction,{faction=playerFaction(s),choice=null,scheduled=false}={}){
  if(choice!==null&&!['now','after'].includes(choice))return {error:'执行时机无效'};
@@ -588,7 +591,9 @@ function offerPortGuard(s,p){
  const near=id=>view.roads.flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]);
  const port=id=>town(view,id)?.kind==='port';
  const stations=[];
- for(const city of view.cities.filter(t=>t.owner===host&&isMainCity(t))){
+ // Local troops can depart a post as well as a main city. Their actual
+ // deployment still needs a garrison, food, a port edge and both approvals.
+ for(const city of view.cities.filter(t=>t.owner===host)){
   for(const id of near(city.id).filter(port)){
    if(!near(id).filter(port).some(next=>near(next).some(n=>town(view,n)?.owner===aid.enemy)))continue;
    const path=diplomaticRoute(donorView,origin.id,id,donor,host,'military');

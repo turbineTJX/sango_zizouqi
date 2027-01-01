@@ -6,11 +6,16 @@ import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,
 import {cityPersonnel} from '../city-personnel.mjs';
 import {syncResourceTotals} from '../city-resources.mjs';
 test('one timely reserve-grain specialist can cover two small risks and claims both once paid',()=>{
- const s=newCampaign(417,'all-heroes-251','force-17'),specialist='person-35',other='person-389';
- const c=s.cities.find(t=>cityPersonnel(s,t.id).some(o=>o.unit.id===specialist));
+ const s=newCampaign(417,'all-heroes-251','force-17'),specialist='person-35',other='person-390';
+ // Wang Xiu starts at Linzi, a field post without domestic work. Seat him
+ // with the other officer in the same faction's main city, Beihai.
+ const c=s.cities.find(t=>t.id==='town-8'),worker=s.campaign.idle.find(o=>o.unit.id===specialist);
+ assert.equal(worker.faction,c.owner);
+ worker.location=c.id;
+ assert.ok(cityPersonnel(s,c.id).some(o=>o.unit.id===other));
  // Reserve the incoming crop too. Mold settles after daily work, while a
  // field loss can only reduce grain actually collected at the turn end.
- c.gold=10000;c.grain=8000;c.budget.grainReserve=10000;syncResourceTotals(s);
+ c.gold=10000;c.grain=8000;c.budget.grainReserve=15000;syncResourceTotals(s);
  const risks=[{kind:'disaster',amount:200,saved:0,expires:10},{kind:'mold',amount:200,saved:0,expires:5}];
  const options=id=>actionCandidates(s,{cityId:c.id,direction:'agriculture',officerId:id,lastKey:null,failures:0}).filter(x=>ACTIONS[x.key].kind==='rescue').map(x=>x.key);
  for(const risk of risks){

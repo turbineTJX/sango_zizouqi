@@ -24,6 +24,7 @@ export function assessLocalLoop({winner,captures,departures,battles,reinvestment
 async function observe(source,input,seed,out,{days,deadline,stallDays}){
  const load=f=>import(pathToFileURL(join(source.root,f))),{registerCampaignAuditScenario,nationalScenario}=await load('national-scenarios.mjs');
  if(!nationalScenario(input.spec.id))registerCampaignAuditScenario(input);
+ const {unifyingFaction}=await load('city-classification.mjs');
  const {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign,activeBattles}=await load('strategic-campaign.mjs');
  const {pendingDomesticProposals}=await load('domestic.mjs');
  const s=newCampaign(seed,input.spec.id,input.spec.factions[0],{allAI:true}),initial=serializeCampaign(s),started=Date.now();
@@ -74,9 +75,9 @@ async function observe(source,input,seed,out,{days,deadline,stallDays}){
    // not a proof that no later recovery or conquest is possible.
    if(s.campaign.day>=601&&s.campaign.day-lastCaptureDay>=stallDays&&!activeBattles(s).length){status='stalled';break;}
   }
-  if(s.finished){assert.equal(s.finished,'victory');assert.ok(s.cities.every(c=>c.owner===s.cities[0].owner&&c.owner!=='neutral'));status='unified';}
+  if(s.finished){assert.equal(s.finished,'victory');assert.ok(unifyingFaction(s));status='unified';}
   await checkpoint();await verifySnapshot(source);
-  const winner=s.finished?s.cities[0].owner:null,admission={};
+  const winner=s.finished?unifyingFaction(s):null,admission={};
   for(const r of reviews.filter(r=>r.day>s.campaign.day-100))for(const a of r.trace?.admission||[]){const k=a.stage+': '+a.reason;admission[k]=(admission[k]||0)+1;}
   const result={scope:'synthetic-local-campaign',sourceHash:source.hash,inputHash:sha(JSON.stringify(input)),initialSaveHash:sha(initial),seed,status,winner,
    day:s.campaign.day,territory:territory(),seconds:Math.round((Date.now()-started)/1000),captures,departures,battles,reinvestment,cityless,concentrations,reviews,checkpoints,hunger,

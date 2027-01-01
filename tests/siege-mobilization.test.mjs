@@ -25,7 +25,7 @@ const pending=s=>activeBattles(s).find(r=>r.kind==='siege');
 test('metropolitan drill grounds grant at most 15 opening intent and leave defensive preparation effective',()=>{
  const {s,c}=siegeMobilizationFixture({allAI:false,target:'ye'});
  setBuildingLevel(c,'drill',5);
- const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ const site=metropolitanMembers(s,c).find(n=>n.citySize==='small'&&canExpandBuilding(s,c,'drill',n.id));
  for(let level=1;level<=3;level++){
   assert.ok(canExpandBuilding(s,c,'drill',site.id));setBuildingLevel(c,'drill',level,site.id);
  }
@@ -42,7 +42,7 @@ test('metropolitan drill grounds grant at most 15 opening intent and leave defen
 test('additional drill grounds do not consume the share earned by a paid defensive exercise',()=>{
  const s=newCampaign(2,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
  setBuildingLevel(c,'drill',5);
- const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ const site=metropolitanMembers(s,c).find(n=>n.citySize==='small'&&canExpandBuilding(s,c,'drill',n.id));
  setBuildingLevel(c,'drill',3,site.id);
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='martial'&&key!=='exercise')c.domestic.cooldowns[key]=100;
  assert.equal(assignDomestic(s,c.id,'martial','dun'),null);
@@ -58,7 +58,7 @@ test('additional drill grounds do not consume the share earned by a paid defensi
 
 test('siege opening counts only intact and connected drill grounds, preserving preparations already earned',()=>{
  const {s,c}=siegeMobilizationFixture({allAI:false,target:'ye'});
- const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ const site=metropolitanMembers(s,c).find(n=>n.citySize==='small'&&canExpandBuilding(s,c,'drill',n.id));
  setBuildingLevel(c,'drill',2);setBuildingLevel(c,'drill',3,site.id);
  c.domestic.preparation.intent={amount:12,until:100,actionId:1};
  for(const [condition,expected] of [['intact',27],['cityRuined',21],['allRuined',12],['outsideBlocked',18],['repaired',27]]){

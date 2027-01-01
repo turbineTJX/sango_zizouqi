@@ -13,7 +13,9 @@ import {militaryFlowMarkup,newMilitaryFlow,previewMilitaryFlow,encounterFlowMark
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function scene(kind){
- const s=newCampaign(117,'guandu-200'),n=s.junctions.find(n=>n.kind===kind),edge=s.roads.find(e=>e.includes(n.id)),other=edge.find(id=>id!==n.id);
+ const s=newCampaign(117,'guandu-200');
+ const n=kind==='post'?s.cities.find(c=>c.citySize==='small'&&c.owner==='cao'&&c.id.startsWith('junction:')):s.junctions.find(n=>n.kind===kind);
+ const edge=s.roads.find(e=>e.includes(n.id)),other=edge.find(id=>id!==n.id);
  const origin=s.cities.find(c=>c.owner==='cao'&&c.units.filter(u=>u.id!==c.governor&&u.troops>0).length>=3);
  const a=fieldFromCity(s,origin.id,{ids:origin.units.filter(u=>u.id!==origin.governor&&u.troops>0).slice(0,3).map(u=>u.id)}),enemy=fieldFromCity(s,'ye'),length=roadDistance(s,other,n.id);
  for(const [army,from,to,fraction]of [[a,other,n.id,.96],[enemy,n.id,other,.03]]){
@@ -35,7 +37,7 @@ function withdraw(s,b,count=2){
  advanceCampaignStep(s);assert.ok(selected.every(u=>u.retreatDispatched));return selected;
 }
 
-for(const kind of ['junction','port','gate'])test(`${kind}: actual withdrawal rallies at the nearest node, preserves people and cargo, and allows reorganization`,()=>{
+for(const kind of ['post','port','gate'])test(`${kind}: actual withdrawal preserves people and cargo at the nearest destination`,()=>{
  const {s,n,a,r,b}=scene(kind),nodeBefore=structuredClone(n);
  const destinations=retreatDestinations(s,b);assert.equal(destinations[0].id,n.id);
  assert.ok(destinations.every(d=>canRallyAt(s,d.id,a.faction)));
@@ -59,6 +61,19 @@ for(const kind of ['junction','port','gate'])test(`${kind}: actual withdrawal ra
   let steps=0;do{advanceCampaignStep(state);assert.ok(++steps<=travelSteps,'withdrawn units must actually reach the node at convoy speed');}while(state.campaign.idle.some(o=>ids.includes(o.unit.id)));
  }
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
+ if(kind==='post'){
+  // A former crossroads is now a friendly town. It admits the soldiers and
+  // deposits their cargo instead of leaving a field formation at the node.
+  assert.equal(n.units.length,nodeBefore.units.length+ids.length);
+  assert.equal(n.grain,nodeBefore.grain+cargo);
+  assert.equal(n.wounded,nodeBefore.wounded+departed.reduce((sum,u)=>sum+battleWounded(u),0));
+  for(const u of departed){
+   const resident=n.units.find(v=>v.id===u.id);
+   assert.equal(resident.homeCity,n.id);assert.equal(resident.troops,u.hp);assert.equal(resident.wounded,0);
+  }
+  dispatchWithdrawn(s,r);assert.equal(n.units.length,nodeBefore.units.length+ids.length);
+  return;
+ }
  const rallied=s.armies.find(a=>ids.every(id=>a.units.some(u=>u.id===id)));assert.ok(rallied);assert.equal(rallied.location,n.id);assert.equal(rallied.supply,cargo);assert.equal(rallied.supplyCapacity,capacity);
  assert.equal(rallied.units.length,ids.length);assert.equal(r.settled,false);
  for(const u of departed){const source=rallied.units.find(v=>v.id===u.id);assert.equal(source.troops,u.hp);assert.ok(source.wounded>=battleWounded(u));}

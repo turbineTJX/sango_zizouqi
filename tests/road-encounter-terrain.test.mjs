@@ -21,7 +21,7 @@ test('national road encounters use the actual shared road terrain in both direct
  }
 });
 test('a port site is a harbor battle while its actual land approach remains land',()=>{
- const s=newCampaign(618,'guandu-200'),from='luoyang',port='town-64';
+ const s=newCampaign(618,'guandu-200'),from='post-luoyang-town-64',port='town-64';
  assert.equal(mapNode(s,port).kind,'port');assert.equal(chosenRoad(s,from,port).terrain,'land');
  assert.equal(campaignBattleTerrain(s,from,port),'land');assert.ok(FIELD_MAP_IDS.land.includes(campaignBattleMapId(s,from,port)));
  assert.equal(campaignBattleTerrain(s,from,port,{siteId:port}),'river');
@@ -29,7 +29,7 @@ test('a port site is a harbor battle while its actual land approach remains land
  assert.equal(campaignBattleMapId(s,port,port),'river-harbor');
 });
 for(const [name,from,to,expected]of [
- ['ships on a port approach do not create a river battle','luoyang','town-64','land'],
+ ['ships on a port approach do not create a river battle','post-luoyang-town-64','town-64','land'],
  ['two real columns meeting on a port-to-port water road enter river combat','town-60','town-71','river'],
  ['a real column meeting on the authored mountain road enters hill combat','jinyang','atlas-jingxing','hill'],
 ])test(name,()=>{

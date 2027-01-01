@@ -16,7 +16,7 @@ const pingyuan='town-5', observer='cao';
 const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 const resources=(s,id=pingyuan)=>campaignInfoDetail(s,'city',id,{finance:false}).sections.find(section=>section.id==='resources').html;
 function shown(html,label){
-  const value=html.match(new RegExp(`<dt>${label}</dt><dd>([\\d,]+)</dd>`));
+  const value=html.replace(/<(?!\/?(?:dt|dd)\b)[^>]*>/g,'').match(new RegExp(`<dt>${label}</dt><dd>([\\d,]+)</dd>`));
   assert.ok(value,`missing city resource ${label}`);
   return Number(value[1].replaceAll(',',''));
 }

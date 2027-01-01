@@ -422,7 +422,12 @@ export function resolveTalentResignations(s,cancel){
   const r=record(s,o.unit.id),checked=r.lastLoyaltyRiskDay===day(s);r.lastLoyaltyRiskDay=day(s);
   const loyalty=s.campaign.domestic.loyalty[o.unit.id]??85,threshold=loyaltyWarningThreshold(s,o.unit.id,o.faction);
   if(loyalty>=threshold){if(r.loyaltyWarning){r.loyaltyWarning=false;report(s,'loyalty-restored',o.unit.id,`${o.unit.name}忠诚回升至${loyaltyText(loyalty)}，解除低忠诚提醒。`,o.faction);}continue;}
-  if(!r.loyaltyWarning){r.loyaltyWarning=true;report(s,'loyalty-low',o.unit.id,`${o.unit.name}忠诚偏低（${loyaltyText(loyalty)}），可通过本城人才事务安抚。`,o.faction);}
+  if(!r.loyaltyWarning){
+   r.loyaltyWarning=true;
+   const atSeat=o.cityUnit&&s.cities.some(c=>c.id===o.location&&c.owner===o.faction&&isMainCity(c));
+   const advice=atSeat?'可通过本城人才事务安抚。':'回到己方主城后，可通过人才事务安抚。';
+   report(s,'loyalty-low',o.unit.id,`${o.unit.name}忠诚偏低（${loyaltyText(loyalty)}），${advice}`,o.faction);
+  }
   if(checked)continue;
   // Empty formations are not employment. Detach without deleting soldiers
   // or changing an ongoing battle or the other officers in the army.

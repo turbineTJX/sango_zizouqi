@@ -74,7 +74,7 @@ test('destroying and repairing military facilities changes discharge and depot d
 test('outside military facilities require a working road to the city',()=>{
  const state=newCampaign(417,'guandu-200');
  const city=state.cities.find(c=>c.id==='xuchang');
- const site=metropolitanMembers(state,city).find(node=>node.kind==='junction');
+ const site=metropolitanMembers(state,city).find(node=>node.citySize==='small'&&node.owner===city.owner);
  for(const field of ['clinic','barracks','granary']){
   setBuildingLevel(city,field,0);
   setBuildingLevel(city,field,2,site.id);

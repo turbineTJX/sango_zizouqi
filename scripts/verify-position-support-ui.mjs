@@ -1,3 +1,4 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -89,10 +90,9 @@ try{
  if(process.argv.includes('--manual')){
   const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs');
   const sourceHash=sha(JSON.stringify(await runtimeSources(process.cwd())));
-  const file='images/player-actions/battle-support.webp',path='docs/images/player-actions/captures.json';
-  await sharp(out+'/desktop.png').webp({quality:88}).toFile('docs/'+file);
-  const captures=JSON.parse(await readFile(path,'utf8'));
-  captures['battle-support']={title:'振旅的站位优先对象与当前受援对象',file,group:'position-support',sample:'布阵演示：前方友军已满战意，右下方友军仍需战意。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
+  const file='images/player-actions/battle-support.webp',{path,captures,imagePath}=await manualCaptureOutput('http://127.0.0.1:'+port);
+  await sharp(out+'/desktop.png').webp({quality:88}).toFile(imagePath('battle-support'));
+  captures['battle-support']={playtestArt:false,title:'振旅的站位优先对象与当前受援对象',file,group:'position-support',sample:'布阵演示：前方友军已满战意，右下方友军仍需战意。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');
  }
  await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,previewsReadOnly:true,idleMarkers:0,dragPreview:true},null,2));

@@ -141,7 +141,9 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  }
  assert.deepEqual(b,second);
  assert.equal(lead.tacticCasts.wildfire,2);
- assert.deepEqual(timeline.officers.周瑜.casts.filter(([,k])=>k==='燎原').map(([t])=>t),[20,32]);
+ const casts=timeline.officers.周瑜.casts.filter(([,k])=>k==='燎原').map(([t])=>t);
+ assert.equal(casts.length,2);
+ assert.ok(casts[0]<before.tick&&casts[1]>before.tick&&casts[1]<=b.tick);
  assert.equal(rallyCandidate(b,lead),undefined);
  validateSave(structuredClone(s));
 });

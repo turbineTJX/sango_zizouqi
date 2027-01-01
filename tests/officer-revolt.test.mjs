@@ -22,16 +22,23 @@ import {isMainCity} from '../city-classification.mjs';
 import {setObserverFaction} from '../strategic-campaign.mjs';
 
 const bei='person-636',fei='person-433';
+function loseLastCities(s,event){
+ const seats=s.cities.filter(c=>c.owner==='force-2'&&isMainCity(c));
+ assert.ok(seats.length);
+ for(const c of seats){
+  for(const unit of c.units)s.campaign.idle.push({unit,faction:c.owner,location:c.id,destination:null,remainingDays:0});
+  c.units=[];c.owner='cao';c.governor=null;
+ }
+ noteTalentCityCapture(s,'force-2','cao',event);
+ processTalentDefeats(s,cancelDomestic);reconcileDomestic(s);
+}
 // Start with the regular defeat settlement. Stage only the later appointments
 // so these tests can exercise real travel and costs without waiting for an AI
 // recruitment decision. A separate case checks the pre-employment journey.
-function formerOfficers(dest='atlas-qiao'){
+function formerOfficers(dest='atlas-pengcheng'){
  const s=newCampaign(417,'guandu-200','cao'),camp=s.campaign;
- const lost=s.cities.find(c=>c.id==='town-10'),home=s.cities.find(c=>c.id===dest);
- for(const unit of lost.units)camp.idle.push({unit,faction:lost.owner,location:lost.id,destination:null,remainingDays:0});
- lost.units=[];lost.owner='cao';lost.governor=null;
- noteTalentCityCapture(s,'force-2','cao','lost');
- processTalentDefeats(s,cancelDomestic);reconcileDomestic(s);
+ const home=s.cities.find(c=>c.id===dest);
+ loseLastCities(s,'lost');
  for(const id of [bei,fei]){
   const p=camp.domestic.people.find(p=>p.id===id);
   camp.domestic.people=camp.domestic.people.filter(x=>x!==p);
@@ -64,10 +71,7 @@ test('失去最后主城的武将整理后实际投奔，抵达只产生线索',
  const s=newCampaign(417,'guandu-200','cao'),home=city(s,'town-10');
  const camp=s.campaign,t=camp.talent;
  const unit=home.units.find(u=>u.id===bei);
- home.units=home.units.filter(u=>u!==unit);camp.idle.push({unit,faction:home.owner,location:home.id,destination:null,remainingDays:0});
- home.owner='cao';home.governor=null;
- noteTalentCityCapture(s,'force-2','cao','fall');
- processTalentDefeats(s,cancelDomestic);reconcileDomestic(s);
+ loseLastCities(s,'fall');
  const p=camp.domestic.people.find(p=>p.id===bei),r=t.records[bei];
  assert.equal(r.defeatHistory.at(-1).formerLordId,bei);assert.equal(p.status,'FREE');assert.equal(unit.troops,0);
  const from=p.cityId,wait=r.hardWaitUntilDay;
@@ -139,10 +143,15 @@ test('领兵夺城后可自立，旧部凭交情追随，忠于主家者携原�
 });
 
 test('结伴出走途中可存读，空城易主则落空，起兵实扣当地预备兵与训练费',()=>{
- const s=formerOfficers(),home=city(s,'atlas-qiao'),camp=s.campaign;
+ const s=formerOfficers(),home=city(s,'atlas-pengcheng'),camp=s.campaign;
+ // The vacant main city Xiapi is directly adjacent to Pengcheng. Qiao is
+ // now a field post and the route from it to Runan crosses another post.
+ const vacant=city(s,'town-9');
+ vacant.owner='neutral';vacant.garrison=0;
+ reconcileDomestic(s);updateVision(s);
  const reserve=home.manpower;
  advance(s,21);
- const q=camp.revolts.parties[0];assert.deepEqual(q.members,[bei,fei]);assert.equal(q.target,'runan');
+ const q=camp.revolts.parties[0];assert.deepEqual(q.members,[bei,fei]);assert.equal(q.target,vacant.id);
  assert.equal(home.owner,'cao');assert.ok(home.manpower>=reserve+4000);
  for(const id of q.members){
   const p=camp.domestic.people.find(p=>p.id===id);

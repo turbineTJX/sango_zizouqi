@@ -52,9 +52,20 @@ test('historical service uses the same attachment as the character sheet',()=>{
 });
 test('need counts only cities, has an independent standard, and splitting does not create troops',()=>{
  const s=newCampaign(22,'heroes-251'),ctx=talentContext(s),d=s.campaign.talent.demands.cao;
- assert.equal(d.cities,s.cities.filter(c=>c.owner==='cao'&&c.kind==='city').length);
+ assert.equal(d.cities,s.cities.filter(c=>c.owner==='cao'&&c.kind==='city'&&c.citySize!=='small').length);
  const m=Math.ceil(d.soldiers/6000);assert.equal(d.demand,4*d.cities+m+Math.ceil(.25*m));assert.equal(ctx.factions.cao.N,new Set([...servingPeople(s).values()].filter(o=>o.faction==='cao').map(o=>o.unit.id)).size);
  const before=d.demand,a=fieldFromCity(s,'xuchang');const unit=a.units.pop();s.armies.push({...structuredClone(a),id:'extra-test',units:[unit]});refreshTalentDemand(s,true);assert.equal(s.campaign.talent.demands.cao.demand,before);
+});
+test('府不增加内政岗位，府中驻军和伤员仍计入兵力需求',()=>{
+ const s=newCampaign(333,'guandu-200'),post=s.cities.find(c=>c.owner==='cao'&&c.kind==='city'&&c.citySize==='small');
+ assert.ok(post);
+ const before=s.campaign.talent.demands.cao;
+ post.wounded+=6000;
+ refreshTalentDemand(s,true);
+ const after=s.campaign.talent.demands.cao;
+ assert.equal(after.cities,before.cities);
+ assert.equal(after.soldiers,before.soldiers+6000);
+ assert.ok(after.demand>before.demand);
 });
 test('W below 60 never schedules paid hire during 100 real turns',()=>{
  const s=scene(),a=only(s,'hire');const p=s.campaign.domestic.people.find(p=>affinityFit(p.id,'cao')<20);p.cityId='xuchang';discoverTalent(s,p.id,'cao');setRelationshipType(s,p.id,'cao','disliked',0);s.campaign.talent.records[p.id].phase='SEEK';s.campaign.talent.records[p.id].phaseUntilDay=5000;
@@ -114,11 +125,16 @@ test('a sudden low-loyalty resignation preserves the learned officer and normal 
 test('a year-end resignation releases only that officer staffing promise and saves without changing resources',()=>{
  const s=newCampaign(20261013,'all-heroes-251','cao',{allAI:true});let o=servingPeople(s).get('person-356');assert.ok(o);
  if(o.cityUnit){assert.equal(disbandCityUnits(s,o.location,[o.unit.id],{scheduled:true,faction:o.faction}),null);o=servingPeople(s).get(o.unit.id);}
+ // The test starts after Zu Mao reached Chaisang to fulfil the promise.
+ const home=s.cities.find(c=>c.id==='town-27');
+ assert.equal(home.owner,o.faction);
+ s.campaign.idle.find(v=>v.unit.id===o.unit.id).location=home.id;
+ o=servingPeople(s).get(o.unit.id);
  s.campaign.day=360;s.turn=36;
  assert.equal(assignDomestic(s,o.location,'military',o.unit.id,{scheduled:true,faction:o.faction}),null);
  const r=s.campaign.talent.records[o.unit.id];Object.assign(r,{graceUntilDay:1,idleDays:300,idleTurns:30,workedDays:8});s.campaign.domestic.loyalty[o.unit.id]=20;
  const promise=unit=>({faction:unit.faction,officerId:unit.unit.id,cityId:unit.location,direction:'military',createdDay:351,arrivedDay:352,phase:'work'});
- const other=[...servingPeople(s).values()].find(v=>v.unit.id!==o.unit.id&&!v.army&&!v.destination);
+ const other=[...servingPeople(s).values()].find(v=>v.unit.id!==o.unit.id&&!v.army&&!v.destination&&v.location===home.id);
  const retained=promise(other);s.campaign.ai.staffing=[promise(o),retained];
  const stocks=()=>s.cities.map(c=>({id:c.id,gold:c.gold,grain:c.grain,manpower:c.manpower})),before=stocks();
  s.campaign.talent.seed=1972;resolveTalentResignations(s,cancelDomestic);finishDomesticDay(s);

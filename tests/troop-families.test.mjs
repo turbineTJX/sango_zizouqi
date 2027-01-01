@@ -38,8 +38,11 @@ test('local equipment technology, city payment and atomic failed drafts',()=>{
 
 test('city form separates local troop unlocks and carried equipment',()=>{
  const s=newCampaign(19,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),u=c.units[0],p=newCommand(s,'draft',c.id);c.domestic.techs=['militaryRegistry','tigerCavalry','efficientConstruction','siegeEngineering'];p.selected=[u.id];
- const html=commandMarkup(s,{officerPick:p}).body;assert.match(html,/data-command-ship/);assert.match(html,/data-command-siege/);assert.match(html,/<option value="tigerCavalry"/);assert.doesNotMatch(html.match(/<select data-command-type[^>]*>[\s\S]*?<\/select>/)[0],/<option value="siege"/);
- const tower=html.match(/<option value="tower"[^>]*>([^<]*)<\/option>/)?.[1];
+ const html=commandMarkup(s,{officerPick:p}).body;assert.match(html,/data-command-ship/);assert.match(html,/data-command-siege/);
+ const troop=html.match(/<select\b[^>]*data-command-type[^>]*>[\s\S]*?<\/select>/)[0];
+ assert.match(troop,/<option value="tigerCavalry"/);
+ assert.doesNotMatch(troop,/<option value="(?:siege|tower|ram|ship)"/);
+ const tower=html.match(/<option value="tower"[^>]*>(.*?)<\/option>/s)?.[1].replace(/<[^>]*>/g,'');
  assert.equal(trainingCost('tower',1000,c),650);
  assert.ok(tower?.includes('井栏')&&tower.includes('每千人 650 金'));
  assert.equal(canTrain(undefined,'ram'),false);assert.equal(canTrain(c,'bogus'),false);

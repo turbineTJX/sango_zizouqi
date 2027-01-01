@@ -12,7 +12,9 @@ import {OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION} from '../officer-
 import {publicAssetURL,assetCatalog,applyAssetCatalog,catalogAssetURLs,sanitizeAssetCatalog,ATLAS_SEASONS} from '../asset-catalog.mjs';
 import {assetFile,resolveAssetRoot,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {serveAssets} from '../asset-server.mjs';
-import {bundleAssetPack,validateAssetPack} from '../scripts/asset-pack.mjs';
+import {bundleAssetPack,releaseAssetPack,validateAssetPack,playtestGuard} from '../scripts/asset-pack.mjs';
+import {buildArtArchive} from '../scripts/build-art-pack.mjs';
+import {readAssetArchive} from '../asset-archive.mjs';
 import {extendPortraitSet,verifyPreservedOfficers} from '../scripts/install-strategic-art.mjs';
 import {art,sanitizeOfficerArt} from '../art-assets.mjs';
 import {mergeOfficerFaces} from '../map-art-delivery.mjs';
@@ -85,6 +87,42 @@ async function fixture(t){
  await writeFile(join(root,'officers/receipts.json'),'private production');await writeFile(join(root,'officers/candidate.png'),'unapproved');
  return {dir,root,url,catalog,officers};
 }
+test('directory and archive retain attribution but exclude voice studio instructions even without local scenarios',async t=>{
+ const {root,dir,catalog}=await fixture(t),id='character-cao-start';
+ const bytes=Buffer.from('clip'),url='./assets/cao.wav';
+ catalog.voices={[id]:{url,sha256:digest(bytes),text:'出发',duration:1}};
+ catalog.voiceCredits='./assets/credits.json';
+ const credits={source:'example',tool:{license:'Apache-2.0',characterModels:{design:'model url',license:'license'}},
+  delivery:[{id,speaker:'character:cao',character:'cao',instruct:'private',design:'private'}],
+  characters:{cao:{name:'曹操',timbre:'private',anchor:'private',clips:1}},studio:'private'};
+ await writeFile(join(root,'manifest.json'),JSON.stringify(catalog));
+ await writeFile(assetFile(url,root),bytes);
+ await writeFile(join(root,'credits.json'),JSON.stringify(credits));
+ await bundleAssetPack(join(dir,'out'),root);
+ await buildArtArchive(join(dir,'pack/art.pack'),root);
+ const published=JSON.parse(await readFile(join(dir,'out/credits.json'),'utf8'));
+ const packed=await readAssetArchive(join(dir,'pack'));
+ assert.deepEqual(JSON.parse(Buffer.from(packed.files.get('credits.json')).toString()),published);
+ assert.deepEqual(published,{source:credits.source,tool:credits.tool,clips:1,characters:{cao:{name:'曹操',clips:1}},
+  delivery:[{id,speaker:'character:cao',character:'cao'}]});
+ assert.deepEqual(JSON.parse(await readFile(join(root,'credits.json'),'utf8')),credits);
+ for(const delivery of [[],[...credits.delivery,...credits.delivery]]){
+  await writeFile(join(root,'credits.json'),JSON.stringify({...credits,delivery}));
+  await assert.rejects(releaseAssetPack(root),/voice credit/);
+ }
+});
+test('release rejects both a renamed playtest file and a production path registered as public art',async t=>{
+ const {root,catalog}=await fixture(t),guard=await playtestGuard();
+ const art=join(PROJECT_ROOT,'art/playtest'),{files}=JSON.parse(await readFile(join(art,'manifest.json')));
+ const sample=await readFile(join(art,Object.values(files)[0]));
+ assert.ok(guard.sizes.has(sample.length));
+ assert.throws(()=>guard.check('town/renamed.webp',sample),/Playtest file/);
+ await mkdir(join(root,'candidates'));
+ await writeFile(join(root,'candidates/preview.webp'),'private');
+ catalog.town.art.buildings='./assets/candidates/preview.webp';
+ await writeFile(join(root,'manifest.json'),JSON.stringify(catalog));
+ await assert.rejects(releaseAssetPack(root),/Private asset path/);
+});
 test('a pending portrait delivery preserves only the pinned images or a fully verified local replacement',async t=>{
  const {root,officers}=await fixture(t);
  const previous={portrait:officers.officers.cao.portrait.sha256},preserve=[{id:'cao',sha256:previous}];

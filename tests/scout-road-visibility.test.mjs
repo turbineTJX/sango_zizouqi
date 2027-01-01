@@ -11,7 +11,9 @@ import {scoutVisionProxy,scoutingPosition} from '../scouting-state.mjs';
 import {mapNode} from '../map-node-data.mjs';
 import {roadDistance,roadCost} from '../road-metrics.mjs';
 import {armyMapMarkers} from '../strategic-army-markers.mjs';
-import {armyVisible,cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources} from '../strategic-vision.mjs';
+import {isMainCity} from '../city-classification.mjs';
+import {syncResourceTotals} from '../city-resources.mjs';
+import {initializeVision,armyVisible,cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources} from '../strategic-vision.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 
 const faction='force-2',other='gongsungong',officer='person-3',home='town-31',port='town-75',wuchang='atlas-wuchang',lujiang='town-26',chaisang='town-27';
@@ -26,16 +28,20 @@ test('city journeys leave a planning phase before arrival, including fast marche
   const fast=movementPoints(column('cavalry',100))*forced;
   const fleet=movementPoints({...column('cavalry',100),travel:{terrain:'water'}})*forced;
   for(const [a,b] of s.roads)if(chosenRoad(s,a,b).terrain==='water')assert.ok(roadCost(s,a,b)>fleet*turn);
-  for(const city of s.cities)for(const end of scoutTargets(s,city.id).filter(n=>n.units)){
+  for(const city of s.cities.filter(isMainCity))for(const end of scoutTargets(s,city.id).filter(isMainCity)){
     const route=scoutRoute(s,city.id,end.id);
     assert.ok(scoutJourney(s,city.id,route).days>turn);
     assert.ok(marchItinerary(s,city.id,route,fast).days>turn);
   }
 });
 
-for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuchang'],23,60,null],[['town-44'],48,120,22]]){
+for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuchang'],23,60,null],[['town-44'],45,120,19]]){
  test(`Chenliu to Xuchang in ${days} days observes only visited sites, including after reload`,()=>{
   let s=newCampaign(203,'coalition-190','cao');
+  // 中牟府的常驻视野覆盖虎牢关。让空府中立，单独检验斥候的视野。
+  mapNode(s,'post-chenliu-town-44').owner='neutral';
+  syncResourceTotals(s);initializeVision(s);
+  assert.equal(cityVisible(s,'town-44'),false);
   const target='xuchang',gate='town-44',home='chenliu',route=scoutRoute(s,home,target,via);
   const camp=s.campaign.bandits.camps.find(c=>c.nodeId===gate);
   assert.deepEqual(scoutJourney(s,home,route),{days,gold:fee});
@@ -54,7 +60,11 @@ for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuch
     assert.equal(cityIntelligence(s,target).day,day===days?days:null);
     assert.equal(s.campaign.vision.factions.cao.cities[target].data!==null,day===days);
     assert.equal(intelligenceWorld(s).cities.find(c=>c.id===target).grain,day===days?mapNode(s,target).grain:null);
-    if(!gateDay)assert.equal(contact('junction:chenliu:xuchang'),day>=6?6:null);
+    if(!gateDay){
+      const camp=s.campaign.bandits.camps.find(c=>c.nodeId==='junction:chenliu:xuchang');
+      assert.equal(contact('junction:chenliu:xuchang'),null,'own post should not trigger a new report');
+      assert.equal(contact(camp.id),day>=6?6:null);
+    }
     if(day===days)break;
     finishDomesticDay(s);s.campaign.day++;s.turn=Math.ceil(s.campaign.day/10);
     if(day===10){
@@ -80,9 +90,9 @@ function scoutOnLastLeg(player,progress){
   const city=mapNode(s,home),before=city.gold;
   assert.equal(dispatchScout(s,home,officer,wuchang,{faction}),null);
   const task=scoutAssignment(s,officer);
-  assert.deepEqual(task.route,['town-81',port,wuchang]);
-  assert.deepEqual(scoutJourney(s,home,task.route),{days:29,gold:80});
-  assert.equal(before-city.gold,80);
+  assert.deepEqual(task.route,['post-town-31-town-81','town-81',port,wuchang]);
+  assert.deepEqual(scoutJourney(s,home,task.route),{days:36,gold:90});
+  assert.equal(before-city.gold,90);
   // Start this mechanism check on the final leg of the paid, legal route.
   // The sample is 40% of the way around the bend. Keep its geometric
   // position when the riverside approach has a different movement cost.
@@ -150,11 +160,12 @@ test('Feng Ji follows the bend from Nanpi to Ji without observing Beiping',()=>{
     assert.equal(cityVisible(s,city.id),false);
     assert.equal(cityIntelligence(s,city.id).day,null);
   }
-  const t=task.progress/roadCost(s,start.id,end.id);
-  const chord={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};
+  assert.equal(task.location,'post-town-3-town-4');
+  const leg=mapNode(s,task.location),t=task.progress/roadCost(s,leg.id,end.id);
+  const chord={x:leg.x+(end.x-leg.x)*t,y:leg.y+(end.y-leg.y)*t};
   const source=visionSources(s).find(v=>v.kind==='scout'&&!v.id);
-  assert.equal(distance(chord,city).toFixed(2),'35.62');
-  assert.equal(distance(armyPosition(s,scoutVisionProxy(s,task)),city).toFixed(2),'37.63');
+  assert.equal(distance(chord,city).toFixed(2),'35.63');
+  assert.equal(distance(armyPosition(s,scoutVisionProxy(s,task)),city).toFixed(2),'35.30');
   assertPosition(source,armyPosition(s,scoutVisionProxy(s,task)));
 });
 

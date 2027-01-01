@@ -98,6 +98,29 @@ try{
  assert.equal(await nationalVersion(),versionBeforeLoad,'leaving an unchanged restored slot retains its revision');
  assert.equal((await snapshot())[key],first[key]);await page.screenshot({path:`${out}/desktop.png`,fullPage:true});
  await row('袁绍 · 北方开局').locator('[data-action="archive-overwrite"]').click();await action('archive-cancel').click();assert.equal((await snapshot())[key],first[key]);
+ // A checked overwrite writes the payload first. Reject the following revision
+ // update synchronously and verify that neither store commits the replacement.
+ const manualVersion=()=>page.evaluate(async key=>{
+  const {openSaveStorage}=await import('/save-storage.mjs'),store=await openSaveStorage();
+  try{return (await store.entryVersions()).get(key);}finally{store.close();}
+ },key);
+ const originalRevision=await manualVersion();assert.ok(originalRevision);
+ await row('袁绍 · 北方开局').locator('[data-action="archive-overwrite"]').click();
+ await page.evaluate(target=>{
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,key){
+   if(this.name==='slot-versions'&&key===target){
+    IDBObjectStore.prototype.put=put;
+    throw new DOMException('injected metadata quota error','QuotaExceededError');
+   }
+   return put.call(this,value,key);
+  };
+ },key);
+ await action('archive-confirm').click();
+ await page.locator('#toast[data-cue="error"].show').waitFor();
+ assert.deepEqual(errors,[]);
+ assert.equal(await manualVersion(),originalRevision);
+ assert.ok((await snapshot())[key]===first[key],'interrupted manual overwrite preserves the original bytes');
  await returnFromArchives(page,true);
  await page.locator('.settings-actions [data-action="load"]').click();
  await row('袁绍 · 北方开局').locator('[data-action="archive-load"]').click();await loaded('yuan','袁绍');

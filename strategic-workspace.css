@@ -449,8 +449,8 @@ body:has(.strategy-map-first){overflow:hidden}
 .scout-detours .button>span:not(:first-child){color:var(--ui-accent);font-variant-numeric:tabular-nums}
 .scout-route{padding:12px 16px;border-left:3px solid #d5b978;background:#c5aa6510;margin-bottom:14px}
 .scout-missions{display:grid;gap:12px}.scout-missions article{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #8b82574a}
-.scout-missions span{flex:1;min-width:160px}.scout-missions small{width:100%;color:#c1b99b}
-@media(max-width:600px){.scout-fields{grid-template-columns:1fr}.scout-missions span{min-width:0;width:100%;flex-basis:100%}}
+.scout-missions article>span{flex:1}.scout-missions small{width:100%;color:#c1b99b}
+@media(max-width:600px){.scout-fields{grid-template-columns:1fr}.scout-missions article>span{min-width:0;width:100%;flex-basis:100%}}
 .strategy-map-first .city-budget-alerts{position:absolute;left:155px;right:370px;top:142px;z-index:9;max-height:54px;overflow:auto;border:1px solid #b48051;border-radius:4px;font-size:12px}.city-budget .personnel-table th,.city-budget .personnel-table td{padding:4px 5px}
 @media(max-width:600px){.strategy-map-first .city-budget-alerts{top:auto;bottom:65px;left:104px;right:8px;max-height:55px;gap:4px;padding:5px 8px;font-size:11px}.city-budget .personnel-table,.city-budget .personnel-table tbody{display:block;width:100%}.city-budget .personnel-table thead{display:none}.city-budget .personnel-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px 0;border-bottom:1px solid #7b7257}.city-budget .personnel-table tbody th{grid-column:1/-1;text-align:left}.city-budget .personnel-table td{display:flex;flex-direction:column;white-space:normal;border:0}.city-budget .personnel-table td:before{content:attr(data-label);font-size:10px;color:#c4bda8}}
 
@@ -615,7 +615,7 @@ body:has(.strategy-map-first){overflow:hidden}
 .scout-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--ui-space-2);margin-block:var(--ui-space-3);font-variant-numeric:tabular-nums}
 .scout-missions article>dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0;gap:var(--ui-space-1)}
 .scout-missions article>dl>div{display:flex;gap:var(--ui-space-2)}
-.scout-missions dd{margin:0}
+.scout-missions dt{flex:none}.scout-missions dd{min-width:0;margin:0;overflow-wrap:anywhere}
 .scout-missions article>button{margin-inline-start:auto}
 .scout-preview dt{font-size:var(--ui-text-sm);color:var(--ui-muted)}.scout-preview dd{margin:0!important}
 .map-command-footer{align-items:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}.map-command-footer .button{min-height:44px;flex-shrink:0;font-size:14px;letter-spacing:1px}

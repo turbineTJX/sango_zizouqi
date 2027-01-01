@@ -1,4 +1,4 @@
-import {councilCommand} from './council-ui-helpers.mjs';
+import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import assert from 'node:assert/strict';
@@ -70,6 +70,7 @@ try{
   const update=BattleArt.prototype.update;BattleArt.prototype.update=function(...args){globalThis.artUnderTest=this;return update.apply(this,args);};
   const draw=ModelLayer.prototype.draw;globalThis.modelDraws=0;ModelLayer.prototype.draw=function(...args){modelDraws++;return draw.apply(this,args);};
  });
+ await closeCouncil(page);
  await importSaveFixture(page,battle);
  await page.waitForFunction(()=>globalThis.artUnderTest?.models?.objects.size===12&&artUnderTest.models.batches.batches.size>0);
  const onboarding=page.getByRole('button',{name:'跳过首战指引',exact:true});

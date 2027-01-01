@@ -87,6 +87,7 @@ async function battle() {
 
 async function campaign() {
   const { observeDirections } = await import('./history-observer.mjs');
+  const { unifyingFaction } = await load('city-classification.mjs');
   const { newCampaign, advanceCampaignDay, serializeCampaign, validateCampaign, activeBattles } = await load('strategic-campaign.mjs');
   const { pendingDomesticProposals } = await load('domestic.mjs');
   const { isAIControlled } = await load('player-faction.mjs');
@@ -147,7 +148,7 @@ async function campaign() {
     }
     const saved = serializeCampaign(s); assert.equal(serializeCampaign(validateCampaign(JSON.parse(saved))), saved);
     acc.completedDay = s.campaign.day;
-    if (s.finished) { assert.equal(s.finished, 'victory'); assert.ok(s.cities.every(c => c.owner !== 'neutral' && c.owner === s.cities[0].owner)); }
+    if (s.finished) { assert.equal(s.finished, 'victory'); assert.ok(unifyingFaction(s)); }
     await atomic(join(task.out, 'campaign-save.json'), saved); await writeJSON(join(task.out, 'accumulator.json'), acc);
     const battleStarts = Object.values(acc.battles), tempo = warTempoReport({ metrics: { startDay: 1, completedDay: s.campaign.day },
       battleStarts, battles: battleStarts.filter(b => b.endedDay != null), departures: Object.values(acc.trace.departures), captures: acc.captures,

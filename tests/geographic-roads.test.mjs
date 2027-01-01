@@ -77,7 +77,9 @@ test('an army missing ships stays on its departure bank and can march back by la
  const s=newCampaign(617,'guandu-200','force-2'),home='town-9',port='town-60',across='town-71';
  const unit=mapNode(s,home).units.find(u=>u.troops>0&&!u.equipment.ship);
  assert.ok(unit);
- assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:home,officerIds:[unit.id],leader:unit.id,advisor:unit.id,target:across,route:[port,across]},'now'),{applied:true});
+ const land=findCampaignRoute(s,home,port);
+ assert.equal(land.at(-1),port);
+ assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:home,officerIds:[unit.id],leader:unit.id,advisor:unit.id,target:across,route:[...land,across]},'now'),{applied:true});
  const armyId=s.armies.find(a=>a.units.some(u=>u.id===unit.id)).id;
  const army=s.armies.find(a=>a.id===armyId);
  for(let day=0;day<60;day++){
@@ -103,14 +105,15 @@ test('an army missing ships stays on its departure bank and can march back by la
  for(const state of [s,restored]){
   const draft=newCommand(state,'march',port,{armyId});
   assert.equal(selectCommandPoint(state,draft,home),null);
-  assert.deepEqual(commandRoute(state,draft).route,[home]);
+  const retreat=[...land.slice(0,-1).reverse(),home];
+  assert.deepEqual(commandRoute(state,draft).route,retreat);
   assert.deepEqual(requestStrategicOrder(state,{kind:'march',armyId,target:home,route:draft.route},'now'),{applied:true});
   state.campaign.ai.lastPlanDay=state.campaign.day;
   assert.equal(beginExecution(state),null);
   assert.ok(advanceCampaignDay(state).dayEnded);
   const moving=state.armies.find(a=>a.id===armyId);
   assert.equal(moving.travel.from,port);
-  assert.equal(moving.travel.to,home);
+  assert.equal(moving.travel.to,retreat[0]);
   assert.ok(moving.travel.progress>0);
   const fields=Object.fromEntries(campaignCurrentStatus(state,'army',moving));
   assert.equal(fields['动向'],'沿道路行军');

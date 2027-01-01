@@ -52,6 +52,11 @@ for(const [label,id,load] of [['loaded convoy','person-662',cargo],['unarmed tra
   assert.equal(isTransport(o),load===cargo);
   for(const key of Object.keys(load))assert.equal(stock(s,source)[key],sourceStock[key]-load[key]);
   moveUntil(s,o,()=>o.location!==source);
+  if(isTransport(o)){
+   assert.equal(city(s,o.location).citySize,'small');
+   assert.deepEqual(payers(s,id),[source],'crossing a field post keeps the original treasury');
+   moveUntil(s,o,()=>!city(s,o.location));
+  }
   assert.ok(o.destination);
   assert.ok(!city(s,o.location),'an ordinary road node has no treasury');
 

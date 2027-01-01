@@ -1,3 +1,4 @@
+import {unifyingFaction} from './city-classification.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {nationalScenario,NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
@@ -6,7 +7,7 @@ import {nationalScenario,NATIONAL_FACTIONS as FACTIONS} from './national-scenari
 // sees only their own faction's results, without retaining civil replay history.
 export function campaignEnding(s){
  if(!s.campaign||!s.finished)return null;
- const observer=!!s.campaign.allAI,winner=s.finished==='victory'?(observer?s.cities[0]?.owner:playerFaction(s)):null;
+ const observer=!!s.campaign.allAI,winner=s.finished==='victory'?(observer?unifyingFaction(s):playerFaction(s)):null;
  const faction=observer?winner:playerFaction(s),nodes=s.campaign.activity.nodes;
  const battles=new Map(),officers=new Map(),events=[],sources=new Set();
  const casualty={initial:0,remaining:0,wounded:0,killed:0,escaped:0};

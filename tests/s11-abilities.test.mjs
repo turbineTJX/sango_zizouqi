@@ -16,7 +16,7 @@ import {officerTraits} from '../officer-traits.mjs';
 import {STRATAGEMS,commanderStratagems,officerStratagems} from '../stratagems.mjs';
 import {bondCaps,bondList,sideBondDetails} from '../bonds.mjs';
 import {partnerIds,rank} from '../field-rules.mjs';
-import {bondReference,bondHolders} from '../bond-reference.mjs';
+import {bondOverview,bondHolders} from '../bond-reference.mjs';
 import {abilityOverview,branchMarkup} from '../ability-reference.mjs';
 
 const scenarios=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠');
@@ -161,12 +161,14 @@ test('historical roles and visible references follow the selected scenario and a
   }
   assert.ok(!unitTactics({...unit('韩信'),type:'archer'}).some(t=>t.upgrade));
   assert.match(JSON.stringify(abilityOverview('stratagem')),/韩信/);
-  assert.match(JSON.stringify(bondReference('bondAmbush')),/灌婴/);
+  assert.ok(bondHolders('bondAmbush').some(o=>o.name==='韩信'));
+  assert.ok(bondHolders('bondVanguard').some(o=>o.name==='灌婴'));
+  assert.match(JSON.stringify(bondOverview()),/灌婴/);
   assert.deepEqual(bondHolders('bondHeroine').map(o=>o.name),['秦良玉']);
   assert.match(bondList(unit('秦良玉')).find(d=>d.id==='bondHeroine').description,/秦良玉/);
  });
  assert.equal(bondCores.bondHeroine,'吕玲绮');
- assert.doesNotMatch(JSON.stringify(bondReference('bondAmbush')),/韩信/);
+ assert.doesNotMatch(JSON.stringify(bondOverview()),/韩信/);
 });
 
 test('live partners, upgraded combat and mid-battle saves use the same scenario snapshot',()=>{

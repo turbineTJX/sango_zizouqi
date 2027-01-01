@@ -12,7 +12,7 @@ import {rosterMarkup} from '../officer-roster.mjs';
 test('ordinary officers may have no independent trait and never gain traits from levels',()=>{let checked=0;for(const p of OFFICER_CATALOG.filter(p=>!SPECIAL_TACTICS[p.id])){checked++;const a=makeOfficer(p.id,1000,0,1),b=makeOfficer(p.id,1000,0,10);assert.deepEqual(skillRoute(a),skillRoute(b));assert.equal(new Set(skillRoute(a)).size,skillRoute(a).length);assert.deepEqual(unitTactics(a).map(s=>s.id),[...branchIds(a.id,a.type),learnedWeaponTactic(a)].filter(Boolean));assert.deepEqual(unitTactics(a),unitTactics(b));}assert.ok(checked>800);});
 
 test('ordinary aptitude routes stay fixed through troop changes and keep specialization tradeoffs',()=>{
- for(const [id,key] of [['person-69','halberd'],['person-559','cavalry'],['person-46','archer'],['person-447','strategist'],['person-567','domestic']]){
+ for(const [id,key] of [['person-69','halberd'],['person-559','cavalry'],['person-46','archer'],['person-447','strategist'],['person-567','strategist'],['person-3','domestic']]){
   const u={...makeOfficer(id),level:10},route=skillRoute(u);assert.equal(commonRouteKey(u),key);assert.ok(commonRouteName(u));
   for(const type of ['spear','cavalry','archer','crossbow'])assert.deepEqual(skillRoute({...u,type,skillRouteType:type,intellect:0,politics:0}),route);
  }

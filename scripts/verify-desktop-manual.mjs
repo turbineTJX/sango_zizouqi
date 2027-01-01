@@ -30,9 +30,12 @@ const hash=createHash('sha256');for(const file of sourceFiles)hash.update(file).
 async function screenshot(id,title){
  const bytes=await nativeScreenshot(page,join(out,id+'.png'));
  if(!capture)return;
- const path=join(ROOT,'docs/images/player-actions/captures.json'),captures=JSON.parse(await readFile(path,'utf8'));
- await sharp(bytes).webp({quality:88}).toFile(join(ROOT,'docs/images/player-actions',id+'.webp'));
- captures[id]={title,file:'images/player-actions/'+id+'.webp',group:'desktop',sample:'实际电脑版内置手册入口；独立验证配置，不使用玩家存档',viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight})),capturedAt:new Date().toISOString(),sourceHash};
+ assert.equal(await page.evaluate(async()=>(await (await fetch('/local-art/manifest.json')).json()).id),'builtin','No playtest overlays in desktop manual');
+ const directory=resolve(ROOT,process.env.ACTION_GUIDE_OUT||'docs/images/player-actions');
+ await mkdir(directory,{recursive:true});
+ const path=join(directory,'captures.json'),captures=JSON.parse(await readFile(path,'utf8').catch(error=>{if(error.code!=='ENOENT')throw error;return '{}';}));
+ await sharp(bytes).webp({quality:88}).toFile(join(directory,id+'.webp'));
+ captures[id]={playtestArt:false,title,file:'images/player-actions/'+id+'.webp',group:'desktop',sample:'实际电脑版内置手册入口；独立验证配置，不使用玩家存档',viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight})),capturedAt:new Date().toISOString(),sourceHash};
  await writeFile(path,JSON.stringify(captures,null,2)+'\n');
 }
 async function nativeScreenshot(target,path){

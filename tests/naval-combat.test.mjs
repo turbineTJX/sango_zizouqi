@@ -37,8 +37,9 @@ test('expedition and unit review distinguish an equipped fleet from skilled comm
  assert.equal(units.length,2);
  for(const html of [expeditionSelectionMarkup(s,[],units),combatComparison(s,units)]){
   assert.match(html,/data-column-title="舰船适性"/);
-  assert.match(html,/走舸<\/td><td>卓绝<\/td>/);
-  assert.match(html,/无<\/td><td>卓绝<\/td>/);
+  const rows=html.match(/<tr\b[^>]*>.*?<\/tr>/gs);
+  assert.ok(rows.some(row=>row.includes('周瑜')&&/aria-label="走舸"[^]*?<\/span><\/td><td>卓绝<\/td>/.test(row)));
+  assert.ok(rows.some(row=>row.includes('甘宁')&&/无<\/td><td>卓绝<\/td>/.test(row)));
  }
  const ashore=units.filter(u=>!u.equipment.ship);
  assert.doesNotMatch(expeditionSelectionMarkup(s,[],ashore),/data-column-title="舰船适性"/);

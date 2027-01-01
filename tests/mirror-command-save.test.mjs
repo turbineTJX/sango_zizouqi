@@ -4,6 +4,7 @@ import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {COMMAND_RESOURCE,issueCommand,lockDeployment,validateSave,stepBattle} from '../engine.mjs';
+import {battleStratagemProfile} from '../stratagems.mjs';
 import {faceOff} from '../scripts/audit-player-lineups.mjs';
 import {plans} from '../scripts/player-lineups.mjs';
 
@@ -29,12 +30,14 @@ function rejects(state,side,alter){
 }
 
 test('明镜缩短眩晕，军略原时长及受控保护不变，读档后仍按相同回合解除',()=>{
- for(const [names,steps] of [[['辛宪英'],6],[['辛宪英','李典'],4]]){
+ for(const [names,fraction] of [[['辛宪英'],.8],[['辛宪英','李典'],.6]]){
   const s=cast(names),b=s.battle;
+  const nominal=battleStratagemProfile(b,'disrupt').duration,steps=Math.round(nominal*fraction);
+  assert.ok(steps>0&&steps<nominal);
   const {stun,resolve}=b.sides[1].units[0].statuses;
-  assert.equal(stun.duration,7);
+  assert.equal(stun.duration,nominal);
   assert.equal(stun.until,steps+1);
-  assert.equal(resolve.until,11);
+  assert.equal(resolve.until,nominal+3+1);
   rejects(s,1,t=>t.until++);
   rejects(s,1,t=>t.duration++);
   rejects(s,1,t=>t.sourceId='unknown');
@@ -42,7 +45,9 @@ test('明镜缩短眩晕，军略原时长及受控保护不变，读档后仍�
   rejects(s,1,t=>t.mirrorMembers[0]='unknown');
   rejects(s,1,t=>delete t.mirrorMembers);
   const copy=validateSave(JSON.parse(JSON.stringify(s)));
-  for(let i=0;i<=steps;i++){stepBattle(b);stepBattle(copy.battle);}
+  for(let i=0;i<steps;i++){stepBattle(b);stepBattle(copy.battle);}
+  assert.ok(b.sides[1].units[0].statuses.stun&&copy.battle.sides[1].units[0].statuses.stun);
+  stepBattle(b);stepBattle(copy.battle);
   assert.deepEqual(copy.battle,b);
   assert.ok(!b.sides[1].units[0].statuses.stun);
  }
@@ -52,7 +57,7 @@ test('明镜反射军略要核对原施令者、反射者和满档记录',()=>{
  const s=cast(['辛宪英','李典','张春华'],['徐氏']);
  const status=s.battle.sides[0].units[0].statuses.stun;
  assert.ok(status.reflected);
- assert.equal(status.until,8);
+ assert.equal(status.until,battleStratagemProfile(s.battle,'disrupt').duration+1);
  assert.equal(status.sourceSkillName,'明镜');
  validateSave(structuredClone(s));
  rejects(s,0,t=>t.sourceSkillName='攻心乱敌');

@@ -1,3 +1,4 @@
+import {manualCaptureOutput} from './manual-capture-output.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -74,9 +75,9 @@ try{
  await editorPage.close();await page.reload();await page.locator('.national-world').waitFor();assert.equal((await saved()).campaign.scenarioId,state.campaign.scenarioId);checks.push('library deletion keeps campaign');
  assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log('PASS scenario editor:',checks.join(', '));
  if(process.argv.includes('--manual')){
-  const capturesPath='docs/images/player-actions/captures.json',captures=JSON.parse(await readFile(capturesPath,'utf8')),hash=createHash('sha256');for(const file of ['scenario-editor.mjs','scenario-editor.css','scenario-document.mjs','scenario-library.mjs','national-lobby.mjs','national-scenarios.mjs','strategic-campaign.mjs','app.js'])hash.update(file).update(await readFile(file));const sourceHash=hash.digest('hex');
+  const {path:capturesPath,captures,imagePath}=await manualCaptureOutput('http://127.0.0.1:'+port),hash=createHash('sha256');for(const file of ['scenario-editor.mjs','scenario-editor.css','scenario-document.mjs','scenario-library.mjs','national-lobby.mjs','national-scenarios.mjs','strategic-campaign.mjs','app.js'])hash.update(file).update(await readFile(file));const sourceHash=hash.digest('hex');
   for(const [id,file,title,viewport]of [['scenario-editor-overview','overview','剧本编辑概要',{width:1440,height:1000}],['scenario-editor-cities','cities','城池归属与开局资源',{width:1440,height:1000}],['scenario-editor-officers','officers','武将驻地安排',{width:1440,height:1000}],['scenario-editor-factions','factions','势力目录与增减',{width:1440,height:1000}],['scenario-editor-landscape','landscape-officers','手机横屏武将表与排序',{width:844,height:390}]]){
-   await sharp(`${out}/${file}.png`).webp({quality:85}).toFile(`docs/images/player-actions/${id}.webp`);captures[id]={title,file:`images/player-actions/${id}.webp`,group:'scenario-editor',sample:'隔离浏览器的自建剧本演示；资源与人物驻地为手动开局配置，不作自然AI或平衡证据',viewport,capturedAt:new Date().toISOString(),sourceHash};
+   await sharp(`${out}/${file}.png`).webp({quality:85}).toFile(imagePath(id));captures[id]={playtestArt:false,title,file:`images/player-actions/${id}.webp`,group:'scenario-editor',sample:'隔离浏览器的自建剧本演示；资源与人物驻地为手动开局配置，不作自然AI或平衡证据',viewport,capturedAt:new Date().toISOString(),sourceHash};
   }
   await writeFile(capturesPath,JSON.stringify(captures,null,2)+'\n');console.log('Updated five scenario editor manual captures.');
  }

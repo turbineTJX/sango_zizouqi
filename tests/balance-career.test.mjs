@@ -21,6 +21,7 @@ import {setRelationshipType} from '../relationships.mjs';
 import {observeFixtureCity} from './helpers/observed-city.mjs';
 
 const red=()=>newCampaign(417,'red-cliffs-208','sunquan');
+const changban=()=>newCampaign(417,'changban-208','sunquan');
 function draft(s,goal,other){
  const faction=s.campaign.playerFaction,direction='negotiation';
  assert.equal(setDiplomaticGoal(s,goal,other),null);
@@ -45,13 +46,17 @@ function settle(s,day){
  advanceDiplomacy(s);validateDiplomacy(s);
 }
 
-test('赤壁合纵按已知主城与共同边境判断。曹操不能领助饷，官渡没有独大的势力',()=>{
- const s=red(),before=serializeCampaign(s);
+test('赤壁年初曹操不足四成主城，长坂后合纵按已知主城与共同边境判断',()=>{
+ const early=balanceOfPower(red(),'sunquan');
+ assert.equal(early.counts.get('cao'),19);
+ assert.equal(early.total,49);
+ assert.equal(early.leader,null);
+ const s=changban(),before=serializeCampaign(s);
  assert.equal(balanceOfPower(s,'sunquan').leader,'cao');
  assert.equal(levyPartner(s,'cao','sunquan'),null);
- assert.equal(levyPartner(s,'sunquan','liuzhang'),null,'相同主城数不分摊助饷');
+ assert.equal(levyPartner(s,'force-2','force-32'),null,'相同主城数不分摊助饷');
  assert.equal(balanceOfPower(newCampaign(519,'guandu-200'),'cao').leader,null);
- assert.match(balanceOutlook(s,'sunquan','force-2','balance'),/曹操占25座主城.*刘备.*我方出400金/);
+ assert.match(balanceOutlook(s,'sunquan','force-2','balance'),/曹操占22座主城.*刘备.*我方出400金/);
  assert.equal(serializeCampaign(s),before);
  const preview=balanceOutlook(s,'sunquan','force-2','balance');
  const hidden=s.cities.find(c=>c.owner==='cao'&&!intelligenceWorld(s,'sunquan').cities.find(x=>x.id===c.id).units.length);
@@ -59,7 +64,7 @@ test('赤壁合纵按已知主城与共同边境判断。曹操不能领助饷�
  assert.equal(balanceOutlook(s,'sunquan','force-2','balance'),preview);
 });
 test('合纵先冻结真金，支付后双方限援，90天后解约，180天内不能再领一笔',()=>{
- const s=red(),p=draft(s,'balance','force-2');
+ const s=changban(),p=draft(s,'balance','force-2'),start=s.campaign.day;
  assert.ok(p);assert.ok(p.factions.every(f=>evaluateDiplomaticProposal(s,p,f).approve));
  const [from,to]=p.factions.map(f=>s.cities.find(c=>c.id===p.sites[f]));
  const a=from.gold,b=to.gold;
@@ -68,22 +73,23 @@ test('合纵先冻结真金，支付后双方限援，90天后解约，180天内
  from.gold=1400;assert.match(clauseError(s,p),/助饷|不足/);from.gold=a;
  sign(s,p);assert.equal(from.gold,a-400);assert.equal(to.gold,b);
  assert.ok(!diplomaticProtection(s,...p.factions));
- settle(s,2);assert.equal(to.gold,b+400);
+ settle(s,start+1);assert.equal(to.gold,b+400);
  for(const f of p.factions)assert.ok(militaryAidRestricted(s,f,'cao'));
  assert.ok(diplomaticProtection(s,...p.factions));
- settle(s,91);assert.ok(militaryAidRestricted(s,'sunquan','cao'));
- settle(s,92);assert.equal(p.status,'completed');assert.equal(to.gold,b+400);
+ settle(s,start+90);assert.ok(militaryAidRestricted(s,'sunquan','cao'));
+ settle(s,start+91);assert.equal(p.status,'completed');assert.equal(to.gold,b+400);
  assert.equal(levyPartner(s,...p.factions),null);
- s.campaign.day=181;assert.ok(levyPartner(s,...p.factions));
+ s.campaign.day=start+179;assert.equal(levyPartner(s,...p.factions),null);
+ s.campaign.day=start+180;assert.ok(levyPartner(s,...p.factions));
 });
 test('合纵未成的两家暂缓再谈，其他伙伴可以接洽，第三方看不到这轮交涉',()=>{
- const s=red(),p=draft(s,'balance','force-2');
- const partner=levyPartner(s,'sunquan','force-7');assert.ok(partner);
+ const s=changban(),p=draft(s,'balance','force-2');
+ const partner=levyPartner(s,'sunquan','force-32');assert.ok(partner);
  p.status='rejected';s.campaign.diplomacy.proposals.push(p);
  s.campaign.day=p.createdDay+89;
  assert.equal(levyPartner(s,...p.factions),null);
  assert.equal(levyPartner(s,p.factions[1],p.factions[0]),null);
- assert.deepEqual(levyPartner(s,'sunquan','force-7'),partner);
+ assert.deepEqual(levyPartner(s,'sunquan','force-32'),partner);
  s.campaign.day++;assert.ok(levyPartner(s,...p.factions));
 });
 test('两强对峙，300金买30天，不能续成永久休战',()=>{

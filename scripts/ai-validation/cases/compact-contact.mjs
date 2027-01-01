@@ -65,10 +65,13 @@ export async function exercise({source}){
  advanceCampaignDay(w);advanceCampaignDay(copy);
  checks.bothMarchToSameTarget=plan(w)?.phase==='attack'&&!!sent(w,far)&&!!sent(w,near)&&!queued(w);
  checks.deterministicContinuation=serializeCampaign(w)===serializeCampaign(copy);
- // The unweakened defense grows past the accepted margin at the next
- // review. A legal formation does not commit a later column irrevocably.
+ // Reinforce from the defender's own treasury and reserves only after
+ // the far column has left. The next review must cancel the near one.
  const changed=schedule(false);
  const issued=!!queued(changed)&&!!sent(changed,far);
+ const {recruitLocalUnits}=await load('campaign-muster');
+ const town=changed.cities.find(t=>t.id==='town-10');
+ assert.equal(recruitLocalUnits(changed,town,['person-279'],{faction:town.owner,cap:7300}),null);
  advanceTo(changed,582);
  const stopped=plan(changed);
  checks.blockedWhenOppositionGrows=issued&&stopped?.phase==='cancelled'&&!queued(changed)&&!sent(changed,near)

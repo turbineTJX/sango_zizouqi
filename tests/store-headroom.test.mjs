@@ -16,7 +16,7 @@ import {cityPersonnel} from '../city-personnel.mjs';
 test('openings preserve supplies and receiving space except the fully stocked Changban fleet base',()=>{
  for(const id of [null,...NATIONAL_SCENARIOS.map(x=>x.id)]){
   const s=id?newCampaign(417,id,undefined,{allAI:true}):newCampaign(417);
-  const allocations=new Map(id==='changban-208'?HAN_OPENINGS[id].cities.filter(c=>c.gold!==undefined||c.ships).map(c=>[c.id,c]):[]);
+  const allocations=new Map((HAN_OPENINGS[id]?.cities||[]).map(c=>[c.id,c]));
   for(const c of s.cities.filter(c=>c.owner!=='neutral')){
    const size=c.citySize==='small'?'small':'large',allocation=allocations.get(c.id);
    const ships=c.units.reduce((n,u)=>n+equipmentCost({ship:u.equipment.ship},null,u.troops,c),0);
@@ -25,7 +25,7 @@ test('openings preserve supplies and receiving space except the fully stocked Ch
    assert.equal(c.gold+ships,allocation?.gold??rules.opening.gold[size],c.name);
    assert.equal(c.manpower,rules.opening.manpower[size]);
    assert.ok(!c.pendingArmyGrain,c.name);
-   if(allocation)assert.equal(c.grain,allocation.grain,c.name);
+   if(allocation?.grain!==undefined)assert.equal(c.grain,allocation.grain,c.name);
    else assert.ok(c.grain>=rules.opening.grain[size]&&c.grain<=20000,c.name);
    if(jiangling)assert.deepEqual([grainCapacity(c),c.grain],[25000,25000]);
    else assert.ok(grainCapacity(c)-c.grain>=5000,c.name);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {advancePersonnel} from '../personnel-movement.mjs';
+import {newCampaign,serializeCampaign,validateCampaign,transferOfficer} from '../strategic-campaign.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
 import {settleCourt,decideCourt,pendingCourt} from '../succession.mjs';
 import {officerLossResult,fateRoll,resolveOfficerLoss} from '../officer-fates.mjs';
@@ -15,6 +16,11 @@ const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 const unit=s=>servingPeople(s).get(heir).unit;
 function appoint(allAI){
  const s=newCampaign(23,'guandu-200','cao',{allAI}),options={faction:'cao',scheduled:allAI};
+ // 曹休开局驻谯县府，先调回有金库的主城再任使臣。
+ assert.equal(transferOfficer(s,heir,'xuchang',{faction:'cao',scheduled:true}),null);
+ const officer=s.campaign.idle.find(o=>o.unit.id===heir);
+ for(let day=0;day<60&&officer.destination;day++)advancePersonnel(s,officer);
+ assert.equal(officer.location,'xuchang');
  assert.equal(setDiplomaticGoal(s,'peace','sunce',options),null);
  assert.ok(assignDiplomat(s,heir,'negotiation',{...options,choice:'now'}).applied);
  return s;
