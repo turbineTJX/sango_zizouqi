@@ -4,6 +4,7 @@ import {relationshipInfo,relationshipScore,relationshipKey} from '../relationshi
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {servingPeople,withServingPeopleQueries} from '../talent-core.mjs';
 import {intelligenceWorld,cityVisible} from '../strategic-vision.mjs';
+import {campaignRoutesFrom,findCampaignRoute} from '../campaign-routes.mjs';
 import {withRoadQueries,cityRoads,adjacentCityPath} from '../road-network.mjs';
 import {campaignRoads,chosenRoad,roadCost,withRoadMetricQueries,inheritRoadMetricQueries,roadNeighborMap} from '../road-metrics.mjs';
 import {cityBudget,cityGoldCommitment,withCityBudgetQueries} from '../city-budget.mjs';
@@ -98,4 +99,28 @@ test('live treaty queries preserve contract identity, separate worlds and expire
  s.campaign.day=6;assert.equal(withDiplomaticQueries(()=>diplomaticProtection(s,'cao','yuan')),undefined);
  s.campaign.day=5;assert.throws(()=>withDiplomaticQueries(()=>{diplomaticProtection(s,'cao','yuan');throw Error('closed');}),/closed/);
  clause.status='expired';assert.equal(withDiplomaticQueries(()=>factionsAllied(s,'cao','yuan')),false);
+});
+
+test('batch routing preserves forward tie breaks, trails, permissions and fresh arrays',()=>{
+ const s=newCampaign(417,'jiange-263',undefined,{allAI:true});
+ const before=serializeCampaign(s),destinations=[...s.cities,...s.junctions].map(c=>c.id);
+ const from=s.cities.find(c=>c.owner==='caohuan').id;
+ for(const world of [s,intelligenceWorld(s,'caohuan')]){
+  for(const faction of ['caohuan',null]){
+   const routes=campaignRoutesFrom(world,from,destinations,faction);
+   for(const id of destinations)assert.deepEqual(routes.get(id)??null,findCampaignRoute(world,from,id,faction));
+   assert.deepEqual(routes.get(from),[]);
+   routes.get(from).push('changed');assert.deepEqual(findCampaignRoute(world,from,from,faction),[]);
+  }
+ }
+ assert.equal(serializeCampaign(s),before);
+ const cities=['a','b','c','d'].map(id=>({id,owner:'us'}));
+ const roads=[['a','c'],['c','d'],['a','b'],['b','d'],['a','d']];
+ const world={cities,roads,roadSegments:Object.fromEntries(roads.map(e=>[e.join(':'),{distance:10}]))};
+ world.roadSegments['a:d']={distance:1000,trail:true};
+ assert.deepEqual(campaignRoutesFrom(world,'a',['d']).get('d'),['d']);
+ world.roadSegments['a:d'].trail=false;
+ assert.deepEqual(campaignRoutesFrom(world,'a',['d']).get('d'),['b','d']);
+ assert.equal(campaignRoutesFrom(world,'a',['d'],null,'no-such-road').size,0);
+ assert.equal(campaignRoutesFrom(world,'missing',['d']).size,0);
 });

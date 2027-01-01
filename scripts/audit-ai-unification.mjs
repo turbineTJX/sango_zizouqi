@@ -4,7 +4,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
-import {newlySettledBattles} from './war-tempo-report.mjs';
+import {newlySettledBattles,territorialChanges} from './war-tempo-report.mjs';
 
 // A headless observer of the ordinary game. Never modifies decisions, stock,
 // fog, incidents, movement, daily records, battles or the victory condition.
@@ -33,6 +33,7 @@ const startDay=s.campaign.day,endDay=startDay+days,start=performance.now(),start
 const referenceText=args.reference?await readFile(resolve(args.reference),'utf8'):null;
 const referenceDay=referenceText?JSON.parse(referenceText).campaign.day:null;
 let referenceMatched=false;
+const mainIds=new Set(s.cities.filter(isMainCity).map(c=>c.id));
 const owners=new Map(s.cities.map(c=>[c.id,c.owner])),seenArmies=new Set(s.armies.map(a=>a.id)),seenBattles=new Set(),revisions=new Map();
 // Only settlements witnessed after the opening snapshot belong to this window.
 newlySettledBattles(s.campaign,seenBattles);
@@ -68,7 +69,7 @@ async function saveCheckpoint({verifyContinuation=false}={}){
  await atomicJSON('checkpoint-save.json',saved);checkpoints.push({day:s.campaign.day,roundTrip:true,continuation:verifyContinuation&&!s.finished,bytes:Buffer.byteLength(saved)});
 }
 async function progress(event='progress'){
- const row={event,day:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),territory:counts(),mainCities:counts(true),survivingFactions:spec.factions.filter(f=>s.cities.some(c=>c.owner===f)),captures:captures.length,departures:departures.length,battles:battles.length,activeBattles:activeBattles(s).length,activeOffensives:s.campaign.ai.plans.filter(p=>!['complete','cancelled','consolidate'].includes(p.phase)).length,cityHungerDays,armyHungerDays,quietDays:s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay)};
+ const row={event,day:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),territory:counts(),mainCities:counts(true),survivingFactions:spec.factions.filter(f=>s.cities.some(c=>c.owner===f)),captures:captures.length,...territorialChanges(captures,mainIds),departures:departures.length,battles:battles.length,activeBattles:activeBattles(s).length,activeOffensives:s.campaign.ai.plans.filter(p=>!['complete','cancelled','consolidate'].includes(p.phase)).length,cityHungerDays,armyHungerDays,quietDays:s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay)};
  territoryHistory.push(row);await appendFile(join(out,'progress.jsonl'),JSON.stringify(row)+'\n');await atomicJSON('progress.json',row);console.log(JSON.stringify(row));lastProgressDay=s.campaign.day;
  const ordered=dailyPerformance.map(x=>x.ms).sort((a,b)=>a-b);
  await atomicJSON('performance-progress.json',{sourceHash,day:s.campaign.day,p95DayMs:ordered[Math.max(0,Math.ceil(ordered.length*.95)-1)]||0,maxConcurrentBattles:maxObservedBattles,storage:storagePerformance});
@@ -94,7 +95,7 @@ try{
  if(referenceText)assert.ok(referenceMatched,'Reference checkpoint was not reached');
  const recent=admissions.filter(a=>a.day>=s.campaign.day-360),reasons=recent.flatMap(a=>a.admission).reduce((o,a)=>(o[a.stage+':'+a.reason]=(o[a.stage+':'+a.reason]||0)+1,o),{});
  const winner=s.finished?unifyingFaction(s):null;
- const result={status:s.finished?'unified':'limit',scenario,scenarioName:spec.name,seed,sourceHash,rulesVersion:RULES_VERSION,startUTC,endUTC:new Date().toISOString(),startDay,completedDay:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),reference:referenceText?{day:referenceDay,matched:referenceMatched,path:resolve(args.reference)}:null,winner,winnerName:winner?NATIONAL_FACTIONS[winner]?.name||winner:null,territory:counts(),mainCities:counts(true),cities:s.cities.length,captures:captures.length,newArmies:departures.length,settledBattles:battles.length,cityHungerDays,armyHungerDays,lastCaptureDay,lastBattleDay,lastDepartureDay,maxQuietDays,checkpoints,territoryHistory,recentAdmission:reasons,recentStrategies:Object.fromEntries(Object.entries(s.campaign.ai.factions).map(([f,p])=>[f,p.strategy])),captureEvents:captures,departures,battles,hungerExamples};
+ const result={status:s.finished?'unified':'limit',scenario,scenarioName:spec.name,seed,sourceHash,rulesVersion:RULES_VERSION,startUTC,endUTC:new Date().toISOString(),startDay,completedDay:s.campaign.day,elapsedGameDays:s.campaign.day-startDay,seconds:seconds(),reference:referenceText?{day:referenceDay,matched:referenceMatched,path:resolve(args.reference)}:null,winner,winnerName:winner?NATIONAL_FACTIONS[winner]?.name||winner:null,territory:counts(),mainCities:counts(true),cities:s.cities.length,captures:captures.length,...territorialChanges(captures,mainIds),newArmies:departures.length,settledBattles:battles.length,cityHungerDays,armyHungerDays,lastCaptureDay,lastBattleDay,lastDepartureDay,maxQuietDays,checkpoints,territoryHistory,recentAdmission:reasons,recentStrategies:Object.fromEntries(Object.entries(s.campaign.ai.factions).map(([f,p])=>[f,p.strategy])),captureEvents:captures,departures,battles,hungerExamples};
  await atomicJSON('unification-result.json',result);await atomicJSON('campaign-save.json',serializeCampaign(s));
  const ordered=dailyPerformance.map(x=>x.ms).sort((a,b)=>a-b),p95=ordered[Math.max(0,Math.ceil(ordered.length*.95)-1)]||0;
  await atomicJSON('performance.json',{sourceHash,scenario,seed,device:'Node '+process.version+' '+process.platform,p95DayMs:p95,maxDayMs:ordered.at(-1)||0,maxConcurrentBattles:Math.max(0,...dailyPerformance.map(x=>x.concurrentBattles)),daily:dailyPerformance,storage:storagePerformance});

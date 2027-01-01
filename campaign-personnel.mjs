@@ -1,3 +1,4 @@
+import {isMainCity} from './city-classification.mjs';
 import {runCoordinatedAction} from './ai-policy/action-runtime.mjs';
 import {hasStrategicTrait} from './strategic-traits.mjs';
 import {validMapRoute} from './strategic-movement.mjs';
@@ -24,7 +25,7 @@ function shared_transferOfficer(s,id,destination,{scheduled=false,cargo={gold:0,
   if(activeBattles(s).some(r=>r.kind==='siege'&&[from.id,destination].includes(r.cityId)))return '围城期间不能调任或运输';
   cargo={gold:0,...cargo};
   if(!cargo||!['gold','grain','manpower'].every(k=>Number.isSafeInteger(cargo[k])&&cargo[k]>=0))return '携带物资须为非负整数';
-  if(c.citySize==='small'&&cargo.gold)return '府只接收粮草与兵员';
+  if(!isMainCity(c)&&cargo.gold)return '府只接收粮草与兵员';
   if(cargo.gold>from.gold||cargo.grain>from.grain||cargo.manpower>from.manpower-reservedMen(from))return '本城可用金、粮草或预备兵不足';
   const transport=isTransport({unit:resident.unit,destination,cargo}),routeFaction=transport?faction:null;
   const route=plannedRoute||findCampaignRoute(s,from.id,destination,routeFaction);if(!route)return '调任道路不通';

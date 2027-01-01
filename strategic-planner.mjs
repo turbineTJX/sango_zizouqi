@@ -1,3 +1,4 @@
+import {isMainCity} from './city-classification.mjs';
 import {cityIntelligence} from './strategic-vision.mjs';
 import {residentOfficer} from './city-personnel.mjs';
 import {pendingDomesticOrder} from './domestic-state.mjs';
@@ -54,7 +55,8 @@ export function validateFactionStrategy(strategy,s,faction,fail){
  const candidateId=id=>typeof id==='string'&&id.length>0&&id.length<=20000&&!/[<>]/.test(id);
  const algorithms=profile=>{if(!profile)return false;try{strategicAlgorithmProfile(profile,{registered:false});return true;}catch{return false;}};
  fail(strategy?.version===R.version&&integer(strategy.revision)&&integer(strategy.updatedDay)&&strategy.updatedDay<=s.campaign.day&&typeof strategy.militarySignature==='string'&&strategy.militarySignature.length<100000&&typeof strategy.critical==='boolean');
- const victory=v=>v&&v.objective==='unify'&&['active','achieved','defeated'].includes(v.status)&&v.totalCities===s.cities.length&&integer(v.ownedCities)&&integer(v.remainingCities)&&v.ownedCities+v.remainingCities===v.totalCities&&v.status===(v.remainingCities===0?'achieved':v.ownedCities?'active':'defeated')&&(v.focus===null||v.status==='active'&&v.focus&&typeof v.focus.province==='string'&&v.focus.targetCity!==null&&city(v.focus.targetCity)&&(s.cities.find(c=>c.id===v.focus.targetCity).province||v.focus.targetCity)===v.focus.province&&typeof v.focus.reason==='string');
+ const seats=s.cities.filter(isMainCity).length;
+ const victory=v=>v&&v.objective==='unify'&&['active','achieved','defeated'].includes(v.status)&&v.totalCities===seats&&integer(v.ownedCities)&&integer(v.remainingCities)&&v.ownedCities+v.remainingCities===v.totalCities&&v.status===(v.remainingCities===0?'achieved':v.ownedCities?'active':'defeated')&&(v.focus===null||v.status==='active'&&v.focus&&typeof v.focus.province==='string'&&v.focus.targetCity!==null&&city(v.focus.targetCity)&&(s.cities.find(c=>c.id===v.focus.targetCity).province||v.focus.targetCity)===v.focus.province&&typeof v.focus.reason==='string');
  const victoryValue=v=>v===null||v&&Object.keys(v).length===Object.keys(emptyVictoryValue()).length&&Object.keys(emptyVictoryValue()).every(k=>Number.isFinite(v[k])&&v[k]>=0)&&v.score<=R.victory.maxBonus&&Math.abs(v.score-Math.min(R.victory.maxBonus,Object.entries(v).filter(([k])=>k!=='score').reduce((n,[,x])=>n+x,0)))<1e-8;
  const military=v=>v===null||validMilitaryEvidence(v,s.campaign.day,city);
  fail(victory(strategy.victory));

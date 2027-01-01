@@ -34,8 +34,10 @@ export function planVictoryStrategy(context,previous=null){
  let target=ranked[0]||null;
  const incumbent=ranked.find(id=>(byId.get(id).province||id)===previous?.focus?.province);
  if(incumbent&&targets[incumbent].score+r.focusSwitchMargin>=targets[target].score)target=incumbent;
- const victory=emptyVictory(cities.length,own.size);
- if(target){const province=byId.get(target).province||target;victory.focus={province,targetCity:target,reason:'整合区域领地，逐步占领全部城市取得胜利'};
+ // Tactical corridors include posts, but the victory ledger counts seats only.
+ const seats=cities.filter(isMainCity);
+ const victory=emptyVictory(seats.length,seats.filter(c=>own.has(c.id)).length);
+ if(target&&victory.status==='active'){const province=byId.get(target).province||target;victory.focus={province,targetCity:target,reason:'整合区域领地，逐步占领全部主城取得胜利'};
   for(const [id,value] of Object.entries(targets))if((byId.get(id).province||id)===province){value.focus=r.focusValue;value.score=Math.min(r.maxBonus,value.score+value.focus);}
  }
  return {victory,targets};

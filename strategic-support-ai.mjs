@@ -7,8 +7,9 @@ import {macroDefenseThreats} from './ai-policy/defense-threats.mjs';
 import {STRATEGIC_SUPPORT_RULES as R} from './data/design/strategic-support-rules.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
 import {intelligenceWorld,cityObservation} from './strategic-vision.mjs';
+import {isMainCity} from './city-classification.mjs';
 import {isJunction} from './road-network.mjs';
-import {findCampaignRoute} from './campaign-routes.mjs';
+import {findCampaignRoute,campaignRoutesFrom} from './campaign-routes.mjs';
 import {supplyConnection} from './campaign-supply.mjs';
 import {campaignBattleSide} from './campaign-battlefield.mjs';
 import {strategicPower,strategicTravelDays,strategicArrivalDays} from './ai-policy/force-assessment.mjs';
@@ -58,9 +59,16 @@ export function strategicSupportObjectives(s,faction){
  for(const q of s.campaign.domestic.orders.filter(q=>q.faction===faction&&q.kind==='transfer'&&(q.cargo.gold||q.cargo.grain||q.cargo.manpower))){const path=q.route||findCampaignRoute(view,q.cityId,q.target,faction);if(path)corridors.push([q.cityId,...path]);}
  // A blocked road must be protected even before a safe truck can be dispatched.
  const cities=s.cities.filter(c=>c.owner===faction),budgets=new Map();
- for(const c of cities){const need=s.campaign.ai.cities[c.id];if(!need||c.grain>=need.grainNeed&&c.gold>=500&&c.manpower>=need.manpowerNeed)continue;
-  const sources=cities.filter(x=>x.id!==c.id).map(x=>({c:x,path:findCampaignRoute(view,x.id,c.id,faction)})).filter(x=>x.path).sort((a,b)=>a.path.reduce((n,id,i)=>n+roadCost(view,i?a.path[i-1]:a.c.id,id),0)-b.path.reduce((n,id,i)=>n+roadCost(view,i?b.path[i-1]:b.c.id,id),0)||a.c.id.localeCompare(b.c.id));
-  for(const x of sources){if(!budgets.has(x.c.id))budgets.set(x.c.id,strategicCityBudget(s,x.c));const b=budgets.get(x.c.id);if(x.c.grain-b.grainNeed>=R.minimumCargo.grain||x.c.gold-b.goldNeed>=1100||x.c.manpower>5500){corridors.push([x.c.id,...x.path]);break;}}
+ const destinations=cities.map(c=>c.id),routes=new Map();
+ const corridorFrom=(from,to)=>{
+  if(!routes.has(from))routes.set(from,campaignRoutesFrom(view,from,destinations,faction));
+  return routes.get(from).get(to);
+ };
+ for(const c of cities){const need=s.campaign.ai.cities[c.id];if(!need||c.grain>=need.grainNeed&&(!isMainCity(c)||c.gold>=500)&&c.manpower>=need.manpowerNeed)continue;
+  const sources=cities.filter(x=>x.id!==c.id).map(x=>({c:x,path:corridorFrom(x.id,c.id)})).filter(x=>x.path)
+   .map(x=>({...x,cost:x.path.reduce((n,id,i)=>n+roadCost(view,i?x.path[i-1]:x.c.id,id),0)}))
+   .sort((a,b)=>a.cost-b.cost||a.c.id.localeCompare(b.c.id));
+  for(const x of sources){if(!budgets.has(x.c.id))budgets.set(x.c.id,strategicCityBudget(s,x.c));const b=budgets.get(x.c.id);if(x.c.grain-b.grainNeed>=R.minimumCargo.grain||(isMainCity(c)&&x.c.gold-b.goldNeed>=1100)||x.c.manpower>5500){corridors.push([x.c.id,...x.path]);break;}}
  }
  for(const path of corridors)for(let i=0;i<path.length;i++){
   const target=path[i];if(!isJunction(view,target))continue;

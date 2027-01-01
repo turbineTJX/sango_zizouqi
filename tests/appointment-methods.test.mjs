@@ -91,8 +91,15 @@ test('许昌缺粮时只换人，荀彧五日购粮，陈群十日督耕，收�
   beginExecution(s);
   const job=assignmentFor(s,u.id).action;
   assert.deepEqual([job.key,job.remaining,job.cost],[key,days,cost]);
-  for(let i=0;i<5;i++)advanceCampaignDay(s);
-  if(key==='buy')assert.ok(c.grain>1000);else assert.ok(c.grain<300);
+  for(let i=0;i<4;i++)advanceCampaignDay(s);
+  // 固定第五日的内政结算抽样，确保覆盖全额成交及军粮备齐，避免依赖其他势力的用人次数。
+  s.campaign.domestic.seed=1;
+  advanceCampaignDay(s);
+  if(key==='buy'){
+   const purchase=s.campaign.activity.nodes.find(n=>n.officerId===u.id&&n.key==='buy'&&n.phase==='complete').result;
+   assert.deepEqual([purchase.actual,purchase.spent,purchase.refund],[1200,330,0]);
+   assert.ok(c.grain>1000);
+  }else assert.ok(c.grain<300);
   for(let i=0;i<5;i++)advanceCampaignDay(s);
   const receipt=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest');
   const results=s.campaign.activity.nodes.filter(n=>receipt.result.appointmentIds.includes(n.id));

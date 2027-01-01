@@ -1,7 +1,7 @@
 {
   "version": 1,
   "snapshots": {
-    "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3": {
+    "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "4c5b2f52ce20f97fb8d0b217133c17a22d7fa6028d40902b8beed049c01c6a44",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -171,10 +171,10 @@
       "campaign-lobby.mjs": "606bc05dec20c8b15e73e05baf98f0144ab0b28ff47c3f1186d81cbd6029d8e1",
       "campaign-merit.mjs": "4e60c01c663e1aaf8bcac0918d23908f1139d2b259634f0f0225385f0734d6a3",
       "campaign-muster.mjs": "79867325a6eae8263955b3b3a3f3d52e98fa5e4f4d0024370e6f1b477d7c750b",
-      "campaign-personnel.mjs": "8a5242d480ebfb0c3ff3213c46bc077be955fdf17b382839e768daa66976085c",
+      "campaign-personnel.mjs": "e7090fa2efb2ff8c86463bc4b33a2c93d3f6c3740199e86377b82d1739962d3c",
       "campaign-recording.mjs": "36c440c800ba9d532e6cd39e3f0fcd639904e836400bcbeb543168b86fc7309a",
       "campaign-replay.mjs": "cdb278f0409d02a1caefc2b869a65a22b1b14b87a5fb2c60484bc49779c2c6f5",
-      "campaign-routes.mjs": "d0d141c966bd6490a256ff3be7895ae33c93406379e1b1fb45ca6f5bb930e84b",
+      "campaign-routes.mjs": "74aea7ed6b28a9bbc5aaeefad2a42faba337712263f4468bead13eb63fd6bce6",
       "campaign-runner.mjs": "c0afaa19793e529ed6fe0cee05280970bcea3bf0aa581ad08477f5d1fb91ec20",
       "campaign-settlement.mjs": "245f8dd1ae17dd595f45c79f45f0198b088b46cc1c21b1596b748f311e313c42",
       "campaign-state.mjs": "faf19925fa52d844ff78218a630a9ebc9fd46a1b6629edafdfbf421c4daf0965",
@@ -202,7 +202,7 @@
       "classical.css": "45fbbd4d3a8bccc58713f5d0cd7c11bf21fcfa0ff191e5236232672c85c94909",
       "column-help.mjs": "f599e5696c8f8fd1b29b9cd49de35caed0261da0e1e33032c805549c9435834b",
       "combat-comparison.mjs": "c5c0876d0ff76dc8b708cb2d177e4a2d062ee96d24567829e5f55c331417afb8",
-      "combat-rules.mjs": "4853072b3f42cc36a398d932c4d39c726b9035f2c03203abf5c0d27bf073e4d2",
+      "combat-rules.mjs": "284b20a2daf261760158fc9bd7da7a9d9646188237820f482b74372ead82f600",
       "command-cue.mjs": "aa364828b2d2e4bb562efed22de397e86417db28585c11b9f7220788db3808d9",
       "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
       "council-plan.mjs": "86b296567109d5438d63ebb560e86a97042d5234bcd6c27412d377ead95252ef",
@@ -538,11 +538,11 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "e4b746c6131f00999a578d4d4e53078e56e563879e832bf1b376c70754730407",
-      "strategic-ai.mjs": "d27b50381b0fad5e19c4c230bfec3df9590aa10df7a946e4b0083aeae2299120",
+      "strategic-ai.mjs": "ccaffb57c9ef2d2b69141cd76cbc5fc7931d09c4af784c03024ff0fdb67bd6a0",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "eae1ef3319331e229a51d0b7a3a7c04fe59cce80e1fd2357f1f6b2b4b1ebdb62",
-      "strategic-campaign.mjs": "a0726130182e7e20e730a640dbd15a2c4d22d47c6d8a9e2e8b9e8fcd30a836a6",
+      "strategic-campaign.mjs": "fe4a5801bc4a173c936f6221aa143d1e7da6a06a4a6533ec45a01292003601f0",
       "strategic-combat-assessment.mjs": "b16c0d5f6603b01b41de1b289e263ba1a6a111a0ce9a71f7d6b81582e8aa23cc",
       "strategic-command.mjs": "cd7f20e19457a8b37665d2a9417b7d658dd2fe2fe692cbb0c7ab150ba4fce36b",
       "strategic-concentration.mjs": "0c65c6c2fad94eeb126b04a75e3ee9c0aa9463b341827f4844635fcd6e62d2bf",
@@ -562,8 +562,8 @@
       "strategic-orders.mjs": "61062346f65887fe8ea4f506209eba4dca7a6af85221e4a72e345ad0eac9f364",
       "strategic-page.mjs": "437938d0e487af635dc2b6414b6f34225a8370e60bf3fa8cf1e17c8cd71e5a60",
       "strategic-personnel.mjs": "ada7665bbbb281797e920acc564bb8de7c0d3c268d3d8638d90a4c4690f594b6",
-      "strategic-planner.mjs": "772cf396dbd3da2979400cce282d9a02c1183dde1b6ae8aedafc922bd2bf44ea",
-      "strategic-policy.mjs": "5569a3b1d13f38348f80a15fe331a72a95ca28f27a25727683cae6e28bb8d5b1",
+      "strategic-planner.mjs": "eb2fe890cf956ac0fb4b309e9ab6865e9c9acb606fa6ab197f513779e18277a9",
+      "strategic-policy.mjs": "ff9658c4abed665fe4e2eb6b7d04fea2825038f882f9f3d295070867868b11ef",
       "strategic-predictors.mjs": "894fb4b884c6b4af04c73e42f0128ba56090543549b9ff2e917a385a228c082a",
       "strategic-recovery.mjs": "745d809b9044b83f8b4885b363e709b72b72c3d730f4f0541cd1270605f7e271",
       "strategic-relief.mjs": "03ae15422eb885ceb66e09c224117d1d5d7d024b07dc06492b648f9bdd2ef048",
@@ -572,12 +572,12 @@
       "strategic-route-supply.mjs": "88e0f1a8dc1dd0383f8f92ffb0de79bcf68a011525330e09600826c5a7e0ed5e",
       "strategic-scouting-ai.mjs": "41e322725d1974bf867349bd6c8d9d3e6b4f451c3f2b0f27a2746f96b1706d63",
       "strategic-staffing.mjs": "2d1849a6cd453c80e221f49a22c9b0be6205d160da9804e354f38c368654df5a",
-      "strategic-support-ai.mjs": "6e2dab3aeb5d397f465ced3483b51719374076086fef726898c0c4b930a3c4ba",
+      "strategic-support-ai.mjs": "c4bbc93606fdb5d81ea22a175f248f619e29929b46e903da264e88adcf7db2ba",
       "strategic-temperament.mjs": "426f23363b57fba24b2ea995aa2babf00e81d2996ba64b11178c026df24a07bc",
       "strategic-territory.mjs": "23beb4be5b721bc89189d583ac2f55498ee441b24e38523fc65cb1b05c20394e",
       "strategic-threats.mjs": "ed232798a14e404b7d976773f2327db435ba670a2bc1c6d5ec63bad05ad00f39",
       "strategic-traits.mjs": "b541d8691c687aacbfb61960de23212167a1c9458fea772be00e5f0fdd166368",
-      "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
+      "strategic-victory.mjs": "dc2e2855374421589a6264bc260dd3578a2ffc2af2c55bf263f6167d74f51b3f",
       "strategic-view.mjs": "fa53b4be63711b00b3ea2ab4eb73094ccbf8b8f8f09b761ef34c73ab82eab9a5",
       "strategic-vision.mjs": "570275c72fb9765da2b37d8741ca0ffb683d24eef1d639557e4a14d403980e03",
       "strategic-workspace.css": "db259080ed1ac64acce64a0ef954616039adb2db6bdf91b950018430f16be080",
@@ -675,940 +675,940 @@
   },
   "actions": {
     "action-85": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "43ce6b6cfcf744f726c0930c2e17ecebd615b52c6e81dda76aa16623a1ad9847",
-      "reviewedAt": "2027-01-01T05:05:39.652Z",
-      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:21.435Z",
+      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-86": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "626269676c5a275fefdc9643a3aa4278a70cd403b2ac2953f8c5b5ce727511d2",
-      "reviewedAt": "2027-01-01T05:05:39.652Z",
-      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:21.435Z",
+      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1e812534fee66899eb99dc851c59fad11d411f908a6716f5d7ba54d8f42fb4a0",
-      "reviewedAt": "2027-01-01T05:05:39.652Z",
-      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:21.435Z",
+      "note": "核对官渡选势力和议事厅各页、观察模式与首旬收入。合肥从选择战役到布阵、七日守城和战报均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-88": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5f86453cabc0fefc7dd4245fe2ffb2d3c2269548e1f7cbd9e558844d429d14d5",
-      "reviewedAt": "2027-01-01T05:05:41.003Z",
-      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:22.751Z",
+      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-89": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ec99ccad051fcbe968050afe282b029af79a5c5f88ad564af35398ea609ff4c0",
-      "reviewedAt": "2027-01-01T05:05:41.003Z",
-      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:22.751Z",
+      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-90": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "84b41357d5539138857d7d237d9bfcc9a5a585c6677ad45aba063e4cf683007f",
-      "reviewedAt": "2027-01-01T05:05:41.003Z",
-      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:22.751Z",
+      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-91": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "e773beb8494c6ac5df79a4dd5959a0c377b6ae1f912dd8a4a1cfd2583a9e02bb",
-      "reviewedAt": "2027-01-01T05:05:41.003Z",
-      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:22.751Z",
+      "note": "核对自定义战役编组、援军、修改分兵前后与最终审核。对照地图编辑、预览和地图包目录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-92": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "49f1ad55400b153e9e5acf2cc7097e069af605970321ecbfd3e281b9735befdd",
-      "reviewedAt": "2027-01-01T05:06:00.497Z",
-      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:42.199Z",
+      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-1": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c29d9a8e91b7d0834492c22b49084035a37e80472293f885a2093527584aa247",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "a9611e390c7f4d583f0ed5823e27b7de2067e9577fa0f62187023c0403f9013c",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-3": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ce060fb882b9a97eadc6a00ed4a3370a9d705411c7d8a031b3859379f7a10703",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-4": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "2627f55edc36e05f9a7144db7ed16251792cb5572e98ad45957695031c339916",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f0524661289da83305c964fe30b5ca8c43fb1939ddf6d1a4b3ecc64aec1e60e6",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "b0afac06e1e5a0e10c17fb9a93a0e9d93b055aa27b72940d6e0e2356aec28a09",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f5d42b98114effc6822f445e168ec3c1843e740661b3d86e3638c6eb565d2706",
-      "reviewedAt": "2027-01-01T05:05:43.658Z",
-      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:25.422Z",
+      "note": "对照城府信息、查找空闲人员、军团卡、武将名册及交情、当前与过期视野，并检查建筑工地进度和选路实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5111267cb681ccd330c4daaa3ddfdd8651d3ab0cb15e74b3cb673bcfbbc93660",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1c8950aa70a5f61c419966834f578b4ec7b834ec9cd7cf03d1c5d669d37ee9df",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-10": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c25aafc805671d2206bb409820be37b8ce9ece565829fb664a13069763adb5a6",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-11": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6c15fdf44c99c15a7ff6a1504acd05730b1bc8115fdb2183d0d4dd42e1de9531",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-12": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "7902bb4a2aea467aef82b758e6fd6a09d6d98fc1b81377479f7cfb6aef9aaed5",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1641e11fe812bd3cdf3c5e7fa8b3bb696d01bcf7dedfe6c3f04541acf3684fdb",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "97c388b24d17b7310a0caeb65850a5a07126f650929fd26bb8a947065fc6b926",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "7481b852896000e55fc83af1550d64f1f4d207252c627d2dc291cc8ae55a11bb",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-16": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1fd2b23b72afc8d40060c7101f65b1d0fc086ca6036a7423267f7cc3eac0408d",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-17": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "d23a13c5c899478a7dfbbb7db287eb881c06fcd0bfc440d94d554128c4dc760f",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-18": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c10a247dc4fc2525b377c53f888cfdac4e9dfcf88711a25a002accc8eaa64c1f",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "794f8bf7147dd0d9cb01416efe9c290b79a05686e4fbca45e28b4116488d156e",
-      "reviewedAt": "2027-01-01T05:05:46.293Z",
-      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:28.009Z",
+      "note": "检查拖动和置顶、统一委任换人与许昌重心、单项暂缓与同意、资源不足、本页可办、委托和预算保存前后的差异。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "fe8b050c2f9967245f8177e8a866a28d50c75cea3f1d38acf63a1c97a1f84b3a",
-      "reviewedAt": "2027-01-01T05:05:47.620Z",
-      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:29.308Z",
+      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "72a7310204e68f8cf6a843e933aa0825c5873a2ca0819acd53a2b7bb78d28314",
-      "reviewedAt": "2027-01-01T05:05:48.876Z",
-      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:30.599Z",
+      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "de18e380a8b31ce794b27bc67ff7484fdb5c843c9606b5687ab896bd788c026c",
-      "reviewedAt": "2027-01-01T05:05:48.876Z",
-      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:30.599Z",
+      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "fe698cb99cb69347108291aa664c98f5583975e90fae11b2eeb1a875a695ed04",
-      "reviewedAt": "2027-01-01T05:05:48.876Z",
-      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:30.599Z",
+      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8a5af6282bc1c24df071997008bc851abe5711ebf4dea8932279c6b2f0875342",
-      "reviewedAt": "2027-01-01T05:05:48.876Z",
-      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:30.599Z",
+      "note": "检查选城、斥候、终点、途经点和行程费用。核对侦察中任务数值、情报详情与旬收获探报，确认停止入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-25": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "02a52db4264c7647cba97e4b65e5a67fe08b7de589302ec7416f474b062027a0",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-26": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8c8f382f2e00abfcb260f402586408470a0c658cddbf06271884a84183c2d076",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "0be9eab89a55e0c3c4833d0986a384f79dfb35bd2ce1557a3265caa866bfee43",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ad897cd12f0021166373ee1daa1f6bdcf898f41b8b4be3869b7c1fc61b098e76",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "7eb44b26b4c745d206dcce17924d30a81486e04e530ff0bf28e61dbe2ed0a203",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-30": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "eca9b599cc142dce940f3fa501f5a2916cdbe8741e865e62d6f53dac70fbbb61",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-31": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9fc91dd585bdfd2d3bc2f63de9a3efd0880caa77f12babfe531e21742fcf1c86",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-32": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9211c81ae3c9bdf0d418589245b0376fb81321ee538f4f108eed124130dbd50a",
-      "reviewedAt": "2027-01-01T05:05:50.166Z",
-      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:31.897Z",
+      "note": "对照编制新增与解散、临编和留守核对、舰船、行程与缺粮提示、已选队伍移除、讨伐贼寨、增援护路的真实页面。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ab9f62e4056469d6c90b2095c69a5957dd8c36ed86cf93e785a876fef342b790",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-34": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "67384f0e28840b4831deea996ffe5e4efcd199b2a48f7aea407271851949a739",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-35": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "d5314b66e00d36baa685bc0b567e974bd288579b6577c21a0a231929a5319e7a",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-36": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "3504d02081387e3d2cda6bdbfc257cd3323afac8ddd0e265dc7aba16f989973e",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-37": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "95fadc72b622c81fc65a2f1f8b7e73f76daf5bb28c0872f42d4c6760c3058a75",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-38": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "57667135922f2797d20f3c18906f4913663e39f16e6f1f6b0d5a71e45b573790",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-39": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "15204d1777915fa20ff9a792b304fd444c0df8cad89b500c11070ec3b0053442",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-40": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "16bd80b3dce09282bf52d239b28b44797a47838805228091c1baa6ee9c74f305",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "161386d192e9677d3386dd122579cbabad83fa74d99d0cb9970c155050768f4f",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-42": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6ad08d152c6f25df987b568fc6dc911b0acaf20a0211762a4bdd3ab5a16751d2",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-43": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5edee2e9082038fb61930e353de2ba56f86da5c5c8e977fe682860e3d0bbec5c",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-44": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1b10bca4fd2e75a6d7d571e5caf199489180e1caed05ceaadc758ed8233cd105",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f10514a9ffcb13447da317d2c6ccf4d022044b838c71835e72eed2dca6777460",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "de56b2b84ad4ab1587bfeefe77b6ce311bc981c012a1adeb1b08f206c46284cd",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "710fc73f97abcb49d8c3ddf42a047daf318221144a5fd951d4c8288538276719",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6908cc40f967d7021a10c4e818fc1a5aef21dcfc2c38ac5d5229ab94bcd576d2",
-      "reviewedAt": "2027-01-01T05:05:52.806Z",
-      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:34.461Z",
+      "note": "比对空身调任、携物资核阅、运输中详情、接力与往返批次。核对改派决策和日志命令中的立即执行、返回及取消。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-49": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c636dfb2a1b6576c9b9193d6a02b2fd5b3d03e3e86752f61b2614c0f47f1a35d",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-50": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "78e3a3660011775e17d271126a0935c446c249954239d3ab3ddc961488e021d1",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "58af24c6b43fb4bfc287b7379c9119533bfe864414666acb0e795dc186143668",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-52": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "880bd9e09093473d052619c3074926e1ebc3c17b6506f3acde335ade757dd143",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-53": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "71343ae54af57c5ce9cc39659574c3db65ef651281241d333000c6760781bdd9",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c10d8d28408d496cb4ea8e4666fbe89bc7f4fde180312c84757282048b81811f",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-55": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5574e253e5921695a96984ab7f1bac2bb340d9bb8c952d1685f9b7809a47720a",
-      "reviewedAt": "2027-01-01T05:05:54.082Z",
-      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:35.745Z",
+      "note": "对照议事厅外交详情、目标底线、城市与可用人员、费用预估、使臣任免和提案回复，查阅履约记录。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-56": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "1b61c6a1ae891c983f77d7c4b84a04a2111645b50cdabb32a3968185746c71ac",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-57": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "66be94de4f7886c18ddae94e4c77dd0617eeddbcbaf3b84d581c15b195b52fbd",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-58": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8a75be8f5f72ebdcb4f05eaeb50665a0b110de43fdd9b85a23c1a459cf3a33f4",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-59": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "cc0ca6d0e63334182a8146c6a34d5f0065bae75ae9c9a7598fcfbb46d0df9b91",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "223ff6a458165b16897a635bdeca9dcdc7584ccfa4f0d051dd144d5fe67773f3",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "a78db6519879e9e048a2d48f714b69bbd3ed846b4613abfc5f0d0b17e94a1fbb",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9743731ba7c4fbfb820e6ab4c6cf6eed5092922176ad9f32b2938937016eb8e4",
-      "reviewedAt": "2027-01-01T05:05:55.362Z",
-      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:37.050Z",
+      "note": "核对释放、赎回、交换和确认结果。实拍宝物拖动、授予、装备和收回，查验三类栏位及效果锁定。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-63": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f0c6973af6ed92a68bced4a94e98f8a428bac870d3498794cef5691bb6556182",
-      "reviewedAt": "2027-01-01T05:05:56.648Z",
-      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:38.336Z",
+      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-64": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c1dcae327c48011eb629b61e6f0d296fdbf14a77f1e73a8e9e9a7581f726d054",
-      "reviewedAt": "2027-01-01T05:05:56.648Z",
-      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:38.336Z",
+      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-65": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "e272967bb0ad0c35b5c1d00a5389e2d59645d0186bf4b11d3427f0eaadbf7f28",
-      "reviewedAt": "2027-01-01T05:05:56.648Z",
-      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:38.336Z",
+      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-66": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "304e8cd7c744f761d562b3efe093990b46e112229786d8a697ecf8ecbd5a400e",
-      "reviewedAt": "2027-01-01T05:05:56.648Z",
-      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:38.336Z",
+      "note": "新战线与迎战方式、守城临编编辑和确认、自动编制、放弃无兵守城至结算均已核对。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-67": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "edf2890a105b5b0c5454ba92a049348dfe6c42338708a3a167f4e804d1d33431",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-68": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "d2430321242742dcd5a88f987c22da4f17e01f858486f784b319b8683610542d",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-69": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "61b8f2ae8982726def625aef467824f79309a0a934e374709990cf7c835b6f98",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-70": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "82eb3ae7fa49ae45be086804dc8392cda85cb1a3f6883915fa88edfbe064c183",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-71": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8ccbbbe019d511adc99b7ed8c96b654e8a910f4b929d9928b794d736859fb6d2",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-72": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "90d8977f0318177be1d5922d53dfeee02ce3e27a151e74dd5a06ca53b806cef2",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-73": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "e3c3f315b4bd6e0a7707632c77f560b3a87578c8429f6d1f3c3def840b5ca337",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-74": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "10a2b91a99a2cd1330326c02f1621c524da24af7b40f74de666a465262907f22",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-75": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "63f0bafe3f47f1e74b3ea505f1d1c8acb170b15f588d3b5f678d8a85c020808c",
-      "reviewedAt": "2027-01-01T05:05:57.957Z",
-      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:39.621Z",
+      "note": "对照指挥任命、首发和后备调整、站位预览与落点、攻门守门、撤离条件与去向，并核对重置和开战入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-76": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "36854ba046ab8904ca427d38a02d29280a1a930e4ccc4dc6e87edb43957ba75c",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-77": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "125e9952d455bfdd2d57605c14addfdddc4d7c3f7ebd23d6746f12ea79d0109c",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-78": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "e7a9569c04a28bb4dbfd5db74239024d9d50286c9e5d8c4be8389740c8a9096c",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-79": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "53ac440ddd81cabda341986820fe1f0cf46f470044fa0d52b86b62dd32553ad0",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-80": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9dbea6cff9a23abf59bcfe5a31175c251296372ec892dde5aedd91163d413197",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-81": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "525c354c7193b7141c2e2004a1464ca5e8034293c85f8763c6cc9180922276af",
-      "reviewedAt": "2027-01-01T05:06:00.497Z",
-      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:42.199Z",
+      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-82": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "b5b5a64dc6f95f2eae02ee06a172d1d3f3f57e95f1bea6e5e3e398d07cf260ee",
-      "reviewedAt": "2027-01-01T05:06:00.497Z",
-      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:42.199Z",
+      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-83": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "11ebf06fce5f403baa19bb3c789d274e01fac0aa5d2a73c4ead933a2a3b6d2be",
-      "reviewedAt": "2027-01-01T05:06:00.497Z",
-      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:42.199Z",
+      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-84": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6144446926d0ac47a2f354594781a6f39602f3502769956f4a80d4db584ccadd",
-      "reviewedAt": "2027-01-01T05:06:00.497Z",
-      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:42.199Z",
+      "note": "实拍援军军议、接管确认、战场切换和回图。核对赤壁结算后可补任岗位、日志返回保留选择、战果与同图重试。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-93": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f9d46e0d4034151dc4e9484d009ead4cd698f65e2b3ab23d22a4f4cb4789aac9",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-94": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "bb3304106cd18c1f95bbea5ccc1a0eefdf66f0e2a3d5c48dbea1f041564c352b",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-95": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "f956c5e50c17568e68bfa8cc6fbb40db9026a1120becff93ad33b0b0f12f26fc",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-96": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c69fdf442f494ca88ec4c18b9df8f7637ac10dd13d0a3ec3f704c827d733db22",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-97": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "74b3cb95caa2194ca5d19957a44c895ae428d65b20b3a0c34665787d011c9e95",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-98": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "3e943329b237458c376a573b1b8df082208f9c198692273d852e7cf2c7809be1",
-      "reviewedAt": "2027-01-01T05:06:01.826Z",
-      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:43.480Z",
+      "note": "实拍本旬安排、进行、奏报和日志。核对商路与集市收获、战史回放、统一及归附结局。结局演示不作自然统一成绩。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-99": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "9f98c0d154a0378a893f793c60108287f81372bbcdecbac212e5544ef03828e9",
-      "reviewedAt": "2027-01-01T05:06:03.230Z",
-      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:44.782Z",
+      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-100": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "aa0deae5bf1802cdb9bb250888834787292bf0e3e74b493f9a9c77bc835d89f5",
-      "reviewedAt": "2027-01-01T05:06:03.230Z",
-      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:44.782Z",
+      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-101": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "dd31678959ea9b29a5226f296e92014d2c19e50f04ef024acab51ab894b29733",
-      "reviewedAt": "2027-01-01T05:06:03.230Z",
-      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:44.782Z",
+      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-102": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "5d69b80b1000e46f5ed619981350f521dc25483d4192d3af2660703e8997104c",
-      "reviewedAt": "2027-01-01T05:06:03.230Z",
-      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:44.782Z",
+      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-103": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6cd0754b1c3072e041e456063028d9c96b8ccaef727cbdb5b1b46c71a265212e",
-      "reviewedAt": "2027-01-01T05:06:03.230Z",
-      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:44.782Z",
+      "note": "核对普通与战役手动档、读取、指定覆盖删除、不可读原件备份、选档导出与导入。桌面文件操作在隔离存档内复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-104": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "458e8827cf1cceefcda5b41c98011a050e24c95fbf0573a18a409b3446ee28f4",
-      "reviewedAt": "2027-01-01T05:06:04.521Z",
-      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:46.067Z",
+      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-105": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "6052199b603f0c463eb324f8e2985a58f2758ef80bf29e6616e5982986853710",
-      "reviewedAt": "2027-01-01T05:06:04.521Z",
-      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:46.067Z",
+      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-106": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "2b1a57c3b48f15d88c743d8b5e7c460d9e865f633f2e074ea658d85ff0c61117",
-      "reviewedAt": "2027-01-01T05:06:04.521Z",
-      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:46.067Z",
+      "note": "检查静音与三项音量、试听入口、指引开关与清除记录、设置及指引目录的桌面手册入口。核对关闭和返回，不评价音质。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-107": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "ff35fbca617938903ed26ff03f51e343f9569c4b8d07aae50c3c3e1e25c82613",
-      "reviewedAt": "2027-01-01T05:05:59.229Z",
-      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:40.906Z",
+      "note": "核对战斗指引目录、部队与日志、暂停和军略施放。对照奇兵突入及范围预览，核对施放前播放状态、撤退和战报。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-110": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "63a8b4c16992738e2a078b1d224a6b6bdbf1832c08e984f371bd930f9c4a399d",
-      "reviewedAt": "2027-01-01T05:05:42.324Z",
-      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:24.101Z",
+      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-108": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c932a99268ac21e10dc170b92c7b3afd788221d250d3517ca09dc30a970ea04f",
-      "reviewedAt": "2027-01-01T05:05:42.324Z",
-      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:24.101Z",
+      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "85be04effcd3b6ea72bd76149ce6edfa6c2df588f81e3072702bc592129ad0db",
-      "reviewedAt": "2027-01-01T05:05:42.324Z",
-      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:24.101Z",
+      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "fc3542dbb96cdf5ba3567dcc20c7f04caf439fd3fa6f7796bbc883734ecf9d68",
-      "reviewedAt": "2027-01-01T05:05:42.324Z",
-      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:24.101Z",
+      "note": "分别检查剧本编辑的城市、武将、登场日、势力、外交和目录，核对宝物效果与自建武将编辑页。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-112": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "95ac70080439ec2c54813af943edd4f6f380da74b0c545692f8446805dff3214",
-      "reviewedAt": "2027-01-01T05:05:51.470Z",
-      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:33.176Z",
+      "note": "检查军团菜单、地图改令、驻守返城和行军方式，核对调整编制、拆分合并前后人数与携粮、整补预览。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-114": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8106f456fff1bdaccc42694cf03155a2f33732049dbc143211c8b115b5a67143",
-      "reviewedAt": "2027-01-01T05:05:44.984Z",
-      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:26.712Z",
+      "note": "核对任职方向、先办概率、改任与在办事务。立即解除保留原进度，太守人选及解除前后、在办和督办详情均有实拍。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-115": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "a39539197af8a5a79fc02b567bb1d597a54a82fb3505b4f96de4a7b2a0ec8f45",
-      "reviewedAt": "2027-01-01T05:05:38.288Z",
-      "note": "桃园初战重新核对内政重心、三将配兵、拖放与军略选区。进入普通模式后实拍拟案差异确认、收支、斥候抵达和出征复核。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:20.110Z",
+      "note": "桃园初战重新核对内政重心、三将配兵、拖放与军略选区。进入普通模式后实拍拟案差异确认、收支、斥候抵达和出征复核。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-116": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "0e92cb9fc6eb3d8699c17cacf07f5272e17054ca0534805214bc97fba8cf4ca9",
-      "reviewedAt": "2027-01-01T05:05:47.620Z",
-      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:29.308Z",
+      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-117": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "c742d6f181940583d450c4b28a8ac67bd02e6fcadd1533898b89b8d7673aaf54",
-      "reviewedAt": "2027-01-01T05:05:47.620Z",
-      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:29.308Z",
+      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     },
     "action-118": {
-      "revision": "ed45ca6afbbb04d8fe0ca154e8606be9b2e951080f71ead952387761c798b3e3",
+      "revision": "f8ab305d32237db6eefafc07d9914e86468ce5cde31f8c95864cc06a72540961",
       "bindingHash": "36bc117b0676d2ab1a5bc11c0b86675ccb87e5dfc09fb8912bd3a85fe1d2100f",
       "contentHash": "8f28030b855ba1cf67b10c360cb25c0747d08b6c6a634b30c705a37acffc0e25",
-      "reviewedAt": "2027-01-01T05:05:47.620Z",
-      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2027-01-01T08:33:29.308Z",
+      "note": "核对驻府和主城两类低忠诚提示、人才接洽签约、薪册与诉求。核对人物家谱、君主赎回继承与在押人员的处置入口。 规则187仅调整战略统计、只读寻路和府收金资格，与已实拍的界面入口及步骤一致。",
+      "screenshots": "unchanged"
     }
   }
 }

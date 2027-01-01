@@ -99,7 +99,7 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  if(inspect)inspect(best,goals);
  if(best.kind==='capture'){
   const target=context.territory.cities.find(c=>c.id===best.targetCity);
-  if(target)victory.focus={province:target.province,targetCity:target.id,reason:'集中当前可行主攻，逐步占领全部城市取得胜利'};
+  if(target&&victory.status==='active')victory.focus={province:target.province,targetCity:target.id,reason:'集中当前可行主攻，逐步占领全部主城取得胜利'};
  }
  if(best.kind==='capture'&&neighbors[best.targetFaction])neighbors[best.targetFaction]={...neighbors[best.targetFaction],mode:'attack',reason:'集中当前主攻方向，其他边境保留守备'};
  if(best.kind==='peace'&&neighbors[best.targetFaction])neighbors[best.targetFaction]={...neighbors[best.targetFaction],mode:'peace',reason:'争取签约，条约生效前继续守备'};

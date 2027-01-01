@@ -37,6 +37,14 @@ function world(){
   s.campaign.diplomacy.wars['cao:sunce'].active = false;
   return s;
 }
+test('向府运粮和预备兵可预演，带金须送主城，预演不出发也不扣库',()=>{
+  const s=world(),prior=serializeCampaign(s);
+  const check=(to,gold)=>transferOfficer(s,commander,to,{checkOnly:true,cargo:{...cargo,gold}});
+  assert.equal(check(zhongli,0),null);
+  assert.equal(check(zhongli,1),'府只接收粮草与兵员');
+  assert.equal(check(pengcheng,1),null);
+  assert.equal(serializeCampaign(s),prior);
+});
 function dispatch(){
   const s = world();
   assert.equal(transferOfficer(s,commander,zhongli,{cargo}),null);

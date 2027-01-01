@@ -1,5 +1,13 @@
 export const strategicTurn=day=>Math.floor((day-1)/10)+1;
 
+// Equal opening and closing totals can hide a conquest followed by a recapture.
+// Keep every observed change, including a change of owner without a battle.
+export function territorialChanges(captures,mainIds){
+ let mainCityChanges=0;
+ for(const event of captures)if(mainIds.has(event.city))mainCityChanges++;
+ return {mainCityChanges,postChanges:captures.length-mainCityChanges};
+}
+
 export function newlySettledBattles(campaign,seen){
  const records=[];
  for(const record of [...campaign.battles,...campaign.archive]){

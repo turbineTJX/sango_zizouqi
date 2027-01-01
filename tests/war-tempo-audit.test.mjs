@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newlySettledBattles,recordObservedDecisions,warTempoReport,observedJointParticipation,observedOffensiveBattle,mergeCampaignWindows} from '../scripts/war-tempo-report.mjs';
+import {territorialChanges,newlySettledBattles,recordObservedDecisions,warTempoReport,observedJointParticipation,observedOffensiveBattle,mergeCampaignWindows} from '../scripts/war-tempo-report.mjs';
 
 test('a continuation counts a previously active battle once when it actually settles',()=>{
  const ongoing={id:'siege',startedDay:31,settled:false};
@@ -83,4 +83,11 @@ test('bandit battles remain separate from wars and cannot conceal a quiet middle
  const battle={id:'b1',banditCampId:'camp1',startedDay:202,endedDay:600,offensive:true,attackSide:0,report:{winner:0}};
  const report=warTempoReport({metrics:{startDay:1,completedDay:701},battles:[battle],battleStarts:[battle],departures:[],captures:[],hunger:[],planTrace:[]});
  assert.equal(observedOffensiveBattle(battle),false);assert.equal(report.phases[1].banditBattles,1);assert.equal(report.phases[1].startedBattles,0);assert.equal(report.phases[1].offensiveWins,0);assert.equal(report.phases[1].longestQuietTurns,40);assert.equal(report.phases[1].assessment,'quiet_gap_too_long');
+});
+
+test('a changing frontier distinguishes recaptured main cities from repeated changes at the same post',()=>{
+ const seats=new Set(['seat']),events=[{city:'post',from:'a',to:'b'},{city:'post',from:'b',to:'a'}];
+ assert.deepEqual(territorialChanges(events,seats),{mainCityChanges:0,postChanges:2});
+ events.push({city:'seat',from:'a',to:'b'},{city:'seat',from:'b',to:'a'});
+ assert.deepEqual(territorialChanges(events,seats),{mainCityChanges:2,postChanges:2});
 });

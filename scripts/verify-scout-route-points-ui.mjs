@@ -76,10 +76,10 @@ try{
    const boxes=[];
    return [...dl.querySelectorAll('dt,dd')].map(el=>{
     const rect=el.getBoundingClientRect(),cell=el.parentElement.getBoundingClientRect();
-    const overlap=boxes.some(b=>b.left<rect.right&&rect.left<b.right&&b.top<rect.bottom&&rect.top>b.bottom);
+    const overlap=boxes.some(b=>b.left<rect.right&&rect.left<b.right&&b.top<rect.bottom&&rect.top<b.bottom);
     boxes.push(rect);
-    const range=document.createRange();range.selectNodeContents(el);
-    const clipped=[...range.getClientRects()].some(r=>!inside(r,cell)||!inside(r,panel));
+    const clipped=el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||
+     [...el.querySelectorAll('svg')].some(icon=>!inside(icon.getBoundingClientRect(),rect));
     if(overlap||clipped||!inside(rect,cell)||!inside(rect,panel)||!rect.width||!rect.height)
      throw Error('侦察任务指标重叠或裁切 '+el.textContent+' '+JSON.stringify(rect));
     return el.textContent.trim();

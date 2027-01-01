@@ -355,7 +355,7 @@ function usefulOperationObservation(s,{proposal,front,measured},review){
 }
 export function newFactionAI(s,f){
  const personality=actionStyle(OFFICER_BY_ID[factionLord(s,f)]);
- return {style:personality<=2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)};
+ return {style:personality<=2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.filter(isMainCity).length,s.cities.filter(c=>c.owner===f&&isMainCity(c)).length)};
 }
 export function initializeStrategicAI(s){
  const factions=campaignFactions(s.campaign).filter(f=>isAIControlled(s,f));
@@ -404,6 +404,7 @@ function occupationReinforcements(s,c){
 function availableUnits(s,c,{ignoreConcentration=false,militaryRank=false,defenseTarget=null}={}){
  return withPlanningQueries(s,()=>{
  const a=cityForce(c),available=a.units.filter(u=>u.troops>0&&(defenseTarget||!formingCommand(s,c,u.id))&&!busy(s,u.id,false,ignoreConcentration));
+ if(!available.length)return [];
  const ranked=militaryRank?available.map(u=>({u,power:strategicPower(s,plannedCombatForce(s,c,[u]))})).sort((a,b)=>b.power-a.power||a.u.id.localeCompare(b.u.id)).map(x=>x.u)
   :rankOfficerCandidates(s,available,{task:'expedition',city:c.id}).map(x=>x.unit);
  const selected=[],need=Math.max(0,reserveNeed(s,c,observeStrategicThreat(s,c),defenseTarget));
@@ -1738,7 +1739,8 @@ function logistics(s,faction){
   const short=constrainedFront(c,intent)
    ?Math.max(0,budget.budget.costs.grain-budget.budget.grainProduction):0;
   const grainDemand=Math.max(intent?.grainNeed||2500,Math.min(grainCapacity(c),intent?.grainNeed||0)+short);
-  const need={gold:Math.max(0,Math.max(budget.goldNeed+500,intent?.goldNeed||0)-c.gold-inbound(c.id,'gold')),grain:Math.max(0,grainDemand-c.grain-inbound(c.id,'grain')),manpower:Math.max(0,Math.min(capacity,targets.get(c.id))-c.manpower+reservedMen(c)-inbound(c.id,'manpower'))};
+  // A post accepts grain and reserves only. Never attach an illegal gold shipment.
+  const need={gold:isMainCity(c)?Math.max(0,Math.max(budget.goldNeed+500,intent?.goldNeed||0)-c.gold-inbound(c.id,'gold')):0,grain:Math.max(0,grainDemand-c.grain-inbound(c.id,'grain')),manpower:Math.max(0,Math.min(capacity,targets.get(c.id))-c.manpower+reservedMen(c)-inbound(c.id,'manpower'))};
   const emergency=need.grain>0&&(c.hunger>0||budget.budget.daysSupply!==null&&budget.budget.daysSupply<ECONOMY_RULES.budget.criticalFoodDays);
   if(need.gold<minimum.gold&&need.grain<minimum.grain&&need.manpower<minimum.manpower)continue;
   const routeView=intelligenceWorld(s,faction);

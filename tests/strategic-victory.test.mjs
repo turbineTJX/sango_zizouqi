@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {isMainCity} from '../city-classification.mjs';
 import {planVictoryStrategy} from '../strategic-victory.mjs';
 import {strategicContext} from '../strategic-context.mjs';
 import {planStrategicAI,evaluateOffensive,validateStrategicAI} from '../strategic-ai.mjs';
@@ -23,8 +24,8 @@ const proposal=({home,target})=>({faction:'yuan',staging:home,target,groups:[{c:
 test('every ruler in every original scenario retains unification as the final victory objective',()=>{
  for(const spec of NATIONAL_SCENARIOS){const s=newCampaign(119,spec.id,undefined,{allAI:true});
   for(const [f,p] of Object.entries(s.campaign.ai.factions)){
-   assert.equal(p.strategy.victory.objective,'unify');assert.equal(p.strategy.victory.totalCities,s.cities.length);
-   assert.equal(p.strategy.victory.ownedCities,s.cities.filter(c=>c.owner===f).length);assert.equal(p.strategy.victory.status,'active');
+   assert.equal(p.strategy.victory.objective,'unify');assert.equal(p.strategy.victory.totalCities,s.cities.filter(isMainCity).length);
+   assert.equal(p.strategy.victory.ownedCities,s.cities.filter(c=>c.owner===f&&isMainCity(c)).length);assert.equal(p.strategy.victory.status,'active');
   }
   validateCampaign(JSON.parse(serializeCampaign(s)));
  }
@@ -132,4 +133,25 @@ test('final objectives and score evidence survive deterministic ordinary all AI 
  const controlled=planningFront().s;planStrategicAI(controlled);
  const malformed=JSON.parse(serializeCampaign(controlled)),capture=Object.values(malformed.campaign.ai.factions).find(p=>p.strategy.goal.victoryValue);
  assert.ok(capture);capture.strategy.goal.victoryValue.score=1e9;assert.throws(()=>validateStrategicAI(malformed),/战略AI/);
+});
+
+test('outposts can connect the frontier but cannot win a war or keep an eliminated faction alive',()=>{
+ const context=geography(),cities=context.territory.cities,bridge=cities.find(c=>c.id==='bridge');
+ bridge.citySize='small';
+ const initial=planVictoryStrategy(context);
+ assert.ok(initial.targets.bridge.connection>0);
+ assert.equal(initial.victory.totalCities,5);
+ assert.equal(initial.victory.remainingCities,3);
+ context.ownCities=cities.filter(isMainCity);
+ for(const c of context.ownCities)c.owner='us';
+ for(const owner of ['rival','neutral']){
+  bridge.owner=owner;
+  const {victory}=planVictoryStrategy(context);
+  assert.equal(victory.status,'achieved');
+  assert.equal(victory.remainingCities,0);
+  assert.equal(victory.focus,null);
+ }
+ bridge.owner='rival';
+ const last=planVictoryStrategy({...context,faction:'rival',ownCities:[bridge]}).victory;
+ assert.equal(last.status,'defeated');assert.equal(last.ownedCities,0);assert.equal(last.focus,null);
 });

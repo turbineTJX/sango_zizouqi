@@ -27,7 +27,11 @@ function firstTurn(){
  assert.deepEqual(receipt.opening,start);
  assert.equal(receipt.turnNet.gold,harvestStocks(s).gold-start.gold);
  assert.equal(receipt.net.gold,harvestStocks(s).gold-approved.gold);
- assert.equal(receipt.turnNet.gold,-476);
+ // 府不再因缺金要求调运。核对开会前、批准后与旬末三笔账，避免漏计议事时的支出。
+ assert.equal(approved.gold-start.gold,-50);
+ assert.equal(receipt.turnNet.gold-receipt.net.gold,-50);
+ assert.equal(receipt.recurring.gold,1544);
+ assert.equal(receipt.turnNet.gold,1544-2375);
  return serializeCampaign(s);
 }
 let day11;

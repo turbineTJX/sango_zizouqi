@@ -1,3 +1,4 @@
+import {withRoadMetricQueries} from './road-metrics.mjs';
 import {calendar,campaignTurn,isCampaignTurnEnd} from './campaign-calendar.mjs';
 import {validateSavedOfficer,validateSaveHeader} from './save-validation.mjs';
 import {runFactionPlanning} from './ai-policy/action-runtime.mjs';
@@ -314,13 +315,15 @@ export function beginExecution(s){
   for(const a of s.armies)if(a.detached&&!a.route.length)a.detached=false;
   consolidateCityArmies(s);generateDomesticOpportunities(s);
   updateVision(s);
-  runFactionPlanning(s,draft=>{
+  // The planning draft changes orders and ownership, never the physical road geometry.
+  // Drop the geometry index before executing the plan. No routes or permissions are shared.
+  runFactionPlanning(s,draft=>withRoadMetricQueries(draft,()=>{
    planPrisoners(draft);
    retainPaidStaff(draft);
    manageTreasuresAI(draft);
    if(draft.campaign.scenarioId){manageStrategicEconomy(draft);planStrategicAI(draft);}
    planDiplomaticAI(draft);beginDomesticTurn(draft);enemyOrders(draft);
-  });
+  }));
   reconcileDomestic(s);s.campaign.phase='executing';updateCityBudgetAlerts(s);recordOfficerActivities(s);
   const resume=battleRecord(s,s.campaign.resumeId);
   if(canCommandCampaignBattle(s,resume)){s.campaign.focusId=resume.id;s.battle=resume.battle;resume.control='manual';}
