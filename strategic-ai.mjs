@@ -4,6 +4,7 @@ import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
 import {jointFormations} from './ai-policy/army-formations.mjs';
 import {complementaryColumns} from './ai-policy/assault-columns.mjs';
+import {addPostApproaches,throughOwnPosts} from './ai-policy/frontier-routes.mjs';
 import {recallConflictingGifts,reviewCampaignTruces} from './ai-policy/diplomatic-purpose.mjs';
 import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
@@ -158,6 +159,12 @@ function observedOpponents(view,target,opposition){
  return observedForces(view).filter(a=>a.location===target.id&&!a.travel||ids.has(a.id)).flatMap(a=>a.units).concat(known);
 }
 const perceivedRoute=(s,from,to,faction)=>findCampaignRoute(supplyRoutingWorld(s,faction,{blockadesOnly:true}),from,to,faction);
+function assaultTravelDays(s,force,target){
+ if(!isMainCity(town(s,target))||!isMainCity(town(s,force.location)))return strategicTravelDays(s,force,[target]);
+ const route=perceivedRoute(s,force.location,target,force.faction);
+ if(!route)return Infinity;
+ return strategicTravelDays(s,force,throughOwnPosts(s,force.faction,route)?route:[target]);
+}
 // A stable, bounded assessment error, not a combat bonus or a rerolled daily die.
 // Own resources, legal routes and physical presence are always checked exactly.
 export function estimateStrategicEnemy(s,faction,targetId,power){
@@ -886,18 +893,20 @@ function reviewPlan(s,faction,defenseShortfalls,advice=null){
  // Candidate comparison is read-only. Drop all observation and supply caches
  // before adopting the goal, reserving people, declaring war or issuing orders.
  withPlanningQueries(s,()=>{
- const pairs=cities.flatMap(staging=>neighbors(s,staging.id).map(id=>({staging,target:observe(id)})))
-  .filter(x=>!committedCities.has(x.staging.id)&&!running.some(p=>p.target===x.target.id)&&x.target.owner!==faction&&!diplomaticProtection(s,faction,x.target.owner)&&!diplomaticProtection(s,x.target.owner,faction)&&!(cityVisible(s,x.target.id,faction)&&besieged(s,x.target.id)))
+ const depots=cities.filter(c=>!committedCities.has(c.id));
+ const borders=depots.flatMap(staging=>neighbors(s,staging.id).map(id=>({staging,target:observe(id)})))
+  .filter(x=>!running.some(p=>p.target===x.target.id)&&x.target.owner!==faction&&!diplomaticProtection(s,faction,x.target.owner)&&!diplomaticProtection(s,x.target.owner,faction)&&!(cityVisible(s,x.target.id,faction)&&besieged(s,x.target.id)))
   .filter(({staging,target})=>{
    if(!verifyFirst.has(target.id))return true;
    explain(staging,target,'guard','仅余一座主城且边境仍有敌手，先查明友邻军情再议开战');
    return false;
-  })
-  .map(x=>{
+  });
+ if(canPlan)addPostApproaches(routeView,faction,depots,borders);
+ const pairs=borders.map(x=>{
    if(!defenses.has(x.target.id))defenses.set(x.target.id,cityDefense(s,x.target,faction));
-   const path=adjacentCityPath(routeView,x.staging.id,x.target.id),empty=defenses.get(x.target.id)===0;
+   const path=x.path||adjacentCityPath(routeView,x.staging.id,x.target.id),empty=defenses.get(x.target.id)===0;
    return {...x,empty,visible:empty&&cityVisible(s,x.target.id,faction),
-    distance:path?path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.staging.id,id),0):Infinity};
+    distance:x.distance??(path?path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.staging.id,id),0):Infinity)};
   })
   .sort((a,b)=>Number(b.target.id===previous.goal?.targetCity)-Number(a.target.id===previous.goal?.targetCity)||Number(b.empty)-Number(a.empty)||priority(b.target.id,b.staging.id)-priority(a.target.id,a.staging.id)||a.distance-b.distance||b.target.commerce-a.target.commerce||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
  const orderedPairs=coordinationPairs(s,faction,pairs,PLANNING.pairLimit);
@@ -961,7 +970,7 @@ function reviewPlan(s,faction,defenseShortfalls,advice=null){
    eligible.set(job.cityId,pool.get(job.cityId).filter(u=>u.id!==job.officerId));
   return eligible;
  }
- if(canPlan)for(const {staging,target} of orderedPairs){
+ if(canPlan)for(const {staging,target,path:approach} of orderedPairs){
   const pairPool=assaultPool(target);
   // Compare every pair in the bounded geography shortlist. Several roster
   // variants for one city must not consume the entire target search budget.
@@ -1045,7 +1054,7 @@ function reviewPlan(s,faction,defenseShortfalls,advice=null){
    if(coordinated&&!columns){const packed=operationColumns(s,faction,target,selected,CAMPAIGN.maxUnits,candidates!==primary||units.length===candidates.length);if(packed?.length>1)columns=packed;}
    if(coordinated&&!columns){assemblyPairs.push({staging,target});continue;}
    if(!columns&&selected.some(g=>!Number.isFinite(g.days)||g.days>tempo.assemblyDays))continue;
-   let assaultDays=columns?Math.max(...columns.map(c=>c.days)):strategicTravelDays(s,a,[target.id]);const siegeDays=defense===0?0:Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units,review.gateDamage))));
+   let assaultDays=columns?Math.max(...columns.map(c=>c.days)):strategicTravelDays(s,a,approach||[target.id]);const siegeDays=defense===0?0:Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units,review.gateDamage))));
    if(!Number.isFinite(assaultDays))continue;
    let assessed=assess({faction,staging,target,groups:selected,assaultDays,siegeDays,columns,victoryAssessment,context});
    // Pack a shared road only when the ordinary six-unit columns cannot feed
@@ -1130,7 +1139,19 @@ function reviewPlan(s,faction,defenseShortfalls,advice=null){
    if(!(commitment?.staging===pair.staging.id&&commitment.target===pair.target.id)&&goals.some(g=>g.staging===pair.staging.id&&g.targetCity===pair.target.id))continue;
    const candidate=captureAssemblyCandidate(s,faction,pair,new Map([...assaultPool(pair.target)].map(([id,units])=>[id,units.filter(u=>assemblyOfficerCompatible(s,faction,u,pair.staging,pair.target))])),cities,context,victoryAssessment,candidateTolerance)
     ||mobilizationCandidate(s,faction,pair,cities,context,victoryAssessment);
-   if(candidate){goals.push(candidate);if(++prepared>=PLANNING.forceVariants)break;}
+   if(candidate){
+    // Macro defense has already assigned its responders. A remote shortfall
+    // need not recall an affordable siege muster on a separate, safe road.
+    if(defenseShortfalls?.length&&isMainCity(pair.staging)&&isMainCity(pair.target)){
+     const {intendedIds,full}=candidate.concentration;
+     const dispatched=commitment?.staging===candidate.staging&&commitment.target===candidate.targetCity
+      &&commitment.officerIds.length===intendedIds.length;
+     const path=perceivedRoute(routeView,pair.staging.id,pair.target.id,faction);
+     candidate.independentMuster=(full||dispatched)&&!!path&&!path.some(id=>defenseShortfalls.includes(id))
+      &&!cities.some(c=>defenseShortfalls.includes(c.id)&&c.units.some(u=>intendedIds.includes(u.id)));
+    }
+    goals.push(candidate);if(++prepared>=PLANNING.forceVariants)break;
+   }
   }
  }
  });
@@ -1537,7 +1558,7 @@ function continueOperation(s,p,actors,staging,target){
   const approach=Math.max(0,...actors.map(o=>{
    if(o.army)return arrivalDays(view,o.army,p.target)+Math.max(0,(o.army.cooldownDay||0)-day);
    const c=p.columns?.find(c=>c.officerIds.includes(o.unit.id));
-   return c?Math.max(0,c.departureDay-day)+c.days:strategicTravelDays(s,unitForce,[p.target]);
+   return c?Math.max(0,c.departureDay-day)+c.days:assaultTravelDays(view,unitForce,p.target);
   }));
   const gateDays=Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,cap.siege))),opposition=assessStrategicOpposition(s,{faction:p.faction,target,approachDays:approach,siegeDays:gateDays,power:(v,a)=>strategicPower(v,a,{opponents:unitForce.units,terrain}),arrivalDays});
   // Admission and turn review must agree: an observed undefended city is
@@ -1671,7 +1692,7 @@ function executeCapturePlan(s,p){
  const timing=expeditionTiming(s,staging.id,units.map(u=>u.id),{assaultTarget:p.target});
  if(timing.error||timing.choice==='after'){p.reason=timing.error||timing.reason;return;}
  const cap=strategicCapabilities(s,{...cityForce(staging),units}),defense=cityDefense(s,target,p.faction);
- const assaultDays=strategicTravelDays(s,{...cityForce(staging),units},[target.id]);
+ const assaultDays=assaultTravelDays(s,{...cityForce(staging),units},target.id);
  if(!Number.isFinite(assaultDays)){cancelPlan(s,p,'当前军团缺少船只或路线已无法通行');return;}
  const formations=units.length<=10?[{c:staging,units}]:jointFormations([{c:staging,units}],10);
  if(!formations){cancelPlan(s,p,'实际到齐人员不足以组成完整协同军团，重新集结');return;}

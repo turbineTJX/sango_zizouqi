@@ -36,6 +36,7 @@
       "sources": [
         "council-policy.mjs",
         "council-plan.mjs",
+        "ai-policy/frontier-routes.mjs",
         "city-staff-status.mjs",
         "council-view.mjs",
         "council.css",
@@ -706,6 +707,7 @@
     {
       "name": "全 AI 势力筹划与行军",
       "sources": [
+        "ai-policy/frontier-routes.mjs",
         "ai-policy/faction-methods.mjs",
         "ai-policy/force-assessment.mjs",
         "ai-policy/faction-assessment.mjs",

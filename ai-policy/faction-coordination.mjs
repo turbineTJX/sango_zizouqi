@@ -2,6 +2,8 @@ import {WAR_RECOVERY_RULES as WAR} from '../data/design/domestic-actions.mjs';
 import {firstChronicleMethod,liveChronicle} from './chronicle.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {isAITurnStart} from '../ai-turn.mjs';
+import {isMainCity} from '../city-classification.mjs';
+import {STRATEGIC_PLANNING_RULES as PLANNING} from '../data/design/strategic-planning-rules.mjs';
 import {pendingAidDeployments,resourceCommitments} from './resource-commitments.mjs';
 
 // A capability is scoped to this synchronous execution of a real saved task.
@@ -190,6 +192,16 @@ export function coordinationPairs(s,faction,pairs,limit){
    chosen.push(p);seen.add(p.target.id);
    if(chosen.length>=limit-1||chosen.length>=priority.length+2)break;
   }
+ }
+ // Compare short depot-to-seat approaches before a long run of empty posts
+ // or distant river links can fill both the review and preparation budgets.
+ const approaches=pairs.filter(p=>p.path&&isMainCity(p.target)&&!chosen.includes(p))
+  .sort((a,b)=>a.distance-b.distance);
+ const objectives=new Set();
+ for(const p of approaches){
+  if(chosen.length>=limit-1||objectives.size>=PLANNING.forceVariants)break;
+  if(objectives.has(p.target.id))continue;
+  chosen.push(p);objectives.add(p.target.id);
  }
  while(scanned<pairs.length&&chosen.length<limit){const p=byKey.get(order[(offset+scanned++)%pairs.length]);if(!chosen.includes(p))chosen.push(p);}
  v.search[faction]={signature,order,offset:pairs.length?(offset+scanned)%pairs.length:0};return chosen;

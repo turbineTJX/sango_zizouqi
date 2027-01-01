@@ -82,9 +82,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "peach",
         "selection"
@@ -103,6 +103,7 @@
         "开始游戏与编辑"
       ],
       "sources": [
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "archive-reader.mjs",
@@ -181,8 +182,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "council",
@@ -209,6 +210,7 @@
         "ai-policy/faction-coordination.mjs",
         "ai-policy/faction-methods.mjs",
         "ai-policy/force-assessment.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ai-policy/resource-commitments.mjs",
         "ai-policy/task-ledger.mjs",
         "ai-policy/transport-route.mjs",
@@ -279,8 +281,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:49.368Z",
+      "note": "复核选剧本、选择观察势力、分配策略和开始观战。主城路线与攻守结果改变，选项、按钮和地图操作未变，沿用原观战实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -363,8 +365,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -443,8 +445,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing",
@@ -523,8 +525,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing",
@@ -576,8 +578,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -666,8 +668,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -757,8 +759,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -808,8 +810,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -893,8 +895,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -973,8 +975,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1052,8 +1054,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1158,8 +1160,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityStats",
@@ -1179,6 +1181,7 @@
         "战略页面与地图选路"
       ],
       "sources": [
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -1276,8 +1279,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1384,9 +1387,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
         "armyStats",
@@ -1509,8 +1512,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navalRoster",
@@ -1646,8 +1649,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1757,8 +1760,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1864,8 +1867,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -2003,8 +2006,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2146,8 +2149,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2169,6 +2172,7 @@
       ],
       "sources": [
         "ai-policy/domestic-staffing.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ai-policy/rule-match.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
@@ -2290,8 +2294,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2423,8 +2427,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2563,8 +2567,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2705,8 +2709,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2842,8 +2846,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction"
@@ -2865,6 +2869,7 @@
       ],
       "sources": [
         "ai-policy/domestic-staffing.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ai-policy/rule-match.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
@@ -2991,8 +2996,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -3125,8 +3130,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3256,8 +3261,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3387,8 +3392,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3518,8 +3523,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3614,8 +3619,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3746,8 +3751,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3772,6 +3777,7 @@
         "侦察与情报"
       ],
       "sources": [
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "appointment-methods.mjs",
@@ -3861,8 +3867,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -3965,8 +3971,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4063,8 +4069,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -4162,8 +4168,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4262,8 +4268,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4363,8 +4369,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4464,8 +4470,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4586,8 +4592,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction",
@@ -4697,8 +4703,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction",
@@ -4801,8 +4807,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction"
@@ -4908,8 +4914,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits",
@@ -5009,8 +5015,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5112,8 +5118,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5214,8 +5220,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5316,8 +5322,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5417,8 +5423,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5518,8 +5524,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -5626,8 +5632,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5727,8 +5733,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5828,8 +5834,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5929,8 +5935,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -6026,8 +6032,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -6122,8 +6128,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6219,8 +6225,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6316,8 +6322,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6336,6 +6342,7 @@
       ],
       "sources": [
         "ai-policy/departure.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -6422,8 +6429,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6443,6 +6450,7 @@
       ],
       "sources": [
         "ai-policy/departure.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -6529,8 +6537,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6549,6 +6557,7 @@
       ],
       "sources": [
         "ai-policy/departure.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -6635,8 +6644,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6731,8 +6740,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:30.122Z",
-      "note": "对照城市、事务、侦察和军令图组及步骤。选点命中与停战筛选不改变选队、路线和下令控件。复测彭城选点及陈留侦察，保留原例图。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6754,6 +6763,7 @@
         "ai-policy/diplomatic-appointments.mjs",
         "ai-policy/diplomatic-purpose.mjs",
         "ai-policy/faction-coordination.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ai-policy/resource-commitments.mjs",
         "ai-policy/task-ledger.mjs",
         "ancient-atlas-terrain.mjs",
@@ -6863,8 +6873,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -6985,8 +6995,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7106,8 +7116,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -7230,8 +7240,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7351,8 +7361,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels",
@@ -7473,8 +7483,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7594,8 +7604,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -7715,8 +7725,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7836,8 +7846,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -7962,8 +7972,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "court"
@@ -8083,8 +8093,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -8204,8 +8214,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -8325,8 +8335,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:39.312Z",
+      "note": "核对外交底线、使臣、签约履约、家谱、继位和俘虏操作。改动只在军团出发城比较，外交委任和处置入口、确认与返回均不变，原步骤与实拍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyPanels"
@@ -8345,6 +8355,7 @@
         "宝物"
       ],
       "sources": [
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -8433,8 +8444,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction"
@@ -8529,8 +8540,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction"
@@ -8625,8 +8636,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -8721,8 +8732,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "directInteraction",
@@ -8789,8 +8800,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8856,8 +8867,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8924,8 +8935,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8991,8 +9002,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9062,8 +9073,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9130,8 +9141,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9198,8 +9209,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9267,8 +9278,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9335,8 +9346,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -9403,8 +9414,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9470,8 +9481,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -9537,8 +9548,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9604,8 +9615,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9698,8 +9709,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -9798,8 +9809,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9891,9 +9902,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders",
         "battle"
@@ -9992,9 +10003,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
       ]
@@ -10092,9 +10103,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders"
       ]
@@ -10192,9 +10203,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
         "reserveOrder"
@@ -10288,8 +10299,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -10381,8 +10392,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -10478,8 +10489,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10575,8 +10586,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:40.704Z",
-      "note": "按开局编辑与战斗图组核对。战场标题区新增时间提示，原图仍用于说明编制、布阵、切换、结算和重试操作，示例控件及相应步骤未变。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -10598,6 +10609,7 @@
       "sources": [
         "activity-nodes.mjs",
         "activity-retention.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -10703,9 +10715,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:25.410Z",
-      "note": "核对桃园布阵与施令、全军和范围军略实拍及共享战场图。新增许昌道旬初续战、糜竺调阶回拟案实拍，验证战场编号与保存官阶。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "council",
         "opening",
@@ -10732,6 +10744,7 @@
       "sources": [
         "activity-nodes.mjs",
         "activity-retention.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -10845,8 +10858,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10972,8 +10985,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -11096,8 +11109,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -11119,6 +11132,7 @@
       "sources": [
         "activity-nodes.mjs",
         "activity-retention.mjs",
+        "ai-policy/frontier-routes.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
         "art-strategic-map.mjs",
@@ -11221,8 +11235,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:44.180Z",
+      "note": "核对普通开局、议事安排、委任、侦察、冲突处理、外交目标、宝物、进行、奏报和战史。军事建议的目标可能改变，玩家操作、步骤、确认与回放画面不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -11339,8 +11353,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "submission",
@@ -11392,8 +11406,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11449,8 +11463,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -11502,8 +11516,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11554,8 +11568,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11610,8 +11624,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11662,8 +11676,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -11726,8 +11740,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "council",
@@ -11780,8 +11794,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2027-01-01T12:45:35.150Z",
-      "note": "对照外交、人事、装备、奏报与系统图组。手动办理后的拟案刷新在返回议事厅时发生，各页入口、核阅、提交与存档操作沿用原步骤。",
+      "reviewedAt": "2027-01-01T13:12:33.981Z",
+      "note": "逐项核对关联清单。新增进路模块只接入议事和全 AI 观察，本组原入口、关联源码、操作步骤、截图与拍摄记录的指纹均未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "council",
