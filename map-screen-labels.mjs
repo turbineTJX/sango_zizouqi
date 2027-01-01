@@ -10,6 +10,10 @@ function copyPaint(original,copy){
 export function prepareMapScreenLabels(svg){
  const camera=svg.querySelector('[data-map-camera-scene]'),layer=document.createElementNS(ns,'g');layer.dataset.mapScreenLabels='';layer.setAttribute('aria-hidden','true');layer.style.pointerEvents='none';
  const transforms=new WeakMap();
+ const hideEmptyCaptions=svg.dataset.mapDimension==='3d'&&svg.closest('.strategy-map-first')&&!svg.closest('.command-map');
+ function emptyCaption(place){
+  return !!(hideEmptyCaptions&&place&&place.classList.contains('is-map-name-hidden')&&!place.classList.contains('selected')&&!place.classList.contains('is-town-focused'));
+ }
  const matrix=(node,frameMatrices)=>{
   const text=node.getAttribute('transform');if(!text)return null;
   const cached=transforms.get(node);if(cached?.text===text)return cached.matrix;
@@ -32,7 +36,7 @@ export function prepareMapScreenLabels(svg){
    copy.style.setProperty('pointer-events','none','important');pairs.push({original,copy});
   }
   if(source.hasAttribute('data-map-overview-glyph'))clone.classList.toggle('atlas-capital-focus',!!source.closest('.selected'));
-  const cityLabel=source.hasAttribute('data-map-glyph')&&source.closest('.national-node.node-city');
+  const cityLabel=source.hasAttribute('data-map-glyph')?source.closest('.national-node.node-city'):null;
   if(cityLabel){
    clone.classList.add('atlas-city-caption');
    clone.classList.toggle('atlas-picked',cityLabel.classList.contains('selected'));
@@ -51,7 +55,7 @@ export function prepareMapScreenLabels(svg){
    // either miss city symbols or cover neighbouring building click targets.
    hit=document.createElementNS(ns,'g');hit.style.opacity='0';hit.setAttribute('aria-hidden','true');hit.append(...hitTree.childNodes);
   }
-  return {source,clone,display:source.hasAttribute('data-map-overview-glyph')?'inline':'',pairs,hits,hit,ancestry,chain:[...ancestry].reverse(),slot,leaf,children,place:source.closest('[data-city],[data-junction],[data-command-city]'),geography:!!ancestry.find(a=>a.node.classList.contains('geography-labels'))};
+  return {source,clone,cityLabel,suppressed:emptyCaption(cityLabel),display:source.hasAttribute('data-map-overview-glyph')?'inline':'',pairs,hits,hit,ancestry,chain:[...ancestry].reverse(),slot,leaf,children,place:source.closest('[data-city],[data-junction],[data-command-city]'),geography:!!ancestry.find(a=>a.node.classList.contains('geography-labels'))};
  }
  // Finish every computed style read before changing the live SVG. Interleaving
  // reads and replacements forced a full layout for each successive glyph.
@@ -65,7 +69,7 @@ export function prepareMapScreenLabels(svg){
   if(leaf)source.replaceWith(slot);else source.replaceChildren(hit);
  }
  svg.append(layer);
- let disposed=false;
+ let disposed=false,lastView,lastBounds;
  return {
   refreshPlaces(changed){
    // Re-read only the affected glyphs, including inherited selection colours.
@@ -79,12 +83,15 @@ export function prepareMapScreenLabels(svg){
    }
   },
   hover(place){
+   const changed=[];
    for(const state of states){
     const hover=!!place&&state.place===place;
     if(state.hover===hover)continue;state.hover=hover;
     if(state.place)state.clone.classList.toggle('atlas-hover',hover);
+    if(state.suppressed)changed.push(state);
     for(const {original,copy}of state.pairs)if(copy.matches('.national-place-name,.junction-name,.overview-place-name,.map-city-banner,.map-staff-status'))copy.style.visibility=hover?'visible':original.style.visibility;
    }
+   if(changed.length&&lastView)this.apply(lastView,lastBounds,changed);
   },
   refreshText(){
    for(const state of states)if(state.place)for(const {original,copy}of state.pairs){
@@ -92,16 +99,26 @@ export function prepareMapScreenLabels(svg){
    }
   },
   refresh(){for(const state of states)for(const {original,copy}of [...state.pairs,...state.hits]){
-   if(copy===state.clone)continue;
+   if(copy===state.clone){
+    state.suppressed=emptyCaption(state.cityLabel);
+    continue;
+   }
    for(const key of dynamic){const value=original.getAttribute(key);if(value!==copy.getAttribute(key)){if(value===null)copy.removeAttribute(key);else copy.setAttribute(key,value);}}
    for(const key of ['display','visibility','opacity']){const value=original.style[key];if(copy.style[key]!==value)copy.style[key]=value;}
   }},
-  apply(view,bounds){
+  apply(view,bounds,items=states){
+   lastView=view;lastBounds=bounds;
    if(disposed)return;const base=svg.viewBox.baseVal,unit=Math.min(bounds.width/base.width,bounds.height/base.height),scale=Math.min(bounds.width/view.width,bounds.height/view.height),left=(bounds.width-view.width*scale)/2-view.x*scale,top=(bounds.height-view.height*scale)/2-view.y*scale;
    const moving=svg.dataset.mapCameraMoving==='true',frameMatrices=new Map();
    const transform=`matrix(${1/unit},0,0,${1/unit},${base.x-(bounds.width-base.width*unit)/2/unit},${base.y-(bounds.height-base.height*unit)/2/unit})`;
    if(layer.getAttribute('transform')!==transform)layer.setAttribute('transform',transform);
-   for(const state of states){
+   for(const state of items){
+    // The collision pass hides every painted part of these captions.
+    // Leave their hit shapes in the world; project a name on hover.
+    if(state.suppressed&&!state.hover){
+     if(state.clone.parentNode)state.clone.remove();
+     continue;
+    }
     let opacity=state.leaf||state.source.isConnected?1:0;
     // A retained town outside the camera has no active labels. Check
     // the place before walking its glyphs and nested banner groups.

@@ -15,16 +15,21 @@ function dataTarget(gl,size,data=null){
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
  return t;
 }
+export const countryPrograms=[
+ [shader.screen,shader.shape],[shader.screen,shader.lighting],
+ [shader.terrainVert,shader.terrainFrag],[shader.waterVert,shader.waterFrag],
+ [shader.roadVert,shader.roadFrag],[shader.woodVert,shader.woodFrag]
+];
 export class CountryScene{
- constructor(gl,library,{places,paths}){
+ constructor(gl,library,{places,paths},pending,landscape){
   this.gl=gl;
   this.programs=[];this.buffers=[];this.textures=[];this.woods=[];
-  const pass=(v,f)=>{const p=program(gl,v,f);this.programs.push(p);return p;};
+  const pass=(v,f)=>{const p=program(gl,v,f,pending);this.programs.push(p);return p;};
   const buffer=(...args)=>{const b=upload(gl,...args);this.buffers.push(b);return b;};
   try{
    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<lattice)throw Error('Insufficient terrain lattice resolution');
-   const {forms,field,roads,woods,details}=landscapeLayout(places,paths);
-   this.prepare(field,details,forms);
+   const {forms,field,roads,woods,details}=landscape??landscapeLayout(places,paths);
+   this.prepare(field,details,forms,pending);
    this.ground=pass(shader.terrainVert,shader.terrainFrag);
    this.water=pass(shader.waterVert,shader.waterFrag);
    this.trail=pass(shader.roadVert,shader.roadFrag);
@@ -40,7 +45,7 @@ export class CountryScene{
    this.bytes=(lattice**2+2*SIDE**2+FIELD_SIDE**2)*4+this.buffers.reduce((sum,b)=>sum+b.bytes,0);
   }catch(e){this.destroy();throw e;}
  }
- prepare(field,details,forms){
+ prepare(field,details,forms,pending){
   const gl=this.gl,frame=gl.createFramebuffer();
   const pre=gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),dither=gl.isEnabled(gl.DITHER);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -60,7 +65,7 @@ export class CountryScene{
     this.textures[slot]=target;
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target,0);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Terrain framebuffer incomplete');
-    const p=program(gl,shader.screen,fragment);
+    const p=program(gl,shader.screen,fragment,pending);
     gl.useProgram(p.handle);
     bind(gl,0,this.textures[slot-1]);
     if(fragment===shader.shape){

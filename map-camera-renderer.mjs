@@ -5,6 +5,15 @@ export function mapWheelRatio(deltaY,deltaMode=0,pagePixels=800){
  const pixels=deltaY*(deltaMode===1?100/3:deltaMode===2?pagePixels:1);
  return Math.exp(Math.max(-Math.log(32),Math.min(Math.log(32),pixels*Math.log(1/.88)/100)));
 }
+// Blend all four coordinates together. A fixed wheel anchor then stays
+// under the pointer at every intermediate scale, not only at the end.
+export function wheelCameraFrame(from,to,elapsed){
+ const t=Math.min(1,Math.max(0,elapsed)/64);
+ if(t===1)return to;
+ const remaining=.64*(1-t)**2;
+ const mix=k=>to[k]+(from[k]-to[k])*remaining;
+ return {x:mix('x'),y:mix('y'),width:mix('width'),height:mix('height')};
+}
 export function mapCameraProjection(base,view,viewport){
  const unit=Math.min(viewport.width/view.width,viewport.height/view.height);
  const baseUnit=Math.min(viewport.width/base.width,viewport.height/base.height);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mockMapModels} from './map-3d-fixture.mjs';
 import {validateMapModels,settlementMesh} from '../map-3d-geometry.mjs';
 import {landscapeLayout,SIDE,roadStrips} from '../map-3d-country.mjs';
-import {townBuffer} from '../map-3d-gl.mjs';
+import {townBuffer,program,linkPrograms} from '../map-3d-gl.mjs';
 import {reliefField,terrainField,gridMesh,FIELD_SIDE} from '../map-3d-terrain.mjs';
 import {atlasPoint} from '../data/design/ancient-atlas.mjs';
 import {mergeOfficerFaces} from '../map-art-delivery.mjs';
@@ -269,5 +269,24 @@ test('Distant buffers retain the rendered silhouette, material codes and translu
  for(let i=0,j=0;i<mesh.vertices.length;i+=7,j+=8){
   for(let k=0;k<3;k++)assert.ok(Math.abs(packed.vertices[j+k]-mesh.vertices[i+k])<.17);
   assert.equal(packed.vertices[j+7],mesh.vertices[i+6]);
+ }
+});
+
+test('shader passes link together and only unused handles are released, even on fallback',async()=>{
+ for(const parallel of [true,false]){
+  const linked=[],deleted=[];
+  const gl={
+   getExtension:()=>parallel?{COMPLETION_STATUS_KHR:1}:null,
+   VERTEX_SHADER:2,FRAGMENT_SHADER:3,LINK_STATUS:4,ACTIVE_UNIFORMS:5,
+   createProgram:()=>({}),createShader:()=>({}),shaderSource(){},compileShader(){},attachShader(){},deleteShader(){},
+   linkProgram:p=>linked.push(p),deleteProgram:p=>deleted.push(p),
+   getProgramParameter(p,key){assert.equal(linked.length,2);return key===5?0:true;}
+  };
+  const pairs=[['v1','f'],['v2','f']];
+  const used=await linkPrograms(gl,pairs,async pending=>{
+   await Promise.resolve();
+   return program(gl,'v2','f',pending);
+  });
+  assert.strictEqual(used.handle,linked[1]);assert.equal(deleted.length,1);assert.strictEqual(deleted[0],linked[0]);
  }
 });

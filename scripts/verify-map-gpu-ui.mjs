@@ -32,6 +32,24 @@ try{
   const b=svg.getBoundingClientRect();for(let round=0;round<3;round++)for(const delta of [-100,100])for(let i=0;i<12;i++){const t=performance.now();svg.dispatchEvent(new WheelEvent('wheel',{deltaY:delta,clientX:b.x+b.width/2,clientY:b.y+b.height/2,bubbles:true,cancelable:true}));events.push(performance.now()-t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}running=false;
   const sorted=[...frames].sort((a,b)=>a-b);return {frameP95:sorted[Math.floor(sorted.length*.95)],frameMax:Math.max(...frames),over33:frames.flatMap((t,i)=>t>33.4?[i]:[]),eventMax:Math.max(...events)};
  });
+ // Check retargeting while the previous notch is still in flight. Read
+ // the displayed camera, not a queued destination or the fixed SVG basis.
+ await page.waitForFunction(()=>document.querySelector('.national-world').dataset.mapCameraMoving!=='true');
+ result.wheelAnchor=await svg.evaluate(async svg=>{
+  const box=svg.getBoundingClientRect(),x=Math.round(box.width*.41),y=Math.round(box.height*.56);
+  const read=()=>svg.dataset.cameraViewBox.split(' ').map(Number);
+  const send=deltaY=>svg.dispatchEvent(new WheelEvent('wheel',{deltaY,clientX:box.left+x,clientY:box.top+y,bubbles:true,cancelable:true}));
+  const next=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  const start=read(),t=performance.now();send(-100);await next();
+  const first=read(),firstUpdateMs=performance.now()-t;
+  send(100);await next();const reverse=read();
+  while(svg.dataset.mapCameraMoving==='true'&&performance.now()-t<1500)await next();
+  const end=read(),anchor=([a,b,w,h])=>[a+w*x/box.width,b+h*y/box.height];
+  const origin=anchor(start),delta=v=>Math.max(...anchor(v).map((p,i)=>Math.abs(p-origin[i])));
+  return {firstUpdateMs,inward:first[2]<start[2],outward:reverse[2]>first[2],drift:Math.max(delta(first),delta(reverse)),returnError:Math.max(...end.map((p,i)=>Math.abs(p-start[i])))};
+ });
+ assert.ok(result.wheelAnchor.inward&&result.wheelAnchor.outward,'wheel direction must change on the next frame');
+ assert.ok(result.wheelAnchor.drift<1e-6&&result.wheelAnchor.returnError<1e-6,'wheel anchor drift');
  for(const size of [560,180,60]){
   await svg.evaluate((svg,size)=>{svg.dispatchEvent(new CustomEvent('sango-map-camera',{detail:{view:{x:512-size/2,y:512-size/2,width:size,height:size}}}));},size);
   // The public controller's keyboard reset then real wheel input controls all measurements.

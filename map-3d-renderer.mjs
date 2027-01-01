@@ -1,5 +1,5 @@
-import {program,upload,bind,townBuffer} from './map-3d-gl.mjs';
-import {CountryScene} from './map-3d-country-renderer.mjs';
+import {program,linkPrograms,upload,bind,townBuffer} from './map-3d-gl.mjs';
+import {CountryScene,countryPrograms} from './map-3d-country-renderer.mjs';
 import {settlementMesh,validateMapModels} from './map-3d-geometry.mjs';
 import {townBasis} from './town-geometry.mjs';
 import {gridMesh,terrainField,FIELD_SIDE} from './map-3d-terrain.mjs';
@@ -34,16 +34,40 @@ function texture(gl,depth,size){
  return t;
 }
 
+// Build public terrain concurrently with driver compilation. The existing
+// synchronous layout remains available for environments without workers.
+async function prepareLandscape(layout){
+ let worker,timer;
+ try{
+  worker=new Worker(new URL('./map-texture-worker.mjs',import.meta.url),{type:'module'});
+  return await new Promise((resolve,reject)=>{
+   timer=setTimeout(()=>reject(Error('Terrain preparation timeout')),10000);
+   worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.landscape);
+   worker.onerror=reject;
+   worker.postMessage({layout});
+  });
+ }catch(error){console.warn('Using local terrain preparation',error);return null;}
+ finally{clearTimeout(timer);worker?.terminate();}
+}
+
 // Pixi retains ownership of the context, the streaming tile cache, the fog
 // mask and UI. Both native passes reset state at their boundary with Pixi.
 export class Strategic3D {
- constructor(renderer,library,layout){
+ static async create(renderer,library,layout){
+  if(!library||!layout)return new Strategic3D(renderer,library,layout);
+  const pairs=[...countryPrograms,[shaders.washVertex,shaders.washFragment],
+   [shaders.townVertex,shaders.townFragment],[shaders.castVertex,shaders.castFragment]];
+  const landscape=prepareLandscape(layout);
+  return linkPrograms(renderer.gl,pairs,async pending=>
+   new Strategic3D(renderer,library,layout,pending,await landscape));
+ }
+ constructor(renderer,library,layout,pending,landscape){
   this.renderer=renderer;this.library=library;this.gl=renderer.gl;
   this.cache=new Map();this.bytes=0;this.stats={};
   const gl=this.gl;
   try{
    if(library&&layout){
-    try{this.country=new CountryScene(gl,library,layout);}
+    try{this.country=new CountryScene(gl,library,layout,pending,landscape);}
     catch(e){console.warn('3D countryside unavailable',e);}
    }
    if(!this.country){
@@ -51,11 +75,11 @@ export class Strategic3D {
     this.field=texture(gl,false,FIELD_SIDE);
     this.grid=upload(gl,gridMesh(48),2);
    }
-   this.wash=program(gl,shaders.washVertex,shaders.washFragment);
+   this.wash=program(gl,shaders.washVertex,shaders.washFragment,pending);
 
    if(library){
-    this.town=program(gl,shaders.townVertex,shaders.townFragment);
-    this.cast=program(gl,shaders.castVertex,shaders.castFragment);
+    this.town=program(gl,shaders.townVertex,shaders.townFragment,pending);
+    this.cast=program(gl,shaders.castVertex,shaders.castFragment,pending);
     this.size=Math.min(1536,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     this.depth=texture(gl,true,this.size);
     this.outlines=texture(gl,true,this.size);

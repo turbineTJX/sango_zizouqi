@@ -1,6 +1,15 @@
 // Decode bounded image jobs away from camera input and DOM layout.
 const jobs=new Map();
 self.onmessage=async({data:m})=>{
+ if(m.layout){
+  try{
+   const {landscapeLayout}=await import('./map-3d-country.mjs');
+   const landscape=landscapeLayout(m.layout.places,m.layout.paths);
+   const {forms,field,roads,woods,details}=landscape;
+   self.postMessage({landscape},[forms,field,details,roads.vertices,roads.indices,...Object.values(woods)].map(a=>a.buffer));
+  }catch(error){self.postMessage({error:error.message});}
+  return;
+ }
  if(m.cancel){jobs.get(m.id)?.abort();return;}
  const controller=new AbortController();jobs.set(m.id,controller);
  try{

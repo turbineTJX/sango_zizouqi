@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapCameraProjection,mapWheelRatio} from '../map-camera-renderer.mjs';
+import {mapCameraProjection,mapWheelRatio,wheelCameraFrame} from '../map-camera-renderer.mjs';
 import {terrainTilePlan,MAP_TERRAIN_TILE_BUDGET} from '../map-terrain-tiles.mjs';
 import {mapSpriteResolution} from '../map-sprite-cache.mjs';
 import {readMapView} from '../scripts/map-camera-ui-helpers.mjs';
@@ -14,6 +14,20 @@ test('wheel input preserves fine deltas, normalizes device units and reverses wi
  near(mapWheelRatio(-100),.88);near(mapWheelRatio(100)*mapWheelRatio(-100),1);
  near(mapWheelRatio(1)**100,mapWheelRatio(100));near(mapWheelRatio(-3,1),mapWheelRatio(-100));near(mapWheelRatio(1,2,800),mapWheelRatio(800));
  assert.ok(mapWheelRatio(-1)>.99);assert.ok(Number.isFinite(mapWheelRatio(1e20)));
+});
+test('wheel motion responds on the first frame, stays anchored and ends exactly at the target',()=>{
+ const from={x:30,y:100,width:800,height:400},to={x:54,y:136,width:704,height:352};
+ let previous=from.width;
+ for(const ms of [0,8,16,32,48,64]){
+  const v=wheelCameraFrame(from,to,ms);
+  assert.ok(v.width<previous&&v.width>=to.width);
+  near(v.x+.25*v.width,230);near(v.y+.75*v.height,400);
+  previous=v.width;
+ }
+ assert.strictEqual(wheelCameraFrame(from,to,64),to);
+ assert.strictEqual(wheelCameraFrame(from,to,500),to);
+ const interrupted=wheelCameraFrame(from,to,16);
+ assert.ok(wheelCameraFrame(interrupted,from,0).width>interrupted.width);
 });
 test('retained camera maps actual world points to an undistorted, letterboxed viewport',()=>{
  const base={x:217.6,y:156.8,width:806.4,height:560};

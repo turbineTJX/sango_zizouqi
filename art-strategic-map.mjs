@@ -1,4 +1,4 @@
-import {prepareMapCameraRenderer,mapWheelRatio} from './map-camera-renderer.mjs';
+import {prepareMapCameraRenderer,mapWheelRatio,wheelCameraFrame} from './map-camera-renderer.mjs';
 import {setMapCommandMode} from './map-target-picker.mjs';
 import {armySupplyRouteMarkup} from './army-details.mjs';
 import {operationMapView} from './strategic-map-camera.mjs';
@@ -170,6 +170,8 @@ export function attachStrategicMap(root,ui,onFailure){
  const closeBuilding=()=>{buildingCard?.remove();buildingCard=null;};
  const [x,y,width,height]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
  let view={x,y,width,height},drag=null,frame=0,restoreFrame=0,animation=null,previewTimer=0,flight=0;
+ let wheel=null;
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const stopFlight=()=>{
   if(!flight)return;
   cancelAnimationFrame(flight);flight=0;delete svg.dataset.mapFlight;
@@ -294,7 +296,7 @@ export function attachStrategicMap(root,ui,onFailure){
  const visible=(p,margin)=>p.x>=view.x-margin&&p.x<=view.x+view.width+margin&&p.y>=view.y-margin&&p.y<=view.y+view.height+margin;
  const point=(surface,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(surface.getScreenCTM().inverse());
  const apply=(manual=true,animate=false,continuous=false)=>{
-  if(!continuous)stopFlight();
+  if(!continuous){wheel=null;stopFlight();}
   if(frame){cancelAnimationFrame(frame);frame=0;}
   // Camera transforms and screen-sized overlays are independent of entity
   // resource construction and the slower label collision pass.
@@ -553,10 +555,10 @@ export function attachStrategicMap(root,ui,onFailure){
  // Travel through actual world coordinates so terrain, labels and input
  // use one camera. Interpolate distance logarithmically for a steady zoom.
  const travel=destination=>{
-  stopFlight();
+  wheel=null;stopFlight();
   const start={...view},end=clampMapView(destination);
   const zoom=Math.log(end.height/start.height),ratio=end.height/start.height;
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const motion=reducedMotion;
   if(!gpu||motion.matches||commandMap||Math.abs(zoom)<.025){
    view=end;apply(true,true);return;
   }
@@ -574,14 +576,21 @@ export function attachStrategicMap(root,ui,onFailure){
   };
   svg.dataset.mapFlight='true';draw(begin);
  };
- const scheduleApply=()=>{
+ const scheduleApply=(smooth=null)=>{
+  wheel=smooth;
   stopFlight();
   if(national)view=clampMapView(view);
   ui.mapCameraManual=true;ui.strategicMapView={...view};
   const restore=()=>{if(!svg.isConnected)return;if(drag||frame){previewTimer=setTimeout(restore,180);return;}apply(true,false,false);};
   clearTimeout(previewTimer);cancelAnimationFrame(restoreFrame);restoreFrame=0;
-  if(!frame)frame=requestAnimationFrame(()=>{
-   frame=0;if(!svg.isConnected)return;apply(true,false,true);
+  if(!frame)frame=requestAnimationFrame(function draw(now){
+   frame=0;if(!svg.isConnected)return;
+   if(wheel){
+    view=reducedMotion.matches?wheel.to:wheelCameraFrame(wheel.from,wheel.to,now-wheel.start);
+    if(view===wheel.to)wheel=null;
+   }
+   apply(true,false,true);
+   if(wheel){frame=requestAnimationFrame(draw);return;}
    // Start the quiet period after the movement frame has been presented.
    // Otherwise a slow first paint consumes the timer and restores vectors
    // before the next wheel input, repeating that expensive paint each step.
@@ -604,9 +613,15 @@ export function attachStrategicMap(root,ui,onFailure){
  if(!national)fitTheater();
  if(commandMap)fitCommandViewport();
  else if(national&&view.width<1024&&bounds.width>bounds.height*1.1&&Math.abs(view.width-view.height*bounds.width/bounds.height)>1e-8){const center={x:view.x+view.width/2,y:view.y+view.height/2};view=centeredMapView(center,Math.min(1024,view.height*bounds.width/bounds.height),view.height);}
+ const zoomTarget=(base,factor,anchor)=>{
+  const min=national?MIN_MAP_SIZE:150;
+  const ratio=clamp(factor,Math.max(min/base.width,min/base.height),Math.min(1024/base.width,1024/base.height));
+  if(ratio===1)return base;
+  return {x:anchor.x-(anchor.x-base.x)*ratio,y:anchor.y-(anchor.y-base.y)*ratio,width:base.width*ratio,height:base.height*ratio};
+ };
  const zoom=(factor,anchor={x:view.x+view.width/2,y:view.y+view.height/2},continuous=false)=>{
-  const min=national?MIN_MAP_SIZE:150,ratio=clamp(factor,Math.max(min/view.width,min/view.height),Math.min(1024/view.width,1024/view.height)),width=view.width*ratio,height=view.height*ratio;
-  view={x:anchor.x-(anchor.x-view.x)*width/view.width,y:anchor.y-(anchor.y-view.y)*height/view.height,width,height};if(continuous)scheduleApply();else apply(true,true);
+  view=zoomTarget(view,factor,anchor);
+  if(continuous)scheduleApply();else apply(true,true);
  };
  const focus=()=>{
   if(national&&commandMap){view=centeredMapView({x:+svg.dataset.focusX,y:+svg.dataset.focusY},360,360);delete ui.commandMapViewport;fitCommandViewport();}
@@ -677,7 +692,18 @@ export function attachStrategicMap(root,ui,onFailure){
  listen(svg,'click',inspectMetropolis);
  listen(svg,'wheel',e=>{
   e.preventDefault();if(!e.deltaY)return;
-  if(camera){zoom(mapWheelRatio(e.deltaY,e.deltaMode,bounds.height),camera.point(e,view),true);return;}
+  if(camera){
+   const factor=mapWheelRatio(e.deltaY,e.deltaMode,bounds.height);
+   // Fine trackpad movement already supplies intermediate positions.
+   // Accumulate notches against the destination but always start from
+   // the last painted camera. Never queue animations behind one another.
+   const base=wheel?.to||view,next=zoomTarget(base,factor,camera.point(e,base));
+   if(next===base)return;
+   if(!gpu||drag||reducedMotion.matches||Math.abs(Math.log(factor))<.06){
+    view=next;scheduleApply();
+   }else scheduleApply({from:view,to:clampMapView(next),start:performance.now()});
+   return;
+  }
   const p=point(svg,e),displayed=svg.viewBox.animVal;
   // Several inputs can arrive before painting. Map the cursor onto the
   // pending camera as well, so a moving zoom anchor does not drift.
@@ -703,7 +729,7 @@ export function attachStrategicMap(root,ui,onFailure){
  listen(svg,'keydown',e=>{if(e.key==='Escape'){closeBuilding();return;}if(['Enter',' '].includes(e.key)){inspectMetropolis(e);inspectBuilding(e);}});
  listen(root,'keydown',e=>{if(e.key==='Escape')closeBuilding();});
  listen(svg,'contextmenu',e=>e.preventDefault());
- listen(svg,'pointerdown',()=>{if(flight)apply();},{capture:true});
+ listen(svg,'pointerdown',()=>{if(wheel)scheduleApply();if(flight)apply();},{capture:true});
  listen(svg,'pointerdown',e=>{if(![0,2].includes(e.button)||(e.button===0&&e.target.closest('[data-road-from],[data-junction],[data-city],[data-command-city],[data-campaign-army],[data-transport-officer],[data-action],[data-metropolis-focus]')))return;closeBuilding();dismissMapCard();const m=camera?{a:camera.scale(view),d:camera.scale(view)}:svg.getScreenCTM();drag={x:e.clientX,y:e.clientY,view:{...view},scaleX:m.a,scaleY:m.d};svg.setPointerCapture(e.pointerId);});
  listen(svg,'pointermove',e=>{if(!drag)return;view={...drag.view,x:drag.view.x-(e.clientX-drag.x)/drag.scaleX,y:drag.view.y-(e.clientY-drag.y)/drag.scaleY};scheduleApply();});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(svg,event,()=>{drag=null;});

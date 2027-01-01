@@ -30,7 +30,7 @@ async function context(root,url,layout){
   await renderer.init({width:1,height:1,backgroundAlpha:0,antialias:false,resolution,powerPreference:'high-performance',hello:false});
   const extension=renderer.gl.getExtension('WEBGL_debug_renderer_info');pool.driver=extension?renderer.gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):renderer.gl.getParameter(renderer.gl.RENDERER);
   if(renderer.gl.createVertexArray&&renderer.gl.getContextAttributes()?.depth&&manifest.terrain['summer/wide']){
-   try{pool.scene=new Strategic3D(renderer,library,layout);}catch(e){console.warn('3D map unavailable',e);}
+   try{pool.scene=await Strategic3D.create(renderer,library,layout);}catch(e){console.warn('3D map unavailable',e);}
   }
   renderer.canvas.className='map-gpu-canvas';renderer.canvas.setAttribute('aria-hidden','true');
   if(pool.scene&&assetCatalog.atlasPaint&&renderer.gl.getParameter(renderer.gl.MAX_TEXTURE_SIZE)>=3072){

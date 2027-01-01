@@ -1,13 +1,39 @@
-export function program(gl,vs,fs){
+function link(gl,vs,fs){
  const handle=gl.createProgram();
  try{
   for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
    const shader=gl.createShader(type);
    gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(handle,shader);gl.deleteShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
   }
   gl.linkProgram(handle);
-  if(!gl.getProgramParameter(handle,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(handle));
+  return handle;
+ }catch(e){gl.deleteProgram(handle);throw e;}
+}
+// Submit the independent passes together. Querying COMPILE_STATUS after
+// each shader otherwise blocks the input thread on every driver round trip.
+export async function linkPrograms(gl,pairs,build){
+ const extension=gl.getExtension('KHR_parallel_shader_compile'),pending=[];
+ try{
+  for(const [vs,fs] of pairs)pending.push({vs,fs,handle:link(gl,vs,fs)});
+  if(extension){
+   while(pending.some(p=>!gl.getProgramParameter(p.handle,extension.COMPLETION_STATUS_KHR))){
+    if(gl.isContextLost())throw Error('Map graphics context lost during compilation');
+    await new Promise(requestAnimationFrame);
+   }
+  }
+  return await build(pending);
+ }finally{
+  for(const p of pending)gl.deleteProgram(p.handle);
+ }
+}
+export function program(gl,vs,fs,pending){
+ const index=pending?.findIndex(p=>p.vs===vs&&p.fs===fs)??-1;
+ const handle=index<0?link(gl,vs,fs):pending.splice(index,1)[0].handle;
+ try{
+  if(!gl.getProgramParameter(handle,gl.LINK_STATUS)){
+   const errors=(gl.getAttachedShaders(handle)||[]).map(shader=>gl.getShaderInfoLog(shader)).filter(Boolean);
+   throw Error([...errors,gl.getProgramInfoLog(handle)].join(' '));
+  }
   const result={handle};
   for(let i=0;i<gl.getProgramParameter(handle,gl.ACTIVE_UNIFORMS);i++){
    const name=gl.getActiveUniform(handle,i).name;
