@@ -302,14 +302,21 @@ export function attachStrategicMap(root,ui,onFailure){
    detailStatus(mapDetailLevel(view));
    animation?.remove();animation=null;camera.apply(view);
    const pixelScale=(Math.min(view.width,view.height)>=720?1.05:Math.min(1.45,Math.max(1.05,bounds.height/720)))/camera.scale(view);
+   // Avoid remounting entire towns on every wheel reversal. Keep their
+   // hit shapes inaccessible until visible, then prune on the settled pass.
+   const reuse=gpu&&svg.dataset.mapGPUReady==='true',margin=Math.max(40,100*pixelScale);
+   for(const item of nodes){
+    const show=placeByNode.get(item.node)?.renderable!==false&&visible(item,margin);
+    if(reuse&&!show&&item.node.parentNode){if(!item.node.style.display)item.node.style.display='none';}
+    else showNode(item,show);
+   }
    for(const item of screenGlyphs)if(item.node.isConnected&&item.node.style.display!=='none'&&!item.node.closest('.is-marker-hidden'))attr(item.node,'transform',`scale(${pixelScale/layoutScale}) ${item.transform}`);
-   for(const glyph of glyphs)if(glyph.node.isConnected&&glyph.node.style.display!=='none')attr(glyph.node,'transform',`${glyph.place===focusedCity?`translate(${focusedLabelX} ${focusedLabelOffset}) `:''}scale(${pixelScale})`);
+   for(const glyph of glyphs)if(glyph.node.isConnected&&glyph.place?.style.display!=='none'&&glyph.node.style.display!=='none')attr(glyph.node,'transform',`${glyph.place===focusedCity?`translate(${focusedLabelX} ${focusedLabelOffset}) `:''}scale(${pixelScale})`);
    for(const marker of bandits)positionCamp(marker,pixelScale);
    for(const {node,x,y,transform}of geography)if(node.style.display!=='none')attr(node,'transform',`${transform} translate(${x} ${y}) scale(${pixelScale}) translate(${-x} ${-y})`);
-   for(const item of nodes)showNode(item,placeByNode.get(item.node)?.renderable!==false&&visible(item,Math.max(40,100*pixelScale)));
    sprites?.pause();
-   terrainPreview?.(true,view,camera.scale(view)*(globalThis.devicePixelRatio||1));
-   if(gpu)attr(svg,'data-map-camera-moving','true');else svg.classList.add('map-camera-moving');return;
+   if(gpu)attr(svg,'data-map-camera-moving','true');else svg.classList.add('map-camera-moving');
+   terrainPreview?.(true,view,camera.scale(view)*(globalThis.devicePixelRatio||1));return;
   }
   // Read layout before changing styles, classes, viewBox or city geometry.
   const screenWidth=svg.clientWidth,screenHeight=svg.clientHeight;

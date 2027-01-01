@@ -94,7 +94,7 @@ export function prepareMapScreenLabels(svg){
   }},
   apply(view,bounds){
    if(disposed)return;const base=svg.viewBox.baseVal,unit=Math.min(bounds.width/base.width,bounds.height/base.height),scale=Math.min(bounds.width/view.width,bounds.height/view.height),left=(bounds.width-view.width*scale)/2-view.x*scale,top=(bounds.height-view.height*scale)/2-view.y*scale;
-   const projection=new DOMMatrix([scale,0,0,scale,left,top]);
+   const projection=new DOMMatrix([scale,0,0,scale,left,top]),moving=svg.dataset.mapCameraMoving==='true';
    const transform=`matrix(${1/unit},0,0,${1/unit},${base.x-(bounds.width-base.width*unit)/2/unit},${base.y-(bounds.height-base.height*unit)/2/unit})`;
    if(layer.getAttribute('transform')!==transform)layer.setAttribute('transform',transform);
    for(const state of states){
@@ -104,10 +104,17 @@ export function prepareMapScreenLabels(svg){
      opacity*=node.style.opacity===''?initialOpacity:Number(node.style.opacity);
      if(!opacity)break;
     }
-    if(!opacity){if(state.clone.parentNode)state.clone.remove();continue;}
-    let p=projection;for(const {node}of state.chain)p=p.multiply(matrix(node));
-    const visible=p.e>-200&&p.f>-200&&p.e<bounds.width+200&&p.f<bounds.height+200;
-    if(!visible){if(state.clone.parentNode)state.clone.remove();continue;}
+    let p=projection;if(opacity)for(const {node}of state.chain)p=p.multiply(matrix(node));
+    const visible=opacity&&p.e>-200&&p.f>-200&&p.e<bounds.width+200&&p.f<bounds.height+200;
+    if(!visible){
+     // These labels are in screen space. Hide them at once, but avoid
+     // rebuilding their styled descendants when the wheel reverses.
+     if(state.clone.parentNode){
+      if(!moving)state.clone.remove();
+      else if(state.alpha!==0){state.clone.style.opacity='0';state.alpha=0;}
+     }
+     continue;
+    }
     if(state.clone.style.display!==state.display)state.clone.style.display=state.display;
     if(!state.clone.parentNode)state.anchor.after(state.clone);
     if(state.place&&!state.display)state.clone.classList.toggle('town-caption',state.place.classList.contains('is-town-focused'));
