@@ -167,7 +167,7 @@ for(const group of groups){
     assert.equal(best.name,group.required);
     assert.equal(measure(name,all.slice(1)).rank,3);
     group.teams=minTeams(name,cap);
-    assert.equal(group.teams.length,name==='倾国'?1:3);
+    assert.equal(group.teams.length,3);
     assert(group.teams.every(ns=>ns.includes(group.required)));
   }else if(all.filter(p=>p.points[name]===1).length<cap){
     group.teams=minTeams(name,cap);
@@ -176,7 +176,7 @@ for(const group of groups){
     group.teams=[all,all.slice(1),all.filter(p=>p.points[name]===1)].map(pool=>tryLineup(name,pool));
   }
   const indispensable=all.filter(p=>!measure(name,all.filter(q=>q!==p)).full).map(p=>p.name);
-  assert.deepEqual(indispensable,name==='倾国'?all.map(p=>p.name):group.required?[group.required]:[],name+' 非预期的唯一关键人');
+  assert.deepEqual(indispensable,group.required?[group.required]:[],name+' 非预期的唯一关键人');
   group.openings=scenarios.map((_,i)=>{
     const available=all.filter(p=>!['缺席','待登场'].includes(p.opening[i]));
     const lineup=tryLineup(name,available);
@@ -215,8 +215,8 @@ assert(result('猛将',['吕布','关羽']).full);
 assert(result('猛将',['关羽','张飞','黄忠','典韦']).full);
 assert.equal(result('倾国',['貂蝉']).rank,2);
 assert.equal(result('倾国',['小乔','大乔','甄氏']).rank,3);
-const both=['貂蝉','小乔','大乔','蔡琰','甄氏'];
-assert.equal(result('倾国',both).rank,5);
+const both=['貂蝉','小乔','大乔','蔡琰'];
+assert.equal(result('倾国',both).rank,4);
 assert.equal(result('音律',both).rank,4);
 for(const row of rows('## 先试这几手')){
   const names=row[0].split('、').map(n=>n==='甄宓'?'甄氏':n);
@@ -284,7 +284,7 @@ assert.deepEqual(disarmMoves(people.张飞.spear,4).map(m=>m.name),['怒喝']);
 assert.deepEqual(disarmMoves(people.赵云.spear,4),[]);
 assert.deepEqual(disarmMoves(people.赵云.spear,6).map(m=>m.name).sort(),['整队','护阵','突刺','进军'].sort());
 assert(spears.actions.slice(2).every(t=>t.includes('一次缴械')));
-assert.deepEqual([4,5,6].map(limit=>groups.filter(g=>g.cap===limit).length),[12,12,6]);
+assert.deepEqual([4,5,6].map(limit=>groups.filter(g=>g.cap===limit).length),[13,11,6]);
 for(const p of Object.values(people)){
   assert(p.spear.length>0&&p.spear.every(m=>[1,2,3].includes(m.tier)));
   assert.deepEqual(disarmMoves(p.spear,3),[]);
@@ -400,7 +400,7 @@ for(const [key,links] of Object.entries(FIELD_PARTNERS)){
 }
 assert.equal(result('倾国',['吕布','陈宫','貂蝉']).full,false);
 assert.equal(result('倾国',['吕布','陈宫','貂蝉','甄氏']).rank,3);
-assert(result('倾国',['大乔','小乔','貂蝉','甄氏']).full);
+assert(result('倾国',['大乔','小乔','貂蝉']).full);
 for(const [key,n] of Object.entries({猛将:5,奇兵:3,攻坚:4,倾国:2}))assert.equal(result(key,['吕布','张辽','貂蝉','高顺','陈宫']).rank,n,key);
 const data={groups,people,branchTeams,forms:options,scenarios:scenarios.map(({name,year,factions})=>({name,year,factions}))};
 const html=read('bond-scenes.template.html')

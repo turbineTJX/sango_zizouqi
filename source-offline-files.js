@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "6514ad868de0ebccbd96806ce973814abd0c751653ed64dfea8766f04633914b",
+  "revision": "f7652a2424cb2195511e931ebc6f7d1e9f928cc48e081be5820d70393581dc32",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -885,7 +885,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "data/design/domestic-incidents.mjs": "7711fccde290bd3e3b572b0a9325c872aa9c25a685076b682ff07631a3bbeee1",
     "data/design/economy-rules.mjs": "6e4d12abcb43c4793bab0ac337c4b5cc336e8a11cfbca4e90b55cf65bd08c30b",
     "data/design/events.mjs": "0708b655e3bd9f22ca5ffb1b6f936ebe145b39947e271156ee20f68eb880e0ea",
-    "data/design/field-bonds.mjs": "9bfa8a9c66781f1a73c1b9a06b2eeac4acd197541ae2ab57b6b77a974afb344f",
+    "data/design/field-bonds.mjs": "dc0b545ea205d88961996231357447df96b67d31dc863f8058276521509cbc93",
     "data/design/han-commands.mjs": "337bc1d10446e60367f396e7ee8f70d2ef92fbc03d8068bb30d2a3a5820ba91a",
     "data/design/han-openings.mjs": "93180e616d52b8c3ebdf7d713b080bea32a8f5889e8cd46745e0f45cc5bdb372",
     "data/design/han-regional.mjs": "42754d186bcfbfa1de509fb76d0068da9c7ff5172d8a0a4f4d5a7bd956ffe605",

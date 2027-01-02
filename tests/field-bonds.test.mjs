@@ -33,15 +33,15 @@ function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neu
  assert.equal(lockDeployment(b),null);
  return {state,b,army:b.sides[side],foes:b.sides[1-side],ours:b.sides[side].units,theirs:b.sides[1-side].units};
 }
-for(const side of [0,1])test('倾国只有五点能在敌军首次出手时自动策反，阵营 '+side,()=>{
- for(const [points,names] of [[2,['貂蝉']],[2,['貂蝉','吕布','陈宫']],[4,['貂蝉','大乔','小乔','吕布','陈宫']],[5,['貂蝉','小乔','甄氏','大乔']]]){
+for(const side of [0,1])test('倾国满四点才会在敌军首次出手时自动策反，阵营 '+side,()=>{
+ for(const [points,names] of [[2,['貂蝉']],[2,['貂蝉','吕布','陈宫']],[4,['貂蝉','大乔','小乔','吕布','陈宫']],[3,['貂蝉','大乔','吕布','陈宫']],[3,['大乔','小乔','甄氏']],[4,['貂蝉','小乔','甄氏']],[4,['貂蝉','大乔','甄氏']],[4,['貂蝉','小乔','甄氏','大乔']]]){
   const {state,b,army,theirs}=battle(names,{side});
   assert.equal(rank(b,side,'bondCharm'),points);
   for(const enemy of theirs)firstOffense(b,enemy);
   const active=theirs.filter(t=>t.field?.turnedUntil>b.tick);
-  assert.equal(active.length,points===5?1:0);
-  assert.equal(!!army.field.charmed,points===5);
-  if(points<5)continue;
+  assert.equal(active.length,points===4?1:0);
+  assert.equal(!!army.field.charmed,points===4);
+  if(points<4)continue;
   assert.equal(active[0].field.turnedUntil,b.tick+24);
   assert.equal(charm(b,side),undefined);
   resume(state);
@@ -515,7 +515,7 @@ test('后补毒士首度满档，未伤、已有可救伤兵、伤兵救尽分�
  assert.deepEqual(losses,[375,600,Math.floor((2400+healed.healed)/8)]);
  syncField(b,{half(){assert.fail('二次中毒');}});
 });
-test('五点倾国倒戈到期后，读档再施军略只策反一个新目标',()=>{
+test('四点倾国倒戈到期后，读档再施军略只策反一个新目标',()=>{
  const x=isolate(battle(['曹操','貂蝉','小乔','甄氏','大乔'])),{b,army,theirs}=x;
  firstOffense(b,theirs[0]);
  const first=army.field.receipts.bondCharm.targets[0];
@@ -533,11 +533,11 @@ test('五点倾国倒戈到期后，读档再施军略只策反一个新目标',
  assert.deepEqual(copy,b);
  resume(x.state);
 });
-test('music and charm activate together with the four native charm holders',()=>{
- const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','甄氏','关羽']);
- assert.equal(rank(b,0,'bondCharm'),5);
+test('music, charm and might activate together with a single team of six',()=>{
+ const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
+ assert.equal(rank(b,0,'bondCharm'),4);
  for(let i=0;i<55&&!b.result;i++)tick(b);
- for(const key of ['bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
+ for(const key of ['bondMight','bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
  assert.equal(army.field.receipts.bondCharm.count,1);
  assert.equal(theirs.filter(t=>t.field.turnedUntil).length,1);
  assert.ok(theirs.every(t=>t.side===1));
@@ -659,7 +659,7 @@ test('战法特性在命中时看本方满档，换兵、离场、再奏和反�
   [['陈宫','张辽','李典'],'archer','silencePlan','bondAmbush'],
   [['诸葛亮','荀彧'],'archer','silencePlan','bondMinister'],
   [['周瑜','陆逊'],'archer','wildfire','bondWind'],
-  [['貂蝉','小乔','甄氏','大乔'],'archer','silencePlan','bondCharm']
+  [['貂蝉','小乔','大乔'],'archer','silencePlan','bondCharm']
  ]){
   const {b,ours}=battle(names,{type}),u=ours[0];
   const skill=unitTactics(u).find(s=>s.id===id);

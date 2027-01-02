@@ -37,7 +37,7 @@ try{
  assert.doesNotMatch(await dialog.innerText(),/吕布|陈宫/);
  assert.match(await dialog.innerText(),/连环计/);
  assert.match(await dialog.innerText(),/2 点 · 当前.*−6%/);
- assert.match(await dialog.innerText(),/5 点.*策反兵力最多的一队1天/);
+ assert.match(await dialog.innerText(),/4 点.*策反兵力最多的一队1天/);
  await dialog.locator('[data-action="close"]').first().click();
  for(const [key,expected] of [
   ['bondMight',['吕布','张辽','高顺','反扫','普攻']],

@@ -197,7 +197,7 @@ dd b{color:var(--ui-gilding);font-size:var(--ui-text-sm);font-weight:600;margin-
   <button class="ui-button" data-preset="20">枪将 6</button>
   <button class="ui-button" data-preset="0">倾国 3 · 甄宓</button>
   <button class="ui-button" data-preset="1">倾国 4 · 貂蝉</button>
-  <button class="ui-button" data-preset="6">六人双满</button>
+  <button class="ui-button" data-preset="6">六人三满</button>
   <button class="ui-button" data-preset="9">巾帼与弓将</button>
   <button class="ui-button" data-preset="10">卧龙与凤雏</button>
   <button class="ui-button" data-preset="14">四项名将</button>
@@ -260,7 +260,7 @@ const $=id=>document.getElementById(id);
 const presets=[
   ['倾国','大乔','小乔','甄氏'],
   ['倾国','大乔','小乔','貂蝉'],
-  ['音律','貂蝉','大乔','小乔','蔡琰','甄氏'],
+  ['音律','貂蝉','大乔','小乔','蔡琰'],
   ['骑将','马超','赵云','夏侯惇','许褚','关平'],
   ['水将','周瑜','陆逊','甘宁','蔡琰','小乔'],
   ['倾国'],
@@ -320,7 +320,7 @@ function state(k){
 }
 function advice(group,main){
   const {name,cap,hint}=group,{size,total,full}=info(name);
-  if(full&&name==='倾国')return '貂蝉、大乔、小乔、甄宓四人齐上才能满档。双乔兼顾音律。';
+  if(full&&name==='倾国')return '貂蝉与大乔、小乔、甄宓中的任意两人同场即可满档。双乔兼顾音律。';
   if(full)return hint+'。'+(total>cap?'超出满档的点数可在有人离场时抵补。':'');
   if(group.required&&!selected(main.name))return '少了'+main.name+'，其余三人齐上也只有 3 点。';
   if(!size)return hint+'。';
@@ -430,7 +430,7 @@ function showEffects(g,rank,recipients){
       rows.push(line('缴械','六分之一天内下一次普攻落空，仍可移动和施法。被挡后的下一次普攻免疫缴械。对敌招式缴械命中者，自保和支援招式缴械身旁一格的敌军。齐刺独立发动。'));
     }
   }
-  if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===5?'全体敌军普攻减弱。首轮倒戈结束后，再下军略能策反一支新部队。':'全体敌军。双方都带近战也能生效。'));
+  if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===4?'全体敌军普攻减弱。首轮倒戈结束后，再下军略能策反一支新部队。':'全体敌军。双方都带近战也能生效。'));
   box.hidden=false;
   box.innerHTML=rows.join('');
 }
