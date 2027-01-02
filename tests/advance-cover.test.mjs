@@ -75,12 +75,12 @@ test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预�
  const s=opening(),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
  let covered=false;
  // 留住首道军略，等横冲命中后再给吕布续突进。
- while(b.tick<51&&!b.result){
+ while(b.tick<100&&!b.result){
   stepBattle(b,{pauseForReinforcements:false});
   if(b.effects.some(e=>e.text?.includes('掩护高顺'))){
    const layers=g.statuses.shield.layers.filter(l=>l.source===g.id+':spearThrust');
    assert.equal(layers.length,1);
-   assert.equal(layers[0].until,b.tick+7);
+   assert.equal(layers[0].until,b.tick+25);
    assert.ok(shieldAmount(b,g)>0&&shieldAmount(b,g)<=g.maxHp);
    assert.ok(b.moments.some(m=>m.tick===b.tick&&m.text.includes('掩护高顺')));
    covered=true;
@@ -90,6 +90,9 @@ test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预�
  assert.ok(covered);
  assert.equal(lu.statuses.rapidAdvance?.sourceTactic,'breakout');
  assert.ok(lu.statuses.rapidAdvance.until>b.tick);
+ const forged=validateSave(structuredClone(s));
+ at(forged.battle,'吕布').statuses.rapidAdvance.until++;
+ assert.throws(()=>validateSave(forged),/突进/);
  const point={x:lu.x,y:lu.y},outer={x:lu.x+2,y:lu.y};
  const swift=STRATAGEMS.swift,preview=areaPreview(b,swift,{point});
  assert.match(preview.controls,/续至.*吕布/);

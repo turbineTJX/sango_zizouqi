@@ -46,7 +46,7 @@ function aim(b,key,plan,side){
  if(key==='disrupt'&&focus==='倾国'){
   const units=stratagemAreaUnits(b,s,side);
   const saved=rank(b,side,'bondCharm')===4&&b.sides[side].field?.charmed
-   ?units.filter(t=>ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp).slice(0,2):[];
+   ?units.filter(t=>ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp).slice(0,1):[];
   return pick(units.filter(t=>ready(b,t)&&stratagemHasEffect(b,s,t)),s,side?cells.map(p=>spot(sideCell(p,side))):cells,
     t=>t.hp+(t.tacticAim?5000:0),saved);
  }

@@ -89,12 +89,12 @@ export function charm(b,side,hit=null){
  const enemies=hit||fieldUnits(b,1-side),state=fieldSide(b,side);
  // Do not stack waves or turn the same unit twice, even after a reload.
  if(b.sides[1-side].units.some(t=>alive(t)&&turned(b,t)))return;
- const targets=enemies.filter(t=>t.side!==side&&ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp||inOrder(a,c)).slice(0,hit?1:2);
+ const targets=enemies.filter(t=>t.side!==side&&ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp||inOrder(a,c)).slice(0,1);
  if(!targets.length)return;
  if(full)state.charmed=true;
  for(const t of targets){
   if(!full)t.field.dividedAt=b.tick;
-  t.field.turnedUntil=b.tick+(full?2:1)*DAY;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
+  t.field.turnedUntil=b.tick+DAY;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
  }
  const source=fieldUnits(b,side).find(v=>nativePointsOf(v).bondCharm===2);
  receipt(b,side,'bondCharm',source,targets,'倒戈 '+targets.map(t=>t.name).join('、'));

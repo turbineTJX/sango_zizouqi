@@ -491,7 +491,7 @@ test('music, charm and might activate together with a single team of six',()=>{
  for(let i=0;i<55&&!b.result;i++)tick(b);
  for(const key of ['bondMight','bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
  assert.equal(army.field.receipts.bondCharm.count,1);
- assert.equal(theirs.filter(t=>t.field.turnedUntil).length,2);
+ assert.equal(theirs.filter(t=>t.field.turnedUntil).length,1);
  assert.ok(theirs.every(t=>t.side===1));
  resume(state);
 });
@@ -647,19 +647,20 @@ test('连环计配倾国只延续正在倒戈的部队，空档命中另策一�
  const first=charm(b,0),others=x.theirs.filter(t=>!first.includes(t));
  b.tick=3;
  finishTacticBond(b,diao,s,[],api);
- assert.equal(first[0].field.turnedUntil,48);
+ assert.equal(first.length,1);assert.equal(first[0].field.turnedUntil,24);
+ assert.equal(charm(b,0),undefined);
  finishTacticBond(b,diao,s,[first[0],others[0]],api);
  assert.deepEqual(drained,[]);
  finishTacticBond(b,diao,s,others,api);
  assert.ok(others.length>=2);
  assert.deepEqual(drained,others.map(t=>[t.id,18]));
- assert.deepEqual(first.map(t=>t.field.turnedUntil),[51,51]);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[27]);
  assert.equal(x.army.field.receipts.bondCharm.count,1);
- b.tick=51;
+ b.tick=27;
  finishTacticBond(b,diao,s,others,api);
- assert.equal(others.filter(t=>t.field.turnedUntil===99).length,1);
+ assert.equal(others.filter(t=>t.field.turnedUntil===51).length,1);
  assert.equal(drained.length,others.length);
- assert.deepEqual(first.map(t=>t.field.turnedUntil),[51,51]);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[27]);
  assert.equal(x.army.field.receipts.bondCharm.count,2);
 });
 test('fixed music reprises the same rally and denial returns only one spend',()=>{

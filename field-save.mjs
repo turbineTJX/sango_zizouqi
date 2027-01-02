@@ -5,7 +5,7 @@ import {officerUpgradeId} from './officer-catalog.mjs';
 import {canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
-import {pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-rules.mjs';
+import {alive,turned,pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
 
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
@@ -58,7 +58,7 @@ export function validRushAdvance(side,u,tick){
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedUntil:2*DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
+const timers={turnedUntil:DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -101,6 +101,7 @@ export function validFieldBonds(b,side,strategic=false){
  if(a.relief!==undefined&&(!a.full.bondRelief||!entered.some(u=>u.id===a.relief&&u.field?.front===-1)||side.bondReserve.starters.includes(a.relief)))return false;
  for(const k of ['charmed','second','charged','innerGate'])if(a[k]!==undefined&&typeof a[k]!=='boolean')return false;
  if(a.charmed&&!a.full.bondCharm||a.second&&!a.full.bondWarlord||a.innerGate&&!a.full.bondFortress)return false;
+ if(side.units.filter(t=>alive(t)&&turned(b,t)).length>1)return false;
  if(a.intercepts!==undefined&&!integer(a.intercepts,2))return false;
  if(a.fire&&(!a.full.bondWind||!Array.isArray(a.fire)||a.fire.some(p=>!validFire(p,b.tick,entered))||
   !unique(a.fire.map(p=>p.x+','+p.y))))return false;
@@ -118,7 +119,8 @@ export function validFieldBonds(b,side,strategic=false){
   if(f.dividedAt!==undefined){
    const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);
    if(!source?.tacticCasts?.silencePlan||!(source.bondEntry?.tick<=f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;
-   if(f.turnedUntil!==f.dividedAt+DAY&&!(f.turnedUntil>=f.dividedAt+2*DAY&&f.turnedUntil<f.dividedAt+3*DAY&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-2*DAY)&&f.turnedUntil!==f.dividedAt+4&&!(f.turnedUntil>=f.dividedAt+8&&f.turnedUntil<=f.dividedAt+11&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-8))return false;
+   const renewed=f.turnedUntil-DAY;
+   if(renewed!==f.dividedAt&&!(renewed>f.dividedAt&&renewed<f.dividedAt+DAY&&enemy.field?.full?.bondCharm?.tick<=renewed))return false;
   }else if(f.turnedUntil&&!enemy.field?.charmed)return false;
   if(f.mightAt!==undefined&&(!a.full.bondMight||a.full.bondMight.tick>f.mightAt||u.bondEntry.tick>f.mightAt))return false;
   if(f.contacts&&(!unique(f.contacts)||f.contacts.some(id=>!find(id))))return false;

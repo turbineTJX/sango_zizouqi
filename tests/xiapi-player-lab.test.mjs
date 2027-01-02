@@ -21,16 +21,26 @@ test('下邳同阵开局保留原军力和援军，成功军略可重新策反�
  assert.equal(rank(b,0,'bondCharm'),4);
  assert.equal(record().count,1);
  const previous=record().targets;
+ const active=b.sides[1].units.filter(t=>t.field?.turnedUntil>b.tick);
+ assert.equal(active.length,1);
+ for(const corrupt of [v=>v[0].field.turnedUntil=b.tick+25,v=>v[1].field.turnedUntil=b.tick+1]){
+  const bad=structuredClone(s),units=bad.battle.sides[1].units;
+  corrupt([units.find(t=>t.id===active[0].id),units.find(t=>t.status==='active'&&t.id!==active[0].id)]);
+  assert.throws(()=>validateSave(bad),/在场羁绊/);
+ }
  assert.ok(issueCommand(b,'disrupt',{x:-1,y:-1}));
  assert.equal(record().count,1);
+ assert.equal(previous.length,1);
+ const victim=b.sides[1].units.find(t=>t.id===previous[0]);
+ while(!b.result&&victim.field.turnedUntil>b.tick)stepBattle(b);
  const saved=validateSave(JSON.parse(JSON.stringify(s)));
  const point={x:7,y:5,rotation:0};
  for(const board of [b,saved.battle])assert.equal(issueCommand(board,'disrupt',point),null);
- assert.equal(record().count,2);
+ assert.equal(record().count,2);assert.equal(record().targets.length,1);
  assert.ok(record().targets.every(id=>!previous.includes(id)));
  for(const id of record().targets){
   const u=b.sides[1].units.find(u=>u.id===id);
-  assert.ok(u.field.turnedUntil>b.tick);
+  assert.equal(u.field.turnedUntil,b.tick+24);
   assert.ok(!(u.statuses.stun?.until>b.tick));
  }
  for(let n=0;n<10;n++){stepBattle(b);stepBattle(saved.battle);}
@@ -44,7 +54,8 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  assert.equal(unit('zang').status,'active');
  const used=()=>b.sides[0].units.flatMap(u=>Object.entries(u.tacticRestored).map(([id,n])=>[u.id,id,n]));
  const order=(id,x,y,wait=0)=>{
-  while(!b.result&&(b.commandProgress<COMMAND_RESOURCE.capacity||b.tick<wait))stepBattle(b);
+  while(!b.result&&(b.commandProgress<COMMAND_RESOURCE.capacity||b.tick<wait||b.tick<b.commandReady[id]))stepBattle(b);
+  assert.equal(b.result,null);
   const before=used();
   assert.ok(issueCommand(b,id,{x:-1,y:-1}));
   assert.deepEqual(used(),before);
@@ -57,16 +68,12 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  assert.equal(unit('gao').skillReady.spearThrust,undefined);
  assert.equal(unit('diao').tacticCasts.silencePlan,undefined);
  assert.equal(unit('diao').tacticRestored.silencePlan,undefined);
- while(b.tick<49&&!unit('liao').statuses.rapidAdvance)stepBattle(b);
- assert.equal(unit('liao').statuses.rapidAdvance?.sourceTactic,'rush');
- const forged=validateSave(structuredClone(s));
- forged.battle.sides[0].units.find(t=>t.id===XIAPI_IDS.liao).statuses.rapidAdvance.until++;
- assert.throws(()=>validateSave(forged),/突进/);
+ while(!b.result&&unit('gao').tacticCasts.spearThrust<2)stepBattle(b);
  const ready=unit('gao').skillReady.spearThrust;
  assert.equal(unit('gao').tacticCasts.spearThrust,2);
  assert.ok(ready>b.tick);
- // 张辽正在上翼突进，在他所在格施放疾风迅雷。
- order('swift',6,0);
+ // 等连环计的首轮倒戈结束，再用疾风迅雷策反新目标。
+ order('swift',6,0,66);
  const rallyTick=b.tick;
  assert.equal(unit('liao').statuses.rapidAdvance?.sourceCommand,'swift');
  assert.equal(unit('gao').skillReady.spearThrust,ready);
@@ -83,9 +90,12 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  assert.deepEqual(b,copy.battle);
  assert.equal(unit('diao').tacticCasts.silencePlan,2);
  assert.ok(b.logs.some(l=>l.tick>rallyTick&&l.text.includes('连环计')&&l.text.includes('倒戈续至')));
- order('disrupt',6,5);
- // 陈宫已离场，张辽转战下翼，仍能在自己所在格再次施令。
- order('swift',5,7);
+ // 两名施令者在本招冷却结束前离场，重新蓄满也不能越权重整。
+ while(!b.result&&b.tick<b.commandReady.disrupt){stepBattle(b);stepBattle(copy.battle);}
+ assert.deepEqual(copy.battle,b);assert.equal(b.result,null);
+ const before=used();
+ for(const cmd of ['disrupt','swift'])assert.match(issueCommand(b,cmd,{x:6,y:5,rotation:0}),/未掌握/);
+ assert.deepEqual(used(),before);
  assert.ok(used().every(([,id,n])=>['breakout','rush','spearThrust','silencePlan'].includes(id)&&n===1));
  assert.ok(b.sides[0].units.some(u=>Object.values(u.tacticCasts).includes(2)));
 });
