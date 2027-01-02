@@ -1,3 +1,4 @@
+import {checkTiming} from './performance-budgets.mjs';
 import {councilCommand,closeCouncil} from './council-ui-helpers.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
@@ -61,7 +62,7 @@ try{
    return {count:rows.length,valid:rows.every(r=>!r.error),same:serializeCampaign(loaded)===raw,maxFrameMs:Math.max(...frames.filter(t=>t>0))};
   }finally{running=false;reader.destroy();store.close();}
  },raw);
- assert.equal(archives.count,3);assert.ok(archives.valid&&archives.same);assert.ok(archives.maxFrameMs<250,'complete save validation runs outside the UI thread: '+archives.maxFrameMs+'ms');
+ assert.equal(archives.count,3);assert.ok(archives.valid&&archives.same);checkTiming('archive maxFrameMs',archives.maxFrameMs);
  const entry=([id,type])=>({id,type,level:10,troops:4000,retreatAt:null});
  const battle=createScenario('custom-battle',20261026,null,null,{seed:20261026,terrain:'land',ownTeam:[['cao','spear'],['dun','spear'],['liao','cavalry'],['chu','halberd'],['yu','crossbow'],['jia','archer']].map(entry),enemyTeam:[['shao','spear'],['yan','cavalry'],['wen','halberd'],['he','longbow'],['ju','archer'],['tian','spear']].map(entry)});
  planBattleCouncilsAI(battle.battle,[0,1]);lockDeployment(battle.battle);

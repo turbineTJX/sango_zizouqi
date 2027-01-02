@@ -1,3 +1,4 @@
+import {checkTiming} from './performance-budgets.mjs';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -141,6 +142,6 @@ try{
  result.mobileViewportBattle=await page.evaluate(()=>({calls:auditArt.models.renderer.info.render.calls,triangles:auditArt.models.renderer.info.render.triangles,visibleMembers:[...auditArt.models.objects.values()].filter(o=>o.troopRig).map(o=>o.troopRig.filter(r=>r.member.visible).length)}));
  await page.screenshot({path:resolve(out,'battle-mobile.png')});await page.setViewportSize({width:1440,height:1000});await page.waitForTimeout(100);await page.screenshot({path:resolve(out,'battle-desktop.png')});
  result.pageErrors=errors;result.sourceSignatureUnchanged=result.sourceSignature===await fingerprint();result.sourceFilesAfter=await fileFingerprints();result.changedSources=sources.filter(f=>result.sourceFilesBefore[f]!==result.sourceFilesAfter[f]);
- assert.deepEqual(errors,[]);assert.ok(result.sourceSignatureUnchanged,'sources stayed unchanged during measurement');assert.ok(result.repeatedFetch[1].transferSize<1000,'warm image request transfers validation metadata only');assert.ok(result.startupWithTwo1100msManifestDelaysMs<2000,'optional art does not block the first screen');
+ assert.deepEqual(errors,[]);assert.ok(result.sourceSignatureUnchanged,'sources stayed unchanged during measurement');assert.ok(result.repeatedFetch[1].transferSize<1000,'warm image request transfers validation metadata only');checkTiming('startupWithTwo1100msManifestDelaysMs',result.startupWithTwo1100msManifestDelaysMs);
  await writeFile(resolve(out,'result.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

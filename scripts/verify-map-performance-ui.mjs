@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
-import {PERFORMANCE_BUDGETS} from './performance-budgets.mjs';
+import {checkTiming} from './performance-budgets.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const baseline=process.argv.includes('--baseline'),out='outputs/map-performance-ui',port='4319';
@@ -88,7 +88,7 @@ try{
  assert.deepEqual(errors,[]);
  writeFileSync(`${out}/measurement.json`,JSON.stringify(result,null,2));
  if(!baseline){
-  assert.ok(result.frameP95<=PERFORMANCE_BUDGETS.desktop.mapFrameP95Ms,'desktop camera frame budget exceeded: '+result.frameP95);
+  checkTiming('camera frameP95',result.frameP95);
   assert.ok(Math.abs(result.burstView.height-result.initialView.height*.88**12)<.001,'coalescing retains every wheel zoom step');
   assert.equal(result.burstUpdates,0,'a wheel burst transforms the retained scene without changing the root SVG viewport');
   assert.equal(result.animationCount,0,'continuous wheel zoom does not restart SVG animations');
@@ -161,7 +161,7 @@ try{
    assert.equal(sample.rootUpdates,0,'camera movement keeps the SVG viewport fixed at size '+size);
    assert.ok(sample.retained&&sample.pauses.every(Boolean),'scene stays live during near zoom and wheel pauses at size '+size);
    assert.equal(await page.locator('[data-camera-preview]').count(),0,'the map never switches to a whole-world screenshot');
-   assert.ok(sample.frameP95Ms<=PERFORMANCE_BUDGETS.desktop.mapFrameP95Ms,'detailed zoom frame budget exceeded at size '+size+': '+sample.frameP95Ms);
+   checkTiming('zoom frameP95 '+size,sample.frameP95Ms);
   }
  }
  await page.screenshot({path:`${out}/${baseline?'before':'after'}.png`});
