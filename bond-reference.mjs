@@ -103,14 +103,15 @@ function bondEffectText(d,i){
  default:throw new Error('Unknown bond handler: '+d.special);
  }
 }
-export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?'。单将达到2点即可激活。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
+export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?d.group==='协力'?'。原生每人 1 点，同向协力只取最高值。':'。单将达到2点即可激活。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  const rows=d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)]);
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows}]};
 }
 export function bondOverview(){
- const groups=[...new Set(BOND_IDS.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:BOND_IDS.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
+ const ids=scenarioOfficers.length?BOND_IDS.filter(id=>BOND_DESIGNS[id].group!=='协力'||bondHolders(id).length):BOND_IDS;
+ const groups=[...new Set(ids.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:ids.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
   const d=BOND_DESIGNS[id];
   const holders=bondHolders(id).sort((a,c)=>c.cap-a.cap);
   const list=[3,2,1].map(n=>[n,holders.filter(h=>h.cap===n).map(h=>h.name)]).filter(([,people])=>people.length).map(([n,people])=>n+' 点　'+people.join('、')).join('\n');

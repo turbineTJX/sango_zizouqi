@@ -1,6 +1,6 @@
 import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {treasureOrigin} from '../data/design/treasure-origins.mjs';
-import {FIELD_BONDS,FIELD_PARTNERS} from '../data/design/field-bonds.mjs';
+import {FIELD_BONDS,FIELD_PARTNERS,fieldBondGrade} from '../data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
@@ -28,7 +28,7 @@ const tacticNames=new Set([
   ...Object.values(EXPANDED_TACTICS).map(t=>t.name),
   ...Object.values(MOVES).flatMap(t=>[t.name,t.advanced]),
 ].map(name=>name.normalize('NFKC').trim()));
-const categories=rows('## 三十种羁绊怎么选').map(([link,names])=>{
+const categories=rows('## 羁绊怎么选').map(([link,names])=>{
   const category=link.match(/^\[([^\]]+)\]/)[1];
   const entries=rows('### '+category);
   assert(entries.length>0,category);
@@ -45,11 +45,11 @@ const categories=rows('## 三十种羁绊怎么选').map(([link,names])=>{
     return {category,name,plan,cap,actions:actions.slice(0,cap-1),counter,hint,form:forms[name]};
   });
 });
-assert.deepEqual(categories.map(c=>c[0].category),['支援','兵科','谋略','武技','统御','风水']);
+assert.deepEqual(categories.map(c=>c[0].category),['支援','兵科','谋略','武技','统御','风水','协力']);
 const groups=categories.flat();
 assert.deepEqual(groups.filter(g=>g.category==='兵科').map(g=>g.name),Object.keys(forms));
 assert.deepEqual(lists.map(l=>l[0]),groups.map(g=>g.name));
-assert.equal(new Set(groups.map(g=>g.name)).size,30);
+assert.equal(new Set(groups.map(g=>g.name)).size,46);
 const scenarios=BUILTIN_SCENARIOS.filter(s=>!s.series).map(({id,name,year,kind,factions})=>{
   const {cities}=nationalWorld(id),roster=nationalRoster(id,cities);
   const serving=new Map(roster.map(o=>[o.id,o.faction]));
@@ -64,10 +64,11 @@ assert.deepEqual(groups.map(g=>[g.name,g.category,g.actions]),live.map(([,d])=>[
 const portraits=JSON.parse(read('../art/playtest/manifest.json')).public.portraits;
 const originalArt=JSON.parse(read('../assets/officers/manifest.json')).officers;
 const assignments=new Map([...Object.entries(BOND_ASSIGNMENTS),...REGIONAL_ART_CATALOG.map(o=>[o.id,o.bonds])]);
+const namesById=new Map(OFFICER_CATALOG.map(o=>[o.id,o.name+(OFFICER_CATALOG.some(other=>other!==o&&other.name===o.name)?'（'+(o.serial?'地方':o.sourceId)+'）':'')]));
 const people={};
 for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,3],[twos,2],[ones,1]])for(const name of names.split('、')){
   if(name==='—')continue;
-  const matches=OFFICER_CATALOG.filter(o=>o.name===name&&Object.keys(assignments.get(o.id)).length);
+  const matches=OFFICER_CATALOG.filter(o=>namesById.get(o.id)===name);
   assert.equal(matches.length,1,name);
   const [o]=matches;
   const portrait=portraits[o.id]?.replace('/local-art/','art/playtest/')??originalArt[o.id]?.neutral?.url;
@@ -87,10 +88,14 @@ for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,
   assert(values.length<=4&&values.filter(v=>v>=2).length<=2&&values.filter(v=>v===3).length<=1,name+' 兼长数量或点数不符');
 }
 for(const [key,points] of assignments){
- const name=OFFICER_CATALOG.find(p=>p.id===key).name;
+ const name=namesById.get(key);
  assert.deepEqual(people[name]?.id===key?people[name].points:{},Object.fromEntries(Object.entries(points).map(([id,n])=>[FIELD_BONDS[id].name,n])),name+' 试搭与战斗点数不一致');
 }
-assert.equal(new Set(Object.values(people).map(p=>p.id)).size,Object.keys(people).length);
+const holderIds=new Set(Object.values(people).map(p=>p.id));
+assert.equal(holderIds.size,Object.keys(people).length);
+for(const s of scenarios)for(const [id,place] of Object.entries(s.opening)){
+ if(place!=='缺席')assert(holderIds.has(id),s.name+' 可登场人物缺少羁绊 '+id);
+}
 for(const [name,points] of Object.entries({貂蝉:{倾国:2},大乔:{倾国:1,音律:1},小乔:{倾国:1,音律:1},甄氏:{倾国:1},蔡琰:{音律:2}}))
   assert.deepEqual(people[name].points,points,name);
 
@@ -288,7 +293,7 @@ assert.deepEqual(disarmMoves(people.张飞.spear,4).map(m=>m.name),['怒喝']);
 assert.deepEqual(disarmMoves(people.赵云.spear,4),[]);
 assert.deepEqual(disarmMoves(people.赵云.spear,6).map(m=>m.name).sort(),['整队','护阵','突刺','进军'].sort());
 assert(spears.actions.slice(2).every(t=>t.includes('一次缴械')));
-assert.deepEqual([4,5,6].map(limit=>groups.filter(g=>g.cap===limit).length),[13,11,6]);
+assert.deepEqual([4,5,6].map(limit=>groups.filter(g=>g.cap===limit).length),[29,11,6]);
 for(const p of Object.values(people)){
   assert(p.spear.length>0&&p.spear.every(m=>[1,2,3].includes(m.tier)));
   assert.deepEqual(disarmMoves(p.spear,3),[]);
@@ -340,6 +345,7 @@ function missingHolders(key,i,rank){
 assert.deepEqual(rows('### 收集可达性'),
   stats.map((s,i)=>[s.year+' 年 '+s.name,s.basic+' / '+s.factions,s.full+' / '+s.factions,
     missingHolders('倾国',i,s.beauty),missingHolders('音律',i,s.music)]),'剧本覆盖表需要核对');
+for(const s of stats)assert.equal(s.basic,s.factions,s.name+' 有势力缺少基础羁绊');
 const roster=Object.values(people),pairs=roster.filter(p=>Object.keys(p.points).length===2).length;
 const counts=[1,2,3,4].map(count=>roster.filter(p=>Object.keys(p.points).length===count).length);
 const leads=roster.filter(p=>Object.values(p.points).includes(3)).length;
@@ -358,8 +364,8 @@ const classOf=new Map(classifications.flatMap(([grade,count,,,names])=>{
   assert.equal(members.length,+count,grade);
   return members.map(name=>[name,grade]);
 }));
-assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','16'],['A','6'],['S','8']]);
-assert.equal(classOf.size,30);
+assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','16'],['A','6'],['S','8'],['C','16']]);
+assert.equal(classOf.size,46);
 function recruitment(name,cap){
   const ranked=Object.values(people).filter(p=>p.points[name]).sort((a,b)=>b.points[name]-a.points[name]);
   const needed=tryLineup(name,ranked).length;
@@ -406,12 +412,13 @@ const checks=groups.map(group=>{
     assert.deepEqual(branchTeams[name].map(n=>people[n].points[name]),[3,2,1],name+' 三人示例');
     group.special=branch[4];
   }
-  const grade=required?'S':branch||ready<=4?'A':'B';
+  const grade=group.category==='协力'?'C':required?'S':branch||ready<=4?'A':'B';
+  assert.equal(fieldBondGrade(live.find(([,d])=>d.name===name)[0]),grade,name);
   assert.equal(classOf.get(name),grade,name+' 需要重新评估收集成本');
   return [name,grade,needed,ways,...costs].map(String);
 });
 assert.deepEqual(rows('### 各项收集门槛'),checks,'请重新核对最少席位、搭法和 '+sum('factions')+' 个开局');
-const personName=id=>OFFICER_CATALOG.find(o=>o.id===id).name;
+const personName=id=>namesById.get(id);
 for(const [key,links] of Object.entries(FIELD_PARTNERS)){
   const group=groups.find(g=>g.name===FIELD_BONDS[key].name);
   group.partners=Object.fromEntries(Object.entries(links).map(([id,names])=>[personName(id),names.map(personName)]));

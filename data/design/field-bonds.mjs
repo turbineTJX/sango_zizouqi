@@ -1,4 +1,12 @@
 import {MOVES} from './battle-branches.mjs';
+// Read percentages from the same table in combat and in the reference.
+export const COOPERATION_PERCENT=[0,0,5,8,10];
+function cooperation(name,side,when,plan,counter,officers){
+ const effect=side==='攻'?'直接伤害 +':'受到的直接伤害 −';
+ const [,,first,second,full]=COOPERATION_PERCENT;
+ return {name,group:'协力',summary:when+'，'+effect+[first,second,full].join('%／')+'%',actions:[first,second].map(n=>when+'，'+effect+n+'%').concat('同一条件下提高至 '+full+'%，同侧协力只取最高值'),
+  plan,counter,groups:[officers,[],[]]};
+}
 // Fixed points by stable officer ID. Groups give one, two and three points respectively.
 export const FIELD_BONDS={
  bondMusic:{
@@ -54,9 +62,9 @@ export const FIELD_BONDS={
   plan:"等上一轮倒戈结束，用军略控制一翼，让貂蝉策反另一翼",counter:"分兵出击，先逼退貂蝉或协助她的同伴",
   groups:[["person-267","person-388","person-301"],["person-425"],[]]},
  bondStrategist:{
-  name:'谋主',group:'谋略',actions:["全军谋略战法伤害 +8%","全军谋略战法伤害 +16%","截下敌军第一招对敌战法，我军不受其影响","夺取敌军前两招对敌战法，原招直接落在施法者及其所在敌阵，我军免受这两招"],
+  name:'谋主',group:'谋略',actions:["全军谋略战法伤害 +8%","全军谋略战法伤害 +16%","截下敌军第一招对敌战法，我军不受其影响","夺取敌军第一招对敌战法，原招直接落在施法者及其所在敌阵，我军免受此招"],
   plan:"看到对面带火计或震喝，敢把主力集中到狭路",counter:"用低代价战法先试，或改用普攻强攻",
-  groups:[["person-61","person-558","yu","person-246","person-603","person-137","person-447","tian","person-294","person-281","person-127","ju","person-72","person-553","person-120","person-269","person-538","person-22","person-54","person-131","person-306","person-666","person-52","person-26"],["person-226","jia","cao"],["person-290"]]},
+  groups:[["person-61","person-558","yu","person-246","person-603","person-137","person-447","tian","person-294","person-281","person-127","ju","person-22","person-666"],["person-226","jia","cao"],["person-290"]]},
  bondScheme:{
   name:'奇策',group:'谋略',actions:["全军群体战法伤害 +8%","全军群体战法伤害 +16%","全军对敌战法的打击区域向外扩一圈，取消人数上限。单体招也能覆盖七格"],
   plan:"一发狙击打整团，突刺也能打穿密集前排",counter:"拉开队距，蓄势期间离开锁定区域",
@@ -66,9 +74,9 @@ export const FIELD_BONDS={
   plan:"开局先削敌军现役，或等敌方出现伤兵后再从后备补满",counter:"把主力放在第二批，待毒发后入场",
   groups:[["person-605","person-462","person-494"],["person-61"],[]]},
  bondDebate:{
-  name:'论客',group:'谋略',actions:["敌军施放战法所需战意 +3","敌军施放战法所需战意 +6","每名持有者各能驳回一支敌军的首招，令该招落空、战意清零，返还施放次数"],
-  plan:"用两位名士封住两队先手，选四位普通论客就能拦四队",counter:"用攒战意快的部队抢先出招，主力稍后进场",
-  groups:[["person-123","person-3","person-367","person-307","person-114","person-152","person-265","person-421","person-454","person-493","person-531","person-619","person-475","person-305","person-259","person-191","person-144","person-456","person-450","person-51","person-60","person-520","person-111","person-522","person-185"],["person-487","person-283","person-668"],[]]},
+  name:'论客',group:'谋略',actions:["敌军施放战法所需战意 +3","敌军施放战法所需战意 +6","每名持有者能驳回一支敌军的首招，全军每战最多驳回两次，令该招落空、战意清零，返还施放次数"],
+  plan:"优先拦下两队先手，后续仍可抬高战意门槛",counter:"用攒战意快的部队抢先出招，主力稍后进场",
+  groups:[["person-123","person-3","person-367","person-307","person-114","person-152","person-421","person-493","person-619","person-475","person-305","person-259","person-191","person-144","person-456","person-450","person-51","person-60","person-520","person-185"],["person-487","person-283","person-668"],[]]},
  bondMight:{
   name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队普攻连击，骑兵受枪兵强拦时失去连击","武力第一可连击、斩溃和反扫。第二须突进，或第一正贴住本次对手接战，或该对手有眩晕、混乱、破甲、封技或灼烧。本轮普攻或连击打掉主目标现役且连击后不足两成兵力时斩溃。近战第二击横扫邻敌，对主目标或来袭者威力 100%，其余 60%。自身突进或该敌有上述状态时为 150%。贴身受伤且身边至少有两支可攻击的敌军时，同时受击仅半威力反扫一次。扫击实伤的 25% 救治本队伤兵。缴械不能反扫，骑兵被枪兵强拦时三项都失效"],
   plan:"让武力第一的主力接敌，另一翼先破甲或封技，再让第二位猛将跟进",counter:"只派一队近身，其余在远处输出。用枪兵强拦骑将，或缴械打断反扫",
@@ -76,7 +84,7 @@ export const FIELD_BONDS={
  bondDuel:{
   name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑八分之一天。若正突进或对手有眩晕、混乱、破甲、封技、灼烧之一，改为四分之一天。双方只能相互攻击"],
   plan:"让张飞顶着敌军火力，单挑守在最前面的强将",counter:"派耐打的轻兵先接战，让主力绕开",
-  groups:[["person-147","person-536","person-550","person-573","person-528","person-560","person-562","person-41","person-400","person-109","person-101","person-339","wen","person-516","person-661","person-390","person-371","person-445","person-63","person-85","person-552","person-500","person-334","person-128","person-174"],["person-96","yan"],["person-433"]]},
+  groups:[["person-147","person-536","person-550","person-573","person-528","person-560","person-562","person-41","person-400","person-109","person-101","person-339","wen","person-516","person-661","person-390","person-371","person-445","person-63","person-85","person-552","person-500"],["person-96","yan"],["person-433"]]},
  bondHeroine:{
   name:'巾帼',group:'武技',actions:["我方女将所率部队伤害 +10%","我方女将所率部队伤害 +20%","女将入场即满战意，所有已学普通战法整场按进阶形态施放"],
   plan:"让女将分领不同兵种，一入场就能用进阶突击、强控或救援",counter:"用顶得住先手的前排接战，等首轮强招过去",
@@ -92,7 +100,7 @@ export const FIELD_BONDS={
  bondMinister:{
   name:'王佐',group:'统御',actions:["我军溃败造成的战意损失 −25%","我军溃败造成的战意损失 −50%","本方一队溃败，其他友军不再损失战意","保留溃败免损。入场兵力最多的两队各在首次兵力减半时回满战意，恢复整套普通战法的次数和冷却"],
   plan:"把擅长多种战法的主力放在前排，半兵时能重打一轮",counter:"绕过重兵打侧翼，或集中火力击溃一队",
-  groups:[["person-449","person-263","person-529","person-642","yu","person-670","person-212","person-480","person-481","person-448","person-277","person-568","person-215","person-402","person-257","person-231","person-479","person-600","person-75","person-484","person-634","person-169","person-100","person-258","person-405"],["person-420","person-290"],["person-255"]]},
+  groups:[["person-449","person-263","person-529","person-642","yu","person-670","person-212","person-480","person-448","person-277","person-479","person-600","person-484","person-100"],["person-420","person-290"],["person-255"]]},
  bondVanguard:{
   name:'先锋',group:'统御',actions:["我军入场后的前三分之一天移速 +10%","我军入场后的前三分之一天移速 +20%","首发最前一列的近战部队首次普攻击退目标一格","首发前两列各队首次近身普攻撞退正面扇形敌军两格。退路受阻则眩晕八分之一天"],
   plan:"把孙策对准密集前排，让前队在自己后排身上撞停",counter:"给前排留退路，或用方阵顶住冲击",
@@ -100,7 +108,7 @@ export const FIELD_BONDS={
  bondRelief:{
   name:'神速',group:'统御',actions:["后备和援军入场战意 +5","后备和援军入场战意 +10","首支已到且可出场的后备立即额外上阵，带满战意。该队战意至少 80 时，普攻被另一友军近战牵制的目标，消耗 40 战意追加一次 200% 威力追击，与奇兵追射不叠加"],
   plan:"重兵放在后备队首，前排先贴住敌人，再让援军追击",counter:"打断前排牵制，或先削减援军战意",
-  groups:[["person-427","person-341","person-382","person-410","person-205","person-293","person-544","person-525","person-134","person-254","person-210","person-49","person-228","person-289","person-609","person-137","person-226","jia","person-455","person-12","person-182","person-473","person-490","person-588"],["person-478","he","yuanxia"],[]]},
+  groups:[["person-427","person-341","person-382","person-410","person-205","person-544","person-525","person-254","person-210","person-49","person-228","person-289","person-609","person-137","person-226","jia","person-455","person-12","person-182","person-473","person-490","person-588"],["person-478","he","yuanxia"],[]]},
  bondVeteran:{
   name:'宿将',group:'统御',actions:["全军受到的远程普攻伤害 −10%","全军受到的远程普攻伤害 −20%","每支弓弩队首次被贴住时，射击来敌后退到身后安全格","弓弩可边走边射。每次被贴身时立刻还击并退到安全格，不占正常普攻"],
   plan:"给射手身后留出退路，诱敌追着弓阵跑",counter:"从背后堵住退路，或用远程对射",
@@ -121,6 +129,38 @@ export const FIELD_BONDS={
   name:'铁壁',group:'风水',actions:["我方城门受到的伤害 −15%","我方城门受到的伤害 −30%","我方守军紧邻城门时，城门至少保留 1 点耐久","保留守军护门。城门首次将被击破时，内门立即落下，恢复完整耐久并把门旁敌军震退两格"],
   plan:"第一道门可以让给攻城器械，留预备队守第二道门",counter:"先清守军，拆掉内门前别提前消耗完攻门战法",
   groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-349","person-530","person-398","person-444","person-638","person-624","person-574","person-644","person-193","person-232","person-554","person-587"],["person-342","person-68","person-226"],["person-69"]]},
+ bondFrontier:cooperation('边镇','攻','进攻现兵多于自己的敌军时','用小队牵制重兵','分兵接战',
+  ["person-179","person-180","person-183","person-530","person-587","person-159","person-16","person-649","person-103","person-511","person-650","person-515","person-405"]),
+ bondHomeGuard:cooperation('乡守','守','自身现兵少于对手时','弱队先接敌','派轻兵牵制',
+  ["person-194","person-150","person-138","person-432","person-633","person-106","person-121","person-566","person-143","person-236","person-73","person-438","person-310","person-527","person-632","person-643","person-519","person-612","person-620","person-638","person-456"]),
+ bondHousehold:cooperation('世家','守','自身有相邻友军时','两队并肩','迫使对方分散',
+  ["person-14","person-18","person-21","person-23","person-11","person-352","person-328","person-345","person-499","person-362","person-364","person-386","person-372","person-387","person-88","person-616","person-618","person-629","person-631","person-623","person-422","person-284","person-523","person-311","person-365","person-348","person-231"]),
+ bondBanner:cooperation('号召','攻','自身兵力至少八成时','主力先攻','先用远射削兵',
+  ["person-350","person-330","person-630","person-359","person-381","person-369","person-384","person-363","person-233","person-625","person-92","person-431","person-141","person-29","person-10","person-325","person-83","person-50","person-368","shao","person-636"]),
+ bondStalwart:cooperation('健儿','攻','近身普攻时','贴身缠斗','保持距离',
+  ["person-477","person-97","person-389","person-308","person-430","person-614","person-67","person-353","person-407","person-42","person-414","person-474","person-115","person-70","person-293"]),
+ bondOutrider:cooperation('骁骑','攻','骑兵普攻时','骑兵绕后','用枪阵挡路',
+  ["person-175","person-314","person-465","person-608","person-647","person-507","person-584","person-508","person-517","person-272","person-429","person-324","person-177","person-48","person-313","person-657","person-658","person-392","person-545","person-78","person-4","person-415","person-134","person-518"]),
+ bondMutualAid:cooperation('协防','守','遭受远程战法时','掩护后排','贴身出招',
+  ["person-200","person-276","person-285","person-471","person-561","person-327","person-322","person-287","person-261","person-275","person-198","person-581","person-648","person-230","person-453","person-491","person-91","person-87","person-467","person-243"]),
+ bondRaider:cooperation('暗袭','攻','进攻没有相邻友军的敌军时','围攻孤军','互相贴靠',
+  ["person-548","person-140","person-582","person-223","person-160","person-606","person-357","person-136","person-403","person-486","person-271","person-592","person-130","person-133","person-24","person-514","person-379","person-394"]),
+ bondEnvoy:cooperation('游说','守','遭受单体战法时','分散承受单体战法','用范围战法',
+  ["person-98","person-44","person-589","person-319","person-401","person-151","person-262","person-82","person-541","person-144","person-135","person-5","person-265","person-54","person-454","person-111","person-522","person-531","person-496"]),
+ bondSupply:cooperation('军需','守','自身兵力至少八成时','顶住首波攻势','持续消耗',
+  ["person-195","person-501","person-282","person-570","person-296","person-256","person-105","person-645","person-576","person-534","person-539","person-300","person-309","person-634","person-107"]),
+ bondIntegrity:cooperation('清议','守','遭受谋略战法时','抵挡谋攻','用武技强攻',
+  ["person-94","person-664","person-207","person-201","person-202","person-57","person-188","person-20","person-221","person-2","person-595","person-667","person-13","person-169","person-215","person-568"]),
+ bondDispatch:cooperation('文翰','攻','使用远程普攻时','保持射界','近身追击',
+  ["person-34","person-340","person-461","person-452","person-154","person-318","person-406","person-583","person-203","person-402"]),
+ bondInsight:cooperation('博识','攻','使用单体战法时','单点突破','分散承伤',
+  ["person-6","person-37","person-158","person-602","person-53","person-62","person-653","person-36","person-258","person-283","person-257","person-469"]),
+ bondCare:cooperation('安民','守','自身兵力不超过一半时','掩护残兵撤离','优先打击满兵部队',
+  ["person-346","person-39","person-89","person-458","person-75","person-533","person-668","person-481"]),
+ bondCounsel:cooperation('参议','守','遭受范围战法时','密集布防','用单体战法',
+  ["person-274","person-626","person-270","person-590","person-279","person-81","person-563","person-538","person-269","person-52","person-131","person-120"]),
+ bondIntrigue:cooperation('密谋','攻','进攻兵力不超过一半的敌军时','追击残兵','及时换防',
+  ["person-218","person-168","person-607","person-302","person-30","person-380","person-585","person-224","person-483","person-434","person-464","person-45","person-334","person-128","person-174","person-323","person-613","person-417","person-104","person-627","person-321","person-129","person-374","person-521","person-26","person-553","person-72","person-306"]),
 };
 
 // A companion adds one team point only while the listed native holder is
@@ -171,8 +211,8 @@ export const CORE_BOND_OFFICERS=Object.freeze({
  bondMusic:'蔡琰',bondMercy:'吴国太',bondEngineer:'黄月英',bondMirror:'辛宪英',
  bondCharm:'貂蝉',bondScheme:'庞统',bondPoison:'贾诩',bondHeroine:'吕玲绮',
 });
-const accessible=new Set(['bondTiger','bondEscape','bondStrategist','bondDebate','bondDuel','bondMinister','bondRelief','bondVeteran','bondAmbush']);
-export const fieldBondGrade=id=>CORE_BOND_OFFICERS[id]?'S':accessible.has(id)?'B':'A';
+const accessible=new Set(['bondTiger','bondEscape','bondStrategist','bondDebate','bondDuel','bondMinister','bondRelief','bondVeteran','bondAmbush','bondSiege','bondMight','bondDefiant','bondVanguard','bondTerrain','bondWind','bondFortress']);
+export const fieldBondGrade=id=>CORE_BOND_OFFICERS[id]?'S':FIELD_BONDS[id]?.group==='协力'?'C':accessible.has(id)?'B':'A';
 export function fieldBondRank(id,points,hasCore){
  if(points<2)return 0;
  const limit=!hasCore&&CORE_BOND_OFFICERS[id]?3:FIELD_BONDS[id].actions.length+1;

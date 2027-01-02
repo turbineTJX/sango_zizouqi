@@ -114,13 +114,13 @@ export function castStart(b,u,s,target){
   const initial=!u.field.hostile;
   u.field.hostile=true;
   const n=rank(b,side,'bondStrategist'),state=fieldSide(b,side);
-  if(n>=4&&(state.intercepts||0)<n-3){
+  if(n>=4&&!state.intercepts){
    state.intercepts=(state.intercepts||0)+1;
    const source=fieldUnits(b,side).find(t=>pointsOf(t).bondStrategist);
    receipt(b,side,'bondStrategist',source,[u],(n===5?'反施':'截下')+s.name);
    return {cancel:n===4,reflect:n===5};
   }
-  if(initial&&rank(b,side,'bondDebate')===4){
+  if(initial&&(state.receipts.bondDebate?.count||0)<2&&rank(b,side,'bondDebate')===4){
    const speaker=fieldUnits(b,side).sort(inOrder).find(t=>pointsOf(t).bondDebate&&!t.field.debated);
    if(speaker){
     speaker.field.debated=u.id;u.intent=0;

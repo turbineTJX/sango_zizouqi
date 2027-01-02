@@ -14,7 +14,7 @@ import {bondContributors,bondSummary,personalBondsMarkup} from '../bond-display.
 import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
-import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
+import {tacticBond,finishTacticBond,castStart} from '../field-tactics.mjs';
 import {firstOffense,charm,syncField,kindle,fieldPulse} from '../field-events.mjs';
 import {fieldCounter,beforeBasic,afterBasic,fieldAction,contactEvents} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
@@ -184,10 +184,10 @@ test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',
   assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:2);
  }
 });
-test('448 people have fixed levels and each solo field bond activates from two points',()=>{
- assert.equal(BOND_IDS.length,30);assert.equal(bondOverview().groups.length,6);
+test('670 people have fixed levels and each solo field bond activates from two points',()=>{
+ assert.equal(BOND_IDS.length,46);assert.equal(bondOverview().groups.length,7);
  const assigned=Object.keys(BOND_ASSIGNMENTS).filter(id=>Object.keys(BOND_ASSIGNMENTS[id]).length);
- assert.equal(assigned.length,448);
+ assert.equal(assigned.length,670);
  for(const id of assigned){
   const u=makeOfficer(id,3000);
   for(const level of [1,10,2]){
@@ -941,5 +941,35 @@ test('街亭地利、赴急神速与军师奇策按人物分配',()=>{
   ['夏侯渊','bondRelief',2],['荀攸','bondScheme',1],['郭嘉','bondWind',0],['太史慈','bondArcher',2],['典韦','bondDefiant',1]]){
   const {ours:[u]}=battle([name]);
   assert.equal(BOND_ASSIGNMENTS[u.id][key]??0,points,name);
+ }
+});
+
+test('协力按实时兵力分档，撤离失效，不能叠乘或提高持续伤害',()=>{
+ const {b,ours:[u,a,c,d],theirs:[t]}=isolate(battle(['公孙恭','公孙康','公孙度','卑衍','典满','关彝'],{type:'spear'}));
+ // Keep other troops out of the infantry line.
+ for(const [i,v] of b.sides[0].units.slice(1).entries())Object.assign(v,{x:1,y:i+1});
+ u.hp=2000;
+ const hit=()=>fieldMultiplier(b,u,t,{skill:true,area:true});
+ assert.equal(hit(),1.1);
+ assert.equal(fieldMultiplier(b,u,t),1.1);
+ assert.equal(fieldMultiplier(b,u,t,{dot:true}),1);
+ d.withdrawing=true;assert.equal(hit(),1.08);
+ c.withdrawing=true;assert.equal(hit(),1.05);
+ a.withdrawing=true;assert.equal(hit(),1);
+ a.withdrawing=false;u.hp=t.hp;assert.equal(hit(),1);
+});
+test('金旋与巩志的乡守只保护以少战多的部队',()=>{
+ const {b,ours:[u],theirs:[t]}=isolate(battle(['金旋','巩志']));
+ const hit=()=>fieldMultiplier(b,t,u,{skill:true});
+ assert.equal(hit(),1);u.hp--;assert.equal(hit(),.95);
+});
+test('谋主满档只反施一次，论客满档总共只驳回两次',()=>{
+ const cast={id:'spearThrust'};
+ for(const [opponents,key,limit] of [
+  [['诸葛亮','司马懿'],'reflect',1],
+  [['鲁肃','邓芝','诸葛瑾'],'refund',2]
+ ]){
+  const {b,ours}=battle(['赵云','张飞','关羽'],{opponents});
+  assert.deepEqual(ours.map(u=>Boolean(castStart(b,u,cast)[key])),[true,limit===2,false]);
  }
 });

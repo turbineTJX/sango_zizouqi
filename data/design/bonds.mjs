@@ -1057,5 +1057,5 @@ export function fieldBondDescription(id,core=CORE_BOND_OFFICERS[id]){
 for(const [id,{name,group,actions,plan,counter}] of Object.entries(FIELD_BONDS)){
  const thresholds=actions.map((_,i)=>i+2);
  const description=fieldBondDescription(id);
- BOND_DESIGNS[id]={name,group,actions,thresholds,summary:actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
+ BOND_DESIGNS[id]={name,group,actions,thresholds,summary:FIELD_BONDS[id].summary??actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
 }

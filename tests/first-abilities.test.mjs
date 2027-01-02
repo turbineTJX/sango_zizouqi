@@ -43,7 +43,7 @@ function checkUnit(u){
  assert.ok(validBondGrowth(u));
 }
 test('all playable sources use the same small catalogue, including regional, random and imported officers',()=>{
- assert.equal(BOND_IDS.length,30);
+ assert.equal(BOND_IDS.length,46);
  assert.equal(TRAIT_IDS.length,26);
  assert.deepEqual(Object.keys(STRATAGEMS),STRATAGEM_IDS);
  assert.equal(STRATAGEM_IDS.length,10);
@@ -101,7 +101,7 @@ test('the reference shows the six spear actions first, with no repeated bond row
  assert.equal(groups.at(-1).name,'战法进阶');
  assert.equal(groups.at(-1).rows.length,38);
  assert.ok(groups.at(-1).rows.some(([name,,text,detail])=>name==='燕威'&&text==='将「震喝」进阶为「长坂断喝」。'&&detail.includes('张飞')));
- assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,30);
+ assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,46);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);
 });
 test('historical roster cards and profile links use the default personal branch',()=>{

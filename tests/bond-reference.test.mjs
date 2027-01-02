@@ -55,7 +55,7 @@ test('三国本篇的羁绊持有人合并地方人物，稀有核心保留独�
   assert.equal(new Set(holders.map(h=>h.id)).size,holders.length);
   for(const h of holders)all.add(h.id);
  }
- assert.equal(all.size,460);
+ assert.equal(all.size,798);
  for(const [id,name] of [['bondEscape','向宠'],['bondFortress','刘馥'],['bondTiger','史涣'],['bondStrategist','沮授']]){
   assert.equal(bondHolders(id).find(h=>h.name===name)?.cap,1,name);
  }

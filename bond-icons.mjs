@@ -1,6 +1,22 @@
 // Shared vector glyphs for bond panels and battlefield activation seals.
 // Paths use only M/L/Q/C/Z so the same artwork also draws on a canvas.
 const glyphs={
+ bondFrontier:['#edb179','strike','M2 20 L6 10 L10 15 L16 6 L22 20 Z M16 6 L16 2 L21 3 L16 5'],
+ bondHomeGuard:['#9dbed5','guard','M2 11 L12 3 L22 11 M5 9 L5 20 L19 20 L19 9 M10 20 L10 13 L14 13 L14 20'],
+ bondHousehold:['#9dbed5','guard','M12 3 L12 20 M5 7 L5 11 L19 11 L19 7 M4 21 L7 16 L17 16 L20 21'],
+ bondBanner:['#edb179','strike','M5 22 L5 2 L21 5 L16 9 L21 13 L5 11 M9 5 L9 9'],
+ bondStalwart:['#edb179','strike','M4 19 L15 8 L15 4 L21 3 L20 9 L16 9 L6 21 Z M5 12 L12 19'],
+ bondOutrider:['#edb179','strike','M3 18 L8 12 L10 5 L17 3 L17 7 L22 13 L19 16 L14 13 L11 20 M3 6 L7 6 M2 9 L6 9'],
+ bondMutualAid:['#9dbed5','guard','M2 5 L8 3 L14 5 L13 13 L8 18 L3 13 Z M14 7 L17 6 L22 8 L21 16 L16 21 L12 17'],
+ bondRaider:['#edb179','strike','M2 17 L8 11 L12 16 L19 6 M12 6 L20 5 L20 13 M3 21 L21 21'],
+ bondEnvoy:['#9dbed5','guard','M3 4 L21 4 L21 16 L13 16 L7 21 L7 16 L3 16 Z M7 8 L17 8 M7 12 L13 12'],
+ bondSupply:['#9dbed5','guard','M3 10 L12 3 L21 10 Z M5 10 L5 20 L19 20 L19 10 M9 14 L15 14 M9 17 L15 17'],
+ bondIntegrity:['#9dbed5','guard','M12 2 L12 21 M6 21 L18 21 M3 6 L21 6 M6 6 L2 14 Q6 18 10 14 Z M18 6 L14 14 Q18 18 22 14 Z'],
+ bondDispatch:['#edb179','strike','M5 3 L19 3 L19 17 L15 21 L5 21 Z M8 8 L16 8 M8 12 L16 12 M8 16 L12 16'],
+ bondInsight:['#edb179','strike','M12 6 Q8 2 2 4 L2 18 Q8 16 12 21 Q16 16 22 18 L22 4 Q16 2 12 6 L12 21'],
+ bondCare:['#9dbed5','guard','M3 9 L9 9 L9 3 L15 3 L15 9 L21 9 L21 15 L15 15 L15 21 L9 21 L9 15 L3 15 Z'],
+ bondCounsel:['#9dbed5','guard','M4 4 L20 4 L20 14 L16 14 L12 20 L8 14 L4 14 Z M8 8 L16 8 M8 11 L14 11'],
+ bondIntrigue:['#edb179','strike','M2 12 Q12 1 22 12 Q12 23 2 12 Z M9 12 Q12 5 15 12 Q12 19 9 12 M4 21 L20 3'],
  bondMartial:['#e6a779','strike','M3 21 L17 7 L16 3 L21 2 L22 7 L18 6 L5 22 M4 15 L10 21 M3 5 L8 10 M5 3 L10 8'],
  bondDisciplineBreak:['#aeb0de','control','M5 2 L5 22 M5 3 L21 4 L17 9 L21 14 L5 13 M9 5 L17 12 M17 5 L9 12 M2 18 L8 18'],
  bondEnfeeble:['#caa9c5','control','M4 3 L18 17 M3 8 L8 3 M16 15 L21 20 M13 3 L21 3 L21 11 M3 15 L3 21 L11 21 M8 16 L16 8'],

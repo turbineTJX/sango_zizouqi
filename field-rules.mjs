@@ -1,5 +1,5 @@
 import {DAY} from './skill-time.mjs';
-import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {COOPERATION_PERCENT,FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {battlePartners} from './officer-catalog.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {treasureBondPoints,withTreasureBonds} from './treasure-battle.mjs';
@@ -112,6 +112,52 @@ function infantryLine(b,u,family){
  }
  return false;
 }
+// Only the strongest applicable cooperation on each side counts. Look up a
+// live rank only for an actual provider, so reserves and duplicate IDs follow
+// the same rules as the rest of the field catalogue.
+function cooperation(b,unit,opponent,offense,skill,strategy,area,distance){
+ if(offense&&turned(b,unit))return 0;
+ const side=unit.side,team=b.sides[side].units;
+ let best=0;
+ for(const provider of team){
+  const points=pointsOf(provider);
+  for(const key in points){
+   if(FIELD_BONDS[key]?.group!=='协力')continue;
+   const n=rank(b,side,key);
+   if(n<=best)continue;
+   let matches=false;
+   if(offense){
+    switch(key){
+     case 'bondFrontier':matches=unit.hp<opponent.hp;break;
+     case 'bondBanner':matches=unit.hp>=unit.initial*.8;break;
+     case 'bondStalwart':matches=!skill&&distance===1;break;
+     case 'bondOutrider':matches=!skill&&combatFamily(unit)==='cavalry';break;
+     case 'bondRaider':matches=!adjacentAlly(b,opponent);break;
+     case 'bondDispatch':matches=!skill&&distance>1;break;
+     case 'bondInsight':matches=skill&&!area;break;
+     case 'bondIntrigue':matches=opponent.hp<=opponent.initial*.5;break;
+    }
+   }else{
+    switch(key){
+     case 'bondHomeGuard':matches=unit.hp<opponent.hp;break;
+     case 'bondHousehold':matches=adjacentAlly(b,unit);break;
+     case 'bondMutualAid':matches=skill&&distance>1;break;
+     case 'bondEnvoy':matches=skill&&!area;break;
+     case 'bondSupply':matches=unit.hp>=unit.initial*.8;break;
+     case 'bondIntegrity':matches=skill&&strategy;break;
+     case 'bondCare':matches=unit.hp<=unit.initial*.5;break;
+     case 'bondCounsel':matches=skill&&area;break;
+    }
+   }
+   if(matches)best=n;
+   if(best===4)return COOPERATION_PERCENT[best]/100;
+  }
+ }
+ return COOPERATION_PERCENT[best]/100;
+}
+function adjacentAlly(b,u){
+ return b.sides[u.side].units.some(v=>v.id!==u.id&&contributes(b,v)&&hexDistance(u,v)===1);
+}
 export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,cover=dot?null:siegeCover(b,t)}={}){
  const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
  // A turned unit can attack former allies but does not inherit the
@@ -119,6 +165,8 @@ export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot
  const add=(id,k)=>turned(b,u)?1:1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
+ const distance=hexDistance(u,t);
+ m*=(1+cooperation(b,u,t,true,skill,strategy,area,distance))*(1-cooperation(b,t,u,false,skill,strategy,area,distance));
  // Infantry and siege cover use only the strongest direct protection.
  const protection=infantryLine(b,t,g)?(g==='spear'?.8:.48):1;
  m*=Math.min(cover?.factor??1,protection);
