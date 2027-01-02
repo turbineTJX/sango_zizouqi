@@ -1,3 +1,4 @@
+import {skillDays} from '../../skill-time.mjs';
 // Both SP11 editions. Each entry is tied to the original slot AND name. The last
 // part of the identity records the exported 特技 used as the design brief.
 import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './battle-statuses.mjs';
@@ -33,23 +34,23 @@ function explain(s){
  if(s.exploit)list.push('目标已有'+(s.exploit.anyNegative?'负面状态':s.exploit.statuses.map(label).join('或'))+'时倍率增加'+Math.round(s.exploit.scale*100)+'个百分点');
  if(s.execute)list.push('目标兵力低于四成时倍率增加'+Math.round(s.execute*100)+'个百分点');
  if(s.highIntent)list.push('目标战意达到'+s.highIntent.threshold+'时倍率增加'+Math.round(s.highIntent.scale*100)+'个百分点'+'，额外削减'+s.highIntent.drain+'战意');
- if(s.debuff)list.push((s.debuff==='seal'?'尝试':'施加')+label(s.debuff)+s.steps+'回合');
- if(s.control)list.push('尝试'+label(s.control)+s.steps+'回合');
+ if(s.debuff)list.push((s.debuff==='seal'?'尝试':'施加')+label(s.debuff)+skillDays(s.steps)+'天');
+ if(s.control)list.push('尝试'+label(s.control)+skillDays(s.steps)+'天');
  if(s.drain)list.push('削减'+s.drain+'战意');
- if(s.burn)list.push('灼烧'+s.steps+'回合，基础火势'+s.burn);
- if(s.link)list.push('至少两队命中后连环'+s.link.steps+'回合，传导后续伤害的'+percent(s.link.fraction));
- if(s.selfCleanse)list.push('自身镇静并坚定3回合');
- if(s.selfWard)list.push('自身减伤'+s.selfWard+'%，持续'+s.selfWardSteps+'回合');
- if(s.holdLine)list.push('命中时扇面内仍有至少'+s.holdLine.targets+'队敌军，基础倍率升为'+percent(s.holdLine.scale)+'，自身减伤升为'+s.holdLine.ward+'%，持续'+s.holdLine.steps+'回合');
- if(s.selfRiposte)list.push('自身反击'+s.selfRiposte+'回合');
+ if(s.burn)list.push('灼烧'+skillDays(s.steps)+'天，基础火势'+s.burn);
+ if(s.link)list.push('至少两队命中后连环'+skillDays(s.link.steps)+'天，传导后续伤害的'+percent(s.link.fraction));
+ if(s.selfCleanse)list.push('自身镇静并坚定1天');
+ if(s.selfWard)list.push('自身减伤'+s.selfWard+'%，持续'+skillDays(s.selfWardSteps)+'天');
+ if(s.holdLine)list.push('命中时扇面内仍有至少'+s.holdLine.targets+'队敌军，基础倍率升为'+percent(s.holdLine.scale)+'，自身减伤升为'+s.holdLine.ward+'%，持续'+skillDays(s.holdLine.steps)+'天');
+ if(s.selfRiposte)list.push('自身反击'+skillDays(s.selfRiposte)+'天');
  if(s.allyIntent)list.push('鼓舞3格内最多'+s.allyTargets+'队其他友军，增加'+s.allyIntent+'战意');
- if(s.cleanse)list.push('解除镇静类异常并坚定3回合');
+ if(s.cleanse)list.push('解除镇静类异常并坚定1天');
  if(s.heal)list.push('按兵力上限的'+percent(s.heal)+'救治已有伤兵');
- if(s.shield)list.push('获得兵力上限'+percent(s.shield)+'的护盾8回合');
- if(s.ward)list.push('减伤'+s.ward+'%，持续5回合');
- if(s.buffs)list.push('攻防分别提高'+percent(.25*s.buffs.valor)+'、'+percent(.25*s.buffs.camp)+'，持续'+s.buffSteps+'回合');
+ if(s.shield)list.push('获得兵力上限'+percent(s.shield)+'的护盾1天');
+ if(s.ward)list.push('减伤'+s.ward+'%，持续1天');
+ if(s.buffs)list.push('攻防分别提高'+percent(.25*s.buffs.valor)+'、'+percent(.25*s.buffs.camp)+'，持续'+skillDays(s.buffSteps)+'天');
  if(s.intent)list.push('其他友军增加'+s.intent+'战意');
- if(s.cooldownReduction)list.push('其他友军战法冷却缩短'+s.cooldownReduction+'回合');
+ if(s.cooldownReduction)list.push('其他友军战法冷却缩短1天');
  return list.join('，')+'。以上为基础效果';
 }
 function define(identity,name,category,threshold,uses,range,params){

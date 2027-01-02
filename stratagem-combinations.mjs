@@ -1,3 +1,4 @@
+import {DAY,orderDuration,dayCount} from './skill-time.mjs';
 import {percentText} from './number-rules.mjs';
 import {hasStatus,setStatus,shieldAmount,unitTactics,tacticTarget,recoverableWounded} from './tactics.mjs';
 import {decoyTargets} from './battle-status-rules.mjs';
@@ -14,7 +15,7 @@ export function combinationText(p){
  const percent=percentText;
  const describe=e=>{
   const detail={shield:'兵力上限'+percent(e.fraction),valor:'攻击+'+percent(e.fraction),armorBreak:'防御−'+percent(e.fraction),slow:'移动减半',nexus:'谋略威力、军纪+'+percent(e.fraction),attackSlow:'普攻间隔+'+percent(e.fraction),attackHaste:'普攻间隔−'+percent(e.fraction),weaken:'攻击−'+percent(e.fraction),ward:'直接减伤'+e.percent+'%'}[e.status];
-  return STATUS_DEFINITIONS[e.status].name+(detail?'（'+detail+'）':'')+' '+e.steps+'回合';
+  return STATUS_DEFINITIONS[e.status].name+(detail?'（'+detail+'）':'')+' '+dayCount(e.steps)+'天';
  };
  const c=p.combination;
  return c.benefits.map(describe).join('、')+(c.intentCost?'；每队消耗'+c.intentCost+'战意，不足者不受益':'')+(c.penalties.length?'；'+(c.penaltyTarget==='provider'?'施放者本队':'受益部队')+'获得'+c.penalties.map(describe).join('、'):'')+(c.penaltyTarget==='provider'?'；施放者须在场且不领取保护':'');
@@ -22,7 +23,7 @@ export function combinationText(p){
 
 // Every timed component, including penalties, snapshots the same actual caster.
 // Shield amounts also retain the existing caster-strength scaling and shared cap.
-export const combinationSteps=(s,steps,power)=>Math.max(1,Math.min(s.cooldown-1,Math.round(steps*power)));
+export const combinationSteps=(s,steps,power)=>Math.min(s.cooldown-DAY,orderDuration(steps,power));
 export function combinationProfile(s,power){
  const scaled=e=>({...e,steps:combinationSteps(s,e.steps,power),...(e.status==='shield'?{fraction:Math.min(1,e.fraction*power)}:{})});
  return {...s.combination,benefits:s.combination.benefits.map(scaled),penalties:s.combination.penalties.map(scaled)};

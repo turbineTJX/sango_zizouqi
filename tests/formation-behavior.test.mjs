@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {issueCommand,lockDeployment,stepBattle,settleBattle,validateSave,unitAttributes} from '../engine.mjs';
+import {formationDamageFactor,issueCommand,lockDeployment,stepBattle,settleBattle,validateSave,unitAttributes} from '../engine.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {hexDistance,sideCell} from '../hex-grid.mjs';
@@ -276,4 +276,17 @@ test('save rejects a forged cross-side formation peer and a nonadjacent rush pat
  const r=currentBattle('rush','cavalry',{enemyTypes:['halberd','archer']});Object.assign(r.target,{x:7,y:3});r.u.intent=100;r.u.skillReady.rush=0;stepBattle(r.b,{aiSides:[]});
  const bad=structuredClone(r.state),u=bad.battle.sides[0].units.find(v=>v.id===r.u.id);u.movementAim.path[0]={x:12,y:7};
  assert.throws(()=>validateSave(bad),/突进路线/);
+});
+
+for(const side of [0,1])test('枪戟掩护与骑兵侧翼按实际站位和控制结算 '+side,()=>{
+ const {b,main,guard,units}=scene(side);
+ const [rider,,target]=b.sides[1-side].units,front=units.find(g=>g.id===main.deploymentBehavior.screenId);
+ const factor=(u,t,skill=false)=>formationDamageFactor(b,u,t,{skill,allowCounter:true,adjacent:false});
+ assert.equal(factor(main,target),2);assert.equal(factor(main,target,true),1.35);
+ assert.equal(factor(rider,main),.75);
+ setStatus(b,front,'stun',24);assert.equal(factor(main,target),1);
+ setStatus(b,guard,'stun',24);rider.deploymentBehavior.flank='upper';assert.equal(factor(rider,main),1.25);
+ rider.deploymentBehavior.flank=null;assert.equal(factor(rider,main),1.1);
+ delete guard.statuses.stun;Object.assign(guard,sideCell({x:1,y:1},side));assert.equal(factor(rider,main),1.1);
+ main.field.turnedUntil=b.tick+24;assert.equal(factor(main,guard),1);
 });

@@ -114,6 +114,6 @@ test('same name chooses one eligible source and only leadership and intellect sc
  const commander={...weak,leadership:95,intellect:60},adviser={...weak,leadership:60,intellect:95};
  assert.ok(stratagemProfile('fortify',commander).strength>stratagemProfile('fortify',adviser).strength);
  for(const key of ['heal','zhou-redcliffs'])assert.ok(stratagemProfile(key,adviser).strength>stratagemProfile(key,commander).strength);
- assert.ok(stratagemProfile('disrupt',adviser).duration>stratagemProfile('disrupt',commander).duration);
+ assert.ok(stratagemProfile('disrupt',adviser).power>stratagemProfile('disrupt',commander).power);
  for(const key of Object.keys(STRATAGEMS)){assert.deepEqual(stratagemProfile(key,{...weak,force:1,politics:1,charm:1}),stratagemProfile(key,{...weak,force:100,politics:100,charm:100}));assert.ok(STRATAGEMS[key].cooldown>stratagemProfile(key,{...weak,leadership:100,intellect:100}).duration);}
 });

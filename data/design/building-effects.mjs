@@ -92,7 +92,7 @@ export default {
       "id": "arrowTower",
       "name": "箭塔",
       "parameters": {
-        "description": "原址4格射击，威力180，每级追加60，每4回合一次",
+        "description": "原址4格射击，威力180，每级追加60，每天6次",
         "maximumLevel": 3
       },
       "source": "building-rules.mjs",
@@ -102,7 +102,7 @@ export default {
       "id": "musicStage",
       "name": "军乐台",
       "parameters": {
-        "description": "原址3格鼓舞，每6回合每级2战意，同类不叠加",
+        "description": "原址3格鼓舞，每天4次每级2战意，同类不叠加",
         "maximumLevel": 3
       },
       "source": "building-rules.mjs",
@@ -112,7 +112,7 @@ export default {
       "id": "aidCamp",
       "name": "救护营",
       "parameters": {
-        "description": "原址3格真实伤兵救治，每8回合每级初始兵力千分之四，同类不叠加",
+        "description": "原址3格真实伤兵救治，每天3次每级初始兵力千分之四，同类不叠加",
         "maximumLevel": 3
       },
       "source": "building-rules.mjs",

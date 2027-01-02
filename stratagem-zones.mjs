@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {STRATAGEM_DESIGNS} from './data/design/stratagems.mjs';
 import {stratagemAreaTargets,zoneStatusChoices} from './stratagem-area.mjs';
 import {unitAttributes} from './unit-stats.mjs';
@@ -10,6 +11,7 @@ export function formationChance(definition,discipline){
 export function tickStratagemZones(b,{random,applyStatus,onApplied}){
  b.stratagemZones=b.stratagemZones.filter(z=>z.until>b.tick);
  for(const zone of b.stratagemZones){
+  if((b.tick-zone.castTick-1)%DAY!==0)continue;
   const s=STRATAGEM_DESIGNS[zone.key];
   for(const u of stratagemAreaTargets(b,s,zone.point,zone.side)){
    const choices=zoneStatusChoices(b,s,u);
@@ -18,7 +20,7 @@ export function tickStratagemZones(b,{random,applyStatus,onApplied}){
    if(random(b)>=chance)continue;
    const key=choices[Math.floor(random(b)*choices.length)];
    const source={sourceId:zone.source.id,sourceName:zone.source.name,sourceSkillName:s.name};
-   if(applyStatus(u,key,s.zone.statusSteps,source))onApplied(zone,u,key,chance);
+   if(applyStatus(u,key,DAY,source))onApplied(zone,u,key,chance);
   }
  }
 }

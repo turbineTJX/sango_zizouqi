@@ -97,7 +97,7 @@ try{
  context=await load(state,{seen:true});
  await page.locator(`.battle-unit[data-unit="${u.id}"] .map-portrait-row`).click();await page.locator('.battle-unit-inspection').waitFor();
  const initial=await saved(),statuses=page.locator('.battle-brief-effects');assert.match(await statuses.innerText(),/2项/);
- assert.match(await statuses.innerText(),/剩余 8 战斗回合/);assert.match(await statuses.locator('[data-status="confuse"] summary b').innerText(),/^混乱$/);
+ assert.match(await statuses.innerText(),/剩余不足1天/);assert.match(await statuses.locator('[data-status="confuse"] summary b').innerText(),/^混乱$/);
  const armor=statuses.locator('[data-status="armorBreak"]');
  await armor.locator('summary[data-status-trigger]').click();
  assert.match(await armor.innerText(),/战法演示/);assert.ok(await armor.locator('.effect-details').isVisible());

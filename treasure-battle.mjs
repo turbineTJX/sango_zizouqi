@@ -1,3 +1,4 @@
+import {DAY,treasureDays} from './skill-time.mjs';
 import {TREASURE_BOND_IDS,validBondBonus,treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
 export const canBoostBond=d=>d?.kind==='bond'&&validBondBonus(d.bonus)&&TREASURE_BOND_IDS.includes(d.bondId);
@@ -38,8 +39,8 @@ export function grantTreasureEntries(b,units,apply){
   for(const id of equippedTreasureIds(u)){
    const d=treasureDesign(id,u);if(d?.kind!=='entry'||u.treasureEntries?.[id])continue;
    const amount=d.fraction?Math.min(d.cap,Math.floor(u.initial*d.fraction)):0;
-   (u.treasureEntries??={})[id]={id,tick:b.tick,until:b.tick+d.steps+1,amount,removed:false};
-   apply(u,d.status,d.steps,{sourceId:u.id,sourceName:u.name,sourceSkillName:d.name,sourceTreasure:id,...(d.status==='shield'?{amount,source:'treasure:'+id,label:d.name+' · 护盾'}:{}),...(d.status==='ward'?{percent:20}:{})});
+   (u.treasureEntries??={})[id]={id,tick:b.tick,until:b.tick+DAY*treasureDays(d.steps)+1,amount,removed:false};
+   apply(u,d.status,DAY*treasureDays(d.steps),{sourceId:u.id,sourceName:u.name,sourceSkillName:d.name,sourceTreasure:id,...(d.status==='shield'?{amount,source:'treasure:'+id,label:d.name+' · 护盾'}:{}),...(d.status==='ward'?{percent:20}:{})});
   }
  }
 }
@@ -68,7 +69,7 @@ export function validTreasureBattle(b,fail){
   }
   fail(u.treasureEntry===undefined,'旧宝物入场记录无效');
   for(const [id,e] of Object.entries(u.treasureEntries||{})){
-   const d=treasureDesign(id,u);fail(equippedTreasureIds(u).includes(id)&&d?.kind==='entry'&&e.id===id&&b.deploymentLocked&&Number.isSafeInteger(e.tick)&&e.tick>=0&&e.tick<=b.tick&&e.tick===u.bondEntry?.tick&&e.until===e.tick+d.steps+1&&typeof e.removed==='boolean','宝物入场记录无效');
+   const d=treasureDesign(id,u);fail(equippedTreasureIds(u).includes(id)&&d?.kind==='entry'&&e.id===id&&b.deploymentLocked&&Number.isSafeInteger(e.tick)&&e.tick>=0&&e.tick<=b.tick&&e.tick===u.bondEntry?.tick&&[d.steps,DAY*treasureDays(d.steps)].includes(e.until-e.tick-1)&&typeof e.removed==='boolean','宝物入场记录无效');
    fail(e.amount===(d.fraction?Math.min(d.cap,Math.floor(u.initial*d.fraction)):0),'宝物额度无效');
   }
   for(const id of equippedTreasureIds(u))if(treasureDesign(id,u)?.kind==='entry'&&u.bondEntry)fail(!!u.treasureEntries?.[id],'宝物缺少首次入场记录');

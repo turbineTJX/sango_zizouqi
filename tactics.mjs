@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {rank,baseBonus,canFight,turned,opponent} from './field-rules.mjs';
 import {MOVES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
 import {personalTactic,unitTactics} from './unit-tactics.mjs';
@@ -9,6 +10,7 @@ import {bondSwiftEffect} from './bond-state.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
 import {tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
+const cooldownBenefit=(u,s,tick)=>Math.min(1,Math.max(0,tacticReadyAt(u,s)-Math.max(tick,u.tacticRecoveryUntil||0))/DAY);
 import {learnedTacticIds,learnedWeaponTactic,activeTacticIds,branchIds} from './tactic-learning.mjs';
 import {SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
@@ -135,7 +137,7 @@ export function supportAnchor(b,u) {
 }
 export function supportApproach(b,u) {
   if(hasStatus(b,u,'seal'))return null;
-  const skills=unitTactics(u),medical=skills.filter(s=>['screen','relay','bandage','regrowth','purify','supply','boarding','mist','nexus'].includes(s.effect)&&tacticUsesLeft(u,s)>0&&u.intent>=s.threshold&&(u.skillReady?.[s.id]||0)<=b.tick);
+  const skills=unitTactics(u),medical=skills.filter(s=>['screen','relay','bandage','regrowth','purify','supply','boarding','mist','nexus'].includes(s.effect)&&tacticUsesLeft(u,s)>0&&u.intent>=s.threshold&&tacticReadyAt(u,s)<=b.tick&&!(u.tacticRecoveryUntil>b.tick));
   // A charger may carry relay without becoming a stationary medic. Offensive
   // cavalry must still close with enemies when its support targets are not ready.
   // Pure guard/control cavalry (gallop/relay/harass, lure/harass/relay) still anchor.
@@ -194,7 +196,7 @@ export function basicSupportTargets(b,u,s) {
   if(s.effect==='cleanse')return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>needsRemedy(b,a,'calm')||threatened(b,a)&&!shieldLayers(b,a).some(l=>l.source===u.id+':'+s.id)).sort((a,c)=>Number(needsRemedy(b,c,'calm'))-Number(needsRemedy(b,a,'calm'))||idOrder(a,c))).slice(0,1);
   if(s.effect==='rally')return intentSupportTargets(b,u,s,allies);
   if(s.effect==='relay'){
-    const value=a=>recoverableWounded(a)/20+unitTactics(a).filter(k=>tacticUsesLeft(a,k)>0).reduce((n,k)=>n+Math.min(2,Math.max(0,(a.skillReady?.[k.id]||0)-b.tick)),0);
+    const value=a=>recoverableWounded(a)/20+unitTactics(a).filter(k=>tacticUsesLeft(a,k)>0).reduce((n,k)=>n+2*cooldownBenefit(a,k,b.tick),0);
     return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>a!==u&&value(a)>0).sort((a,c)=>value(c)-value(a)||idOrder(a,c))).slice(0,1);
   }
   if(s.effect==='screen')return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>recoverableWounded(a)>=a.maxHp*.02||threatened(b,a)&&!shieldLayers(b,a).some(l=>l.source===u.id+':'+s.id)).sort((a,c)=>recoverableWounded(c)/c.maxHp-recoverableWounded(a)/a.maxHp||a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c))).slice(0,1);
@@ -218,7 +220,7 @@ export function supportUtility(b,u,a,s){
   if(s.heal)score+=Math.min(recoverableWounded(a),a.maxHp*s.heal)/10;
   if(s.shield&&(missing>.1||threatened)&&!shieldLayers(b,a).some(l=>l.source===u.id+':'+s.id))score+=20+missing*40;
   if(s.intent&&a!==u&&a.intent<=COMBAT.intentCap-15)score+=Math.min(s.intent,COMBAT.intentCap-a.intent);
-  if(s.cooldownReduction&&a!==u)score+=unitTactics(a).filter(k=>tacticUsesLeft(a,k)>0).reduce((n,k)=>n+Math.min(s.cooldownReduction,Math.max(0,(a.skillReady?.[k.id]||0)-b.tick)),0)*4;
+  if(s.cooldownReduction&&a!==u)score+=unitTactics(a).filter(k=>tacticUsesLeft(a,k)>0).reduce((n,k)=>n+s.cooldownReduction*cooldownBenefit(a,k,b.tick),0)*4;
   if(s.ward&&threatened&&!hasStatus(b,a,'ward'))score+=20;
   if(s.valor&&threatened&&!hasStatus(b,a,'valor'))score+=20;
   const shooting=s.recipient==='ranged'&&living(b,1-u.side).some(e=>isTargetable(b,e)&&distance(a,e)<=unitAttributes(a,b).range+1);
@@ -459,7 +461,7 @@ export function tacticTarget(b,u,s,range,objective=undefined,preparedOnly=false)
     case 'protect': return living(b,u.side).filter(a=>a!==u && distance(u,a)<=2 && enemies.some(e=>distance(a,e)===1))
       .sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp)[0] || null;
     case 'undermine': {
-      const threat=e=>unitTactics(e).filter(t=>tacticUsesLeft(e,t)>0).reduce((best,t)=>Math.max(best,(e.intent>=t.threshold?40:15)-Math.min(20,Math.max(0,(e.skillReady?.[t.id]||0)-b.tick))),0);
+      const threat=e=>unitTactics(e).filter(t=>tacticUsesLeft(e,t)>0).reduce((best,t)=>Math.max(best,(e.intent>=t.threshold?40:15)-Math.min(20,Math.max(0,Math.max(tacticReadyAt(e,t),e.tacticRecoveryUntil||0)-b.tick))),0);
       const score=e=>undermineTargets(b,u,s,e).reduce((n,t)=>n+threat(t)+Math.min(t.intent,s.drain)/4,0);
       return inRange.filter(e=>undermineTargets(b,u,s,e).length).sort((a,c)=>score(c)-score(a)||idOrder(a,c))[0]||null;
     }

@@ -11,9 +11,9 @@ import {plans} from '../scripts/player-lineups.mjs';
 const units=names=>names.map(name=>({
  id:OFFICER_CATALOG.find(u=>u.name===name).id,type:'crossbow',troops:4000,level:10,retreatAt:null
 }));
-function cast(targets,allies=[]){
+function cast(targets,allies=[],seed=75523){
  const ownTeam=units(['诸葛亮',...allies]);
- const state=generateBattle({...defaultCustomBattle(),seed:75523,terrain:'land',mapId:'plain-open',
+ const state=generateBattle({...defaultCustomBattle(),seed,terrain:'land',mapId:'plain-open',
   battleKind:'field',ownTroopBudget:ownTeam.length*4000,ownTeam,enemyTeam:units(targets),
   ownTeamRoles:{leader:ownTeam[0].id,advisor:ownTeam[0].id},limit:480,events:[],shieldPercent:0});
  const b=state.battle;
@@ -29,27 +29,23 @@ function rejects(state,side,alter){
  assert.throws(()=>validateSave(copy),/军略状态来源或时长无效/);
 }
 
-test('明镜缩短眩晕，军略原时长及受控保护不变，读档后仍按相同回合解除',()=>{
- for(const [names,fraction] of [[['辛宪英'],.8],[['辛宪英','李典'],.6]]){
-  const s=cast(names),b=s.battle;
-  const nominal=battleStratagemProfile(b,'disrupt').duration,steps=Math.round(nominal*fraction);
-  assert.ok(steps>0&&steps<nominal);
-  const {stun,resolve}=b.sides[1].units[0].statuses;
-  assert.equal(stun.duration,nominal);
-  assert.equal(stun.until,steps+1);
-  assert.equal(resolve.until,nominal+3+1);
-  rejects(s,1,t=>t.until++);
-  rejects(s,1,t=>t.duration++);
-  rejects(s,1,t=>t.sourceId='unknown');
-  rejects(s,1,t=>t.mirrorMembers.push(t.mirrorMembers[0]));
-  rejects(s,1,t=>t.mirrorMembers[0]='unknown');
-  rejects(s,1,t=>delete t.mirrorMembers);
-  const copy=validateSave(JSON.parse(JSON.stringify(s)));
-  for(let i=0;i<steps;i++){stepBattle(b);stepBattle(copy.battle);}
-  assert.ok(b.sides[1].units[0].statuses.stun&&copy.battle.sides[1].units[0].statuses.stun);
-  stepBattle(b);stepBattle(copy.battle);
-  assert.deepEqual(copy.battle,b);
-  assert.ok(!b.sides[1].units[0].statuses.stun);
+test('明镜可抵御整天眩晕，未抵御时持续完整一天，续战一致',()=>{
+ for(const names of [['辛宪英'],['辛宪英','李典']]){
+  const results=new Set();
+  for(const i of [1,8,37]){
+   const state=cast(names,[],Math.imul(i,2654435761)>>>0),b=state.battle;
+   const {stun,resolve}=b.sides[1].units[0].statuses;
+   results.add(!!stun);
+   const copy=validateSave(structuredClone(state));
+   if(!stun){assert.ok(!resolve);continue;}
+   assert.equal(stun.until,25);assert.equal(resolve.until,49);
+   rejects(state,1,t=>t.until++);rejects(state,1,t=>t.duration++);
+   rejects(state,1,t=>t.sourceId='unknown');
+   for(let j=0;j<25;j++){stepBattle(b);stepBattle(copy.battle);}
+   assert.deepEqual(copy.battle,b);
+   assert.ok(!b.sides[1].units[0].statuses.stun);
+  }
+  assert.equal(results.size,2);
  }
 });
 

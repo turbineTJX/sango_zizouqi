@@ -1,3 +1,4 @@
+import {daySpan} from './skill-time.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {bondOnField,bondLevels,sideBondDetails} from './bond-state.mjs';
 import {hasStatus,setStatus} from './battle-status-effects.mjs';
@@ -22,7 +23,7 @@ export function grantBondDebuffs(b){
    casts.push(effect);
    for(const target of targets){
     const applied=setStatus(b,target,d.statusKey,d.debuffSteps,{sourceId:source.id,sourceName:source.name,sourceSkillName:d.name,sourceBond:id,bondDebuffTier:effect.tier,castTick:b.tick,fraction:d.values[effect.tier-1]});
-    if(applied!==false&&hasStatus(b,target,d.statusKey))statusNotice(b,target,d.name+' · '+STATUS_DEFINITIONS[d.statusKey].name+'（'+d.debuffSteps+'回合）');
+    if(applied!==false&&hasStatus(b,target,d.statusKey))statusNotice(b,target,d.name+' · '+STATUS_DEFINITIONS[d.statusKey].name+'（'+daySpan(d.debuffSteps)+'）');
    }
   }
  }

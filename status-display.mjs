@@ -1,3 +1,4 @@
+import {timeLeft} from './skill-time.mjs';
 import {roundResult,integerText,attributeScale} from './number-rules.mjs';
 import {STATUS_DEFINITIONS,ARMY_STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 import {STRATAGEMS,stratagemEffectText} from './stratagems.mjs';
@@ -92,7 +93,7 @@ export function statusIcon(key){
 export function statusRemaining(until,tick){return Math.max(0,until-tick-1);}
 export function statusTimeLabel(until,tick){
   const steps=statusRemaining(until,tick);
-  return steps?'生效中':'即将结束';
+  return timeLeft(steps);
 }
 export function visibleStatuses(b,u){
   const statuses=Object.entries(u.statuses||{}).filter(([key])=>hasStatus(b,u,key)).map(([key,stored])=>{const s=effectiveStatus(b,u,key)||stored;return ({key,...STATUS_DISPLAY[key],description:statusDescription(key,s),state:key==='shield'?{...s,amount:shieldAmount(b,u),layers:shieldLayers(b,u)}:s,...(key==='heavyAttack'?{remaining:s.charges,time:'剩余 '+s.charges+' 次物理主动普攻'}:key==='attackOrb'?{remaining:s.charges,time:'剩余 '+s.charges+' 次部队普攻 · 不随时间消耗'}:{remaining:statusRemaining(s.until,b.tick),time:statusTimeLabel(s.until,b.tick)})});});

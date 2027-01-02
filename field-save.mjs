@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS,fieldBondRank} from './data/design/field-bonds.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
 import {officerUpgradeId} from './officer-catalog.mjs';
@@ -57,7 +58,7 @@ export function validRushAdvance(side,u,tick){
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedUntil:8,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
+const timers={turnedUntil:2*DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -117,7 +118,7 @@ export function validFieldBonds(b,side,strategic=false){
   if(f.dividedAt!==undefined){
    const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);
    if(!source?.tacticCasts?.silencePlan||!(source.bondEntry?.tick<=f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;
-   if(f.turnedUntil!==f.dividedAt+4&&!(f.turnedUntil>=f.dividedAt+8&&f.turnedUntil<=f.dividedAt+11&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-8))return false;
+   if(f.turnedUntil!==f.dividedAt+DAY&&!(f.turnedUntil>=f.dividedAt+2*DAY&&f.turnedUntil<f.dividedAt+3*DAY&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-2*DAY)&&f.turnedUntil!==f.dividedAt+4&&!(f.turnedUntil>=f.dividedAt+8&&f.turnedUntil<=f.dividedAt+11&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-8))return false;
   }else if(f.turnedUntil&&!enemy.field?.charmed)return false;
   if(f.mightAt!==undefined&&(!a.full.bondMight||a.full.bondMight.tick>f.mightAt||u.bondEntry.tick>f.mightAt))return false;
   if(f.contacts&&(!unique(f.contacts)||f.contacts.some(id=>!find(id))))return false;

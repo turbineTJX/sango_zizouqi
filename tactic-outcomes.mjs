@@ -1,3 +1,4 @@
+import {timeLeft} from './skill-time.mjs';
 import {percentText} from './number-rules.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {STATUS_DISPLAY, statusRemaining, statusDescription} from './status-display.mjs';
@@ -30,17 +31,17 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
             const previous=old.statuses.shield?.layers.find(l=>l.source===layer.source);
             // Taking a hit only reduces an existing layer; that is not a shield grant.
             if(!previous||layer.until>previous.until||layer.amount>previous.amount)
-              changes.push(`护盾 ${layer.amount}（${statusRemaining(layer.until,b.tick)}回合）`);
+              changes.push(`护盾 ${layer.amount}（${timeLeft(statusRemaining(layer.until,b.tick))}）`);
           }
         }else{
           const info=STATUS_DISPLAY[key];
-          changes.push(`${info?.name||key}${s.stacks?' '+s.stacks+'层':''}（${statusRemaining(s.until,b.tick)}回合）：${statusDescription(key,s)}`);
+          changes.push(`${info?.name||key}${s.stacks?' '+s.stacks+'层':''}（${timeLeft(statusRemaining(s.until,b.tick))}）：${statusDescription(key,s)}`);
         }
       }
       for(const key of Object.keys(old.statuses))if(old.statuses[key].until>b.tick&&!u.statuses[key])changes.push(['shield','illusion'].includes(key)?`${STATUS_DISPLAY[key].name}耗尽`:`解除${STATUS_DISPLAY[key]?.name||key}`);
       if(intent&&!drained)changes.push(`战意 ${intent>0?'+':'−'}${Math.abs(intent)}`);
       const reductions=Object.keys(old.ready).map(id=>old.ready[id]-(u.skillReady[id]??old.ready[id])).filter(n=>n>0);
-      if(reductions.length)changes.push(`冷却缩短最多 ${Math.max(...reductions)}回合`);
+      if(reductions.length)changes.push(`冷却缩短最多 ${timeLeft(Math.max(...reductions))}`);
       if(old.x!==u.x||old.y!==u.y)changes.push(`位移至 ${u.x+1},${u.y+1}`);
     }
     const damage=sum('damage'),healing=sum('healing'),repaired=sum('repaired'),absorbed=sum('shieldAbsorbed');

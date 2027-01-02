@@ -633,7 +633,7 @@ test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋�
  assert.equal(rank(x.b,0,'bondCharm'),3);
  cast(diao,'silencePlan');
  for(let i=0;i<8&&!x.theirs[0].field.turnedUntil;i++)tick(x.b);
- assert.equal(x.theirs[0].field.turnedUntil,x.b.tick+4);
+ assert.equal(x.theirs[0].field.turnedUntil,x.b.tick+24);
  assert.equal(x.theirs.filter(u=>u.field.turnedUntil).length,1);
  assert.equal(x.army.field.charmed,undefined);
  const saved=resume(x.state);
@@ -647,19 +647,19 @@ test('连环计配倾国只延续正在倒戈的部队，空档命中另策一�
  const first=charm(b,0),others=x.theirs.filter(t=>!first.includes(t));
  b.tick=3;
  finishTacticBond(b,diao,s,[],api);
- assert.equal(first[0].field.turnedUntil,8);
+ assert.equal(first[0].field.turnedUntil,48);
  finishTacticBond(b,diao,s,[first[0],others[0]],api);
  assert.deepEqual(drained,[]);
  finishTacticBond(b,diao,s,others,api);
  assert.ok(others.length>=2);
  assert.deepEqual(drained,others.map(t=>[t.id,18]));
- assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[51,51]);
  assert.equal(x.army.field.receipts.bondCharm.count,1);
- b.tick=11;
+ b.tick=51;
  finishTacticBond(b,diao,s,others,api);
- assert.equal(others.filter(t=>t.field.turnedUntil===19).length,1);
+ assert.equal(others.filter(t=>t.field.turnedUntil===99).length,1);
  assert.equal(drained.length,others.length);
- assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[51,51]);
  assert.equal(x.army.field.receipts.bondCharm.count,2);
 });
 test('fixed music reprises the same rally and denial returns only one spend',()=>{

@@ -39,7 +39,7 @@ for(const key of keys)for(const side of [0,1])test(key+' pays and applies the sa
 test('every component duration, including shield, resolve and penalties, follows the actual caster snapshot',()=>{
  for(const key of keys){const d=STRATAGEMS[key],id=d.roster[0],base=d.combination;
   for(const n of [0,60,80,100,120]){const p=stratagemProfile(key,{id,leadership:n,intellect:n}),parts=[...p.combination.benefits,...p.combination.penalties],original=[...base.benefits,...base.penalties];
-   parts.forEach((e,i)=>assert.equal(e.steps,Math.max(1,Math.min(d.cooldown-1,Math.round(original[i].steps*p.power)))));
+   parts.forEach((e,i)=>assert.equal(e.steps,Math.min(d.cooldown-24,Math.round(original[i].steps*p.power)>=20?72:Math.round(original[i].steps*p.power)>=10?48:24)));
    assert.ok(parts.every(e=>e.steps<d.cooldown));
   }
  }

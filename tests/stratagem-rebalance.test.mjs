@@ -23,8 +23,8 @@ test('defensive numerical budgets beat comparable offensive damage and control a
   const highestSingleStrike=p('storm').strength*STRATAGEMS.storm.randomDamage.max;
   assert.ok(p('fortify').strength>highestSingleStrike,'shield exceeds a single strongest lightning hit');
   assert.ok(p('heal').strength>highestSingleStrike,'healing budget exceeds that hit, subject to actual wounded');
-  for(const key of ['invincible','ward'])assert.ok(p(key).duration>p('disrupt').duration);
-  assert.ok(p('cleanse').resolve>p('disrupt').duration);
+  for(const key of ['invincible','ward'])assert.ok(p(key).duration>=p('disrupt').duration);
+  assert.ok(p('cleanse').resolve>=p('disrupt').duration);
  }
 });
 

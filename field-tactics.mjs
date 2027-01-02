@@ -1,9 +1,10 @@
+import {DAY} from './skill-time.mjs';
 import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned,contributes,ready} from './field-rules.mjs';
 import {ARCHER_COVER,FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 import {charm} from './field-events.mjs';
 import {appendBattleLog} from './battle-log.mjs';
 import {unitTactics} from './unit-tactics.mjs';
-import {tacticUsesLeft} from './tactic-tempo.mjs';
+import {tacticUsesLeft,clearSlotCooldown} from './tactic-tempo.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-grid.mjs';
 import {MOVES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 import {officerUpgradeId} from './officer-catalog.mjs';
@@ -42,7 +43,7 @@ export function rallyUpgrades(b,side){
   if(!skill)continue;
   const id=skill.id;
   u.tacticRestored[id]=1;
-  delete u.skillReady[id];
+  clearSlotCooldown(u,skill);
   u.intent=Math.max(u.intent,skill.threshold);
   restored.push(u.name+'·'+skill.name);
  }
@@ -58,9 +59,9 @@ export function finishTacticBond(b,u,s,hit,api){
    const next=charm(b,u.side,hit);
    if(next)api.signal(u,'离间 · 策反'+next[0].name,{ongoing:true});
   }else if(api.link==='bondCharm'){
-   if(army.some(t=>t.field.turnedUntil<b.tick+8)){
-    for(const t of army)t.field.turnedUntil=b.tick+8;
-    api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 8 回合',{ongoing:true});
+   if(army.some(t=>t.field.turnedUntil<b.tick+2*DAY)){
+    for(const t of army)t.field.turnedUntil=b.tick+2*DAY;
+    api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 2 天',{ongoing:true});
    }
    const guards=hit.filter(t=>alive(t)&&!turned(b,t));
    if(guards.length>=2)for(const t of guards)api.drain(t,18);

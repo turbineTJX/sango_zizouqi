@@ -92,7 +92,7 @@ test('editing design records drives real unit creation, learning, army attribute
  const u=e.makeOfficer('cao');assert.equal(u.leadership,95);assert.equal(u.formation,'middle');assert.equal(troopAptitude(u,'spear'),3);
  assert.equal(e.unitAttributes(u).breakdown.attack.base,123+6);
  assert.ok(Math.abs(e.unitAttributes(u).attack-(123+6+95*1.5)*1.03)<1e-8);
- assert.equal(e.TACTICS_BOOK.phalanx.cooldown,77);assert.equal(e.STRATAGEMS.fortify.duration,33);
+ assert.equal(e.TACTICS_BOOK.phalanx.cooldown,72);assert.equal(e.STRATAGEMS.fortify.duration,33);
  assert.equal(nationalWorld('heroes-251').cities[0].name,'设计验证据点');
  const s=e.newGame(99);assert.equal(s.cities[0].name,'设计验证入门');
  e.orderArmy(s,'a1','guandu');e.advanceTurn(s);assert.equal(e.startBattle(s),null);e.lockDeployment(s.battle);

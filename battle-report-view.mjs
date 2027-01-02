@@ -45,7 +45,7 @@ function shieldReport(r,battle,side){
   const cells=rows.map(x=>'<tr><th scope="row">'+esc(x.name)+'</th><td>'+fmt(x.granted)+'</td><td>'+fmt(x.absorbed)+'</td>'+
     (removed?'<td>'+fmt(x.removed)+'</td>':'')+'<td>'+fmt(x.granted-x.absorbed-x.removed)+'</td></tr>').join('');
   return '<details class="field-bond-report shield-report"><summary>'+(cast.side===side?'我方':'敌方')+' · '+esc(cast.sourceName)+' · '+esc(cast.label)+' · 吸收 '+fmt(used)+' / '+fmt(granted)+'</summary>'+
-   '<p>第 '+cast.tick+' 回合施放，包含施令者自身。替友承伤只计为其他部队消耗的护盾。</p>'+
+   '<p>第 '+Math.max(1,battleDays(cast.tick))+' 天施放，包含施令者自身。替友承伤只计为其他部队消耗的护盾。</p>'+
    '<table class="report-table"><thead><tr><th>受益武将</th><th>获得护盾</th><th>实际吸收</th>'+(removed?'<th>被削除</th>':'')+'<th>'+(expired?'到期余量':'未吸收')+'</th></tr></thead><tbody>'+cells+
    '<tr><th>合计</th><td>'+fmt(granted)+'</td><td>'+fmt(used)+'</td>'+(removed?'<td>'+fmt(removed)+'</td>':'')+'<td>'+fmt(granted-used-removed)+'</td></tr></tbody></table></details>';
  }).join('');
@@ -59,7 +59,7 @@ function fieldReport(r,battle,side){
  if(!ids.length)return '';
  const rows=ids.map(id=>{
   const full=state.full[id],rec=state.receipts[id];
-  return '<tr><th>'+FIELD_BONDS[id].name+'</th><td>'+(full?'第 '+full.tick+' 回合<br>'+full.members.map(name).join('、'):'未满档')+
+  return '<tr><th>'+FIELD_BONDS[id].name+'</th><td>'+(full?'第 '+Math.max(1,battleDays(full.tick))+' 天<br>'+full.members.map(name).join('、'):'未满档')+
    '</td><td>'+(rec?fmt(rec.count)+' 次<br>'+name(rec.actor)+' '+esc(rec.text):'—')+'</td></tr>';
  }).join('');
  return '<details class="field-bond-report"><summary>本方羁绊</summary><table class="report-table"><thead><tr><th>羁绊</th><th>首次满档</th><th>触发次数与最近效果</th></tr></thead><tbody>'+rows+'</tbody></table></details>';

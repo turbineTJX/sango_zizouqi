@@ -1,3 +1,4 @@
+import {dailyRate} from './skill-time.mjs';
 import {personalOrder,orderPlan} from './officer-commands.mjs';
 import {HEX_GRID,hexCenter,hexDistance,insideHexGrid,sideCell} from './hex-grid.mjs';
 import {isTargetable} from './engagement.mjs';
@@ -21,7 +22,7 @@ export function firestormAmount(b,s,profile,side,target){
  const trapped=['burn','stun'].some(key=>statusOn(b,target,key));
  const factor=trapped?1:s.openGroundFactor;
  const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength*factor/Math.max(1,count)));
- return Math.floor(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)));
+ return dailyRate(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)),s.duration);
 }
 
 // Only measure the shield on cast. Later movement never changes its strength.

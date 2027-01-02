@@ -1,3 +1,5 @@
+import {DAY} from './skill-time.mjs';
+import {timeLeft} from './skill-time.mjs';
 import {HEX_GRID} from './hex-grid.mjs';
 import {STRATAGEMS as STRATAGEM_DESIGNS} from './active-stratagems.mjs';
 import {AREA_HEIGHT,areaPosition,stratagemAreaTargets,stratagemHasEffect,stratagemScopeText,firestormAmount,providerStratagemPoint,fortifyShield} from './stratagem-area.mjs';
@@ -35,7 +37,7 @@ export function areaPreview(b,s,draft){
  const shields=key==='fortify'&&source?targets.map(u=>fortifyShield(b,u,source,p)):[];
  const innerNames=targets.filter((u,i)=>shields[i]?.close).map(u=>esc(u.name));
  const continuing=s.effect==='rapidAdvance'?targets.filter(u=>statusOn(b,u,'rapidAdvance')):[];
- const advanceText=continuing.length?' · 续至 '+source.duration+' 回合 '+continuing.map(u=>esc(u.name)).join('、'):'';
+ const advanceText=continuing.length?' · 续至 '+timeLeft(source.duration)+' '+continuing.map(u=>esc(u.name)).join('、'):'';
  const shieldText=shields.length?' · 护盾合计 '+shields.reduce((n,h)=>n+h.amount,0)+' · 双环 '+(innerNames.join('、')||'无'):'';
  const rings=targets.map((u,i)=>{
   const q=areaPosition(u);
@@ -43,7 +45,7 @@ export function areaPreview(b,s,draft){
   return `<g class="area-target">${inner}<circle class="area-hit" cx="${q.x}" cy="${q.y}" r="0.32"/><path class="area-target-pointer" d="M${q.x-.12} ${q.y-.6} L${q.x} ${q.y-.43} L${q.x+.12} ${q.y-.6} Z"/></g>`;
  }).join('');
  const fire=source&&s.effect==='firestorm'&&targets.length?targets.map(u=>firestormAmount(b,s,source,side,u)):[];
- const fireText=(fire.length?' · 每队基础灼伤 '+Math.min(...fire)+(Math.max(...fire)!==Math.min(...fire)?'～'+Math.max(...fire):'')+'/回合':'')+(s.scope.anchor==='provider'&&source?' · '+source.name+'承担疲弱':'')+(s.combination?.intentCost?' · 每队消耗'+s.combination.intentCost+'战意':'');
+ const fireText=(fire.length?' · 每队每日基础灼伤 '+(Math.min(...fire)*DAY)+((Math.max(...fire)*DAY)!==(Math.min(...fire)*DAY)?'～'+(Math.max(...fire)*DAY):''):'')+(s.scope.anchor==='provider'&&source?' · '+source.name+'承担疲弱':'')+(s.combination?.intentCost?' · 每队消耗'+s.combination.intentCost+'战意':'');
  const targetLabel=s.zone?'阵内可判定':s.side===1?'敌军':'友军';
  return {targetIds:targets.map(u=>u.id),svg:`<svg class="area-side-${s.side===1?1-side:side}" viewBox="0 0 ${HEX_GRID.width} ${AREA_HEIGHT}" preserveAspectRatio="none" aria-hidden="true">${shape}${rings}</svg>`,controls:`<button class="button secondary" data-area-action="cancel">取消</button><div class="stratagem-area-heading"><b title="${esc(stratagemScopeText(s))}">${s.name}</b><span role="status">${p?targetLabel+' '+targets.length+' 队'+shieldText+advanceText+fireText+(r.shape==='unit'&&targets[0]?' · '+esc(targets[0].name):''):r.shape==='unit'?'选择友军':'点击战场选择落点'}</span></div>${effect}<div class="stratagem-area-actions">${r.shape==='rectangle'?`<button type="button" class="button stratagem-area-action stratagem-area-rotate" data-area-action="rotate" title="旋转选区 90°" aria-label="旋转90°">${areaActionIcon('rotate')}</button>`:''}<button type="button" class="button stratagem-area-action stratagem-area-confirm" data-area-action="confirm" ${source&&(targets.length||s.zone&&p)?'':'disabled'} title="施放军略" aria-label="施放">${areaActionIcon('confirm')}</button></div>`};
 }
@@ -51,7 +53,7 @@ export function stratagemZonesMarkup(b){
  const zones=b.stratagemZones.filter(z=>z.until>b.tick).map(z=>{
   const s=STRATAGEM_DESIGNS[z.key],p=areaPosition(z.point),r=s.scope.radius;
   const spokes=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${p.x+Math.cos(a)*r*.45}" y1="${p.y+Math.sin(a)*r*.45}" x2="${p.x+Math.cos(a)*r}" y2="${p.y+Math.sin(a)*r}"/>`;}).join('');
-  return `<g class="stratagem-zone zone-side-${z.side}" data-zone="${z.side}-${z.key}"><title>${z.side?'敌方':'我方'}${s.name}：${esc(stratagemEffectText(z.source))}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="zone-inner" cx="${p.x}" cy="${p.y}" r="${r*.45}"/>${spokes}<text x="${p.x}" y="${p.y-r+.3}" text-anchor="middle">${s.name} · 余${z.until-b.tick-1}回合</text></g>`;
+  return `<g class="stratagem-zone zone-side-${z.side}" data-zone="${z.side}-${z.key}"><title>${z.side?'敌方':'我方'}${s.name}：${esc(stratagemEffectText(z.source))}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="zone-inner" cx="${p.x}" cy="${p.y}" r="${r*.45}"/>${spokes}<text x="${p.x}" y="${p.y-r+.3}" text-anchor="middle">${s.name} · 余${timeLeft(z.until-b.tick-1)}</text></g>`;
  }).join('');
  return `<svg viewBox="0 0 ${HEX_GRID.width} ${AREA_HEIGHT}" preserveAspectRatio="none" aria-label="持续军略区域">${zones}</svg>`;
 }

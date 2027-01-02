@@ -34,11 +34,11 @@ test('status brief exposes real effects, source, exact duration and optional mar
  setStatus(b,u,'valor',8,{sourceName:'测试武将',sourceSkillName:'鼓舞'});
  setStatus(b,u,'confuse',3,{sourceName:'敌将',sourceSkillName:'混乱'});
  const before=JSON.stringify(b),html=battleInspectionStatusesMarkup(b,u);
- assert.match(html,/2项/);assert.match(html,/剩余 8 战斗回合/);
+ assert.match(html,/2项/);assert.match(html,/剩余不足1天/);
  assert.match(html,/<b>混乱<\/b>/);assert.match(html,/测试武将「鼓舞」/);
  assert.match(html,/<details class="effect-tile/);assert.doesNotMatch(html,/<details open class="effect-tile|状态详情/);assert.match(html,/<summary data-status-trigger>/);assert.match(html,/攻击提高/);assert.match(html,/属性变化/);
  assert.equal(JSON.stringify(b),before);
- b.tick+=2;assert.match(battleInspectionStatusesMarkup(b,u),/剩余 6 战斗回合/);
+ b.tick+=2;assert.match(battleInspectionStatusesMarkup(b,u),/剩余不足1天/);
 });
 
 test('status brief stays short when empty and does not reveal hidden enemy effects',()=>{

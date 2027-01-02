@@ -1,3 +1,4 @@
+import {cooldownSteps} from '../../skill-time.mjs';
 import {COMMAND_CHANGES} from './battle-branches.mjs';
 export const STRATAGEM_DESIGNS = {
   "fortify": {
@@ -6,7 +7,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 28,
-    "description": "圆形半径2格。中心和相邻友军获得兵力上限45%的护盾，外圈为18%，均按施放者统率和智力折算。持续16回合，同源护盾不叠加。",
+    "description": "圆形半径2格。中心和相邻友军获得兵力上限45%的护盾，外圈为18%，均按施放者统率和智力折算。持续2天，同源护盾不叠加。",
     "side": 0,
     "effect": "shield",
     "icon": "home",
@@ -100,7 +101,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 0,
     "cooldown": 20,
-    "description": "圆形半径2格；驱散选区内友军全部战斗异常，保留缺粮；范围内所有可受影响的友军均获得坚定，包括尚无异常者，基准持续8回合，按施放者统率与智力折算；不缩短已有更长坚定",
+    "description": "圆形半径2格；驱散选区内友军全部战斗异常，保留缺粮；范围内所有可受影响的友军均获得坚定，包括尚无异常者，基准持续1天，按施放者统率与智力折算；不缩短已有更长坚定",
     "side": 0,
     "effect": "cleanse",
     "icon": "home",
@@ -131,7 +132,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 6,
     "cooldown": 48,
-    "description": "圆形半径2格；选区内在场友军获得军阵无敌，基准持续6回合，按施放者统率与智力折算；免疫直接、持续、分担和传导伤害，仍可行动；不驱散控制，不免除缺粮与主动代价",
+    "description": "圆形半径2格；选区内在场友军获得军阵无敌，持续1天；免疫直接、持续、分担和传导伤害，仍可行动；不驱散控制，不免除缺粮与主动代价",
     "side": 0,
     "effect": "invincible",
     "icon": "home",
@@ -159,7 +160,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 12,
     "cooldown": 36,
-    "description": "圆形半径2格；选区内在场友军获得伏兵，基准持续12回合，按施放者统率与智力折算；沿共同伏兵规则潜行、接敌首击并使目标混乱1回合；攻击或受伤显形，洞察可识破",
+    "description": "圆形半径2格；选区内在场友军获得伏兵，基准持续2天，按施放者统率与智力折算；沿共同伏兵规则潜行、接敌首击并使目标混乱1天；攻击或受伤显形，洞察可识破",
     "side": 0,
     "effect": "ambush",
     "icon": "home",
@@ -191,7 +192,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 4,
     "cooldown": 40,
-    "description": "圆形半径2格；选区内敌军眩晕，基准持续4回合，按施放者统率与智力折算；停止移动、普攻、反击、战法及拦截，立即打断待结算战法；受坚定保护时免疫",
+    "description": "圆形半径2格；选区内敌军眩晕，持续1天；停止移动、普攻、反击、战法及拦截，立即打断待结算战法；受坚定保护时免疫",
     "side": 1,
     "effect": "stun",
     "icon": "wind",
@@ -240,7 +241,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 12,
     "cooldown": 48,
-    "description": "圆形半径2格；选区内友军获得魔免，基准持续12回合，按施放者统率与智力折算；驱散战斗异常，仅承受物理普攻；不免除缺粮或主动代价",
+    "description": "圆形半径2格；选区内友军获得魔免，持续1天；驱散战斗异常，仅承受物理普攻；不免除缺粮或主动代价",
     "side": 0,
     "effect": "magicImmunity",
     "icon": "home",
@@ -268,7 +269,7 @@ export const STRATAGEM_DESIGNS = {
     "group": "support",
     "cost": 1,
     "duration": 0,
-    "description": "我军在场各队获得魔免：解除并免疫所有战斗异常，仅承受物理普攻伤害；免疫战法、谋略普攻及持续与传导伤害。基准持续6＋⌊施放时自身军纪÷25⌋、最多16回合，再按施放者统率与智力折算；不影响缺粮与主动代价",
+    "description": "我军在场各队获得魔免：解除并免疫所有战斗异常，仅承受物理普攻伤害；免疫战法、谋略普攻及持续与传导伤害。按自身军纪与施放者统智持续1至3天；不影响缺粮与主动代价",
     "side": 0,
     "icon": "wind",
     "effect": "magicImmunity",
@@ -300,7 +301,7 @@ export const STRATAGEM_DESIGNS = {
     "group": "control",
     "cost": 1,
     "duration": 16,
-    "description": "矩形4×3格，可旋转。按我军在场谋略威力生成基准160%总火势，以全部可受影响的在场敌军数量分摊。选区内已有灼烧或眩晕的部队承受完整火势，其余承受一半。灼烧16回合，对舰船火势提高25%，可扑火、护盾吸收",
+    "description": "矩形4×3格，可旋转。按我军在场谋略威力生成基准160%总火势，以全部可受影响的在场敌军数量分摊。选区内已有灼烧或眩晕的部队承受完整火势，其余承受一半。灼烧2天，对舰船火势提高25%，可扑火、护盾吸收",
     "side": 1,
     "icon": "wind",
     "effect": "firestorm",
@@ -333,7 +334,7 @@ export const STRATAGEM_DESIGNS = {
     "group": "control",
     "cost": 1,
     "duration": 24,
-    "description": "每场限一次；在选定位置布置半径2格的奇阵，基准持续24回合，持续时间按施放者统率与智力折算。每回合行动前，范围内敌军各有100÷（100＋自身当前军纪）的概率陷入一种随机异常，概率最低10%、最高60%。异常为混乱、封技、失阵、迟滞、疲弱或破甲，持续3回合；遵守免疫和控制保护，不重复附加已有异常。可提前布置在空地。",
+    "description": "每场限一次；在选定位置布置半径2格的奇阵，基准持续3天，持续时间按施放者统率与智力折算。布阵后首次行动前及此后每隔1天，范围内敌军各有100÷（100＋自身当前军纪）的概率陷入一种随机异常，概率最低10%、最高60%。异常为混乱、封技、失阵、迟滞、疲弱或破甲，持续1天；遵守免疫和控制保护，不重复附加已有异常。可提前布置在空地。",
     "side": 1,
     "icon": "wind",
     "effect": "eightFormation",
@@ -407,7 +408,7 @@ export const STRATAGEM_DESIGNS = {
     "duration": 0,
     "cooldown": 112,
     "maxUses": 1,
-    "description": "每场一次；刷新己方已经抵达且仍在场或候补的部队全部主动战法使用次数，包括专属，恢复到现有上限；并按施放者统智缩短剩余战法冷却，基准40%（20%～80%）。保留战意、调息、正在蓄力的战法、既有施放与贡献记录；不恢复军略次数。",
+    "description": "每场一次；刷新己方已经抵达且仍在场或候补的部队全部主动战法使用次数，包括专属，恢复到现有上限；并缩短独立冷却1天，施令威力达到基准的150%时缩短2天。保留战意、调息、正在蓄力的战法、既有施放与贡献记录；不恢复军略次数。",
     "side": 0,
     "effect": "tacticRefresh",
     "icon": "home",
@@ -467,7 +468,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 12,
     "cooldown": 36,
-    "description": "圆形半径2格。友军突进，移动力+1、无视普通拦截。中心及相邻友军的战法突进可续至军略时长，剩余回合不累加。基准12回合，按施放者统智折算。",
+    "description": "圆形半径2格。友军突进，移动力+1、无视普通拦截。中心及相邻友军的战法突进可续至军略时长，剩余时间不累加。基准2天，按施放者统智折算。",
     "side": 0,
     "effect": "rapidAdvance",
     "icon": "wind",
@@ -501,7 +502,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 20,
     "cooldown": 48,
-    "description": "阻止敌方已经抵达的后备部队正常补位；基准20回合，按施放者统智折算。敌军可用奇兵突入突破封锁，未到援军的抵达条件不变。",
+    "description": "阻止敌方已经抵达的后备部队正常补位；基准3天，按施放者统智折算。敌军可用奇兵突入突破封锁，未到援军的抵达条件不变。",
     "side": 1,
     "effect": "blockade",
     "field": "blockadeUntil",
@@ -526,7 +527,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 10,
     "cooldown": 36,
-    "description": "圆形半径2格；友军获得奋战（攻击提高35%）与破甲（防御降低25%），基准各10回合。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "圆形半径2格；友军获得奋战（攻击提高35%）与破甲（防御降低25%），基准各2天。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "allOutAttack",
     "icon": "home",
@@ -568,7 +569,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 32,
-    "description": "圆形半径2格；友军获得兵力上限60%的护盾，基准16回合，同时迟滞（移动速度减半），基准8回合。护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "圆形半径2格；友军获得兵力上限60%的护盾，基准2天，同时迟滞（移动速度减半），基准1天。护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "holdForRelief",
     "icon": "home",
@@ -612,7 +613,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 12,
     "cooldown": 36,
-    "description": "圆形半径2格；友军获得阵枢（谋略威力与军纪各提高25%），同时缓攻（普攻间隔增加30%），基准各12回合。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "圆形半径2格；友军获得阵枢（谋略威力与军纪各提高25%），同时缓攻（普攻间隔增加30%），基准各2天。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "focusedPlanning",
     "icon": "home",
@@ -654,7 +655,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 8,
     "cooldown": 40,
-    "description": "圆形半径2格；友军获得奋战（攻击提高20%）、速攻（普攻间隔缩短20%），基准各8回合，同时封技，基准3回合。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "圆形半径2格；友军获得奋战（攻击提高20%）、速攻（普攻间隔缩短20%），基准各1天，同时封技，基准1天。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "opportunisticAssault",
     "icon": "home",
@@ -700,7 +701,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 36,
-    "description": "圆形半径2格；每队消耗20战意，获得兵力上限55%的护盾，基准16回合，以及坚定，基准4回合；战意不足者不受益、不扣费。护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "圆形半径2格；每队消耗20战意，获得兵力上限55%的护盾，基准2天，以及坚定，基准1天；战意不足者不受益、不扣费。护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "moraleFortification",
     "icon": "home",
@@ -741,7 +742,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 40,
-    "description": "以施放者所在部队为中心、半径2格；其他友军获得兵力上限45%的护盾，基准16回合，以及25%减伤，基准8回合；施放者本队疲弱（攻击降低40%），基准10回合，不领取本次保护。后备施放者不能使用本项；护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
+    "description": "以施放者所在部队为中心、半径2格；其他友军获得兵力上限45%的护盾，基准2天，以及25%减伤，基准1天；施放者本队疲弱（攻击降低40%），基准2天，不领取本次保护。后备施放者不能使用本项；护盾量随施放者统智提高，遵守共同上限。持续时间和副作用由施放时的统率、智力决定。每项效果均在本军略冷却结束前消失。",
     "side": 0,
     "effect": "selflessGuard",
     "icon": "home",
@@ -787,9 +788,9 @@ export const STRATAGEM_DESIGNS = {
 };
 
 for(const [effect,name,group,side,duration,icon,description] of [
- ['fireSignal','举火为号','offense',0,2,'fire','圈内友军主动普攻附带自身谋略威力20%的燃击，射程内已有灼烧敌军时延长2回合。'],
+ ['fireSignal','举火为号','offense',0,2,'fire','圈内友军主动普攻附带自身谋略威力20%的燃击，射程内已有灼烧敌军时延长1天。'],
  ['sowDiscord','离间诸将','control',1,0,'wind','削减最多两队仍有战法的敌军战意，按与圈内相邻友军的战意差追加削减。'],
- ['holdFirm','坚壁待变','support',0,5,'shield','接战或受控时可用。圈内友军直接减伤45%，基准5回合。被至少两队敌方近战贴住，或解除眩晕、混乱、封技时，改为直接减伤60%，基准6回合。仅解控的部队另获基准4回合坚定。'],
+ ['holdFirm','坚壁待变','support',0,5,'shield','接战或受控时可用。圈内友军直接减伤45%，基准1天。被至少两队敌方近战贴住，或解除眩晕、混乱、封技时，改为直接减伤60%，基准1天。仅解控的部队另获基准1天坚定。'],
  ['shareIntent','众心归一','support',0,0,'heal','保留本队剩余战法最高门槛，将最多一队的富余战意转给至多两队，优先补足缺口小的队伍。'],
 ]){
  STRATAGEM_DESIGNS[effect]={name,group,side,duration,icon,description,effect,ai:effect,cost:1,cooldown:40,
@@ -798,4 +799,9 @@ for(const [effect,name,group,side,duration,icon,description] of [
 for(const [id,key] of Object.entries(COMMAND_CHANGES)){
  for(const s of Object.values(STRATAGEM_DESIGNS))if(s.roster?.includes(id))s.roster=s.roster.filter(person=>person!==id);
  STRATAGEM_DESIGNS[key].roster.push(id);
+}
+
+for(const s of Object.values(STRATAGEM_DESIGNS)){
+ const minimum=['stun','invincible','magicImmunity','blockade','eightFormation'].includes(s.effect)?4:3;
+ s.cooldown=cooldownSteps(s.cooldown,minimum);
 }

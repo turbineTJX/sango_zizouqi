@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {battlePartners} from './officer-catalog.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
@@ -143,7 +144,7 @@ export function controlBlocked(b,t){
  return t.field?.standUntil>b.tick||rank(b,t.side,'bondTiger')===6&&b.sides[t.side].field?.shield>0;
 }
 export function mirrorControlDuration(duration,n){
- return n?Math.max(1,Math.round(duration*(n===2?.8:.6))):duration;
+ return n&&duration<DAY?Math.max(1,Math.round(duration*(n===2?.8:.6))):duration;
 }
 export function statusRule(b,u,key,duration,source,control,reflect){
  if(!b.deploymentLocked)return duration;

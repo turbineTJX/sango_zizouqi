@@ -43,7 +43,7 @@ test('mixed damage and control report actual duration; resisted control is not c
     const roll=b.effects.find(e=>e.resolution?.effect==='confuse').resolution;
     assert.equal(target.changes.some(t=>t.startsWith('混乱（')),roll.success);
     if(protectedTarget)assert.ok(target.changes.some(t=>t.startsWith('混乱免疫')));
-    if(roll.success)assert.ok(target.changes.some(t=>t.includes(`（${d.statuses.confuse.until-b.tick-1}回合）`)));
+    if(roll.success)assert.ok(target.changes.some(t=>t.includes('（1天）')));
     else if(!protectedTarget)assert.ok(target.changes.some(t=>t.startsWith('混乱未成功')));
   }
 });

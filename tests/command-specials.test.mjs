@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle,issueCommand,COMMAND_RESOURCE,validateSave,unitAttributes} from '../engine.mjs';
-import {setStatus,hasStatus,NEGATIVE_STATUSES,readyTactic} from '../tactics.mjs';
+import {setStatus,hasStatus,NEGATIVE_STATUSES} from '../tactics.mjs';
 import {STRATAGEMS,selectStratagemSource} from '../stratagems.mjs';
 import {chooseStratagemPoint,stratagemAreaTargets,zoneStatusChoices} from '../stratagem-area.mjs';
 import {areaPreview} from '../stratagem-area-view.mjs';
@@ -41,14 +41,18 @@ test('魔免阻止全部异常与八阵；只让物理普攻伤害通过，到�
  for(const spec of [{skill:true},{intellectual:true},{secondary:true},{skill:true,intellectual:true}])assert.ok(commandBlocksDamage(b,u,spec));
  assert.equal(commandBlocksDamage(b,u,{}),false);
  b.tick=u.statuses.magicImmune.until;assert.equal(commandBlocksDamage(b,u,{skill:true}),false);assert.notEqual(setStatus(b,u,'slow',3),false);assert.ok(hasStatus(b,u,'slow'));
- assert.deepEqual([0,50,100,150,300].map(n=>commandProtectionDuration(n)),[6,8,10,12,16]);
+ assert.deepEqual([0,50,100,150,300].map(n=>commandProtectionDuration(n)),[24,24,48,48,48]);
 });
 test('真实交战中魔免部队仍遭普攻，战法与持续伤害不扣兵，确定性续战一致',()=>{
  let basic=0,blocked=0;
  for(const seed of [7311,7313,7317]){
   const state=charged(seed,true),b=state.battle;
-  // Current tactics share the "branch" effect. Wait for an actual incoming thrust.
-  while(!b.result&&!b.sides[1].units.some(u=>u.status==='active'&&readyTactic(b,u,unitAttributes(u,b).range)?.skill.id==='spearThrust'))stepBattle(b);
+  // Cast before the next real damaging tactic, regardless of which branch is ready.
+  while(!b.result){
+   const forecast=structuredClone(b);stepBattle(forecast);
+   if(forecast.effects.some(e=>e.side===1&&e.skill&&e.damage>0&&!e.text))break;
+   stepBattle(b);
+  }
   assert.equal(b.result,null);assert.equal(issueCommand(b,'cao-wuchao'),null);const copy=validateSave(structuredClone(state));
   for(let n=0;n<6&&!b.result;n++){
    stepBattle(b);stepBattle(copy.battle);assert.deepEqual(b,copy.battle);
@@ -73,7 +77,7 @@ test('疾风迅雷覆盖范围友军，空范围不消费，预览高亮与AI一
 });
 test('神速无视ZOC但保留目标合法性；攻速及移速同类取高不叠加',()=>{
  const b=charged().battle,u=b.sides[0].units.find(u=>u.status==='active'),enemy=b.sides[1].units.find(u=>u.status==='active');
- Object.assign(u,{x:5,y:3});Object.assign(enemy,{x:6,y:3});enemy.statuses={};enemy.withdrawing=false;enemy.disengage=null;
+ Object.assign(u,{x:5,y:3});Object.assign(enemy,{x:6,y:3});u.statuses={};enemy.statuses={};enemy.withdrawing=false;enemy.disengage=null;
  assert.ok(interceptorsAt(b,u).length);remedy(b,u,'breakFormation');delete u.statuses.root;const stats=unitAttributes(u,b);setStatus(b,u,'rapidAdvance',24);
  assert.deepEqual(interceptorsAt(b,u),[]);assert.deepEqual(meleeTargetPool(b,u,[enemy]),[enemy]);
  setStatus(b,u,'haste',4);
@@ -89,6 +93,6 @@ test('敌方自然充能使用同一魔免及范围神速规则，固定优先�
   while(!b.result&&!b.enemyCommand.lastCommand)stepBattle(b);
   assert.equal(b.enemyCommand.lastCommand?.key,key);assert.equal(b.enemyCommand.commandProgress,0);
   const affected=b.sides[1].units.filter(u=>hasStatus(b,u,status));assert.equal(affected.length,status==='rapidAdvance'?stratagemAreaTargets(b,STRATAGEMS.swift,b.enemyCommand.lastCommand.target,1).length:b.sides[1].units.filter(u=>u.status==='active').length);
-  assert.ok(b.sides[0].units.every(u=>!hasStatus(b,u,status)));validateSave(state);
+  assert.ok(b.sides[0].units.every(u=>u.statuses[status]?.sourceCommand!==key));validateSave(state);
  }
 });

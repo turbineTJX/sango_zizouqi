@@ -1,3 +1,4 @@
+import {battleDay} from '../player-time.mjs';
 import {OFFICER_BANDS,loyaltyText} from '../officer-bands.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
@@ -696,7 +697,7 @@ const groups={
    recordScenarioFrame(lesson);
   }
   assert.ok(!board.result&&board.tick===board.holdUntil-1);
-  await load(validateSave(lesson),'合肥守军沿用上一步布阵，守城期限前一回合',true);
+  await load(validateSave(lesson),'合肥守军沿用上一步布阵，坚守期限即将结束',true);
   await click('pause');
   const reportRetry=page.locator('.modal-footer [data-action="retry-scenario"]');
   const appointments=a('postbattle-appointments-confirm');
@@ -962,7 +963,7 @@ const groups={
 
   const chibi=generateBattle(historicalBattleDraft('chibi')),b=chibi.battle;
   assert.equal(lockDeployment(b),null);while(b.tick<24&&!b.result)stepBattle(b);
-  await load(chibi,'赤壁第24回合，荆州前锋等候补位，刘备追击军尚在途中',true);
+  await load(chibi,'赤壁第2天，荆州前锋等候补位，刘备追击军尚在途中',true);
   await page.getByRole('button',{name:'战况',exact:true}).click();
   const intel=page.locator('#battle-sidebar');
   const waitingCount=side=>b.sides[side].units.filter(u=>u.status==='reserve'&&(u.arrivalTick??0)<=b.tick);
@@ -982,7 +983,7 @@ const groups={
   assert.ok(await page.locator('#battle-journal .compact-journal-row').count()>0);
   await shot('battle-journal-attack','从战斗日志筛选本场的攻击记录');
   while(b.tick<71&&!b.result)stepBattle(b);
-  await load(chibi,'赤壁第71回合，刘备追击军次回合抵达',true);
+  await load(chibi,'赤壁第3天，刘备追击军即将抵达',true);
   await click('pause');
   await click('battle-reinforcement-continue');await click('choose-stratagem');
   await page.locator('.modal [data-command="retreat"]').click();
@@ -997,7 +998,7 @@ const groups={
   const guandu=generateBattle(historicalBattleDraft('guandu'));
   assert.equal(lockDeployment(guandu.battle),null);
   while(guandu.battle.tick<33)stepBattle(guandu.battle,{pauseForReinforcements:false});
-  await load(guandu,'官渡自然交战至第33回合，在同一浏览器另开赤壁',true);
+  await load(guandu,'官渡自然交战至第2天，在同一浏览器另开赤壁',true);
   const openSlots=async()=>{await page.getByRole('button',{name:'战斗工具'}).click();await click('settings');await click('save');await page.locator('.archive-card').first().waitFor();};
   await openSlots();assert.match(await page.locator('#archive-name').inputValue(),/官渡/);
   await page.locator('#archive-name').fill('北方主攻');await click('archive-create');await page.locator('.archive-card h3').filter({hasText:'北方主攻'}).waitFor();
@@ -1021,7 +1022,7 @@ const groups={
   chibi.testScenario.openingDeployment=captureScenarioDeployment(b);
   while(!b.result)stepBattle(b,{pauseForReinforcements:false});
   settleBattle(chibi);validateSave(chibi);
-  await load(chibi,'赤壁原图第'+b.tick+'回合自然结算，核对战后缺职',true);
+  await load(chibi,'赤壁原图第'+battleDay(b.tick)+'天自然结算，核对战后缺职',true);
   const leader=page.locator('[data-postbattle-appointment-role]:enabled').first();
   await leader.selectOption({index:2});const selected=await leader.inputValue();assert.ok(selected);await shot('standalone-appointments','孙刘联军战后补任，可在确认之前查看日志');
   await click('scenario-journal');await page.locator('[data-action="scenario-journal-filter"][data-kind="tactic"]').click();
@@ -2607,7 +2608,7 @@ const groups={
   lockDeployment(b);
   while(b.tick<50&&!b.result)stepBattle(b);
   assert.equal(issueCommand(b,'fortify',{x:3,y:5}),null);
-  await load(scene,'合肥第 50 回合，李典在桥头施放金城汤池',true);
+  await load(scene,'合肥第3天，李典在桥头施放金城汤池',true);
   await page.locator('.paused-unit-name').first().waitFor();
   await shot('paused-names','暂停看姓名，圆点为我军，菱形为敌军，叹号提示兵力低');
   while(!b.result)stepBattle(b);

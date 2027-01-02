@@ -1,8 +1,9 @@
+import {refreshDays} from './skill-time.mjs';
 import {commandProvidersAt} from './battle-appointments.mjs';
 import {STRATAGEMS,stratagemProfile,commanderStratagems} from './stratagems.mjs';
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {allLearnedTacticIds} from './tactic-learning.mjs';
-import {tacticSlot,tacticUseLimit,tacticUsesLeft} from './tactic-tempo.mjs';
+import {reduceCooldowns,tacticSlot,tacticUseLimit,tacticUsesLeft} from './tactic-tempo.mjs';
 import {stratagemAreaContains,validStratagemPoint} from './stratagem-area.mjs';
 import {HEX_GRID} from './hex-grid.mjs';
 
@@ -18,8 +19,8 @@ export function commandRefresh(u,p,tick){
   const n=tacticUseLimit(u,s)-tacticUsesLeft(u,s);if(n>0)record.restored[s.id]=n;
  }
  u.tacticCommandRestored={...record.restored};
- for(const [id,ready]of Object.entries(u.skillReady))record.readyAfter[id]=tick+Math.ceil(Math.max(0,ready-tick)*(1-p.strength));
- u.skillReady={...record.readyAfter};return record;
+ reduceCooldowns(u,tick,refreshDays(p.strength));
+ record.readyAfter={...u.skillReady};return record;
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const integer=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
@@ -55,7 +56,7 @@ export function validStratagemEvents(b,sideIndex){
    for(const r of e.units){
     const u=side.units.find(u=>u.id===r.id);if(!u||(u.arrivalTick||0)>e.castTick||u.arrivalConfirmed===false)return false;
     const ids=allLearnedTacticIds(u);if(![r.casts,r.restoredBefore,r.bonus,r.restored,r.readyBefore,r.readyAfter].every(m=>validMap(m,ids)))return false;
-    const snapshot={...u,tacticCasts:r.casts,tacticRestored:r.restoredBefore,tacticUseBonus:r.bonus,tacticCommandRestored:{},skillReady:r.readyBefore};
+    const snapshot={...u,tacticCasts:r.casts,tacticRestored:r.restoredBefore,tacticUseBonus:r.bonus,tacticCommandRestored:{},skillReady:{...r.readyBefore}};
     const expected=commandRefresh(snapshot,e.source,e.castTick);
     if(!same(r.restored,expected.restored)||!same(r.readyAfter,expected.readyAfter)||!same(u.tacticCommandRestored,r.restored))return false;
     for(const s of skills(u)){

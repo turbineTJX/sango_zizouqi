@@ -37,12 +37,12 @@ test('换边后只调整玩家，敌方保持默认首发、位置、任职和�
 
 test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双可以再次发挥',()=>{
  const p={...options('melee'),seed:88103};
- const s=at('melee',23,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
- // 张飞已贴住吕布，下一回合才发动列阵。普通拦骑还不能压制无双。
+ const s=at('melee',94,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ const formation=zhang.statuses.phalanx;
+ delete zhang.statuses.phalanx;
  assert.equal(pinningSpear(b,lu),zhang);
  assert.equal(pinningSpear(b,lu,{braced:true}),undefined);
- playerOrder(b,p);
- stepBattle(b);
+ zhang.statuses.phalanx=formation;
  assert.equal(pinningSpear(b,lu,{braced:true}),zhang);
  const original=JSON.stringify(b);
  assert.match(battleInspectionBriefMarkup(b,lu),/应对建议.*张飞.*无双/);
@@ -65,6 +65,7 @@ test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双�
  }
  const blocked=strike();
  assert.ok(blocked.damage>0);assert.equal(blocked.ward,false);assert.equal(blocked.remaining,2);
+ delete zhang.statuses.resolve;
  setStatus(b,zhang,'stun',2);
  assert.equal(pinningSpear(b,lu,{braced:true}),undefined);
  assert.equal(speed(),base*.6);
@@ -72,21 +73,21 @@ test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双�
 });
 
 test('原局敌军张辽被丁奉拦下，凌统摧坚记录真实夹击。读档一致，撤走枪兵即失去加成',()=>{
- const s=at('charge',30),b=s.battle,liao=get(b,'张辽'),ding=get(b,'丁奉');
+ const s=at('charge',47),b=s.battle,liao=get(b,'张辽'),ding=get(b,'丁奉');
  assert.equal(pinningSpear(b,liao),ding);
  assert.match(battleInspectionBriefMarkup(b,liao),/丁奉.*摧坚/);
  const save=validateSave(structuredClone(s)),free=structuredClone(b);
  for(const u of free.sides[0].units)if(u.type==='baier')setStatus(free,u,'stun',2);
  assert.equal(pinningSpear(free,get(free,'张辽')),undefined);
  stepBattle(b);stepBattle(save.battle);assert.deepEqual(save.battle,b);
- assert.ok(b.moments.some(m=>m.tick===31&&m.text.includes('丁奉拦骑，摧坚夹击')));
+ assert.ok(b.moments.some(m=>m.tick===48&&m.text.includes('丁奉拦骑，摧坚夹击')));
  const hit=state=>state.effects.find(e=>e.from===get(state,'凌统').id&&e.to===liao.id&&e.label==='摧坚'&&e.damage>0);
  stepBattle(free);assert.ok(hit(b).damage>hit(free).damage);
  validateSave(structuredClone(s));
 });
 
 test('抚军安众只扑灭真正救回伤兵的队伍，地面火场仍在',()=>{
- const s=at('fire',24),b=s.battle,src=get(b,'周瑜'),point={x:6,y:2,rotation:0};
+ const s=at('fire',32),b=s.battle,src=get(b,'周瑜'),point={x:6,y:2,rotation:0};
  const lit=b.sides[0].units.filter(u=>u.statuses.burn);
  assert.equal(lit.length,4);
  const copy=validateSave(structuredClone(s)),fire=structuredClone(b.sides[1].field.fire);
@@ -96,7 +97,7 @@ test('抚军安众只扑灭真正救回伤兵的队伍，地面火场仍在',()=
  assert.ok(lit.every(u=>!u.statuses.burn&&u.healed>0));
  assert.deepEqual(b.sides[1].field.fire,fire);
  validateSave(structuredClone(s));
- const other=at('fire',24).battle;
+ const other=at('fire',32).battle;
  const full=get(other,'李典');
  full.hp=full.maxHp;full.battleDamage=0;full.healed=0;
  const outside=get(other,'曹彰');
@@ -109,7 +110,7 @@ test('抚军安众只扑灭真正救回伤兵的队伍，地面火场仍在',()=
 test('换回周瑜一方，电脑按原优先序自行救治，也能扑灭身上的火',()=>{
  const s=sideGame({...options('fire'),swapped:false,heavy:false}),b=s.battle;
  assert.equal(lockDeployment(b),null);
- while(b.tick<23)stepBattle(b);
+ while(b.tick<31)stepBattle(b);
  const target=get(b,'于禁'),source=get(b,'周瑜');
  assert.ok(target.hp<target.maxHp);
  setStatus(b,target,'burn',4,{amount:10,sourceId:source.id,sourceName:source.name});

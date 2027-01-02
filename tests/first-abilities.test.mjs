@@ -150,7 +150,7 @@ test('both armies can use fallback actions against a vulnerable enemy and resume
   }
   assert.deepEqual(b,copy.battle);
   const casts=b.sides[side].units.flatMap(u=>Object.keys(u.tacticCasts));
-  assert.ok(casts.includes('raid')&&casts.includes('pursuitCut'));assert.ok(!casts.includes('terror'));
+  assert.ok(casts.includes('raid')&&casts.includes(counts[0]===3000?'cutRoute':'pursuitCut'));assert.ok(!casts.includes('terror'));
   for(const u of b.sides.flatMap(a=>a.units))for(const id of Object.keys(u.tacticCasts))assert.ok(TACTIC_IDS.includes(id));
   validateSave(structuredClone(state));
  }

@@ -27,7 +27,7 @@ for(const key of Object.keys(STRATAGEMS))for(const side of [0,1])test(key+' side
  const point=chooseStratagemPoint(b,s,side),targets=point?stratagemAreaTargets(b,s,point,side):b.sides[side].units.filter(u=>u.status==='active');
  const beforeStatuses=new Map(b.sides.flatMap(s=>s.units).map(u=>[u.id,structuredClone(u.statuses)]));
  assert.equal(resource.commandProgress,COMMAND_RESOURCE.capacity);assert.equal(issueCommand(b,key,point,side),null);
- const tick=b.tick;assert.equal(resource.commandProgress,0);assert.equal(resource.commandReady[key],tick+s.cooldown);assert.ok(stratagemEffectText(resource.lastCommand.source).includes('冷却 '+s.cooldown));
+ const tick=b.tick;assert.equal(resource.commandProgress,0);assert.equal(resource.commandReady[key],tick+s.cooldown);assert.ok(stratagemEffectText(resource.lastCommand.source).includes('冷却 '+s.cooldown/24+' 天'));
  if(['shield','heal','cleanse','invincible','ambush','stun','magicImmunity','rapidAdvance'].includes(s.effect)){
   const status={shield:'shield',cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
   if(s.effect==='heal')assert.equal(battleWounded(own),0);else assert.ok(targets.some(u=>hasStatus(b,u,status)));
@@ -50,7 +50,7 @@ test('broad dispel clears control, fire, disease and debuffs, preserves food sho
  const state=scene('cleanse'),b=state.battle,u=b.sides[0].units[0],enemy=b.sides[1].units[0];
  for(const key of ['stun','burn','plague','armorBreak','intentSuppression'])setStatus(b,u,key,10,{amount:20,sourceId:enemy.id});
  // Supply is an external condition, not a removable spell.
- u.statuses.hunger={until:999,fraction:.2};setStatus(b,u,'resolve',20);const until=u.statuses.resolve.until;
+ u.statuses.hunger={until:999,fraction:.2};setStatus(b,u,'resolve',96);const until=u.statuses.resolve.until;
  assert.equal(issueCommand(b,'cleanse',{x:u.x,y:u.y}),null);
  for(const key of ['stun','burn','plague','armorBreak','intentSuppression'])assert.equal(u.statuses[key],undefined);
  assert.ok(hasStatus(b,u,'hunger'));assert.equal(u.statuses.resolve.until,until);

@@ -1,3 +1,4 @@
+import {DAY} from '../../skill-time.mjs';
 import {EYE_ACTIONS,TREASURE_RULES} from './treasures.mjs';
 import {ECONOMY_RULES} from './economy-rules.mjs';
 const supplyEscort=`本人带兵随军时，本军每段粮道每日可用的运力上限从${ECONOMY_RULES.capacity.roadGrain}粮提高到${ECONOMY_RULES.capacity.escortRoadGrain}粮。同路军团共用运力，多人随军不叠加。`;
@@ -17,7 +18,7 @@ export const TRAIT_DESIGNS = {
   "hero-person-368": {
     "name": "碧眼",
     "tier": "专属",
-    "description": "任军团长或军师时，施放军略后为所属军团在场部队解除镇静与整军类异常，给予5回合坚定及最大兵力12%的护盾；每8回合一次。",
+    "description": "任军团长或军师时，施放军略后为所属军团在场部队解除镇静与整军类异常，给予1天坚定及最大兵力12%的护盾；每天最多一次。",
     "domain": "battle",
     "mechanics": [
       {
@@ -27,8 +28,8 @@ export const TRAIT_DESIGNS = {
           "leader",
           "advisor"
         ],
-        "steps": 5,
-        "interval": 8,
+        "steps": DAY,
+        "interval": DAY,
         "remedies": [
           "calm",
           "rally"
@@ -40,7 +41,7 @@ export const TRAIT_DESIGNS = {
   "hero-person-668": {
     "name": "济军",
     "tier": "普通",
-    "description": "任军团长或军师时，每6回合为所属军团最多两队在场友军解除镇静与整军类异常，并给予3回合坚定及最大兵力10%的护盾；优先兵力比例最低者，只在存在可解除异常时触发。",
+    "description": "任军团长或军师时，每天为所属军团最多两队在场友军解除镇静与整军类异常，并给予1天坚定及最大兵力10%的护盾；优先兵力比例最低者，只在存在可解除异常时触发。",
     "domain": "battle",
     "mechanics": [
       {
@@ -50,9 +51,9 @@ export const TRAIT_DESIGNS = {
           "leader",
           "advisor"
         ],
-        "interval": 6,
+        "interval": DAY,
         "targets": 2,
-        "steps": 3,
+        "steps": DAY,
         "fraction": 0.1,
         "remedies": [
           "calm",
@@ -64,7 +65,7 @@ export const TRAIT_DESIGNS = {
   "hero-person-226": {
     "name": "隐忍",
     "tier": "专属",
-    "description": "任军团长或军师时，敌方施放军略后恢复本方军略进度上限的25%；每8回合一次，不影响敌方施放与消耗。",
+    "description": "任军团长或军师时，敌方施放军略后恢复本方军略进度上限的25%；每天最多一次，不影响敌方施放与消耗。",
     "domain": "battle",
     "mechanics": [
       {
@@ -75,7 +76,7 @@ export const TRAIT_DESIGNS = {
           "advisor"
         ],
         "fraction": 0.25,
-        "interval": 8
+        "interval": DAY
       }
     ]
   },

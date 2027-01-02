@@ -45,9 +45,9 @@ test('a legitimate reserve advisor can heal active troops without invalid off-bo
 });
 test('fire uses declared ticks, shields absorb loss, no intent income, and broad dispel clears it',()=>{
  const b=scene('person-246','jia').battle;still(b);b.commandProgress=full;assert.equal(issueCommand(b,'zhou-redcliffs',chooseStratagemPoint(b,STRATAGEMS['zhou-redcliffs'],0)),null);
- const u=b.sides[1].units[0],ticks=STRATAGEMS['zhou-redcliffs'].duration,amount=u.statuses.burn.amount;
- setStatus(b,u,'shield',99,{amount:30,source:'test',label:'护盾'});const hp=u.hp;for(let i=0;i<ticks;i++)stepBattle(b);
- assert.equal(u.hp,hp-amount*ticks+30);assert.equal(u.intent,0);const end=u.hp;stepBattle(b);assert.equal(u.hp,end);
+ const u=b.sides[1].units[0],ticks=b.lastCommand.source.duration,amount=u.statuses.burn.amount;
+ setStatus(b,u,'shield',99,{amount:30,source:'test',label:'护盾'});const hp=u.hp;for(let i=0;i<ticks;i++)stepBattle(b,{aiSides:[]});
+ assert.equal(u.hp,hp-amount*ticks+30);assert.equal(u.intent,0);const end=u.hp;stepBattle(b,{aiSides:[]});assert.equal(u.hp,end);
  const cb=scene('cao','person-462').battle,own=cb.sides[0].units[0];setStatus(cb,own,'burn',12,{amount:18,sourceId:cb.sides[1].units[0].id});cb.commandProgress=full;
  assert.equal(issueCommand(cb,'cleanse',{x:own.x,y:own.y}),null);assert.equal(own.statuses.burn,undefined);assert.ok(hasStatus(cb,own,'resolve'));
 });

@@ -130,7 +130,7 @@ export const STATUS_LIBRARY = {
     "icon": "heal",
     "tone": "buff",
     "priority": 18,
-    "description": "每回合救治已有伤兵，受伤兵预算和减疗限制"
+    "description": "持续救治已有伤兵，受伤兵预算和减疗限制"
   },
   "phase": {
     "name": "穿阵",
@@ -158,7 +158,7 @@ export const STATUS_LIBRARY = {
     "icon": "sword",
     "tone": "buff",
     "priority": 22,
-    "description": "受到近邻直接攻击时反击，每回合最多一次"
+    "description": "受到近邻直接攻击时反击，同时受到多次攻击只触发一次"
   },
   "camp": {
     "name": "营垒",
@@ -196,7 +196,7 @@ export const STATUS_LIBRARY = {
     "priority": 27,
     "description": "普攻附加谋略威力20%的伤害，受军纪抵御，并续叠灼烧"
   },
-  "heavyAttack": {"name":"重击","icon":"sword","tone":"buff","priority":15,"description":"限次物理主动普攻伤害提高50%，主目标尝试混乱1回合；遵守控制保护，范围普攻仅消耗一次，战法、反击、谋略普攻、城门和诱饵不触发"},
+  "heavyAttack": {"name":"重击","icon":"sword","tone":"buff","priority":15,"description":"限次物理主动普攻伤害提高50%，主目标尝试混乱1天；遵守控制保护，范围普攻仅消耗一次，战法、反击、谋略普攻、城门和诱饵不触发"},
   "attackOrb": {
     "name": "强化普攻",
     "icon": "target",
@@ -216,7 +216,7 @@ export const STATUS_LIBRARY = {
     "icon": "move",
     "tone": "buff",
     "priority": 30,
-    "description": "移速增加25个百分点；有效移速最多100%（每回合1格）"
+    "description": "移速增加25个百分点；有效移速最多100%"
   },
   "valor": {
     "name": "奋战",
@@ -244,7 +244,7 @@ export const STATUS_LIBRARY = {
     "icon": "target",
     "tone": "debuff",
     "priority": 5,
-    "description": "每步损失5战意，最低降至零",
+    "description": "持续损失战意，最低降至零",
     "amount": 5
   },
   "intentSuppression": {
@@ -292,7 +292,7 @@ export const STATUS_LIBRARY = {
     "icon": "shield",
     "tone": "buff",
     "priority": 5,
-    "description": "获得后潜行，最多12回合；进入敌方拦截范围即攻击拦截部队并显形，首击并使目标混乱1回合；攻击、施法或受伤提前显形",
+    "description": "获得后潜行，最多2天；进入敌方拦截范围即攻击拦截部队并显形，首击并使目标混乱1天；攻击、施法或受伤提前显形",
     "duration": 12,
     "confuseDays": 1
   },

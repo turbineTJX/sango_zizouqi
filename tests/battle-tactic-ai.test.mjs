@@ -46,7 +46,7 @@ for(const side of [0,1]){
   assert.equal(choose(v).target,ally);
   u.skillReady.assist=20;expect('pursuitCut');u.skillReady.assist=0;
   step(b);assert.deepEqual(u.tacticCasts,{assist:1});assert.ok(shieldAmount(b,ally)>0);
-  assert.equal(choose(v),null);validateSave(structuredClone(state));
+  assert.equal(u.tacticRecoveryUntil,b.tick);assert.equal(choose(v)?.skill.id,'pursuitCut');validateSave(structuredClone(state));
  });
 }
 
@@ -167,8 +167,8 @@ test('同一攻门位置，投石胜过普通护卫，危急时先驰援。陆�
    assert.equal(choose(v).skill.id,'assist');
    step(b);assert.equal(u.tacticCasts.assist,1);
    assert.equal(tacticUsesLeft(u,skill),0);
-   const until=u.tacticRecoveryUntil;
-   while(b.tick<until){assert.equal(u.tacticCasts.bombard,undefined);step(b);}
+   assert.equal(u.tacticRecoveryUntil,b.tick);assert.equal(u.tacticCasts.bombard,undefined);
+   step(b);
    assert.equal(u.skillCasts,2);
    assert.deepEqual(u.tacticCasts,{assist:1,bombard:1});
   }

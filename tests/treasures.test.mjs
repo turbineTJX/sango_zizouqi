@@ -159,8 +159,8 @@ test('defensive treasures use a single reduction and independently expiring sour
  assert.ok(Math.abs(unitAttributes(u,b).damageReduction-.2)<1e-8);
  setStatus(b,u,'ward',2,{percent:50,sourceId:u.id,sourceSkillName:'短时减伤'});assert.equal(unitAttributes(u,b).damageReduction,.5);
  b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.percent,20);
- b.tick=7;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sources.length,1);
- b.tick=9;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'ward'));
+ b.tick=25;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sources.length,1);
+ b.tick=49;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'ward'));
 });
 test('former treasure specialists use ordinary discovery and capture chances',()=>{
  for(const id of ['person-277','person-51','person-402','person-152','person-204','person-525','person-117','person-242']){
@@ -255,11 +255,11 @@ test('one officer activates both native and book-boosted three-point bonds',()=>
 test('first real entry grants each status once; preview, reserves and save reload cannot refresh it',()=>{
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='entry')){
   const draft=defaultCustomBattle();draft.ownTeam[0].treasureId=id;const s=generateBattle(draft),u=s.battle.sides[0].units.find(u=>u.id===draft.ownTeam[0].id);assert.equal(firstEntry(u),undefined);lockDeployment(s.battle);assert.equal(firstEntry(u).id,id);assert.ok(hasStatus(s.battle,u,d.status));validateSave(structuredClone(s));
-  const entry=structuredClone(firstEntry(u)),copy=validateSave(structuredClone(s));for(let i=0;i<d.steps+2;i++){stepBattle(s.battle,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});}assert.deepEqual(s.battle,copy.battle);assert.equal(firstEntry(u).tick,entry.tick);assert.ok(!hasStatus(s.battle,u,d.status)||u.statuses[d.status]?.sourceTreasure!==id);
+  const entry=structuredClone(firstEntry(u)),copy=validateSave(structuredClone(s));for(let i=0;i<(d.steps>6?48:24)+2;i++){stepBattle(s.battle,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});}assert.deepEqual(s.battle,copy.battle);assert.equal(firstEntry(u).tick,entry.tick);assert.ok(!hasStatus(s.battle,u,d.status)||u.statuses[d.status]?.sourceTreasure!==id);
  }
 });
 test('stronger ordinary status expires independently and withdrawal preserves other sources',()=>{
- const s=battle('liangzhou'),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'ward',2,{percent:40,sourceId:u.id,sourceSkillName:'营垒测试'});assert.equal(u.statuses.ward.percent,40);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sourceTreasure,'liangzhou');assert.equal(u.statuses.ward.until,7);
+ const s=battle('liangzhou'),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'ward',2,{percent:40,sourceId:u.id,sourceSkillName:'营垒测试'});assert.equal(u.statuses.ward.percent,40);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sourceTreasure,'liangzhou');assert.equal(u.statuses.ward.until,25);
  setStatus(b,u,'ward',10,{percent:40,sourceId:u.id,sourceSkillName:'常规营垒'});u.withdrawing=true;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sourceSkillName,'常规营垒');assert.equal(u.statuses.ward.sources,undefined);assert.equal(firstEntry(u).removed,true);
 });
 test('one-time aid uses only real wounds and persists across saves; treasure shield is independent',()=>{

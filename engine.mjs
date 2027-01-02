@@ -1,3 +1,4 @@
+import {DAY,skillDuration,dailyRate} from './skill-time.mjs';
 import {validFieldBonds,validRushAdvance,savedStunDuration} from './field-save.mjs';
 import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
@@ -62,14 +63,14 @@ import {validateMapDocument} from './battle-map-document.mjs';
 import {arrivalConditionMet,sameArrivalCondition} from './reinforcement-arrival.mjs';
 import {applyBattleEvents,validBattleEventStatus} from './battle-events.mjs';
 import {validRelationshipScores,validRelationshipTypes} from './relationships.mjs';
-import {hexDistance, insideHexGrid, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
+import {sideCell,hexDistance, insideHexGrid, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
 import {tacticShapeTargets,tacticShapeCells} from './tactic-positioning.mjs';
 import {createTacticAim,tacticAimTargets,validTacticAim} from './tactic-aim.mjs';
 import {reserveEntryCells,validReserveEntryPoint,planReserveEntriesAI} from './reserve-entry.mjs';
 import { TROOPS, unitAttributes, disciplineDuration, isRear } from './unit-stats.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {intentIncome, hasPassive, initialPassiveState, moved as recordMovement, recordBasicAttack, passiveDamageMultiplier, passiveDamageTaken, supportMultiplier, SKILL_ROUTES, commonRouteName} from './passives.mjs';
-import {TACTIC_RECOVERY_STEPS,tacticUsesLeft,tacticReadyAt,tacticSlot,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
+import {tacticRecovery,TACTIC_RECOVERY_STEPS,reduceCooldowns,tacticUsesLeft,tacticReadyAt,tacticSlot,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
 import {changeMerit, emptyContribution, recordContribution, battleMerit, battleMeritResult, meritChangeText, validMeritGrowth} from './progression.mjs';
 import {allLearnedTacticIds,initializeTacticLearning} from './tactic-learning.mjs';
 import { blockedTerrain, gateTarget, canOccupy, canTraverseTerrain, terrainAt, BATTLE_TERRAINS } from './battlefield.mjs';
@@ -103,7 +104,7 @@ import {availableBattleCommanders,STRATAGEMS,OFFICER_STRATAGEMS,officerStratagem
 export {STRATAGEMS,OFFICER_STRATAGEMS,officerStratagems} from './stratagems.mjs';
 import {makeOfficer,TACTICS,chooseArmyAdvisor} from './battle-roster.mjs';
 export {makeOfficer,TACTICS,chooseArmyAdvisor,armyTroops};
-export const COMMAND_RESOURCE = { capacity:9000 };
+export const COMMAND_RESOURCE = { capacity:500*DAY };
 export function armyCommanders(army) {
   return ['leader','advisor'].flatMap(role=>{const u=army.units.find(u=>u.id===army[role]&&u.troops>0);return u?[{id:u.id,name:u.name,role,armyId:army.id,leadership:u.leadership,intellect:u.intellect,politics:u.politics,charm:u.charm??OFFICER_BY_ID[u.id]?.charm}]:[];});
 }
@@ -111,12 +112,13 @@ export const armyStratagems = army => [...new Set(armyCommanders(army).flatMap(c
 export const battleCommanders = (b,side=0) => availableBattleCommanders(b.sides[side],b.tick);
 export const battleStratagemSource = (b,key,side=0) => battleStratagemProfile(b,key,side);
 export const battleStratagems = (b,side=0) => [...new Set(battleCommanders(b,side).flatMap(commanderStratagems))].filter(key=>STRATAGEMS[key].scope.anchor!=='provider'||battleStratagemSource(b,key,side));
+export const commandIncome=(b,side=0)=>Math.round(commandIntellect(b,side)*(1+.1*baseBonus(b,side,'bondWarlord')));
 export const commandIntellect = (b,side=0) => b.sides[side].retreat ? 0 : Math.round(activeUnits(b,side).filter(u=>!u.withdrawing).reduce((n,u)=>n+u.intellect*bondCommandMultiplier(b,u),0));
 // Shared effect entry point; fixed loadouts decide whether a battle can cast it.
 export function applyDecoyProtection(b,u,s,source={}){
   createDecoy(b,u,source);
   if(!s.stasisDays||u.hp/u.maxHp>s.stasisHealth||hasStatus(b,u,'stasisLock'))return false;
-  setStatus(b,u,'stasis',s.stasisDays,source);setStatus(b,u,'stasisLock',s.stasisLockDays,source);return true;
+  setStatus(b,u,'stasis',DAY,source);setStatus(b,u,'stasisLock',3*DAY,source);return true;
 }
 export function attackRange(b,u) {return unitAttributes(u,b).range;}
 export {battleWounded};
@@ -595,7 +597,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const key={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'invincible',ambush:'stealth',shield:'shield',cleanse:'resolve',stun:'stun'}[effect];
         const wasActive=hasStatus(b,u,key),shieldBefore=effect==='shield'?shieldAmount(b,u):0;
         const source={sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,sourceCommand:command,castTick:b.tick,duration:steps,...(protectionDiscipline!==null?{protectionDiscipline}:{})};
-        if(effect==='stun')applyControl(b,u,steps,key,source);
+        if(effect==='stun'){if(!applyControl(b,u,steps,key,source))continue;}
         else if(!(effect==='cleanse'&&hasStatus(b,u,'resolve')&&u.statuses.resolve.until>=b.tick+steps+1))setStatus(b,u,key,steps,{...source,...(effect==='shield'?{amount:fortifyShield(b,u,profile,targetId).amount,source:'command:'+command,label:strategy.name}:{})});
         if(effect==='shield'){
           const layer=u.statuses.shield?.layers.find(l=>l.sourceCommand===command&&l.castTick===b.tick);
@@ -606,7 +608,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         }
         const extended=effect==='rapidAdvance'&&wasActive&&u.statuses[key]?.sourceCommand===command&&u.statuses[key].castTick===b.tick;
         if(provider&&provider!==u&&(removed>0||hasStatus(b,u,key)&&(!wasActive||extended||effect==='shield'&&shieldAmount(b,u)>shieldBefore)))recordContribution(provider,strategy.side===1?'control':'support',1);
-        if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+(extended?'突进续至 ':'')+steps+'回合',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
+        if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+(extended?'突进续至 ':'')+(steps/DAY)+'天',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
       }
     }
     else if(effect==='forceReserve') {
@@ -908,6 +910,27 @@ function combatEffect(b, attacker, target, skill, damage, phase = 'impact', defi
   }
   b.effects.push({ from: attacker.id, to: target.id, damage, skill, phase, visual: definition?.visual || skillVisual(attacker), troop: definition?.id&&definition.id===carriedWeaponTactic(attacker)?attacker.equipment.siege:combatType(attacker), side: attacker.side, name: attacker.name, label: definition?.name || attacker.skill,...(definition?.upgrade?{baseName:definition.baseName,upgrade:definition.upgrade}:{}), fromX: attacker.x, fromY: attacker.y, x: target.x, y: target.y, ...extra });
 }
+const infantry=u=>['spear','halberd'].includes(combatFamily(u));
+const steadyInfantry=(b,u)=>infantry(u)&&holdsLine(b,u)&&!turned(b,u);
+// The escort must be in contact with both units to prevent an exposed flank.
+function screened(b,t,u){
+  return b.sides[t.side].units.some(g=>distance(g,t)===1&&distance(g,u)===1&&steadyInfantry(b,g));
+}
+export function formationDamageFactor(b,u,t,{skill,allowCounter,adjacent}){
+  if(u.side===t.side||turned(b,u))return 1;
+  const family=combatFamily(u);
+  if(family==='cavalry'&&isRear(t)){
+    const covered=b.sides[t.side].units.some(g=>g.deploymentBehavior?.guardId===t.id&&distance(g,t)===1&&steadyInfantry(b,g));
+    if(covered)return .75;
+    return !skill&&allowCounter?(u.deploymentBehavior?.flank?1.25:1.1):1;
+  }
+  if(family==='archer'&&!adjacent&&allowCounter&&infantry(t)){
+    const cover=formationPeer(b,u,'screen');
+    if(cover&&sideCell(cover,u.side).x>sideCell(u,u.side).x&&steadyInfantry(b,cover))return skill?1.35:2;
+    if(b.sides[u.side].units.some(g=>distance(g,t)===1&&steadyInfantry(b,g)))return skill?1.1:1.35;
+  }
+  return 1;
+}
 function counters(a,c) { return !!TROOPS[a]&&!!TROOPS[c]&&TROOPS[a].beats===TROOPS[c].family; }
 function settleAttackInterval(b,attacker,interval,earnIntent){
   attacker.cooldown=interval-(attacker.attackCarry||0);
@@ -967,13 +990,13 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const power=skill?tacticPowerValue(own,definition):orb?(orb.skillId==='curse'?own.strategyPower:own.attack+own.martialPower*orbProfile.bonus*(orbTerrain?.damage??1)):intellectual?own.strategyPower*.8:own.attack;
   const adjacent=distance(attacker,target)===1;
   const bowInMelee=adjacent&&combatFamily(attacker)==='archer'&&!skill;
-  const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer';
+  const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer'&&!screened(b,target,attacker);
   const resistance=intellectual?enemy.discipline:enemy.defense*(exposedBow ? 0.5 : 1)*(1-bondDefenseIgnore(b,attacker,target,kind));
   const counter=counters(combatType(attacker),combatType(target))?1.28:counters(combatType(target),combatType(attacker))?.84:1;
-  const pursuitBonus=!skill&&allowCounter&&combatFamily(attacker)==='cavalry'&&isRear(target)?1.35:1;
+  const positioning=formationDamageFactor(b,attacker,target,{skill,allowCounter,adjacent});
   const fireBonus=!skill&&allowCounter&&!orb&&hasStatus(b,attacker,'burningAttack')
     ?own.strategyPower*.2*100/(100+enemy.discipline)*(1-enemy.damageReduction)*passiveDamageTaken(b,target,'intellect',true):0;
-  const base=fireBonus+power*counter*100/(100+resistance)*(1-enemy.damageReduction)*passiveDamageMultiplier(b,attacker,target,kind,!skill)*passiveDamageTaken(b,target,kind,!skill)*pursuitBonus;
+  const base=fireBonus+power*counter*100/(100+resistance)*(1-enemy.damageReduction)*passiveDamageMultiplier(b,attacker,target,kind,!skill)*passiveDamageTaken(b,target,kind,!skill)*positioning;
   const terrain=skill&&definition?(terrainOverride??tacticTerrainEffect(b,attacker,definition,target)):null;
   const heavyBonus=!skill&&allowCounter&&!intellectual&&!target.isDecoy?(heavyRule(b,attacker)?.bonus||0):0;
   const bondCriticalChance=!skill&&allowCounter?bondFinisherCritical(b,attacker,target):0;
@@ -1014,13 +1037,13 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     if(target.hp>0){
       const extra={sourceId:attacker.id,sourceName:attacker.name,sourceSkillName:orbProfile.name,potency:orb.potency};
       if(orb.skillId==='fire')extra.amount=Math.round(own.martialPower*(6/280+.03)*100/(100+enemy.discipline)*scale);
-      setStatus(b,target,orbProfile.status,orbProfile.steps,extra);
+      setStatus(b,target,orbProfile.status,skillDuration(orbProfile.steps),orbProfile.status==='despair'?{...extra,amount:1}:orbProfile.status==='burn'?{...extra,amount:dailyRate(extra.amount,orbProfile.steps)}:extra);
     }
     if(!attack){orb.charges--;if(!orb.charges)delete attacker.statuses.attackOrb;}
   }
   if(!skill&&allowCounter&&!orb&&target.hp>0&&hasStatus(b,attacker,'burningAttack')){
     const fire=attacker.statuses.burningAttack;
-    setStatus(b,target,'burn',6,{sourceId:attacker.id,sourceName:attacker.name,sourceSkillName:fire.sourceSkillName,amount:Math.round(own[fire.powerStat]*fire.rate*100/(100+enemy.discipline)*scale)});
+    setStatus(b,target,'burn',DAY,{sourceId:attacker.id,sourceName:attacker.name,sourceSkillName:fire.sourceSkillName,amount:dailyRate(own[fire.powerStat]*fire.rate*100/(100+enemy.discipline)*scale,6)});
   }
   if (target.hp <= 0) { target.status = 'defeated'; target.action = '溃败'; battleLog(b, `${target.name}所部溃败，战线出现空位。`); }
   if(!definition?.trait&&allowCounter&&damage>0&&attacker.hp>0){
@@ -1080,7 +1103,7 @@ function applyBeautyStatuses(b,attacker,beauty,targets){
   }
 }
 function counterAttack(b,attacker,target){
-  if(!target.withdrawing&&!target.disengage&&!b.sides[target.side].retreat&&target.hp>0&&attacker.hp>0&&distance(attacker,target)===1&&hasStatus(b,target,'riposte')&&target.statuses.riposte.lastTick!==b.tick&&!hasStatus(b,target,'stun')&&!hasStatus(b,target,'confuse')&&!hasStatus(b,target,'disarm')){target.statuses.riposte.lastTick=b.tick;damageUnit(b,target,attacker,true,.55,TACTICS_BOOK.riposte,false,false);}
+  if(!target.withdrawing&&!target.disengage&&!b.sides[target.side].retreat&&target.hp>0&&attacker.hp>0&&distance(attacker,target)===1&&hasStatus(b,target,'riposte')&&target.statuses.riposte.lastTick!==b.tick&&!hasStatus(b,target,'stun')&&!hasStatus(b,target,'confuse')&&!hasStatus(b,target,'disarm')){target.statuses.riposte.lastTick=b.tick;damageUnit(b,target,attacker,true,.22,TACTICS_BOOK.riposte,false,false);}
 }
 function contactTargets(b,u){
   const stats=unitAttributes(u,b);
@@ -1104,7 +1127,7 @@ function basicAttackInner(b,u,target,contacts){
   afterBasic(b,u,target,snap,fieldApi(b));
   if(alive(u)&&gateInReach(b,u)&&rank(b,u.side,'bondSiege')===5)damageGate(b,u,1,null,b.siege.gate,true);
   const heavyHits=heavy?b.effects.slice(begin).filter(e=>e.from===u.id&&!e.skill&&!e.ongoing&&e.damageKind==='force'&&(e.damage>0||e.shieldAbsorbed>0)&&b.sides[1-u.side].units.some(t=>t.id===e.to&&!t.isDecoy)):[];
-  if(heavyHits.length){u.statuses.heavyAttack.charges--;if(!u.statuses.heavyAttack.charges)delete u.statuses.heavyAttack;if(target.hp>0&&heavyHits.some(e=>e.to===target.id))applyControl(b,target,heavy.steps,heavy.control,{sourceId:u.id,sourceName:u.name,sourceSkillName:'先登重击'});statusNotice(b,u,'重击 · 余 '+(u.statuses.heavyAttack?.charges||0)+' 次');}
+  if(heavyHits.length){u.statuses.heavyAttack.charges--;if(!u.statuses.heavyAttack.charges)delete u.statuses.heavyAttack;if(target.hp>0&&heavyHits.some(e=>e.to===target.id))applyControl(b,target,DAY,heavy.control,{sourceId:u.id,sourceName:u.name,sourceSkillName:'先登重击'});statusNotice(b,u,'重击 · 余 '+(u.statuses.heavyAttack?.charges||0)+' 次');}
   traitEvent(b,u,'basic',{target});
 }
 function basicAttackCore(b,u,target,contacts){
@@ -1120,7 +1143,7 @@ function basicAttackCore(b,u,target,contacts){
       contacts=[target,...activeUnits(b,1-u.side).filter(t=>t!==target&&isTargetable(b,t)&&distance(t,target)<=r.range&&distance(u,t)>=stats.minRange&&distance(u,t)<=stats.range).sort((a,c)=>a.id.localeCompare(c.id)).slice(0,r.targets)];
     }
   }
-  if(surprise&&!area){const hp=target.hp;damageUnit(b,u,target,false);if(!target.isDecoy&&target.hp>0&&target.hp<hp){applyControl(b,target,STATUS_DEFINITIONS.stealth.confuseDays,'confuse',{sourceId:u.id,sourceName:u.name,sourceSkillName:'伏兵'});statusNotice(b,u,'破隐一击 · '+target.name+(hasStatus(b,target,'confuse')?'混乱':'坚定抵御'));}return;}
+  if(surprise&&!area){const hp=target.hp;damageUnit(b,u,target,false);if(!target.isDecoy&&target.hp>0&&target.hp<hp){applyControl(b,target,DAY,'confuse',{sourceId:u.id,sourceName:u.name,sourceSkillName:'伏兵'});statusNotice(b,u,'破隐一击 · '+target.name+(hasStatus(b,target,'confuse')?'混乱':'坚定抵御'));}return;}
   if(target.isDecoy)contacts=[];
   if(!area&&contacts.length<2){damageUnit(b,u,target,false);return;}
   // One attack budget, shared across every touching enemy. Resolve all shares
@@ -1136,7 +1159,7 @@ function basicAttackCore(b,u,target,contacts){
     else {effect.sharedTargets=contacts.length;effect.damageShare=1/contacts.length;}
   }
   if(area&&hits.length){hits[0].outcome=tacticOutcome(b,u,before,hits);hits[0].traitEffective=hits.some(e=>e.damage>0||e.shieldAbsorbed>0);}
-  if(area&&surprise&&target.hp>0&&hits.some(e=>e.to===target.id&&e.damage>0))applyControl(b,target,STATUS_DEFINITIONS.stealth.confuseDays,'confuse',{sourceId:u.id,sourceName:u.name,sourceSkillName:'伏兵'});
+  if(area&&surprise&&target.hp>0&&hits.some(e=>e.to===target.id&&e.damage>0))applyControl(b,target,DAY,'confuse',{sourceId:u.id,sourceName:u.name,sourceSkillName:'伏兵'});
   u.morale=Math.min(100,u.morale+3);
   settleAttackInterval(b,u,attack.attributes.attackInterval,true);
   if(hits.some(e=>e.damage>0))resolveBondAttack(b,u,bondComboApi(b));
@@ -1144,18 +1167,24 @@ function basicAttackCore(b,u,target,contacts){
   u.action=area?`飞将 · 范围普攻 ${contacts.length} 队`:`分击 ${contacts.length} 队 · 各分摊 1/${contacts.length}`;
   for(const enemy of attack.targets)counterAttack(b,u,enemy);
 }
+function mirrorResistance(b,u){
+ const tier=rank(b,u.side,'bondMirror');
+ return tier===2?.2:tier===3?.4:0;
+}
 function applyControl(b,u,steps,key='confuse',source={}) {
   if(bondBlocksEffect(b,u,source)||controlBlocked(b,u))return false;
   if(hasStatus(b,u,'resolve')||hasStatus(b,u,'magicImmune')||traitImmune(u,key))return false;
+  const resist=steps>=DAY&&!source.rolled?mirrorResistance(b,u):0;
+  if(resist&&random(b)<resist){statusNotice(b,u,'明镜 · 抵御控制');return false;}
   if(setStatus(b,u,key,steps,source)===false)return false;
-  setStatus(b,u,'resolve',steps+3,{...source,sourceNote:'受控保护'});
+  setStatus(b,u,'resolve',steps+DAY,{...source,sourceNote:'受控保护'});
   return true;
 }
 function spendTactic(b,u,s){
  u.participated=true;u.skillCasts=(u.skillCasts||0)+1;
  u.tacticCasts[s.id]=(u.tacticCasts[s.id]||0)+1;
  u.skillReady[s.id]=b.tick+s.cooldown;
- const before=u.intent;u.intent=Math.max(0,u.intent-s.intentCost);u.tacticRecoveryUntil=b.tick+TACTIC_RECOVERY_STEPS;
+ const before=u.intent;u.intent=Math.max(0,u.intent-s.intentCost);u.tacticRecoveryUntil=b.tick+tacticRecovery(s);
  return {before,cost:s.intentCost,after:u.intent};
 }
 const isMovementTactic=s=>['rush','terror','navalRam'].includes(s.effect);
@@ -1167,7 +1196,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
   const flags=started?castStart(b,u,s,target):original?u.field?.pending||{}:{};
   if(u.field)delete u.field.pending;
   if(flags.cancel||flags.reflect){
-    if(flags.refund){u.tacticRecoveryUntil=b.tick+TACTIC_RECOVERY_STEPS;u.skillReady[s.id]=b.tick+s.cooldown;}
+    if(flags.refund){u.tacticRecoveryUntil=b.tick+tacticRecovery(s);u.skillReady[s.id]=b.tick+s.cooldown;}
     else spendTactic(b,u,s);
     if(flags.cancel)return true;
     const reach=s.geometry&&tacticAimRange(b,u,s,attackRange(b,u));
@@ -1207,12 +1236,16 @@ function finishTacticInner(b,u,s,target,impact=null) {
   const affected=impact?.targets||singleTargets(b,u,target,flags.expand);
   if(affected.length>1)s={...s,areaHit:true};
   const boosted=(n,t=null,kind=null,scalePower=true)=>Math.round(n*(scalePower?factor:1)*(1+bonus/100)*(t?supportMultiplier(u,t,kind):1));
-  const duration=n=>n+(bonus?1:0),effectStart=b.effects.length;
-  const attempt=(t,key,apply)=>{
+  const effectStart=b.effects.length;
+  // A landed disable costs a full day. Power and discipline now affect
+  // the chance of landing it, without producing fractional days.
+  const controlFactor=(key,weight)=>['stun','confuse'].includes(key)?Math.min(.65,.2+.06*weight):
+    ['seal','root','disarm','taunt'].includes(key)?Math.min(.85,.45+.05*weight):1;
+  const attempt=(t,key,apply,weight=6)=>{
     if(t.side!==u.side&&!s.geometry&&!s.areaHit&&!s.reflected&&!isTargetable(b,t,u))return false;
     const immune=bondBlocksEffect(b,t,u)||hasStatus(b,t,'magicImmune')||traitImmune(t,key)||CONTROL_STATUSES.includes(key)&&(hasStatus(b,t,'resolve')||controlBlocked(b,t));
     const resistance=unitAttributes(t,b)[s.category==='intellect'?'discipline':'defense'];
-    const chance=immune?0:effectChance(power,resistance),passed=!immune&&random(b)<chance;
+    const chance=immune?0:effectChance(power,resistance)*controlFactor(key,weight)*(CONTROL_STATUSES.includes(key)?1-mirrorResistance(b,t):1),passed=!immune&&random(b)<chance;
     // A successful roll may still be reflected. Only a landed effect should
     // earn control credit, show success, or interrupt an interception.
     const success=passed&&(!apply||apply());
@@ -1228,10 +1261,13 @@ function finishTacticInner(b,u,s,target,impact=null) {
     if(DURATION_POWER_STATUSES.has(key))steps=powerDuration(steps,power);
     const terrain=terrainFor(t),adjusted=terrain.statuses.includes(key)?Math.max(1,Math.round(steps*noteTerrain(t).factor)):steps;
     const fresh=t!==u&&t.hp>0&&!hasStatus(b,t,key);
-    const lasting=key==='seal'?disciplineDuration(b,t,duration(adjusted)):key==='link'&&s.link?adjusted:duration(adjusted);
+    const weight=key==='seal'?disciplineDuration(b,t,adjusted):adjusted;
+    const lasting=['seal','taunt','magicImmune'].includes(key)?DAY:skillDuration(weight);
+    if(key==='despair')extra={...extra,amount:1};
+    if(['burn','plague','regrowth'].includes(key))extra={...extra,amount:dailyRate(extra.amount,weight)};
     if(key==='magicImmune')for(const negative of NEGATIVE_STATUSES)if(negative!=='hunger')delete t.statuses[negative];
     const apply=()=>setStatus(b,t,key,lasting,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,potency:factor,...extra,...(key==='magicImmune'?{sourceTactic:s.id,castTick:b.tick,duration:lasting,powerSnapshot:power}:{}),...(key==='ward'?{percent:Math.min(80,Math.round(extra.percent*factor))}:{}),...(key==='shield'?{source:u.id+':'+s.id,label:u.name+' · '+s.name}:{})})!==false;
-    const applied=['seal','taunt'].includes(key)?attempt(t,key,apply):apply();
+    const applied=['seal','taunt'].includes(key)?attempt(t,key,apply,weight):apply();
     if(applied&&fresh)recordContribution(u,t.side===u.side?'support':'control',1);
     return applied;
   };
@@ -1261,8 +1297,8 @@ function finishTacticInner(b,u,s,target,impact=null) {
     combatEffect(b,u,t,true,0,'impact',s,{text:`救治 +${amount}`,healing:amount});
   };
   const control=(t,steps,key='confuse')=>{
-    const held=holdsLine(b,t),scaled=duration(powerDuration(steps,power));
-    if(!attempt(t,key,()=>applyControl(b,t,s.category==='intellect'?disciplineDuration(b,t,scaled):scaled,key,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name})))return false;
+    const held=holdsLine(b,t),scaled=powerDuration(steps,power);
+    if(!attempt(t,key,()=>applyControl(b,t,DAY,key,{rolled:true,sourceId:u.id,sourceName:u.name,sourceSkillName:s.name}),s.category==='intellect'?disciplineDuration(b,t,scaled):scaled))return false;
     if(held&&!holdsLine(b,t)){
       signal(t,'拦截中断');
       battleLog(b,`${u.name}「${s.name}」使${t.name}暂时失阵，骑兵可沿空隙突入；其他前排仍能阻挡。`);
@@ -1307,8 +1343,8 @@ function finishTacticInner(b,u,s,target,impact=null) {
         if(removed)signal(t,'战意 −'+removed,{intentDrained:removed});
       },
       advance(t){
-        if(!hasStatus(b,t,'rapidAdvance')||t.statuses.rapidAdvance.until<b.tick+4)
-          setStatus(b,t,'rapidAdvance',3,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,sourceTactic:s.id,castTick:b.tick});
+        if(!hasStatus(b,t,'rapidAdvance')||t.statuses.rapidAdvance.until<b.tick+DAY+1)
+          setStatus(b,t,'rapidAdvance',DAY,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,sourceTactic:s.id,castTick:b.tick});
       },
       heal(t){
         const amount=Math.min(Math.floor(battleWounded(t)*.2),Math.floor(t.initial*.05),t.maxHp-t.hp);
@@ -1416,7 +1452,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
           if(s.remedy)remedy(b,t,s.remedy);
           if(s.shield)status(t,'shield',8,{amount:boosted(t.maxHp*s.shield,t,'shield')});
           if(s.intent&&t!==u)gainIntent(t,boosted(s.intent,t,'intent'),u);
-          if(s.cooldownReduction&&t!==u)for(const id of Object.keys(t.skillReady||{}))t.skillReady[id]=Math.max(b.tick,t.skillReady[id]-boosted(s.cooldownReduction,t,'cooldown'));
+          if(s.cooldownReduction&&t!==u)reduceCooldowns(t,b.tick,1);
           if(s.ward)status(t,'ward',5,{percent:s.ward});
           if(s.valor)status(t,'valor',5);
           if(s.buffs)for(const [key,potency]of Object.entries(s.buffs))if(!hasStatus(b,t,key)||(t.statuses[key].potency??1)<=factor*potency)status(t,key,s.buffSteps,{potency:factor*potency});
@@ -1449,7 +1485,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       combatEffect(b,u,target,true,0,'impact',s,{fromX:from.x,fromY:from.y,text:'诱敌 · 破防'});break;
     }
     case 'harass':{const amount=(hasStatus(b,target,'magicImmune')?0:lowerIntent(target,boosted(24+Math.round(power*.03),null,null,false),u,b));status(target,'weaken',6);if(!hasStatus(b,target,'resolve'))status(target,'disrupted',4);signal(target,`战意 −${amount}`,{intentDrained:amount});break;}
-    case 'relay':for(const a of basicSupportTargets(b,u,s)){heal(a,.07+power/10000,false);for(const id of Object.keys(a.skillReady))a.skillReady[id]=Math.max(b.tick,a.skillReady[id]-boosted(2,a,'cooldown'));status(a,'haste',4);signal(a,'策应 · 冷却缩短');}break;
+    case 'relay':for(const a of basicSupportTargets(b,u,s)){heal(a,.07+power/10000,false);reduceCooldowns(a,b.tick,1);status(a,'haste',4);signal(a,'策应 · 冷却缩短');}break;
     case 'ambush':hit(target,.6);if(target.hp>0){status(target,'slow',6);status(target,'weaken',6);}break;
     case 'seal':if(status(target,'seal',5))signal(target,'封技');break;
     case 'gallop':{
@@ -1517,7 +1553,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     const healing=healLimit(b,u,Math.min(battleWounded(u),u.maxHp-u.hp,Math.floor(Math.min(cap,sustainDamage*sustain.heal)*(hasStatus(b,u,'plague')?1-statusFraction(u,'plague',.5):1))));
     if(healing>0){u.hp+=healing;u.healed=(u.healed||0)+healing;combatEffect(b,u,u,true,0,'impact',s,{text:'吸血救治 +'+healing,healing});}
     const amount=Math.min(surrounded?Math.floor(u.initial*.12):cap,Math.floor(sustainDamage*sustain.shield));
-    if(amount>0){setStatus(b,u,'shield',sustain.steps,{amount,source:u.id+':'+s.id,label:u.name+' · '+s.name});signal(u,'浴血护盾 +'+amount);}
+    if(amount>0){setStatus(b,u,'shield',skillDuration(sustain.steps),{amount,source:u.id+':'+s.id,label:u.name+' · '+s.name});signal(u,'浴血护盾 +'+amount);}
   }
   if(!impact)traitEvent(b,u,'cast',{target});
   const castEvents=b.effects.slice(effectStart).filter(e=>e.from===u.id&&!e.ongoing);
@@ -1725,7 +1761,7 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
   }
   for(const side of [0,1]){
     const resource=side?b.enemyCommand:b,n=rank(b,side,'bondWarlord');
-    resource.commandProgress=Math.min(COMMAND_RESOURCE.capacity*(n>=4?2:1),resource.commandProgress+Math.round(commandIntellect(b,side)*(1+.1*baseBonus(b,side,'bondWarlord'))));
+    resource.commandProgress=Math.min(COMMAND_RESOURCE.capacity*(n>=4?2:1),resource.commandProgress+commandIncome(b,side));
   }
   // Alternate initiative each step so one faction does not always act first.
   const sequence = b.tick % 2 ? [0, 1] : [1, 0];
@@ -1779,7 +1815,7 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
       continue;
     }
     const repairBuilding=unitTactics(unit).some(s=>s.effect==='repair')&&repairTarget(b,unit,Infinity);
-    if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&(unit.skillReady.camp||0)<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1&&isTargetable(b,e))){moveUnit(b,unit,repairBuilding,false,2);continue;}
+    if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&tacticReadyAt(unit,TACTICS_BOOK.camp)<=b.tick&&unit.tacticRecoveryUntil<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1&&isTargetable(b,e))){moveUnit(b,unit,repairBuilding,false,2);continue;}
 
     const guard=!opponent(b,unit)&&!gateInReach(b,unit)&&!tauntTarget(b,unit,attackRange(b,unit))&&!interceptorsAt(b,unit).length&&formationGuardOrder(b,unit);
     if(guard){
@@ -2164,7 +2200,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
             require(validCombinationStatus(b,u,key,status,design,profile),'组合军略状态来源、幅度或时长无效');
           }else if(key==='magicImmune'&&status.sourceTactic){
             const skill=TACTICS_BOOK[status.sourceTactic];
-            require(!status.sourceCommand&&skill?.statusKey===key&&skill.range===0&&status.sourceId===u.id&&allLearnedTacticIds(u).includes(skill.id)&&u.tacticCasts[skill.id]>0&&status.sourceSkillName===skill.name&&Number.isFinite(status.powerSnapshot)&&status.powerSnapshot>=0&&status.potency===powerFactor(status.powerSnapshot)&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&Number.isInteger(status.duration)&&status.duration>=powerDuration(skill.steps,status.powerSnapshot)&&status.duration<=powerDuration(skill.steps,status.powerSnapshot)+1&&status.until===status.castTick+status.duration+1,'御术来源或时长无效');
+            require(!status.sourceCommand&&skill?.statusKey===key&&skill.range===0&&status.sourceId===u.id&&allLearnedTacticIds(u).includes(skill.id)&&u.tacticCasts[skill.id]>0&&status.sourceSkillName===skill.name&&Number.isFinite(status.powerSnapshot)&&status.powerSnapshot>=0&&status.potency===powerFactor(status.powerSnapshot)&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&Number.isInteger(status.duration)&&[DAY,powerDuration(skill.steps,status.powerSnapshot),powerDuration(skill.steps,status.powerSnapshot)+1].includes(status.duration)&&status.until===status.castTick+status.duration+1,'御术来源或时长无效');
           }else if(status.sourceCommand||key==='magicImmune'){
             const strategy=STRATAGEMS[status.sourceCommand],reflected=status.reflected===true;
             const sourceSide=b.sides[strategy?.side===0?u.side:1-u.side];
@@ -2178,7 +2214,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
               ?key==='stun'&&strategy?.effect==='stun'&&status.sourceSkillName==='明镜'&&source?.name===status.sourceName&&source?.bondEntry?.tick<=status.castTick&&sourceSide.field?.full?.bondMirror?.tick<=status.castTick
               :status.reflected===undefined&&source&&status.sourceSkillName===strategy?.name;
             const specialProtection=!!strategy?.disciplineDuration,postControl=key==='resolve'&&strategy?.effect==='stun';
-            const duration=specialProtection&&p?commandProtectionDuration(status.protectionDiscipline,p.power):key==='resolve'?(postControl?p?.duration+3:p?.resolve):p?.duration;
+            const duration=specialProtection&&p?commandProtectionDuration(status.protectionDiscipline,p.power):key==='resolve'?(postControl?p?.duration+DAY:p?.resolve):p?.duration;
             const validDuration=(!specialProtection||Number.isFinite(status.protectionDiscipline)&&status.protectionDiscipline>=0&&status.protectionDiscipline<=100000)&&status.duration===(postControl?p?.duration:duration);
             const expectedKey={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'invincible',ambush:'stealth',cleanse:'resolve',stun:'stun'}[strategy?.effect];
             const actual=key==='stun'?savedStunDuration(b,u,status,duration):duration;
@@ -2192,7 +2228,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
               const validSource=source===u?status.sourceTactic==='breakout'||status.sourceTactic==='rush'&&validRushAdvance(side,u,status.castTick)
                 :status.sourceTactic==='advanceOrder';
               require(status.sourceTactic?source&&validSource&&source.tacticCasts[status.sourceTactic]>0&&
-                status.sourceSkillName===personalTactic(source,status.sourceTactic).name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&status.until===status.castTick+4
+                status.sourceSkillName===personalTactic(source,status.sourceTactic).name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&[4,DAY+1].includes(status.until-status.castTick)
                 :validSwiftStatus(b,u,status),'突进来源或时长无效');
             }
           if(key==='heavyAttack')require(validBondEquipmentStatus(b,u,key,status),'重击次数或来源无效');
@@ -2285,7 +2321,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
       if(e.missed!==undefined)require(validMissedEffect(b,e),'战法落空记录无效');
       if(e.bondCritical!==undefined)require(e.bondCritical==='bondFinisher'&&!e.skill&&!e.ongoing&&e.critical===true&&[.5,1].includes(e.critChance)&&b.sides.flatMap(s=>s.units).some(u=>u.id===e.from&&(u.bondGrowth.levels.bondFinisher||0)>0),'锐锋暴击来源无效');
       else if(e.critical!==undefined||e.critChance!==undefined)require(typeof e.critical==='boolean'&&Number.isFinite(e.critChance)&&e.critChance>=.05&&e.critChance<=.3&&e.skill&&!e.ongoing,'暴击判定无效');
-      if(e.resolution!==undefined){const r=e.resolution;require(r&&Object.hasOwn(CHANCE_EFFECT_NAMES,r.effect)&&Number.isFinite(r.chance)&&typeof r.success==='boolean'&&typeof r.immune==='boolean'&&(r.immune?r.chance===0&&!r.success:r.chance>=.25&&r.chance<=.95),'效果成功判定无效');}
+      if(e.resolution!==undefined){const r=e.resolution;require(r&&Object.hasOwn(CHANCE_EFFECT_NAMES,r.effect)&&Number.isFinite(r.chance)&&typeof r.success==='boolean'&&typeof r.immune==='boolean'&&(r.immune?r.chance===0&&!r.success:r.chance>=(['stun','confuse'].includes(r.effect)?.03:['seal','taunt','root','disarm'].includes(r.effect)?.065:.25)&&r.chance<=.95),'效果成功判定无效');}
       if(e.shieldAbsorbed!==undefined)require(number(e.shieldAbsorbed),'护盾吸收数值无效');
       if(e.outcome!==undefined)require(Array.isArray(e.outcome)&&e.outcome.length<=61&&e.outcome.every(t=>t&&unitIds.has(t.id)&&text(t.name)&&number(t.damage)&&number(t.healing)&&number(t.absorbed)&&typeof t.defeated==='boolean'&&Array.isArray(t.changes)&&t.changes.length<=50&&t.changes.every(s=>text(s,500))),'战法结算记录无效');
       if(e.healing!==undefined)require(number(e.healing),'治疗表现数值无效');
@@ -2427,7 +2463,7 @@ function fieldApi(b){
   capacity:COMMAND_RESOURCE.capacity,
   half:(u,was)=>halfStrength(b,u,was),
   heal:(u,n,label)=>healWounded(b,u,n,true,u,label),
-  burn:(u,t,amount)=>setStatus(b,t,'burn',4,{sourceId:u.id,sourceName:u.name,sourceSkillName:'东风',amount}),
+  burn:(u,t,amount)=>setStatus(b,t,'burn',DAY,{sourceId:u.id,sourceName:u.name,sourceSkillName:'东风',amount:dailyRate(amount,4)}),
   control:(u,t,n,key,name)=>applyControl(b,t,n,key,{sourceId:u.id,sourceName:u.name,sourceSkillName:name}),
   fire(u,t,n){
    if(!u||!alive(t))return;

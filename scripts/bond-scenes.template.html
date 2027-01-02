@@ -397,7 +397,7 @@ function showPrize(g,rank,recipients){
   box.classList.toggle('earned',full);
   const title=full?'已满档':g.cap+' 点满档';
   const button=add.length?'<button class="ui-button" data-complete>试加'+add.map(display).join('、')+'</button>':'';
-  const note=g.special?'每支对应部队首次有机会即可发动额外攻击，此后至少间隔 6 回合。':'';
+  const note=g.special?'每支对应部队首次有机会即可发动额外攻击，此后至少间隔 四分之一天。':'';
   const body=full?(g.special||g.plan):g.actions.at(-1);
   box.innerHTML='<strong>'+title+'</strong><span>'+body+
     (note?'<small>'+note+'</small>':'')+
@@ -427,7 +427,7 @@ function showEffects(g,rank,recipients){
         const moves=disarmMoves(people[n].spear,rank);
         rows.push(line(display(n),moves.length?moves.map(m=>m.name).join('、')+'可使敌军缴械。':'当前没有符合档位的战法，仍享受普攻减伤。'));
       }
-      rows.push(line('缴械','4 回合内下一次普攻落空，仍可移动和施法。被挡后的下一次普攻免疫缴械。对敌招式缴械命中者，自保和支援招式缴械身旁一格的敌军。齐刺独立发动。'));
+      rows.push(line('缴械','六分之一天内下一次普攻落空，仍可移动和施法。被挡后的下一次普攻免疫缴械。对敌招式缴械命中者，自保和支援招式缴械身旁一格的敌军。齐刺独立发动。'));
     }
   }
   if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===4?'全体敌军普攻减弱。首轮倒戈结束后，再下军略能策反两支新部队。':'全体敌军。双方都带近战也能生效。'));

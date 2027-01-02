@@ -1,3 +1,4 @@
+import {skillDuration} from './skill-time.mjs';
 import {concealed} from './field-rules.mjs';
 import {STATUS_LIBRARY,STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES} from './data/design/battle-statuses.mjs';
 import {hexDistance,hexNeighbors} from './hex-grid.mjs';
@@ -37,7 +38,7 @@ export function prepareDecoy(b,u,source={},threshold=.5){
  if(u.hp>0&&u.hp/u.initial<threshold&&createDecoy(b,u,source))u.preparedDecoy.used=true;
  return true;
 }
-export function createDecoy(b,u,source={},duration=STATUS_LIBRARY.decoy.duration){
+export function createDecoy(b,u,source={},duration=skillDuration(STATUS_LIBRARY.decoy.duration)){
  if(u.isDecoy||u.status!=='active'||u.hp<=0||statusOn(b,u,'decoy'))return false;
  const occupied=b.sides.flatMap(s=>s.units).filter(v=>v.status==='active'&&v.hp>0);
  const cell=hexNeighbors(u).map(([x,y])=>({x,y})).find(p=>canOccupy(b,u,p.x,p.y)&&!occupied.some(v=>v.x===p.x&&v.y===p.y));
@@ -63,7 +64,7 @@ export function armEntryStatuses(b,u,skills){
  if(u.entryStatusesApplied)return;
  u.entryStatusesApplied=true;
  for(const s of skills)if(s.effect==='openingAmbush'){
-  u.statuses.stealth={until:b.tick+STATUS_LIBRARY.stealth.duration+1,sourceId:u.id,sourceName:u.name,sourceSkillName:s.name};
+  u.statuses.stealth={until:b.tick+skillDuration(STATUS_LIBRARY.stealth.duration)+1,sourceId:u.id,sourceName:u.name,sourceSkillName:s.name};
   statusNotice(b,u,'伏兵入场');
  }
 }

@@ -86,5 +86,5 @@ test('changing form retains each stock, cooldown and recovery',()=>{
  const refreshed=commandRefresh(u,{strength:.5},10);
  assert.deepEqual(refreshed.restored,{phalanx:2});
  assert.equal(tacticUsesLeft(u,after),1);assert.equal(tacticUsesLeft(u,before),2);
- assert.equal(tacticReadyAt(u,before),25);assert.equal(tacticReadyAt(u,after),20);
+ assert.equal(tacticReadyAt(u,before),16);assert.equal(tacticReadyAt(u,after),10);
 });

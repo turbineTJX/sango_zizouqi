@@ -23,7 +23,7 @@ test('current independent battle mechanics all require explicit appointments',()
 for(const side of [0,1])for(const role of ['leader','advisor'])test('Ji Jun cleans two actual allies, protects them and respects its interval on '+side+'/'+role,()=>{
  const x=scene('person-668',role,side);x.ally.hp-=600;x.ally.battleDamage=600;setStatus(x.b,x.ally,'despair',40);setStatus(x.b,x.other,'seal',40);setStatus(x.b,x.u,'root',40);
  stepBattle(x.b);assert.equal(hasStatus(x.b,x.ally,'despair'),false);assert.equal(hasStatus(x.b,x.other,'seal'),false);assert.ok(hasStatus(x.b,x.u,'root'));assert.ok(hasStatus(x.b,x.ally,'resolve')&&hasStatus(x.b,x.other,'resolve'));
- for(const t of [x.ally,x.other]){const layer=t.statuses.shield.layers.find(l=>l.label.includes('济军'));assert.equal(layer.amount,300);assert.equal(layer.until,x.b.tick+4);}
+ for(const t of [x.ally,x.other]){const layer=t.statuses.shield.layers.find(l=>l.label.includes('济军'));assert.equal(layer.amount,300);assert.equal(layer.until,x.b.tick+25);}
  assert.ok(!x.u.statuses.shield?.layers.some(l=>l.label.includes('济军')),'the untreated third unit receives no remedy shield');
  const used=x.u.traitState['hero-person-668:0'];assert.equal(used.uses,1);stepBattle(x.b);assert.equal(x.u.traitState['hero-person-668:0'].uses,1);resume(x);
 });

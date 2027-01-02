@@ -54,7 +54,7 @@ export function setStatus(b,u,key,duration,extra={}) {
     refreshShield(b,u,layers);return;
   }
   // Independent applications build one bounded fire, not unlimited DOT instances.
-  // Retain the stronger per-layer snapshot; follow-up hits refresh only six steps.
+  // Retain the stronger per-layer snapshot; follow-up hits refresh using the incoming duration.
   if(key==='burn') {
     const current=hasStatus(b,u,'burn')?u.statuses.burn:null;
     const oldBase=current?.baseAmount??0;

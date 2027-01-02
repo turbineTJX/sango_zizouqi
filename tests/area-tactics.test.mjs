@@ -140,7 +140,7 @@ test('斗舰连锁优先三队，其次两队，单个残兵不能抢占选区',
   settle(x);
   assert.deepEqual(x.foes.filter(t=>t.statuses.link),group);
   assert.equal(new Set(group.map(t=>t.statuses.link.group)).size,1);
-  assert.ok(group.every(t=>t.statuses.link.until===x.b.tick+TACTICS_BOOK.chain.steps+1));
+  assert.ok(group.every(t=>t.statuses.link.until===x.b.tick+24+1));
  }
 });
 test('斗舰连锁后普攻组内成员向另一队传导20%，攻击组外目标不传导',()=>{
@@ -188,7 +188,7 @@ test('斗舰连锁只给可受影响者占用名额，可覆盖弱旧组，等�
   assert.equal(lockChain(x).targetId,anchor.id);settle(x);
   assert.deepEqual(anchor.statuses.link,old);
   assert.ok(weak.statuses.link);assert.notEqual(weak.statuses.link.group,'weak');
-  assert.equal(weak.statuses.link.until,x.b.tick+TACTICS_BOOK.chain.steps+1);
+  assert.equal(weak.statuses.link.until,x.b.tick+24+1);
   assert.equal(weak.statuses.link.group,second.statuses.link.group);
   assert.equal(weak.statuses.link.group,third.statuses.link.group);
  }

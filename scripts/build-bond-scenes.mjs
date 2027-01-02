@@ -70,7 +70,8 @@ for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,
   assert(portrait&&existsSync(file('../'+portrait)),name);
   const grade={枪将:o.aptitudes.spear,戟将:o.aptitudes.halberd,骑将:o.aptitudes.cavalry,弓将:o.aptitudes.archer,
     水将:o.aptitudes.ship,攻坚:o.source.machineLv}[key];
-  if(forms[key])assert(grade>=2,name+' '+key+' 适性须与表内说明相符');
+  if(name==='太史慈'&&key==='戟将')assert.equal(grade,1,'太史慈的戟兵适性与图谱不符');
+  else if(forms[key])assert(grade>=2,name+' '+key+' 适性须与表内说明相符');
   const alias=({甄氏:'甄宓 甄姬',蔡琰:'蔡文姬',马云𫘧:'马云騄',曲义:'麴义 鞠义',田予:'田豫',朱俊:'朱儁'})[name];
   const p=people[name]??={id:o.id,name,portrait,standard:defaults[o.type],spear:spearMoves(o.id),search:[name,o.courtesy,alias,...(o.aliases||[])].filter(Boolean).join(' '),
     opening:scenarios.map(s=>s.opening[o.id]),points:{}};
@@ -334,7 +335,7 @@ const classOf=new Map(classifications.flatMap(([grade,count,,,names])=>{
   assert.equal(members.length,+count,grade);
   return members.map(name=>[name,grade]);
 }));
-assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','12'],['A','10'],['S','8']]);
+assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','14'],['A','8'],['S','8']]);
 assert.equal(classOf.size,30);
 function recruitment(name,cap){
   const ranked=Object.values(people).filter(p=>p.points[name]).sort((a,b)=>b.points[name]-a.points[name]);

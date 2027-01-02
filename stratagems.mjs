@@ -1,3 +1,4 @@
+import {DAY,orderDuration,dayCount,refreshDays} from './skill-time.mjs';
 import {orderSummary} from './officer-commands.mjs';
 import {percentText} from './number-rules.mjs';
 import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
@@ -29,8 +30,8 @@ export function stratagemProfile(key,holder,bondBonus=0){
  const bondStrength=0;
  const strength=(s.baseStrength??baseStrength[effect]??1)*(s.scaling==='strength'?power:1);
  const combination=s.combination?combinationProfile(s,power):null;
- const duration=combination?Math.max(...[...combination.benefits,...combination.penalties].map(e=>e.steps)):s.scaling==='duration'?Math.max(1,Math.round(s.duration*power)):s.duration;
- return {key,count:s.baseCount??0,bondStrength,id:u.id,name:u.name,role:holder.role||'leader',leadership:u.leadership,intellect:u.intellect,power,score,weights,strength:effect==='forceReserve'?Math.round(strength):strength,duration,resolve:effect==='cleanse'?Math.max(1,Math.round(s.resolve*power)):0,cooldown:s.cooldown,...(effect==='heal'?{woundedRecovery:Math.min(1,s.woundedRecovery*power)}:{}),...(combination?{combination}:{})};
+ const duration=combination?Math.max(...[...combination.benefits,...combination.penalties].map(e=>e.steps)):['invincible','stun','magicImmunity','holdFirm','fireSignal'].includes(effect)&&s.duration?DAY:Math.min(s.cooldown-DAY,orderDuration(s.duration,s.scaling==='duration'?power:1));
+ return {key,count:s.baseCount??0,bondStrength,id:u.id,name:u.name,role:holder.role||'leader',leadership:u.leadership,intellect:u.intellect,power,score,weights,strength:effect==='forceReserve'?Math.round(strength):strength,duration,resolve:effect==='cleanse'?orderDuration(s.resolve,power):0,cooldown:s.cooldown,...(effect==='heal'?{woundedRecovery:Math.min(1,s.woundedRecovery*power)}:{}),...(combination?{combination}:{})};
 }
 export function selectStratagemSource(commanders,key,bondBonus=0){
  return (commanders||[]).filter(c=>commanderStratagems(c).includes(key)).map(c=>stratagemProfile(key,c,bondBonus)).sort((a,b)=>b.power-a.power||Number(a.role!=='leader')-Number(b.role!=='leader')||a.id.localeCompare(b.id))[0]||null;
@@ -50,20 +51,20 @@ export function stratagemEffectSummary(p){
  // compare this commander's strength to the same order at its base power.
  const amount=p.power<.75?'少量':p.power>=1.25?'大量':'';
  if(p.key==='sowDiscord')return '削减至多两队战意，战意差越大削减越多';
- if(p.key==='holdFirm')return '大幅减伤 '+p.duration+' 回合，被多队近战贴住或解控时更强。仅解控时获得坚定';
+ if(p.key==='holdFirm')return '大幅减伤 '+dayCount(p.duration)+' 天，被多队近战贴住或解控时更强。仅解控时获得坚定';
  if(p.key==='shareIntent')return '将富余战意分给至多两队';
  if(orderSummary(p))return orderSummary(p);
  const s=STRATAGEMS[p.key],effect=s.effect||p.key,percent=percentText;
- const text={shield:'中心和相邻友军获'+amount+'护盾，外圈盾量较少',heal:'救回'+amount+'伤兵，救治成功可扑火',cleanse:'驱散异常 · 坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength,tacticRefresh:'恢复战法次数 · 冷却 −'+percent(p.strength),catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧敌军，对舰船火势更强',invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进，中心和相邻可续战法突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
- const duration=s.disciplineDuration?commandProtectionDuration(0,p.power)+'～'+commandProtectionDuration(Infinity,p.power):p.duration;
- return text+(duration?' · '+duration+' 回合':'');
+ const text={shield:'中心和相邻友军获'+amount+'护盾，外圈盾量较少',heal:'救回'+amount+'伤兵，救治成功可扑火',cleanse:'驱散异常 · 坚定 '+dayCount(p.resolve)+' 天',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength,tacticRefresh:'恢复战法次数 · 冷却 −'+refreshDays(p.strength)+'天',catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧敌军，对舰船火势更强',invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进，中心和相邻可续战法突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
+ const duration=s.disciplineDuration?dayCount(commandProtectionDuration(0,p.power))+'～'+dayCount(commandProtectionDuration(Infinity,p.power)):dayCount(p.duration);
+ return text+(duration?' · '+duration+' 天':'');
 }
 export function stratagemEffectText(p){
- if(p?.combination)return p.name+'（统'+p.leadership+'／智'+p.intellect+'） · '+stratagemScopeText(STRATAGEMS[p.key])+' · '+combinationText(p)+' · 冷却 '+p.cooldown+' 回合';
+ if(p?.combination)return p.name+'（统'+p.leadership+'／智'+p.intellect+'） · '+stratagemScopeText(STRATAGEMS[p.key])+' · '+combinationText(p)+' · 冷却 '+dayCount(p.cooldown)+' 天';
  if(!p)return '无符合任职条件的提供者';const s=STRATAGEMS[p.key],e=s.effect||p.key,percent=percentText;
- const cooldown=' · 冷却 '+p.cooldown+' 回合';
+ const cooldown=' · 冷却 '+dayCount(p.cooldown)+' 天';
  if(orderSummary(p))return p.name+' · '+stratagemScopeText(s)+' · '+orderSummary(p)+cooldown;
- const detail=({shield:'中心和相邻友军获兵力上限 '+percent(p.strength)+' 的护盾，外圈 '+percent(outerShieldStrength(p)),heal:'救回本场可救伤兵的'+percent(p.woundedRecovery)+'，每队最多恢复兵力上限的'+percent(p.strength)+'，实际救回伤兵的部队解除灼烧，火场仍在',cleanse:'驱散全部战斗异常（保留缺粮），获得坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength+'，溃败或离场后不补名额',tacticRefresh:'刷新已抵达存活部队全部主动战法次数（含专属），剩余冷却缩短 '+percent(p.strength),catastrophe:'敌我皆受影响；全战场随机 '+s.strikes+' 道雷火，半径 '+s.strikeRadius+' 格；每次伤害 '+percent(p.strength*(s.randomDamage?.min||0))+'～'+percent(p.strength*(s.randomDamage?.max||0))+' 初始兵力',blockade:'阻止敌方预备队正常补位，可用奇兵突入突破',firestorm:'施加灼烧，总火势 '+percent(p.strength)+'，按全部合法在场敌军分摊',invincible:'军阵无敌，仍可行动',ambush:'伏兵，接敌首击使目标混乱',stun:'眩晕，停止行动并打断战法',rapidAdvance:'突进，移动力+1、无视普通拦截。中心和相邻部队的战法突进可续至军略时长，不累加',magicImmunity:'魔免，驱散战斗异常，仅承受物理普攻',eightFormation:'奇阵每场一次，按目标军纪判定异常（10%～60%），异常持续 '+s.zone?.statusSteps+' 回合'})[e];
- const duration=s.disciplineDuration?' · 按受益者军纪持续 '+commandProtectionDuration(0,p.power)+'～'+commandProtectionDuration(Infinity,p.power)+' 回合':p.duration?' · '+p.duration+' 回合':'';
+ const detail=({shield:'中心和相邻友军获兵力上限 '+percent(p.strength)+' 的护盾，外圈 '+percent(outerShieldStrength(p)),heal:'救回本场可救伤兵的'+percent(p.woundedRecovery)+'，每队最多恢复兵力上限的'+percent(p.strength)+'，实际救回伤兵的部队解除灼烧，火场仍在',cleanse:'驱散全部战斗异常（保留缺粮），获得坚定 '+dayCount(p.resolve)+' 天',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength+'，溃败或离场后不补名额',tacticRefresh:'刷新已抵达存活部队全部主动战法次数（含专属），独立冷却缩短 '+refreshDays(p.strength)+' 天，保留调息',catastrophe:'敌我皆受影响；全战场随机 '+s.strikes+' 道雷火，半径 '+s.strikeRadius+' 格；每次伤害 '+percent(p.strength*(s.randomDamage?.min||0))+'～'+percent(p.strength*(s.randomDamage?.max||0))+' 初始兵力',blockade:'阻止敌方预备队正常补位，可用奇兵突入突破',firestorm:'施加灼烧，总火势 '+percent(p.strength)+'，按全部合法在场敌军分摊',invincible:'军阵无敌，仍可行动',ambush:'伏兵，接敌首击使目标混乱',stun:'眩晕，停止行动并打断战法',rapidAdvance:'突进，移动力+1、无视普通拦截。中心和相邻部队的战法突进可续至军略时长，不累加',magicImmunity:'魔免，驱散战斗异常，仅承受物理普攻',eightFormation:'奇阵每场一次，按目标军纪判定异常（10%～60%），异常持续 1 天'})[e];
+ const duration=s.disciplineDuration?' · 按受益者军纪持续 '+dayCount(commandProtectionDuration(0,p.power))+'～'+dayCount(commandProtectionDuration(Infinity,p.power))+' 天':p.duration?' · '+dayCount(p.duration)+' 天':'';
  return p.name+'（统'+p.leadership+'／智'+p.intellect+'） · '+stratagemScopeText(s)+' · '+detail+duration+(s.shipFireBonus?' · 对舰船火势 +'+percent(s.shipFireBonus):'')+cooldown+(s.maxUses?' · 每场'+s.maxUses+'次':'');
 }

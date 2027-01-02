@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {personalTactic,setStatus} from '../tactics.mjs';
+import {isTargetable} from '../engagement.mjs';
+import {fieldUnits} from '../field-rules.mjs';
 import {statusOn} from '../battle-status-rules.mjs';
-import {battleReadyTactic,stepBattle,lockDeployment,validateSave} from '../engine.mjs';
+import {COMMAND_RESOURCE,battleReadyTactic,stepBattle,lockDeployment,validateSave} from '../engine.mjs';
 import {battleTacticDetailMarkup,commandRallyPreview,battleUnitSummary} from '../battle-info.mjs';
 import {rallyCandidate,rallyUpgrades} from '../field-tactics.mjs';
 import {plans,prepareLineup} from '../scripts/player-lineups.mjs';
@@ -115,13 +117,14 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  assert.equal(lockDeployment(b),null);
  const {observe,timeline}=tempoObserver();
  observe(s,'start');
- while(b.tick<21&&!b.result){stepBattle(b,{aiSides:[1],pauseForReinforcements:false});observe(s,'step');}
+ while(b.commandProgress<COMMAND_RESOURCE.capacity&&!b.result){stepBattle(b,{aiSides:[1],pauseForReinforcements:false});observe(s,'step');}
  assert.equal(lead.tacticCasts.wildfire,1);
  const before=structuredClone(b);
  assert.ok(commandRallyPreview(b).includes('周瑜的燎原'));
  assert.deepEqual(b,before);
  const cold=structuredClone(b),zhou=cold.sides[0].units.find(u=>u.id===lead.id);
- const lit=cold.sides[1].units.filter(t=>statusOn(cold,t,'burn'));
+ const lit=fieldUnits(cold,1).filter(t=>isTargetable(cold,t)&&statusOn(cold,t,'burn'));
+ assert.ok(lit.length>=2);
  for(const t of lit.slice(1))delete t.statuses.burn;
  assert.equal(rallyCandidate(cold,zhou),undefined);
  assert.match(Object.fromEntries(battleUnitSummary(cold,zhou))['军略重整'],/还需点燃 1 队/);
@@ -135,7 +138,7 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  assert.equal(lead.skillReady.wildfire,undefined);
  assert.ok(!commandRallyPreview(b).includes('周瑜的燎原'));
  const second=validateSave(structuredClone(s)).battle;
- while(b.tick<35&&!b.result){
+ while(b.tick<before.tick+24&&!b.result){
   for(const battle of [b,second])stepBattle(battle,{aiSides:[1],pauseForReinforcements:false});
   observe(s,'step');
  }

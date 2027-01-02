@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 import {rank,baseBonus,fieldSide,fieldUnits,pointsOf,nativePointsOf,partnerIds,alive,inOrder,heavyFirst,inCover,receipt,contributes,turned,ready} from './field-rules.mjs';
 import {appendBattleLog} from './battle-log.mjs';
@@ -93,7 +94,7 @@ export function charm(b,side,hit=null){
  if(full)state.charmed=true;
  for(const t of targets){
   if(!full)t.field.dividedAt=b.tick;
-  t.field.turnedUntil=b.tick+(full?8:4);t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
+  t.field.turnedUntil=b.tick+(full?2:1)*DAY;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
  }
  const source=fieldUnits(b,side).find(v=>nativePointsOf(v).bondCharm===2);
  receipt(b,side,'bondCharm',source,targets,'倒戈 '+targets.map(t=>t.name).join('、'));
@@ -116,7 +117,7 @@ export function fieldFatal(b,u,n){
  if(!contributes(b,u))return n;
  if(!u.field.standUntil&&pointsOf(u).bondDefiant&&rank(b,u.side,'bondDefiant')===4){
   u.field.standUntil=b.tick+8;
-  receipt(b,u.side,'bondDefiant',u,[u],'死守 8 回合');
+  receipt(b,u.side,'bondDefiant',u,[u],'死守三分之一天');
   return u.hp-1;
  }
  if(!u.field.revived&&rank(b,u.side,'bondMercy')===4){

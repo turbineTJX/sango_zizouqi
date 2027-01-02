@@ -26,10 +26,10 @@ try{
  await page.locator('#import-file').setInputFiles({name:'lasting-bonds.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))});await page.locator('#battle-board').waitFor();
  if(await page.locator('.modal-backdrop').count())await page.keyboard.press('Escape');
  for(const [key,name] of [['bondMartial','骁勇'],['bondDisciplineBreak','乱纪'],['bondEnfeeble','折威']]){
-  const row=page.locator('#battle-bonds [data-id="'+key+'"]').first();assert.ok(await row.isVisible());assert.equal(await row.getAttribute('data-bond-name'),name);await row.click();assert.match(await page.locator('.modal').innerText(),key==='bondMartial'?/激活期间常驻/:/首次满足条件.*180战斗回合/);await page.screenshot({path:out+'/'+key+'.png',fullPage:true});await page.keyboard.press('Escape');
+  const row=page.locator('#battle-bonds [data-id="'+key+'"]').first();assert.ok(await row.isVisible());assert.equal(await row.getAttribute('data-bond-name'),name);await row.click();assert.match(await page.locator('.modal').innerText(),key==='bondMartial'?/激活期间常驻/:/首次满足条件.*七天半/);await page.screenshot({path:out+'/'+key+'.png',fullPage:true});await page.keyboard.press('Escape');
  }
  await page.locator('#battle-board [data-unit="'+target.id+'"]').click();
- for(const key of ['armorBreak','disciplineDown','powerDown'])assert.match(await page.locator('[data-status="'+key+'"]').innerText(),/剩余 180 战斗回合/);
+ for(const key of ['armorBreak','disciplineDown','powerDown'])assert.match(await page.locator('[data-status="'+key+'"]').innerText(),/剩余不足8天/);
  await page.screenshot({path:out+'/desktop-statuses.png',fullPage:true});
  await page.setViewportSize({width:844,height:390});await page.locator('[data-status="powerDown"]').scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:out+'/mobile-statuses.png',fullPage:true});
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,bonds:3,onceDebuffs:3,desktop:true,mobile:true},null,2));console.log('PASS new bond details and opening durations on desktop and mobile');

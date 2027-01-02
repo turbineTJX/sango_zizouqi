@@ -48,7 +48,7 @@ test('real harass disables only its target ZOC, respects resolve, and permits de
     assert.equal(holdsLine(b,front),protectedFront);
     syncFixtureLearning(state);
     const resumed=validateSave(structuredClone(state));
-    for(let i=0;i<8;i++){stepBattle(b);stepBattle(resumed.battle);}
+    for(let i=0;i<25;i++){stepBattle(b);stepBattle(resumed.battle);}
     assert.deepEqual(resumed.battle,b);
     assert.ok(holdsLine(b,front));assert.ok(interceptorsAt(b,charger).length);
   }
@@ -98,15 +98,15 @@ test('nearby wounded front takes priority over a healthy ranged target',()=>{
  stepBattle(b);assert.ok(b.effects.some(e=>e.from===support.id&&e.to===front.id&&!e.skill&&e.damage>0));
 });
 
-test('疑兵公共效果为残血部队避战两回合并保持确定性续战',()=>{
+test('疑兵公共效果为残血部队避战一天并保持确定性续战',()=>{
  // Mirage is absent from current fixed kits. Test its shared effect handler,
  // without granting an unlearned tactic or claiming a legal player cast.
  const {state,b,support,charger,front}=scene();charger.hp=Math.floor(charger.maxHp*.1);charger.battleDamage=charger.maxHp-charger.hp;
  assert.equal(applyDecoyProtection(b,charger,TACTIC_DESIGNS.mirage,{sourceId:support.id}),true);assert.ok(hasStatus(b,charger,'stasis'));assert.ok(!holdsLine(b,charger));
- charger.statuses.burn={until:20,amount:100,baseAmount:100,stacks:1,sourceId:front.id};const hp=charger.hp;
+ charger.statuses.burn={until:30,amount:100,baseAmount:100,stacks:1,sourceId:front.id};const hp=charger.hp;
  for(const u of b.sides.flatMap(s=>s.units)){u.tactics=learnedTacticIds(u);u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,u.skillReady[id]??999]));}
  syncFixtureLearning(state);const resumed=validateSave(structuredClone(state));stepBattle(b);stepBattle(resumed.battle);assert.equal(charger.hp,hp);assert.deepEqual(resumed.battle,b);
- stepBattle(b);stepBattle(b);assert.ok(!hasStatus(b,charger,'stasis'));assert.ok(hasStatus(b,charger,'stasisLock'));assert.ok(charger.hp<hp);
+ for(let n=0;n<24;n++)stepBattle(b);assert.ok(!hasStatus(b,charger,'stasis'));assert.ok(hasStatus(b,charger,'stasisLock'));assert.ok(charger.hp<hp);
 });
 
 test('疑兵公共效果不能绕过共用避战间隔',()=>{

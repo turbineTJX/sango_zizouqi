@@ -1579,7 +1579,7 @@
     "title": "赤壁战果、战斗日志与重试选项",
     "file": "images/player-actions/standalone-report.webp",
     "group": "battle-review",
-    "sample": "赤壁原图第177回合自然结算，核对战后缺职",
+    "sample": "赤壁原图第8天自然结算，核对战后缺职",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -2959,7 +2959,7 @@
     "title": "军略已满，列表显示剩余冷却与本场次数",
     "file": "images/player-actions/stratagem-cooldowns.webp",
     "group": "battle-review",
-    "sample": "官渡原图第50回合，曹操军略冷却，重整旗鼓已使用",
+    "sample": "官渡原图第3天，曹操军略冷却，重整旗鼓已使用",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -2971,7 +2971,7 @@
     "title": "孙刘联军战后补任，可在确认之前查看日志",
     "file": "images/player-actions/standalone-appointments.webp",
     "group": "battle-review",
-    "sample": "赤壁原图第177回合自然结算，核对战后缺职",
+    "sample": "赤壁原图第8天自然结算，核对战后缺职",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -2984,7 +2984,7 @@
     "title": "赤壁战后按战法筛选本场战斗日志",
     "file": "images/player-actions/standalone-journal.webp",
     "group": "battle-review",
-    "sample": "赤壁原图第177回合自然结算，核对战后缺职",
+    "sample": "赤壁原图第8天自然结算，核对战后缺职",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -2997,7 +2997,7 @@
     "title": "同局重试回到原图，可再次调整首发与站位",
     "file": "images/player-actions/standalone-retry-deployment.webp",
     "group": "battle-review",
-    "sample": "赤壁原图第177回合自然结算，核对战后缺职",
+    "sample": "赤壁原图第8天自然结算，核对战后缺职",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -3010,7 +3010,7 @@
     "title": "赤壁自动存档与官渡命名档显示各自地图和阶段",
     "file": "images/player-actions/historical-archives.webp",
     "group": "battle-archives",
-    "sample": "官渡自然交战至第33回合，在同一浏览器另开赤壁",
+    "sample": "官渡自然交战至第2天，在同一浏览器另开赤壁",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -3023,7 +3023,7 @@
     "title": "战役列表显示最近战役的地图、进度与继续入口",
     "file": "images/player-actions/historical-resume.webp",
     "group": "battle-archives",
-    "sample": "官渡自然交战至第33回合，在同一浏览器另开赤壁",
+    "sample": "官渡自然交战至第2天，在同一浏览器另开赤壁",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -3074,7 +3074,7 @@
     "title": "赤壁战况中每批援军的在场数、候补数与预计到达时间",
     "file": "images/player-actions/reinforcement-intel.webp",
     "group": "reinforcements",
-    "sample": "赤壁第24回合，荆州前锋等候补位，刘备追击军尚在途中",
+    "sample": "赤壁第2天，荆州前锋等候补位，刘备追击军尚在途中",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -3087,7 +3087,7 @@
     "title": "赤壁后备序列与仍在路上的刘备、关羽、张飞",
     "file": "images/player-actions/reinforcement-queue.webp",
     "group": "reinforcements",
-    "sample": "赤壁第24回合，荆州前锋等候补位，刘备追击军尚在途中",
+    "sample": "赤壁第2天，荆州前锋等候补位，刘备追击军尚在途中",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -3202,7 +3202,7 @@
     "title": "合肥七日战果、双方逐队贡献与下一战",
     "file": "images/player-actions/lesson-review.webp",
     "group": "lessons",
-    "sample": "合肥守军沿用上一步布阵，守城期限前一回合",
+    "sample": "合肥守军沿用上一步布阵，坚守期限即将结束",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -5376,7 +5376,7 @@
     "title": "从战斗日志筛选本场的攻击记录",
     "file": "images/player-actions/battle-journal-attack.webp",
     "group": "reinforcements",
-    "sample": "赤壁第24回合，荆州前锋等候补位，刘备追击军尚在途中",
+    "sample": "赤壁第2天，荆州前锋等候补位，刘备追击军尚在途中",
     "viewport": {
       "width": 1440,
       "height": 900
@@ -5844,7 +5844,7 @@
     "title": "暂停看姓名，圆点为我军，菱形为敌军，叹号提示兵力低",
     "file": "images/player-actions/paused-names.webp",
     "group": "playtest",
-    "sample": "合肥第 50 回合，李典在桥头施放金城汤池",
+    "sample": "合肥第3天，李典在桥头施放金城汤池",
     "viewport": {
       "width": 1440,
       "height": 900

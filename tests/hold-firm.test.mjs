@@ -26,13 +26,13 @@ function fixture(side=0){
 
 for(const side of [0,1])test('坚壁待变按队结算受围、解控和普通掩护，阵营 '+side,()=>{
  const {b,state,resource,front,rear,hurt,outside,point,profile,cast}=fixture(side);
- const scaled=n=>Math.round(profile.power*n);
+ const scaled=()=>24;
  for(const key of ['stun','confuse','seal'])assert.notEqual(setStatus(b,hurt,key,10),false);
  const preview=areaPreview(b,STRATAGEMS.holdFirm,{point,side});
  assert.deepEqual(new Set(preview.targetIds),new Set([front.id,rear.id,hurt.id]));
  assert.equal(profile.duration,scaled(5));
  const detail=stratagemEffectText(profile);
- for(const text of ['45% 持续 '+scaled(5),'60% 持续 '+scaled(6),'坚定 '+scaled(4)])assert.ok(detail.includes(text));
+ for(const text of ['45% 持续 1 天','60% 持续 1 天','坚定 1 天'])assert.ok(detail.includes(text));
  assert.equal(cast(),null);
  assert.equal(resource.commandProgress,0);
  for(const [unit,percent,base] of [[front,60,6],[rear,45,5],[hurt,60,6]]){

@@ -1,3 +1,4 @@
+import {skillDays,cooldownSteps} from '../../skill-time.mjs';
 // Signature commands reuse the normal area selection, command gauge, effect
 // snapshots and fixed AI trigger order. Each row lists real SP11 identities.
 import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './battle-statuses.mjs';
@@ -19,7 +20,7 @@ function describe(e){
  const magnitude={shield:'兵力上限的'+pct(e.fraction),ward:'直接减伤'+e.percent+'%',valor:'攻击提高'+pct(e.fraction),
   attackHaste:'普攻间隔缩短'+pct(e.fraction),nexus:'谋略威力与军纪提高'+pct(e.fraction),armorBreak:'防御降低'+pct(e.fraction),
   resolve:'免疫控制',haste:'移速提高25个百分点',stealth:'隐蔽接敌，首击混乱',slow:'移动减半'}[e.status];
- return STATUS_DEFINITIONS[e.status].name+'（'+magnitude+'）'+e.steps+'回合';
+ return STATUS_DEFINITIONS[e.status].name+'（'+magnitude+'）'+skillDays(e.steps)+'天';
 }
 function command(id,name,holders,trigger,cooldown,benefits,{penalties=[],cost=0,radius=2,also={}}={}){
  const key='sp11-'+id,who=holders.split(' '),base=STRATAGEM_DESIGNS[trigger];
@@ -30,7 +31,7 @@ function command(id,name,holders,trigger,cooldown,benefits,{penalties=[],cost=0,
   '持续时间和护盾量按施放者统智折算。';
  const weights=trigger==='focused-plan'?{leadership:.3,intellect:.7}:{leadership:.7,intellect:.3};
  S11_COMMANDS[key]={name,description,roster,group:base.group,icon:base.icon,cost:1,side:0,scope:{shape:'circle',radius},
-  effect:base.effect,ai:base.ai,cooldown,weights,scaling:'duration',duration:Math.max(...benefits.map(e=>e.steps)),combination};
+  effect:base.effect,ai:base.ai,cooldown:cooldownSteps(cooldown,3),weights,scaling:'duration',duration:Math.max(...benefits.map(e=>e.steps)),combination};
  for(const person of who){
   if(S11_COMMANDERS.has(person))throw Error('剧本军略重复分配 '+person);
   S11_COMMANDERS.set(person,[key,...(also[person]?[also[person]]:[])]);

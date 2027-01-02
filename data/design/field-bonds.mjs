@@ -6,11 +6,11 @@ export const FIELD_BONDS={
   plan:"把最想连放的战法带上。火计能连烧两次，整队也能连给两轮盾",counter:"分开站，别让同一片人吃两遍范围伤害",
   groups:[["person-267","person-388","person-246"],["person-216"],[]]},
  bondMercy:{
-  name:'仁心',group:'支援',actions:["每 10 回合救回各队现有伤兵的 5%","每 10 回合救回各队现有伤兵的 10%","各队第一次遭致命一击时留 1 兵，立即救回本队全部可救伤兵，原地再战"],
+  name:'仁心',group:'支援',actions:["每5天分12次救回各队现有伤兵的 5%","每5天分12次救回各队现有伤兵的 10%","各队第一次遭致命一击时留 1 兵，立即救回本队全部可救伤兵，原地再战"],
   plan:"把重兵压在最难守的一路，主力倒下时能靠自己的伤兵再顶一轮",counter:"盯住已经起死回生的队伍，集中打第二轮",
   groups:[["person-549","person-532","person-636"],["person-199"],[]]},
  bondEngineer:{
-  name:'巧匠',group:'支援',actions:["全军对护盾的伤害 +25%","全军对护盾的伤害 +50%","全军各带一架自动连弩，每 3 回合独立射击 4 格内一敌，行军或近战时仍能发射，弩矢穿盾"],
+  name:'巧匠',group:'支援',actions:["全军对护盾的伤害 +25%","全军对护盾的伤害 +50%","全军各带一架自动连弩，每天8次独立射击 4 格内一敌，行军或近战时仍能发射，弩矢穿盾"],
   plan:"可以带六队近战推进，接敌前就有六架连弩开火",counter:"利用地形遮蔽，或用重兵替轻兵吸收弩矢",
   groups:[["person-642","person-509","person-290"],["person-166"],[]]},
  bondTiger:{
@@ -18,7 +18,7 @@ export const FIELD_BONDS={
   plan:"给许褚重兵，盾量就跟着变厚。少兵主力可以分守两翼",counter:"用群攻快速耗尽共用盾，再压住代挡者",
   groups:[["person-243","person-457","person-122","person-77","jin","person-610","person-132","person-646","person-242","person-25","person-356","person-547","person-56","person-163","person-641","person-442","person-408","person-87","person-536","person-204","person-107","person-397","person-586","person-156","person-142","person-335","person-640","person-237","person-551","person-336","person-342"],["person-472","person-396"],["chu"]]},
  bondMirror:{
-  name:'明镜',group:'支援',actions:["全军受控时间 −20%","全军受控时间 −40%","全军免疫敌方施加的控制和减益，原样反给施加者，整场有效"],
+  name:'明镜',group:'支援',actions:["整天控制有20%概率抵御","整天控制有40%概率抵御","全军免疫敌方施加的控制和减益，原样反给施加者，整场有效"],
   plan:"主力可以直闯控制阵。敌人想晕我军前锋，自己先被晕住",counter:"换直接伤害和灼烧，避开反制",
   groups:[["person-419","person-292","person-610"],["person-299"],[]]},
  bondEscape:{
@@ -50,7 +50,7 @@ export const FIELD_BONDS={
   plan:"高顺领枪顶在前面，弓弩跟在两格内，贯甲时能互相掩护",counter:"让两队贴住同一名护卫，或让护卫眩晕、混乱、脱离接战，都能拆掉掩护。灼烧不受减伤影响",
   groups:[["person-642","person-509","person-304","person-411","person-428","person-264","person-596","person-567","person-655","person-211","person-662","person-9","person-456"],["person-70","person-38"],["person-170"]]},
  bondCharm:{
-  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的两队 8 回合。上一轮结束后，保持满档施放军略可再策反新目标。跳过眩晕、混乱和本场已倒戈者"],
+  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的两队 2 天。上一轮结束后，保持满档施放军略可再策反新目标。跳过眩晕、混乱和本场已倒戈者"],
   plan:"等上一轮倒戈结束，用军略控制一翼，让貂蝉策反另一翼",counter:"分兵出击，先逼退貂蝉或协助她的同伴",
   groups:[["person-267","person-388","person-301"],["person-425"],[]]},
  bondStrategist:{
@@ -62,7 +62,7 @@ export const FIELD_BONDS={
   plan:"一发狙击打整团，突刺也能打穿密集前排",counter:"拉开队距，蓄势期间离开锁定区域",
   groups:[["person-557","jia","person-447"],["person-558"],[]]},
  bondPoison:{
-  name:'毒士',group:'谋略',actions:["敌军获得的救治量 −20%","敌军获得的救治量 −40%","首次满档时，在场敌军各有 1/8 现役转为伤兵。已有可救伤兵的部队改为 1/4。均禁疗 8 回合"],
+  name:'毒士',group:'谋略',actions:["敌军获得的救治量 −20%","敌军获得的救治量 −40%","首次满档时，在场敌军各有 1/8 现役转为伤兵。已有可救伤兵的部队改为 1/4。均禁疗三分之一天"],
   plan:"开局先削敌军现役，或等敌方出现伤兵后再从后备补满",counter:"把主力放在第二批，待毒发后入场",
   groups:[["person-605","person-462","person-494"],["person-61"],[]]},
  bondDebate:{
@@ -70,11 +70,11 @@ export const FIELD_BONDS={
   plan:"用两位名士封住两队先手，选四位普通论客就能拦四队",counter:"用攒战意快的部队抢先出招，主力稍后进场",
   groups:[["person-123","person-3","person-367","person-307","person-114","person-152","person-265","person-421","person-454","person-493","person-531","person-619","person-475","person-305","person-259","person-191","person-144","person-456","person-450","person-51","person-60"],["person-487","person-283","person-668"],[]]},
  bondMight:{
-  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队普攻连击，骑兵受枪兵强拦时失去连击","武力第一可连击、斩溃和反扫。第二须突进，或第一正贴住本次对手接战，或该对手有眩晕、混乱、破甲、封技或灼烧。本轮普攻或连击打掉主目标现役且连击后不足两成兵力时斩溃。近战第二击横扫邻敌，对主目标或来袭者威力 100%，其余 60%。自身突进或该敌有上述状态时为 150%。贴身受伤且身边至少有两支可攻击的敌军时，每回合可半威力反扫一次。扫击实伤的 25% 救治本队伤兵。缴械不能反扫，骑兵被枪兵强拦时三项都失效"],
+  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队普攻连击，骑兵受枪兵强拦时失去连击","武力第一可连击、斩溃和反扫。第二须突进，或第一正贴住本次对手接战，或该对手有眩晕、混乱、破甲、封技或灼烧。本轮普攻或连击打掉主目标现役且连击后不足两成兵力时斩溃。近战第二击横扫邻敌，对主目标或来袭者威力 100%，其余 60%。自身突进或该敌有上述状态时为 150%。贴身受伤且身边至少有两支可攻击的敌军时，同时受击仅半威力反扫一次。扫击实伤的 25% 救治本队伤兵。缴械不能反扫，骑兵被枪兵强拦时三项都失效"],
   plan:"让武力第一的主力接敌，另一翼先破甲或封技，再让第二位猛将跟进",counter:"只派一队近身，其余在远处输出。用枪兵强拦骑将，或缴械打断反扫",
   groups:[["person-433","person-472","person-186","person-125"],["person-99"],["person-661"]]},
  bondDuel:{
-  name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑 3 回合。若正突进或对手有眩晕、混乱、破甲、封技、灼烧之一，改为 6 回合。双方只能相互攻击"],
+  name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑八分之一天。若正突进或对手有眩晕、混乱、破甲、封技、灼烧之一，改为四分之一天。双方只能相互攻击"],
   plan:"让张飞顶着敌军火力，单挑守在最前面的强将",counter:"派耐打的轻兵先接战，让主力绕开",
   groups:[["person-147","person-536","person-550","person-573","person-528","person-132","person-560","person-562","person-41","person-400","person-109","person-101","person-204","person-339","wen","person-516","person-661","person-390","person-371","person-445"],["person-96","yan"],["person-433"]]},
  bondHeroine:{
@@ -82,8 +82,8 @@ export const FIELD_BONDS={
   plan:"让女将分领不同兵种，一入场就能用进阶突击、强控或救援",counter:"用顶得住先手的前排接战，等首轮强招过去",
   groups:[["person-376","person-506","person-555"],["person-663"],[]]},
  bondDefiant:{
-  name:'死士',group:'武技',actions:["持有者受到的直接伤害 −8%","持有者受到的直接伤害 −16%","持有者首次濒死时留 1 兵，接下来 8 回合免死、免控，按入场兵力作战"],
-  plan:"把重兵敢死队投入最危险的一翼，即使剩一兵也能全力作战",counter:"用机动部队拖过这 8 回合，转攻其他目标",
+  name:'死士',group:'武技',actions:["持有者受到的直接伤害 −8%","持有者受到的直接伤害 −16%","持有者首次濒死时留 1 兵，接下来三分之一天免死、免控，按入场兵力作战"],
+  plan:"把重兵敢死队投入最危险的一翼，即使剩一兵也能全力作战",counter:"用机动部队拖过这三分之一天，转攻其他目标",
   groups:[["person-356","person-142","person-556","person-304","person-542","person-173","person-426","person-286","person-628","person-551","person-238","person-442"],["person-540","person-336"],[]]},
  bondWarlord:{
   name:'枭雄',group:'统御',actions:["我方军略蓄势速度 +10%","我方军略蓄势速度 +20%","军略蓄势能存两份，首次达到 4 点时补一份","可存两份，首次达到 4 点或以上时补一份。每份蓄势可连下两道军略，第二道可改招、改落点"],
@@ -94,7 +94,7 @@ export const FIELD_BONDS={
   plan:"把擅长多种战法的主力放在前排，半兵时能重打一轮",counter:"绕过重兵打侧翼，或集中火力击溃一队",
   groups:[["person-449","person-263","person-529","person-642","yu"],["person-420","person-290"],["person-255"]]},
  bondVanguard:{
-  name:'先锋',group:'统御',actions:["我军入场后的前 8 回合移速 +10%","我军入场后的前 8 回合移速 +20%","首发最前一列的近战部队首次普攻击退目标一格","首发前两列各队首次近身普攻撞退正面扇形敌军两格。退路受阻则眩晕 3 回合"],
+  name:'先锋',group:'统御',actions:["我军入场后的前三分之一天移速 +10%","我军入场后的前三分之一天移速 +20%","首发最前一列的近战部队首次普攻击退目标一格","首发前两列各队首次近身普攻撞退正面扇形敌军两格。退路受阻则眩晕八分之一天"],
   plan:"把孙策对准密集前排，让前队在自己后排身上撞停",counter:"给前排留退路，或用方阵顶住冲击",
   groups:[["person-338","person-651","person-347","person-516","liao","person-119","dun"],["person-366","person-543"],["person-371"]]},
  bondRelief:{
@@ -106,15 +106,15 @@ export const FIELD_BONDS={
   plan:"给射手身后留出退路，诱敌追着弓阵跑",counter:"从背后堵住退路，或用远程对射",
   groups:[["person-155","person-250","person-176","person-252","person-518","person-438","person-478","person-117","person-670","person-167","person-466","person-186","person-164"],["person-190"],["person-467"]]},
  bondTerrain:{
-  name:'地利',group:'风水',actions:["林地、丘陵上的友军受伤 −10%","林地、丘陵上的友军受伤 −20%","林地、丘陵中的友军无法被 3 格外的敌军直接选中","我军在林地、丘陵中能隐蔽作战，出手不显形。每支敌军首次进这两种地形即中伏，混乱 4 回合"],
+  name:'地利',group:'风水',actions:["林地、丘陵上的友军受伤 −10%","林地、丘陵上的友军受伤 −20%","林地、丘陵中的友军无法被 3 格外的敌军直接选中","我军在林地、丘陵中能隐蔽作战，出手不显形。每支敌军首次进这两种地形即中伏，混乱六分之一天"],
   plan:"把弓弩藏在林边持续射击，敌人进林就会中伏",counter:"绕开山林，或用范围战法覆盖林间道路",
   groups:[["person-264","person-598","person-408","person-439","person-512","person-572","person-564","person-95","person-1","person-497","person-149","person-393","person-187","person-253","person-424","person-569","person-249","person-495"],["person-46","person-399"],["person-482"]]},
  bondAmbush:{
-  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%。持有奇兵的弓弩队首次普攻打到敌方部队后获得 28 战意，疑兵除外。远程普攻已受封技、眩晕或混乱的敌军，若有另一友军近战牵制该目标，追加一箭，威力 150%","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合。保留奇兵弓弩首击加战意和追射"],
+  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%。持有奇兵的弓弩队首次普攻打到敌方部队后获得 28 战意，疑兵除外。远程普攻已受封技、眩晕或混乱的敌军，若有另一友军近战牵制该目标，追加一箭，威力 150%","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱八分之一天。保留奇兵弓弩首击加战意和追射"],
   plan:"伏兵放在两翼。弓弩跟在枪戟身后，借前排牵制和封技追射",counter:"留兵守侧翼，用范围攻击提前揭开伏兵",
   groups:[["yu","person-504","person-59","person-510","person-161","person-162","person-40","person-463","person-460","person-594","person-245","person-437","person-512","cao","person-226","person-662","person-61","person-153","person-621"],["person-280","person-416","liao","person-119"],[]]},
  bondWind:{
-  name:'东风',group:'风水',actions:["全军造成的灼烧伤害 +25%","全军造成的灼烧伤害 +50%","各队首次普攻点燃主目标，持续 4 回合","各队每次普攻都能在主目标脚下和周围一圈铺下火场，持续 4 回合，只烧敌军。重叠时每格只取尚未熄灭的最强火势"],
+  name:'东风',group:'风水',actions:["全军造成的灼烧伤害 +25%","全军造成的灼烧伤害 +50%","各队首次普攻点燃主目标，持续 1 天","各队每次普攻都能在主目标脚下和周围一圈铺下火场，持续六分之一天，只烧敌军。重叠时每格只取尚未熄灭的最强火势"],
   plan:"让部队分开进攻，几处战线同时起火，敌人很难原地固守",counter:"用骑兵穿过火区，或分散接战",
   groups:[["person-164","person-251","person-220","person-281","person-404","person-393","tian","person-290","jia","person-558","person-38"],["person-603"],["person-246"]]},
  bondFortress:{
@@ -154,11 +154,11 @@ const coverText='攻坚满档时，两格内每队可行动且未被缴械的弓
 export const TACTIC_BONDS={
  breakout:{bonds:['bondMight'],effect:'有友军相邻或只打中一队，也能发挥 185% 威力'},
  pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 275% 威力'},
- rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
+ rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 1 天'},
  spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾',extra:{bondSiege:coverText}},
  wildfire:{bonds:['bondWind'],effect:'至少两队可见在场敌军正灼烧时才可用军略重整，音律只再奏首发',rallyOnly:true},
- silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},
- 'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合。已有敌军倒戈时续至 8 回合，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意'},
+ silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲1天'},
+ 'person-425':{bonds:['bondCharm'],effect:'倒戈改为 2 天。已有敌军倒戈时续至 2 天，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意'},
 };
 export const RALLY_TEXT='本人进阶战法用尽后，保持对应满档再施军略可恢复一次，冷却清除，战意补至门槛。每人每战限一次。';
 export function tacticBondText(id){

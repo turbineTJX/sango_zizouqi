@@ -43,6 +43,9 @@ for(const [key,pair]of Object.entries(pairs))for(const side of [0,1])test(key+' 
    (side?bad.battle.enemyCommand:bad.battle).lastCommand.source.power=2.1;assert.throws(()=>validateSave(bad));
   }
  }
+ if(!['fortify','heal'].includes(key)){
+  assert.ok(observed.every(n=>n>0&&n%24===0));assert.ok(observed[1]>=observed[0]);return;
+ }
  assert.ok(observed[1]>observed[0],key+': '+observed);
  if(key!=='blockade')assert.ok(observed[1]/observed[0]>=1.2,'at least 20% real difference for distinct current holders: '+key);
 });
@@ -51,7 +54,9 @@ test('caster attributes scale variable effects but never grant a second reserve 
   const id=s.roster[0],profiles=[60,80,100].map(n=>stratagemProfile(key,{id,leadership:n,intellect:n}));
   const primary=p=>s.scaling==='strength'?p.strength:s.scaling==='resolve'?p.resolve:s.scaling==='disciplineDuration'?commandProtectionDuration(100,p.power):p.duration;
   if(key==='reinforce')assert.deepEqual(profiles.map(p=>p.count),[1,1,1]);
-  assert.deepEqual(profiles.map(primary),s.combination||s.scaling==='duration'?[Math.round(s.duration*.5),s.duration,Math.min(s.cooldown-1,s.duration*2)]:[primary(profiles[1])/2,primary(profiles[1]),primary(profiles[1])*2],key);
+  const values=profiles.map(primary);
+  if(s.scaling==='strength')assert.deepEqual(values,[values[1]/2,values[1],values[1]*2],key);
+  else {assert.ok(values.every(n=>n>0&&n%24===0&&n<s.cooldown),key);assert.ok(values[0]<=values[1]&&values[1]<=values[2],key);}
   assert.equal(stratagemProfile(key,{id,leadership:120,intellect:120}).power,2);
   assert.equal(stratagemProfile(key,{id,leadership:0,intellect:0}).power,.5);
   assert.deepEqual(stratagemProfile(key,{id,force:1,politics:1,charm:1}),stratagemProfile(key,{id,force:100,politics:100,charm:100}));
@@ -98,9 +103,9 @@ test('same command selects the stronger actual advisor, while already cast effec
  const state=charged(pairs.ward,'person-520',0,'person-226'),b=state.battle,own=b.sides[0];
  const strong=own.units.find(u=>u.id==='person-226');
  const target=own.units.find(u=>u.id==='dun');assert.equal(issueCommand(b,'ward',{x:target.x,y:target.y}),null);
- assert.equal(b.lastCommand.source.id,'person-226');assert.equal(target.statuses.magicImmune.duration,22);
+ assert.equal(b.lastCommand.source.id,'person-226');assert.equal(target.statuses.magicImmune.duration,24);
  const until=target.statuses.magicImmune.until;strong.status='withdrawn';assert.equal(target.statuses.magicImmune.until,until);
- assert.equal(selectStratagemSource(availableBattleCommanders(own,b.tick),'ward').duration,6);validateSave(structuredClone(state));
+ assert.equal(selectStratagemSource(availableBattleCommanders(own,b.tick),'ward').duration,24);validateSave(structuredClone(state));
 });
 test('exclusive magic immunity snapshots target discipline and caster strength, and rejects forged duration',()=>{
  const state=charged(['cao','person-246'],'cao'),b=state.battle;

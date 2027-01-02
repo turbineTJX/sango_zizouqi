@@ -24,7 +24,7 @@ test('equipped weapon and mount stay active after the entry shield expires',()=>
  for(const status of ['shield'])assert.ok(hasStatus(s.battle,u,status));assert.equal(Object.keys(u.treasureEntries).length,1);assert.equal(shieldAmount(s.battle,u),120);
  for(const v of s.battle.sides.flatMap(s=>s.units))v.cooldown=100;const copy=validateSave(structuredClone(s));for(let i=0;i<7;i++){stepBattle(s.battle,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});}
  assert.ok(!hasStatus(s.battle,u,'valor'));assert.ok(unitAttributes(u,s.battle).breakdown.move.modifiers.some(m=>m.label==='赤兔'));assert.ok(hasStatus(s.battle,u,'shield'));assert.deepEqual(s,copy);
- for(let i=0;i<2;i++)stepBattle(s.battle,{aiSides:[]});assert.ok(!hasStatus(s.battle,u,'haste'));assert.ok(!hasStatus(s.battle,u,'shield'));assert.equal(unitAttributes(u,s.battle).breakdown.attack.modifiers.find(m=>m.label==='方天画戟').factor,1.12);validateSave(s);
+ while(s.battle.tick<49&&!s.battle.result)stepBattle(s.battle,{aiSides:[]});assert.ok(!hasStatus(s.battle,u,'haste'));assert.ok(!hasStatus(s.battle,u,'shield'));assert.equal(unitAttributes(u,s.battle).breakdown.attack.modifiers.find(m=>m.label==='方天画戟').factor,1.12);validateSave(s);
 });
 test('two different source layers of the same entry status do not overwrite each other',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['blueSteel','shadow','westernShuMap'];const s=generateBattle(d),u=s.battle.sides[0].units[0];lockDeployment(s.battle);assert.equal(u.statuses.rapidAdvance.sources.length,2);assert.ok(unitAttributes(u,s.battle).breakdown.martialPower.modifiers.some(m=>m.label==='青釭剑'));validateSave(s);

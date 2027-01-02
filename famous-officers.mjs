@@ -1,3 +1,4 @@
+import {skillDays} from './skill-time.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 // Stable catalogue IDs; no name matching at runtime. This is the shared design data.
 const attack=(name,category,threshold,cooldown,range,scale,extra={})=>({name,category,threshold,cooldown,range,scale,mode:'attack',...extra});
@@ -58,7 +59,7 @@ export function famousTacticDescription(s){
  const parts=[`${s.range} 格内${s.mode==='support'?'友军':'敌军'}，最多 ${s.targets||1} 队`];
  if(s.targets>1&&s.mode==='attack')parts.push(`目标周围 ${s.radius} 格，优先覆盖更多敌军`);
  if(s.scale)parts.push(`造成${s.category==='force'?'武技':'谋略'}伤害${s.hits?'，连续攻击 '+s.hits+' 次':''}`);
- if(s.link)parts.push(`命中后至少两队合法存活敌军连环${s.link.steps}回合，后续直接兵力伤害的${Math.round(s.link.fraction*100)}%作为额外传导总额由其余成员平分；已有连环取较强效果，不叠加、不递归`);
+ if(s.link)parts.push(`命中后至少两队合法存活敌军连环${skillDays(s.link.steps)}天，后续直接兵力伤害的${Math.round(s.link.fraction*100)}%作为额外传导总额由其余成员平分；已有连环取较强效果，不叠加、不递归`);
  if(s.execute)parts.push(`目标兵力低于 40% 时伤害提高`);
  if(s.exploit?.anyNegative)parts.push('命中前目标已有任意生效中的战斗异常时提高伤害，多项异常不重复叠加');
  if(s.exploit?.statuses)parts.push(`施放前目标已有${s.exploit.statuses.map(key=>({armorBreak:'破甲',slow:'迟滞',confuse:'混乱',stun:'眩晕',burn:'灼烧',curse:'衰咒'})[key]).join('／')}时，伤害提高；本次新施加的状态不触发`);

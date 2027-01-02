@@ -1,3 +1,4 @@
+import {timeLeft} from './skill-time.mjs';
 import {marchSummary} from './campaign-info-status.mjs';
 import {troopFace,selectFace} from './army-setup-view.mjs';
 import {durability} from './page-visuals.mjs';
@@ -192,7 +193,7 @@ import {generateBattle} from './battle-generator.mjs';
 import {mountLobbyPage,campaignLobby,modeLobby} from './campaign-lobby.mjs';
 import {defaultCustomBattle,validateCustomBattle,customRoles,customParticipants,customBattleTotals,customTroopBudget,customReserveTroops,swapCustomBattle,customBattleMarkup} from './custom-battle.mjs';
 import {canOccupy,waveSummary,terrainAt,unitTerrain,BATTLE_TERRAINS,TERRAIN_NAMES,TERRAIN_HELP} from './battlefield.mjs';
-import {armyCommanders,officerStratagems,armyStratagems,battleStratagems,commandUnavailableReason,COMMAND_RESOURCE,battleWounded,attackRange,unitTactics,hasStatus,STRATAGEMS,isDeploying,isBattleCouncil,isReinforcementCouncil,openReinforcementCouncil,confirmReinforcementCouncil,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleTerrain,lockDeployment,commandIntellect} from './engine.mjs';
+import {armyCommanders,officerStratagems,armyStratagems,battleStratagems,commandUnavailableReason,commandIncome,COMMAND_RESOURCE,battleWounded,attackRange,unitTactics,hasStatus,STRATAGEMS,isDeploying,isBattleCouncil,isReinforcementCouncil,openReinforcementCouncil,confirmReinforcementCouncil,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleTerrain,lockDeployment,commandIntellect} from './engine.mjs';
 import {SCENARIOS,createScenario,scenarioDraft} from './scenarios.mjs';
 
 const storageKey = () => state.testScenario ? HISTORY_SAVE_KEY : SAVE_KEY;
@@ -639,6 +640,7 @@ function marchModeMetrics(army,mode){
 }
 function commands(b) {
   const available=battleStratagems(b),progress=(b.commandProgress||0)/COMMAND_RESOURCE.capacity;
+  const income=commandIncome(b),estimate=progress<1&&income>0&&!isDeploying(b)&&!b.sides[0].field?.second?'按当前在场智力，预计还需'+timeLeft(Math.ceil((COMMAND_RESOURCE.capacity-b.commandProgress)/income))+'蓄满。':'';
   const reasons=new Map([...available,'retreat'].map(key=>[key,commandUnavailableReason(b,key)]));
   const command = (action, symbol, name, hint, cost, meta='') => {
     const reason=reasons.get(action),cd=Math.max(0,(b.commandReady?.[action]||0)-b.tick);
@@ -653,7 +655,7 @@ function commands(b) {
   const percent=Math.floor(progress*100);
   const status=isDeploying(b)?'战前筹备':b.sides[0].field?.second?'枭雄再令':progress<1?'蓄势中':ready?'可施放':'暂不可施放';
   const resource=available.length?`<div class="command-resource"><b>${percent}%</b><div class="meter" role="progressbar" aria-label="军略积累" aria-valuemin="0" aria-valuemax="${progress>1?200:100}" aria-valuenow="${percent}"><i style="width:${Math.min(100,percent)}%"></i></div><span>${status}</span></div>`:'';
-  return `${resource}${available.length?`<p class="command-clock">当前第 ${b.tick} 回合 · 每天 ${battleSteps(1)} 回合。冷却结束后仍需蓄满军略。</p>`:''}${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}${recoveryHint}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
+  return `${resource}${available.length?`<p class="command-clock">${estimate}蓄势与军略冷却同时进行。</p>`:''}${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}${recoveryHint}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
 }
 function updateDeploymentSupport(draft=null){
  const b=state.battle,overlay=$('#deployment-support-overlay'),info=$('#deployment-support-info');
@@ -1190,7 +1192,7 @@ function tacticDetailModal(){
   const u=inspectionUnits().find(u=>u.id===ui.inspectUnit),skill=u&&personalTactic(u,ui.inspectSkill);if(!skill||!u)return '';
   const {unit,battle}=inspectContext(u);
   return modalShell(skill.name,u.name+' · '+CATEGORY_NAMES[skill.category]+'类',
-    (inspectionBattle()?battleTacticDetailMarkup(battle,unit,skill):'')+'<div class="info-strip">'+(skill.passive?'持续光环 · 占用一个战法槽':'战意 ≥ '+tacticThresholdText(skill)+' · 冷却 '+skill.cooldown+' 战斗回合 · '+(inspectionBattle()?'剩余 '+tacticUsesLeft(unit,skill)+'/'+tacticUseLimit(unit,skill)+' 次':'每场 '+skill.maxUses+' 次'))+'</div><h3>效果</h3><p>'+esc(skill.description)+'</p><p class="power-preview">'+esc(tacticPowerPreview(skill,statusPower(unit,skill,battle)))+'</p><details class="profile-disclosure"><summary>威力、成功率与暴击</summary><p>'+esc(skill.powerDescription)+'</p></details><p>地形：'+esc(skill.terrainDescription)+'</p>'+(skill.tradeoff?'<p>取舍：'+esc(skill.tradeoff)+'</p>':''),'<button class="button secondary" data-action="inspection-back">返回</button>');
+    (inspectionBattle()?battleTacticDetailMarkup(battle,unit,skill):'')+'<div class="info-strip">'+(skill.passive?'持续光环 · 占用一个战法槽':'战意 ≥ '+tacticThresholdText(skill)+' · 冷却 '+battleDays(skill.cooldown)+' 天 · '+(inspectionBattle()?'剩余 '+tacticUsesLeft(unit,skill)+'/'+tacticUseLimit(unit,skill)+' 次':'每场 '+skill.maxUses+' 次'))+'</div><h3>效果</h3><p>'+esc(skill.description)+'</p><p class="power-preview">'+esc(tacticPowerPreview(skill,statusPower(unit,skill,battle)))+'</p><details class="profile-disclosure"><summary>威力、成功率与暴击</summary><p>'+esc(skill.powerDescription)+'</p></details><p>地形：'+esc(skill.terrainDescription)+'</p>'+(skill.tradeoff?'<p>取舍：'+esc(skill.tradeoff)+'</p>':''),'<button class="button secondary" data-action="inspection-back">返回</button>');
 }
 function unitStatsModal() {
   const inspected=inspectionBattle(),units=inspectionUnits().filter(u=>!inspected||isDeploying(inspected)||u.side===0||!hidden(inspected,u));
@@ -1200,7 +1202,7 @@ function unitStatsModal() {
   const precise=integerText;
   const mitigation=kind=>precise((1-(kind==='dot'?1:1-stats.damageReduction)*passiveDamageTaken(inBattle?b:null,u,kind))*100);
   const suffix=key=>({move:'',range:'格',attackSpeed:''}[key]||'');
-  const notes={attack:'当前士兵合计的普通攻击威力；减员时降低',defense:'抵御普攻与武力战法',move:'100% 为每战斗回合移动 1 格，不足 1 格时累计',range:'普攻与兵器战法射程；计策另有施法范围',siege:'当前攻击 × 兵种攻城系数，再计入攻城专属加成；用于普攻城门',attackSpeed:'100% 为每秒普攻 1 次；不缩短战法冷却',discipline:'抵御智力伤害，缩短混乱与封技',martialPower:'当前士兵合计的武力战法威力；减员时降低',strategyPower:'当前士兵合计的谋略威力；影响伤害与辅助效果',supportPower:'政治为主、智力辅助；影响救护、休整与修缮，随现役兵力降低'};
+  const notes={attack:'当前士兵合计的普通攻击威力；减员时降低',defense:'抵御普攻与武力战法',move:'100% 为移动速度上限，行进距离随时间累计',range:'普攻与兵器战法射程；计策另有施法范围',siege:'当前攻击 × 兵种攻城系数，再计入攻城专属加成；用于普攻城门',attackSpeed:'提高攻速可缩短普攻间隔，不影响战法冷却',discipline:'抵御谋略伤害，降低混乱与封技命中率',martialPower:'当前士兵合计的武力战法威力；减员时降低',strategyPower:'当前士兵合计的谋略威力；影响伤害与辅助效果',supportPower:'政治为主、智力辅助；影响救护、休整与修缮，随现役兵力降低'};
   const cards=Object.entries(ATTRIBUTE_LABELS).map(([key,name])=>{
     const d=stats.breakdown[key],baseLabel=key==='siege'?'当前攻击 × 兵种攻城系数':['attack','martialPower','strategyPower'].includes(key)?'现役兵员基础贡献':'兵种基础';
     return `<details class="attribute-card"><summary><span>${name}</span><b>${attributeText(key,d.value)} <small>${suffix(key)}</small></b></summary><p>${notes[key]}</p><dl><div><dt>${baseLabel}</dt><dd>${attributeText(key,d.base)}</dd></div><div><dt>${d.source}</dt><dd>+${attributeText(key,d.officer)}</dd></div>${d.modifiers.map(m=>`<div><dt>${m.label}</dt><dd>${m.add!==undefined?'+'+attributeText(key,m.add):percentText(m.factor)}</dd></div>`).join('')}</dl></details>`;
@@ -1239,7 +1241,7 @@ function loadoutModal() {
   const cards=tacticGrid(u).map(({skill,known},i)=>{
     const slot=['武一','武二','武三','智一','智二','智三'][i]||'谋略';
     const description=!known?'本分支未掌握':isShipTactic(skill.id)?'舰船自带':shared.includes(skill.id)?'水陆通用':'已掌握';
-    const detail=known?'<footer>每场 '+skill.maxUses+' 次 · 门槛 '+tacticThresholdText(skill)+' · 冷却 '+skill.cooldown+' 回合</footer><button class="unit-inspect-link" data-action="tactic-detail" data-inspect="'+u.id+'" data-skill="'+skill.id+'">战法说明</button>':'';
+    const detail=known?'<footer>每场 '+skill.maxUses+' 次 · 门槛 '+tacticThresholdText(skill)+' · 冷却 '+battleDays(skill.cooldown)+' 天</footer><button class="unit-inspect-link" data-action="tactic-detail" data-inspect="'+u.id+'" data-skill="'+skill.id+'">战法说明</button>':'';
     return '<article class="loadout-card compact-loadout'+(known?'':' muted')+'"><header><b>'+slot+'</b><span>'+description+'</span></header><h3>'+esc(skill.name)+'</h3>'+(skill.upgrade?'<small>'+skill.upgrade+' · 由'+skill.baseName+'进阶</small>':'')+detail+'</article>';
   }).join('');
   const ledger=LEARNING_TROOPS.map(type=>{const p=u.tacticLearning.byTroop[type];return '<li><b>'+TROOPS[type].name+' · '+APTITUDE_LABELS[troopAptitude(u,type)]+'</b><p>'+p.order.map(id=>personalTactic(u,id).name).join('、')+'</p></li>';}).join('');

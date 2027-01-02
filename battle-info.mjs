@@ -1,3 +1,4 @@
+import {timeLeft} from './skill-time.mjs';
 import {battleSupplyPenalty,unitAttributes} from './unit-stats.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {roundResult} from './number-rules.mjs';
@@ -8,7 +9,7 @@ import {pursuit} from './field-actions.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {battleHealth} from './battle-health-view.mjs';
 import {hasStatus,unitTactics,openingTacticTarget,openingThreshold,personalTactic} from './tactics.mjs';
-import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
+import {tacticRecovery,tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
 import {TERRAIN_NAMES,unitTerrain} from './battlefield.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {battleArrivalLabel} from './reinforcement-arrival.mjs';
@@ -153,8 +154,8 @@ export function battleTacticConditions(b,u,s){
  const threshold=currentIntentThreshold(b,u,s);
  if((u.intent||0)<threshold)reasons.push('战意不足，还差 '+num(threshold-(u.intent||0)));
  const cd=Math.max(0,tacticReadyAt(u,s)-b.tick),recovery=Math.max(0,(u.tacticRecoveryUntil||0)-b.tick);
- if(cd)reasons.push('冷却中');
- if(recovery)reasons.push('调息中');
+ if(cd)reasons.push('冷却还剩'+timeLeft(cd));
+ if(recovery)reasons.push('调息还剩'+timeLeft(recovery));
  if(s.attackOrb&&hasStatus(b,u,'attackOrb'))reasons.push('当前强化普攻剩余 '+u.statuses.attackOrb.charges+' 次');
  return reasons;
 }
@@ -167,15 +168,15 @@ export function battleUnitSummary(b,u){
  if(side.field?.shield>0)rows.push(['虎卫共用盾',String(side.field.shield)]);
  if(u.field?.heroine)rows.push(['巾帼','普通战法进阶']);
  for(const [key,label] of [['turnedUntil','倒戈'],['disarmUntil','枪将缴械'],['standUntil','死士免死'],['poisonUntil','禁止救治']]){
-  if(u.field?.[key]>b.tick)rows.push([label,'剩余 '+(u.field[key]-b.tick)+' 回合']);
+  if(u.field?.[key]>b.tick)rows.push([label,'剩余 '+timeLeft(u.field[key]-b.tick)]);
  }
  if(u.field?.duel?.until>b.tick){
   const foe=b.sides[1-u.side].units.find(t=>t.id===u.field.duel.id&&t.hp>0&&t.status==='active'&&!t.withdrawing);
-  if(foe)rows.push(['单挑',foe.name+'　剩余 '+(u.field.duel.until-b.tick)+' 回合']);
+  if(foe)rows.push(['单挑',foe.name+'　剩余 '+timeLeft(u.field.duel.until-b.tick)]);
  }
  if((u.bondEntry?.zocUntil||0)>b.tick)rows.push(['骑将入场突破',`无视拦截（生效中）`]);
  if((u.bondEntry?.powerUntil||0)>b.tick)rows.push(['先登入场',`武技威力 +${Math.round(u.bondEntry.power*100)}%（生效中）`]);
- const reserveReward=side.bondReserve?.awarded.find(a=>a.id===u.id);if(reserveReward){const d=BOND_DESIGNS.bondReserve,tier=side.bondReserve.tier-1;rows.push(['蓄锐入场',`已领取${d.intent[tier]}战意、${d.entrySteps[tier]}回合疾行与速攻及${Math.round(d.entryShield[tier]*100)}%护盾`+(reserveReward.skill?'；普通小战法额外一次额度':'')]);}
+ const reserveReward=side.bondReserve?.awarded.find(a=>a.id===u.id);if(reserveReward){const d=BOND_DESIGNS.bondReserve,tier=side.bondReserve.tier-1;rows.push(['蓄锐入场',`已领取${d.intent[tier]}战意、${timeLeft(d.entrySteps[tier])}疾行与速攻及${Math.round(d.entryShield[tier]*100)}%护盾`+(reserveReward.skill?'；普通小战法额外一次额度':'')]);}
  const penalty=battleSupplyPenalty(u,b);if(penalty)rows.push(['军团缺粮','攻击与三项威力 −'+Math.round(penalty*100)+'%']);
  rows.push(['撤离',retreatLabel(u.retreatAt)]);
  if(u.withdrawing&&u.status==='active')rows.push(['撤离状态','前往己方出口，途中仍可受击；离场后本场不再入场']);
@@ -195,10 +196,10 @@ export function battleUnitSummary(b,u){
    if(ready)tactic=(ready.approach?'接近支援对象 · ':'待施放：')+ready.skill.name+(ready.approach?'':'（'+ready.reason+'）');
    else if(!skills.length)tactic='无主动战法';
    else if(!remaining.length)tactic='次数已用尽，继续普攻';
-   else if(u.tacticRecoveryUntil>b.tick)tactic='调息中';
+   else if(u.tacticRecoveryUntil>b.tick)tactic='调息还剩'+timeLeft(u.tacticRecoveryUntil-b.tick);
    else{
     const conditions=remaining.map(s=>battleTacticConditions(b,u,s));
-    tactic=conditions.some(r=>!r.length)?'等待目标':conditions.every(r=>r.includes('冷却中'))?'冷却中':'等待战意或冷却';
+    tactic=conditions.some(r=>!r.length)?'等待目标':conditions.every(r=>r.some(reason=>reason.startsWith('冷却还剩')))?'冷却中':'等待战意或冷却';
    }
   }
   rows.push(['攻击',u.cooldown>0?'准备中':'就绪'],['战法',tactic]);
@@ -240,6 +241,6 @@ export function battleTacticAvailability(b,u,s){
 export function battleTacticDetailMarkup(b,u,s){
  const {state,target}=battleTacticAvailability(b,u,s);
  const rows=[['当前可用情况',state],['按当前局面可施放的目标',target]];
- if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${currentIntentThreshold(b,u,s)} / ${s.intentCost}`],['冷却',tacticReadyAt(u,s)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
+ if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${currentIntentThreshold(b,u,s)} / ${s.intentCost}`],['冷却',tacticReadyAt(u,s)>b.tick?timeLeft(tacticReadyAt(u,s)-b.tick):'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?timeLeft(u.tacticRecoveryUntil-b.tick):'就绪'],['施放后',tacticRecovery(s)?'调息1天':'免调息，本招仍需冷却']);
  return `<section class="battle-info-current" data-battle-info="tactic"><h3>战法</h3>${fields(rows)}</section>`;
 }

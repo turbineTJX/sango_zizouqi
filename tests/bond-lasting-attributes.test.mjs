@@ -65,7 +65,7 @@ test('new common rosters remain bounded and opening debuffs have a long, finite 
  for(const key of ['bondMartial','bondDisciplineBreak','bondEnfeeble']){
   const holders=Object.values(A).filter(a=>a[key]);assert.equal(holders.length,20);assert.ok(holders.every(a=>Object.keys(a).length<=2&&Object.values(a).reduce((n,v)=>n+v,0)<=6));
   for(const side of [0,1])for(const [i,count] of [1,3,6].entries())assert.equal(sideBonds(scene(key,{side,count}).b,side)[key].tier,i+1);
-  assert.match(JSON.stringify(bondReference(key)),key==='bondMartial'?/激活期间常驻/:/首次满足条件.*180战斗回合/);
+  assert.match(JSON.stringify(bondReference(key)),key==='bondMartial'?/激活期间常驻/:/首次满足条件.*七天半/);
  }
  for(const field of ['onceDebuff','debuffSteps','statusKey','values']){const bad=structuredClone(DESIGN_TABLES);bad.bonds.bondEnfeeble[field]=null;assert.ok(validateDesignTables(bad).some(e=>e.includes('bonds.bondEnfeeble')));}
 });

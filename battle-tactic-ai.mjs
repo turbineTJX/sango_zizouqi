@@ -49,7 +49,11 @@ export function areaRating(b,u,s,target,range){
    if(target.type==='gate'||target.type==='building')return rating(n>=2?93:87,n>=2?'同时轰击工事与守军':'轰击工事');
    return group(n,'轰击密集敌军');
   case 'scatter':case 'broadside':return group(n,'覆盖多队敌军');
-  case 'wildfire':return statusOn(b,target,'burn')?rating(n>=2?86:s.upgrade?73:68,'借已有火势追击'):group(n,'点燃密集敌军');
+  case 'wildfire':
+   // A full day of recovery can close the window for a second fire volley.
+   if(s.upgrade&&u.tacticRestored?.wildfire)return rating(91,'重整后再施燎原');
+   if(s.upgrade&&n>=2&&!statusOn(b,target,'burn'))return rating(89,'点燃多队，为传火蓄势');
+   return statusOn(b,target,'burn')?rating(n>=2?86:s.upgrade?73:68,'借已有火势追击'):group(n,'点燃密集敌军');
   case 'silencePlan':return hits.some(t=>highIntent(t)&&!statusOn(b,t,'seal')&&!statusOn(b,t,'magicImmune'))
    ?rating(n>=2?90:80,'封锁高战意敌军'):group(n,'压制多队敌军');
   default:return group(n,'覆盖多队敌军');

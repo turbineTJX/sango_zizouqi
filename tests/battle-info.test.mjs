@@ -16,7 +16,7 @@ test('inspection during real combat is read-only and preserves deterministic con
    const rows=battleUnitSummary(b,u);action||=rows.some(([key])=>key==='最近作用对象');assert.ok(!rows.some(([key])=>key==='在场羁绊'));
    const skills=unitTactics(u).filter(skill=>!skill.passive);
    if(u.status==='active'&&!b.result&&skills.length&&skills.every(skill=>battleTacticConditions(b,u,skill).includes('本场次数已用尽'))){assert.match(rows.find(([key])=>key==='战法')[1],/次数已用尽.*继续普攻/);exhaustionSummary=true;}
-   for(const skill of unitTactics(u)){const reasons=battleTacticConditions(b,u,skill).join(' ');exhausted||=reasons.includes('次数已用尽');cooldown||=reasons.includes('冷却中');assert.doesNotMatch(battleTacticDetailMarkup(b,u,skill),/NaN|undefined/);}
+   for(const skill of unitTactics(u)){const reasons=battleTacticConditions(b,u,skill).join(' ');exhausted||=reasons.includes('次数已用尽');cooldown||=reasons.includes('冷却还剩');assert.doesNotMatch(battleTacticDetailMarkup(b,u,skill),/NaN|undefined/);}
   }
   assert.equal(JSON.stringify(s),before);
  }

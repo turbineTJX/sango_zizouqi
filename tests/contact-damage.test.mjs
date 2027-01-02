@@ -41,7 +41,7 @@ test('an invincible formation blocks damage without changing an archer’s charg
       const events=battle.effects.filter(e=>e.from===attacker.id&&!e.skill&&e.text==='无敌');
       if(events.length){assert.equal(events.length,split?2:1);shots.push(battle.tick-start);}
     }
-    assert.deepEqual(shots,[1,4,6]);
+    assert.deepEqual(shots,[1,4,6,9,11,14,16,19,21,24]);
     assert.equal(attacker.intent,shots.length*intentIncome(attacker,battle).attack);
     assert.ok(defenders.every(v=>v.hp===3000&&v.intent===0));
   }

@@ -17,7 +17,7 @@ export function battleHelpMarkup(topic='basics'){
   </ol><button class="button secondary" data-action="battle-help-tour">开启战场指引</button>`,
   controls:()=>[
    control('play','开战与继续','点底部三角按钮开始战斗或继续。','开战前请检查首发和站位。'),
-   control('pause','暂停','点暂停或按空格键暂停战斗。','暂停时，状态剩余回合也停止减少。'),
+   control('pause','暂停','点暂停或按空格键暂停战斗。','暂停时，状态剩余时间也停止减少。'),
    row('<b>1×</b>','战斗速度','点倍率按钮切换速度。',''),
    row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 4 5 9H2v6h3l6 5Z"/><path d="m16 9 6 6m0-6-6 6"/></svg>','声音','点喇叭开关声音，带叉表示静音。','音量和语音可在设置中调整。'),
    control('people','军议','点左下人像按钮打开军议。','战前可调整任命和撤离条件。援军军议不能改动在场站位。'),
@@ -37,7 +37,7 @@ export function battleHelpMarkup(topic='basics'){
    control('help','指引','点右上问号查看战场指引，按 F1 查看当前页面的分步指引。','点关闭或按 Esc 返回。')
   ].join(''),
   tactics:()=>`<dl class="battle-help-advice">
-   <div><dt>前锋与后阵</dt><dd>弓弩贴身普攻只发挥55%威力，面对相邻近战的物理攻击时防御减半。枪兵可拦截敌骑。张辽率骑兵部署在侧翼时，可绕袭敌方弓兵。</dd></div>
+   <div><dt>前锋与后阵</dt><dd>弓弩贴身普攻威力降至55%，被近战贴身时物防减半，枪戟同时紧邻双方可保住物防。弓弩跟在指定枪戟前排后方3格内，远射敌方枪戟时普攻伤害翻倍、战法增伤35%。没有前排掩护时，远射正被友军枪戟牵制的枪戟，普攻增伤35%、战法增伤10%。留守枪戟紧邻保护对象时，敌骑对其直接伤害降低25%。张辽率骑兵部署在侧翼时，可绕袭敌方弓兵。</dd></div>
    <div><dt>攻门与护门</dt><dd>攻方前锋优先接敌。中军和殿后能打到城门时优先攻门，携带器械的队伍还会主动寻找攻门位置。已经交战的部队继续打当前目标。守方可用前锋拦路、弓弩掩护城门。</dd></div>
    <div><dt>兵器战法</dt><dd>携带冲车、投石车或井栏可用对应战法。战意达到30且目标在射程内时，和陆战战法一起择机发动。平时按原兵种普攻。</dd></div>
    <div><dt>入水换船</dt><dd>水路遭遇全程乘船。港口可分兵守岸、抢水道。上船后按舰船适性计算攻防和航速，登岸或上桥恢复陆军和兵器。走舸、楼船、斗舰自带舷射，艨艟自带艨冲。舰船战法独立计算次数和冷却，仍需调息。</dd></div>
@@ -50,7 +50,7 @@ export function battleHelpMarkup(topic='basics'){
    <div><dt>撤离与补位</dt><dd>战前在军议中设置撤离兵力。达到条件后仍须走到出口，途中会受击。溃败会降低在场友军战意，后备要等空位补入。</dd></div>
   </dl>`,
   statuses:()=>`<p class="info-strip">点部队，在“状态”中查看效果、来源和剩余时间。</p>
-   <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>每种状态都有独立图标。展开状态可查看效果、施加者或能力。</p></li><li><h3>回合与次数</h3><p>“剩余 N 战斗回合”随战斗推进减少，暂停时不变。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
+   <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>每种状态都有独立图标。展开状态可查看效果、施加者或能力。</p></li><li><h3>天数与次数</h3><p>从施放时起算满整天，跨日不重置，暂停时不计时。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
    <details class="profile-disclosure"><summary>状态图例</summary><p class="muted">图例列出基础效果；部队身上的数值和期限请看详情。</p>${Object.entries(STATUS_DISPLAY).map(([key,s])=>row(statusIcon(key),s.name,s.description,'')).join('')}</details>`
  };
  return `<div class="battle-help"><nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav><section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;

@@ -1,3 +1,4 @@
+import {treasureDays} from '../../skill-time.mjs';
 import {FIELD_BONDS,CORE_BOND_OFFICERS} from './field-bonds.mjs';
 // One physical instance per world; both modes read this authoritative catalogue.
 export const TREASURE_RULES=Object.freeze({version:5,discoveryChance:.02,eyeChance:.04,captureChance:.05,plunderChance:.10,discoveryInterval:30,minBondBonus:1,maxBondBonus:3,plunderDamage:.10});
@@ -6,9 +7,9 @@ export const validWeaponBonus=(attribute,percent)=>Object.hasOwn(WEAPON_ATTRIBUT
 export const attributeWeapon=(name,attribute,percent)=>({name,category:'weapon',kind:'attribute',attribute,percent,description:`装备期间，本队${WEAPON_ATTRIBUTES[attribute]}提高${percent}%。`});
 const entry=(name,status,steps,description,category,budget={})=>({name,kind:'entry',status,steps,category,description:'本队每场首次实际上场时'+description+'；每场一次。',...budget});
 export const GEAR_EFFECTS=Object.freeze({
- march:'装备期间移速增加25个百分点，每回合最多移动1格。',
+ march:'装备期间移速增加25个百分点，移速上限100%。',
  study:'装备期间谋略威力、军纪各提高10%。',
- aid:'每场一次，回合开始有可救伤兵且现役不超过八成时，救治初始兵力6%、最多600名伤兵。',
+ aid:'每场一次，战斗中有可救伤兵且现役不超过八成时，救治初始兵力6%、最多600名伤兵。',
 });
 export const gear=(name,category,effect)=>({name,category,kind:'gear',effect,description:GEAR_EFFECTS[effect]});
 export const ENTRY_EFFECTS=Object.freeze({
@@ -18,7 +19,7 @@ export const ENTRY_EFFECTS=Object.freeze({
  ward:'获得减伤，直接伤害降低20%',
 });
 export function entryTreasure(name,category,status,steps){
- return entry(name,status,steps,ENTRY_EFFECTS[status]+'，持续'+steps+'回合',category,status==='shield'?{fraction:.04,cap:400}:{});
+ return entry(name,status,steps,ENTRY_EFFECTS[status]+'，持续'+treasureDays(steps)+'天',category,status==='shield'?{fraction:.04,cap:400}:{});
 }
 export const validBondBonus=n=>Number.isInteger(n)&&n>=TREASURE_RULES.minBondBonus&&n<=TREASURE_RULES.maxBondBonus;
 // Default catalogue only. Editors can still opt into the full 1–3 point range.

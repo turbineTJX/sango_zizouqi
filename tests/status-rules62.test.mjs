@@ -105,9 +105,9 @@ test('personal range changes do not increase weapon tactic range',()=>{
  const {b,a,d,e}=scene();a.type='crossbow';d.x=9;e.x=12;setStatus(b,a,'longRange',6,{amount:2});
  assert.equal(unitAttributes(a,b).range,6);assert.equal(tacticTarget(b,a,TACTICS_BOOK.repeat,6),null);
 });
-test('ambush chooses reachable rear, waits to cast, and first strike confuses for one step',()=>{
+test('ambush chooses reachable rear, waits to cast, and first strike confuses for one day',()=>{
  const {b,a,d,e}=scene();a.type='cavalry';a.cooldown=0;d.x=10;Object.assign(e,{x:4,y:3});setStatus(b,a,'stealth',12);
- assert.equal(readyTactic(b,a,1),null);const hp=e.hp;stepBattle(b);assert.ok(e.hp<hp);assert.equal(hasStatus(b,a,'stealth'),false);assert.ok(hasStatus(b,e,'confuse'));assert.equal(e.statuses.confuse.until-b.tick-1,1);
+ assert.equal(readyTactic(b,a,1),null);const hp=e.hp;stepBattle(b);assert.ok(e.hp<hp);assert.equal(hasStatus(b,a,'stealth'),false);assert.ok(hasStatus(b,e,'confuse'));assert.equal(e.statuses.confuse.until-b.tick-1,24);
 });
 test('insight exposes hidden units without changing contact; damage breaks stealth and cancels surprise',()=>{
  const {b,a,d}=scene();a.type='cavalry';setStatus(b,a,'stealth',12);setStatus(b,d,'insight',6);assert.ok(detected(b,a));assert.ok(isTargetable(b,a));assert.equal(interceptorsAt(b,a).length,1);

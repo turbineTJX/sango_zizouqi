@@ -52,7 +52,7 @@ test('fire only applies inside rectangle and does not concentrate excluded targe
  assert.equal(JSON.stringify(b),beforePreview);
  const clone=structuredClone(b);assert.equal(issueCommand(b,'zhou-redcliffs',p),null);
  const amount=enemy[0].statuses.burn.amount;
- assert.match(preview.controls,new RegExp('每队基础灼伤 '+amount+'/回合'));assert.match(preview.controls,/不是敌军兵力百分比/);
+ assert.match(preview.controls,new RegExp('每队每日基础灼伤 '+amount*24));assert.match(preview.controls,/不是敌军兵力百分比/);
  const other=clone.sides[1].units.filter(u=>u.status==='active');other[0].x=2;other[0].y=2;
  assert.equal(issueCommand(clone,'zhou-redcliffs',{x:2,y:2}),null);
  assert.equal(other[0].statuses.burn.amount,amount);
@@ -75,7 +75,7 @@ test('fire uses each target’s condition before ignition and the preview quotes
    const full=enemy.statuses.burn.baseAmount;
    if(key==='slow'||key==='root'){assert.equal(full,half,key);continue;}
    assert.ok(full>=half*2&&full<=half*2+1&&half>0,key);
-   assert.ok(preview.controls.includes(half+'～'+full+'/回合'),key);
+   assert.ok(preview.controls.includes(half*24+'～'+full*24),key);
  }
 });
 test('healing uses real wounded budget, excludes reserve and outside allies; AI chooses first wounded',()=>{
@@ -131,7 +131,7 @@ test('火烧连营只由全场可灼烧敌军分摊，区外合法者也占一�
   const preview=areaPreview(x,STRATAGEMS['zhou-redcliffs'],{point});
   assert.deepEqual(preview.targetIds,[active[0].id]);assert.equal(issueCommand(x,'zhou-redcliffs',point),null);
   const amount=active[0].statuses.burn.amount;
-  assert.match(preview.controls,new RegExp('每队基础灼伤 '+amount+'/回合'));assert.ok(active.slice(1).every(u=>!u.statuses.burn));
+  assert.match(preview.controls,new RegExp('每队每日基础灼伤 '+amount*24));assert.ok(active.slice(1).every(u=>!u.statuses.burn));
   return amount;
  };
  const single=cast('stasis',1);assert.ok(single>0);
