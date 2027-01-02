@@ -55,7 +55,7 @@ for(let i=1;i<groups.length;i+=3){
 }
 assert.equal(people.length,168);
 assert.equal(new Set(people.map(p=>p.name)).size,people.length);
-assert.equal(people.filter(p=>p.command!=='—').length,86);
+assert.equal(people.filter(p=>p.command!=='—').length,82);
 assert.equal(people.filter(p=>p.ref==='14战法').length,100);
 assert.equal(new Set(people.map(p=>p.trait)).size,skills.length+personal.length);
 export const rules=section('共用口径').split('\n').filter(s=>s.startsWith('- ')).map(s=>s.slice(2).replaceAll('**',''));

@@ -91,7 +91,7 @@ test('selfless guard is anchored to its real active provider and excludes provid
 
 test('an arrived reserve commander provides an ordinary combination while selfless guard still requires a field position',()=>{
  const entry=id=>({id,type:'spear',troops:4000,level:10}),holder='person-455';
- const s=createScenario('custom-battle',14331,20,null,{seed:14331,terrain:'land',ownTeam:['chu','dun','yuanxia','he','gao','yan',holder].map(entry),enemyTeam:['shao','wen'].map(entry),ownTeamRoles:{leader:holder,advisor:holder},enemyTeamRoles:{leader:'shao',advisor:'shao'}}),b=s.battle;
+ const s=createScenario('custom-battle',14331,20,null,{seed:14331,terrain:'land',ownTeam:['chu','dun','person-1','he','gao','yan',holder].map(entry),enemyTeam:['shao','wen'].map(entry),ownTeamRoles:{leader:holder,advisor:holder},enemyTeamRoles:{leader:'shao',advisor:'shao'}}),b=s.battle;
  assert.equal(lockDeployment(b),null);freezeAiProbe(b);
  for(const side of [0,1])b.sides[side].units.filter(u=>u.status==='active').forEach((u,i)=>{u.x=side?6:5;u.y=i;});
  const provider=b.sides[0].units.find(u=>u.id===holder);assert.equal(provider.status,'reserve');assert.equal(provider.x,-1);assert.equal(provider.y,-1);

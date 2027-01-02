@@ -59,7 +59,7 @@ for(const [id,troop] of Object.entries(TROOP_DESIGNS)) {
   if(troop.equipmentSlot==='ship')form.innate=TACTIC_DESIGNS[SHIP_TACTICS[id]].name;
 }
 const changes=new Map(commands.flatMap(c=>c.changes.map(n=>[n,c.name])));
-assert.equal(changes.size,19);
+assert.equal(changes.size,24);
 for(const name of changes.keys())assert(featured.some(p=>p.name===name),name);
 const people=[],groupNames=[...featuredGroups,'其他武将','汉末补录','其他人物','古代武将'];
 const distinctions={

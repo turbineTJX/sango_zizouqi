@@ -903,7 +903,7 @@ for(const [names,type,key] of [
  resume(x.state);
 });
 for(const [names,type,key] of [
- [['周泰','周瑜','黄盖'],'ship','bondFleet'],[['庞统','郭嘉','陈宫'],'archer','bondScheme'],
+ [['周泰','周瑜','黄盖'],'ship','bondFleet'],[['庞统','郭嘉','荀攸'],'archer','bondScheme'],
  [['程普','皇甫嵩','严颜'],'archer','bondVeteran']
 ])test(FIELD_BONDS[key].name+' fires during a natural encounter',()=>{
  const x=battle(names,{type});
@@ -911,4 +911,12 @@ for(const [names,type,key] of [
   tick(x.b);if(x.b.effects.some(e=>e.tacticGeometry))resume(x.state);
  }
  assert.ok(x.army.field.receipts[key]?.count);resume(x.state);
+});
+
+test('街亭地利、赴急神速与军师奇策按人物分配',()=>{
+ for(const [name,key,points] of [['马谡','bondTerrain',0],['王平','bondTerrain',2],['张郃','bondTerrain',2],
+  ['夏侯渊','bondRelief',2],['荀攸','bondScheme',1],['郭嘉','bondWind',0],['太史慈','bondArcher',2],['典韦','bondDefiant',1]]){
+  const {ours:[u]}=battle([name]);
+  assert.equal(BOND_ASSIGNMENTS[u.id][key]??0,points,name);
+ }
 });

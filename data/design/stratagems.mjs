@@ -40,7 +40,6 @@ export const STRATAGEM_DESIGNS = {
       "jin",
       "person-610",
       "person-659",
-      "person-337",
       "person-487",
       "person-163",
       "cao",
@@ -212,7 +211,6 @@ export const STRATAGEM_DESIGNS = {
       "person-146",
       "person-553",
       "person-110",
-      "person-239",
       "person-475",
       "person-226",
       "person-601",
@@ -396,8 +394,7 @@ export const STRATAGEM_DESIGNS = {
       "jia",
       "person-371",
       "person-482",
-      "person-441",
-      "person-147"
+      "person-441"
     ],
     "ai": "forceReserve"
   },
@@ -487,8 +484,6 @@ export const STRATAGEM_DESIGNS = {
       "person-102",
       "person-181",
       "person-518",
-      "person-170",
-      "person-489",
       "person-126",
       "person-93",
       "person-295",
@@ -796,8 +791,13 @@ for(const [effect,name,group,side,duration,icon,description] of [
  STRATAGEM_DESIGNS[effect]={name,group,side,duration,icon,description,effect,ai:effect,cost:1,cooldown:40,
   weights:{leadership:.3,intellect:.7},scaling:duration?'duration':'strength',scope:{shape:'circle',radius:2},roster:[]};
 }
+export const STRATAGEM_IDS=['fortify','heal','disrupt','zhou-redcliffs','swift','reinforce','fireSignal','sowDiscord','holdFirm','shareIntent'];
+// Only deployed orders are reassigned. Standalone effect fixtures keep their own rosters.
 for(const [id,key] of Object.entries(COMMAND_CHANGES)){
- for(const s of Object.values(STRATAGEM_DESIGNS))if(s.roster?.includes(id))s.roster=s.roster.filter(person=>person!==id);
+ for(const command of STRATAGEM_IDS){
+  const s=STRATAGEM_DESIGNS[command];
+  if(s.roster.includes(id))s.roster=s.roster.filter(person=>person!==id);
+ }
  STRATAGEM_DESIGNS[key].roster.push(id);
 }
 

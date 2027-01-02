@@ -35,7 +35,7 @@ test('economic appointments recognize fixed specialists across several factions 
 
 test('appointments display every direction trait across cities and searches, with empty cells for nonholders',()=>{
  const s=newCampaign(203,'guandu-200'),before=serializeCampaign(s);
- for(const [id,direction,trait] of [['person-255','agriculture','provision'],['jin','military','recruitFill']]){
+ for(const [id,direction,trait] of [['person-255','agriculture','provision'],['person-342','military','recruitFill'],['jin','martial','patrolReadiness']]){
   const row=campaignOfficers(s).find(r=>r.unit.id===id);assert.ok(row);
   const pick={task:'domestic',city:row.location,direction,selected:[]};
   const html=campaignRosterMarkup(s,{personnel:{city:row.location,query:row.unit.name}},pick);
@@ -60,4 +60,12 @@ test('appointments display every direction trait across cities and searches, wit
  const cells=[...html.matchAll(/<td class="task-trait-cell">(.*?)<\/td>/gs)];assert.ok(cells.length);
  assert.ok(cells.every(m=>m[1]===''));
  assert.equal(serializeCampaign(s),before);
+});
+
+test('治军、招众、踏勘与轻装按专长分配，每人至多一项',()=>{
+ const rows=Object.values(OFFICER_ASSIGNMENTS);
+ assert.equal(rows.filter(u=>u.traits.length).length,95);
+ assert.ok(rows.every(u=>u.traits.length<=1));
+ for(const [id,trait] of Object.entries({jin:'patrolReadiness','person-46':'patrolReadiness','person-404':'recruitFill',he:'trailblazer','person-119':'lightMarch'}))
+  assert.deepEqual(OFFICER_ASSIGNMENTS[id].traits,[trait],id);
 });

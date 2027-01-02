@@ -11,7 +11,7 @@ import {rank} from '../field-rules.mjs';
 
 function chargedArmy(leader,advisor){
  const seed=11101,entry=id=>({id,type:'spear',troops:4000,level:10,retreatAt:null});
- const ownTeam=['cao','liao','jia','person-147','person-482','he','gao','yan','jin','person-17'].map(entry);
+ const ownTeam=['cao','liao','jia','person-569','person-482','he','gao','yan','jin','person-17'].map(entry);
  const enemyTeam=['shao','wen','person-70','person-186','person-516','person-243','person-439','person-433','person-255'].map(entry);
  const state=createScenario('custom-battle',seed,20,null,{seed,terrain:'land',ownTeam,enemyTeam,ownTeamRoles:{leader,advisor},enemyTeamRoles:{leader:'shao',advisor:'shao'}});
  const b=state.battle;
@@ -32,7 +32,7 @@ test('Zhang Liao gives rapid advance in either office without creating a slot',(
  }
 });
 test('only the summoned reserve gets the commander’s previewed intent on top of normal entry bonuses',()=>{
- for(const [advisor,bonus] of [['person-147',4],['jia',10],['person-482',12]]){
+ for(const [advisor,bonus] of [['person-569',4],['jia',10],['person-482',12]]){
   const state=chargedArmy('cao',advisor),b=state.battle,profile=battleStratagemProfile(b,'reinforce');
   assert.equal(profile.strength,bonus);
   assert.ok(stratagemEffectSummary(profile).includes('战意 +'+bonus));
@@ -86,9 +86,10 @@ test('ten shared strategies use explicit character rosters; intellect and level 
   for(const key of keys){const s=STRATAGEMS[key];assert.ok(s.roster.includes(u.id));assert.equal(s.pool,undefined);assert.equal(s.owner,undefined);}
   for(const role of ['leader','advisor'])assert.deepEqual(commanderStratagems({...u,role,level:10,intellect:100}),keys);
  }
- assert.equal(count,106);assert.ok(OFFICER_CATALOG.some(u=>u.intellect>=90&&!stratagemEligible(u.id)));assert.ok(OFFICER_CATALOG.some(u=>u.intellect<70&&stratagemEligible(u.id)));
- for(const [name,key] of [['张飞','fortify'],['甘宁','swift'],['张辽','swift'],['王平','heal']])assert.deepEqual(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id),[key]);
+ assert.equal(count,100);assert.ok(OFFICER_CATALOG.some(u=>u.intellect>=90&&!stratagemEligible(u.id)));assert.ok(OFFICER_CATALOG.some(u=>u.intellect<70&&stratagemEligible(u.id)));
+ for(const [name,key] of [['张飞','disrupt'],['荀攸','reinforce'],['陆抗','fortify'],['张角','heal'],['张辽','swift'],['王平','fortify']])assert.deepEqual(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id),[key]);
  for(const name of ['孙策','陆逊','吕蒙','钟会','张角','张宝','张梁','张鲁','阎圃','蒯良','蒯越','许攸','逢纪','张昭','张纮'])assert.ok(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id).length,name);
+ for(const name of ['甘宁','高顺','董袭','纪灵','曹洪','周昕'])assert.deepEqual(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id),[],name);
  for(const id of ['chu','person-186','person-212'])assert.deepEqual(officerStratagems(id),[]);
  assert.deepEqual(officerStratagems('toString'),[]);assert.deepEqual(commanderStratagems({id:'person-290',role:'deputy'}),[]);
  for(const key of STRATAGEM_POOL)assert.deepEqual(STRATAGEMS[key].roster.slice().sort(),OFFICER_CATALOG.filter(u=>officerStratagems(u.id).includes(key)).map(u=>u.id).sort());

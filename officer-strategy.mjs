@@ -10,9 +10,10 @@ export function strategyTraits(u){
   const [temperament,initiative,attachment]=profile;
   return {temperament,initiative,attachment};
  }
- const temperament=[50,32,15,65,90][u?.personality||0];
- const drive=[50,20,43,68,88][u?.personality||0];
- const initiative=Math.round(.55*drive+15+.15*(u?.leadership??50));
+ const temperament=[50,32,15,50,90][u?.personality||0];
+ // Courage does not imply impatience. Use command experience as a modest
+ // proxy for initiative only when a historical or edited profile is absent.
+ const initiative=Math.round(35+.30*(u?.leadership??50));
  const attachment=[50,10,30,50,75,95][u?.righteousness||0];
  return {temperament,initiative,attachment};
 }

@@ -80,7 +80,7 @@ export const UPGRADES = {
   "person-559": "pursuitCut",
   "person-255": "regroupRanks",
   "yu": "rally",
-  "jia": "wildfire",
+  "jia": "silencePlan",
   "person-61": "discern",
   "person-462": "discern",
   "person-69": "raiseShield",
@@ -153,7 +153,7 @@ export const UPGRADES = {
   "person-164": "navalRam",
   "person-467": "phalanx",
   "person-295": "raiseShield",
-  "person-281": "wildfire",
+  "person-281": "rally",
   "person-601": "silencePlan",
   "person-470": "spearThrust",
   "person-117": "spearThrust",
@@ -186,7 +186,7 @@ export const UPGRADES = {
   "person-416": "rush",
   "person-518": "rush",
   "person-110": "disorder",
-  "person-404": "wildfire",
+  "person-404": "rally",
   "person-436": "discern",
   "person-443": "regroupRanks",
   "person-637": "rally",
@@ -202,7 +202,7 @@ export const UPGRADES = {
   "person-441": "warCry",
   "person-126": "horseShot",
   "gao": "pursuitCut",
-  "tian": "wildfire",
+  "tian": "silencePlan",
   "ju": "silencePlan",
   "person-146": "raid",
   "person-663": "breakout",
@@ -246,20 +246,25 @@ export const PERSONAL_UPGRADES = {
 };
 export const COMMAND_CHANGES = {
   "person-342": "fortify",
-  "person-433": "fortify",
+  "person-46": "fortify",
+  "person-601": "fortify",
   "person-596": "fortify",
   "person-77": "heal",
-  "person-46": "heal",
+  "person-404": "heal",
   "person-99": "disrupt",
+  "person-433": "disrupt",
+  "person-436": "disrupt",
   "person-164": "zhou-redcliffs",
   "person-251": "zhou-redcliffs",
   "person-516": "swift",
   "yuanxia": "swift",
   "person-661": "swift",
-  "person-119": "swift",
+  "person-441": "swift",
   "liao": "swift",
   "person-125": "reinforce",
   "he": "reinforce",
+  "yu": "reinforce",
+  "person-569": "reinforce",
   "person-246": "fireSignal",
   "person-61": "sowDiscord",
   "person-226": "holdFirm",
@@ -281,7 +286,7 @@ export const OFFICER_BRANCHES = {
   "person-559": "23 31 231 21 21 1 1 1 13 12", // 庞德
   "person-255": "456 42 4 56 4 1 1 1 15 1", // 荀彧
   "yu": "65 56 65 546 56 1 1 1 54 15", // 荀攸
-  "jia": "65 56 56 465 56 1 1 1 46 15", // 郭嘉
+  "jia": "65 56 56 645 56 1 1 1 46 15", // 郭嘉
   "person-61": "614 56 564 64 56 1 1 1 64 56", // 贾诩
   "person-462": "613 45 6 46 36 1 1 1 14 16", // 程昱
   "person-69": "16 243 6 34 36 1 1 1 13 1", // 郝昭
@@ -354,7 +359,7 @@ export const OFFICER_BRANCHES = {
   "person-164": "13 13 13 41 1 1 1 1 413 1435", // 黄盖
   "person-467": "1542 21 41 15 14 1 1 1 153 13", // 程普
   "person-295": "14 241 46 31 36 1 1 1 143 136", // 徐盛
-  "person-281": "65 56 5 456 5 1 1 1 415 45", // 诸葛恪
+  "person-281": "65 56 5 546 5 1 1 1 415 45", // 诸葛恪
   "person-601": "16 42 46 6354 36 1 1 1 615 16", // 陆抗
   "person-470": "231 13 12 21 21 1 1 1 132 125", // 丁奉
   "person-117": "215 12 12 213 21 1 1 1 123 12", // 韩当
@@ -387,7 +392,7 @@ export const OFFICER_BRANCHES = {
   "person-416": "23 31 162 32 236 1 1 1 1 16", // 张绣
   "person-518": "15 21 142 12 14 1 1 1 1 12", // 马腾
   "person-110": "6 564 56 36 56 1 1 1 1 15", // 韩遂
-  "person-404": "45 5 5 456 5 1 1 1 45 4", // 张角
+  "person-404": "45 5 5 546 5 1 1 1 45 4", // 张角
   "person-436": "645 54 6 46 6 1 1 1 4 6", // 张宝
   "person-443": "415 42 4 5 4 1 1 1 15 1", // 张鲁
   "person-637": "45 4 4 51 4 1 1 1 154 1", // 刘表
@@ -403,7 +408,7 @@ export const OFFICER_BRANCHES = {
   "person-441": "321 13 13 1 1 1 1 1 13 13", // 张梁
   "person-126": "12 21 26 312 316 1 1 1 1 16", // 曲义
   "gao": "23 31 213 12 21 1 1 1 1 12", // 高览
-  "tian": "61 45 6 465 36 1 1 1 14 1", // 田丰
+  "tian": "61 45 6 645 36 1 1 1 14 1", // 田丰
   "ju": "65 46 64 653 36 1 1 1 16 16", // 沮授
   "person-146": "6 5 51 4 5 1 1 1 4 5", // 许攸
   "person-663": "23 13 321 21 21 1 1 1 13 13", // 吕玲绮

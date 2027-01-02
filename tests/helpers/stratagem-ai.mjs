@@ -17,7 +17,7 @@ export function freezeAiProbe(b){
 // saved states. Only unrelated combat is held still; gauge/AI are never injected.
 export function stratagemAiFixture(key,side=1,seed=11231,positive=true){
  const s=STRATAGEMS[key],holder=s.roster.find(id=>officerStratagems(id).length===1)||s.roster[0],entry=id=>({id,type:'spear',troops:4000,level:10,retreatAt:null});
- let ids=[holder,...(s.effect==='focusedPlanning'&&holder!=='person-246'?['person-246']:[]),...['chu','dun','yuanxia','he','gao','yan','liao','jin','person-17'].filter(id=>id!==holder)].slice(0,10);
+ let ids=[holder,...(s.effect==='focusedPlanning'&&holder!=='person-246'?['person-246']:[]),...['chu','dun','person-1','he','gao','yan','liao','jin','person-17'].filter(id=>id!==holder)].slice(0,10);
  if(s.combination)ids=ids.slice(0,6);
  if(!positive&&s.effect==='forceReserve')ids=ids.slice(0,6);
  let foes=['shao','wen','person-70','person-186','person-516','person-243','person-439','person-433','person-255','person-637'].filter(id=>!ids.includes(id));

@@ -13,7 +13,7 @@ import {stratagemAiFixture,militaryResource} from './helpers/stratagem-ai.mjs';
 function scene(key,side=0,seed=10801){
  if(STRATAGEMS[key].combination){const state=stratagemAiFixture(key,side,seed);while(militaryResource(state.battle,side).commandProgress<COMMAND_RESOURCE.capacity)stepBattle(state.battle,{aiSides:[]});return state;}
  const design=STRATAGEMS[key],holder=design.roster[0],entry=id=>({id,type:'spear',troops:4000,level:10});
- const own=[holder,...['chu','dun','yuanxia','he','gao','yan'].filter(id=>id!==holder)].map(entry),enemy=['shao','wen','person-17','person-70','person-186','person-516','person-243','person-439'].filter(id=>!own.some(u=>u.id===id)).slice(0,7).map(entry);
+ const own=[holder,...['chu','dun','person-1','he','gao','yan'].filter(id=>id!==holder)].map(entry),enemy=['shao','wen','person-17','person-70','person-186','person-516','person-243','person-439'].filter(id=>!own.some(u=>u.id===id)).slice(0,7).map(entry);
  const state=createScenario('custom-battle',seed,20,null,{seed,terrain:'land',ownTeam:side?enemy:own,enemyTeam:side?own:enemy,ownTeamRoles:{leader:side?enemy[0].id:holder,advisor:side?enemy[0].id:holder},enemyTeamRoles:{leader:side?holder:enemy[0].id,advisor:side?holder:enemy[0].id}});
  const b=state.battle;if(key==='refresh'){lockDeployment(b);while(!b.result&&!b.sides[side].units.some(u=>u.skillCasts>0))stepBattle(b,{aiSides:[]});assert.equal(b.result,null);}
  for(const u of b.sides.flatMap(s=>s.units)){u.retreatAt=null;u.cooldown=999;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));setStatus(b,u,'phalanx',999);}

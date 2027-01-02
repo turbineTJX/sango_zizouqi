@@ -1,7 +1,7 @@
 import {BRANCHES,FORM_BRANCH,MOVES} from './battle-branches.mjs';
 import {OFFICER_DESIGNS} from './officers.mjs';
 import {TACTIC_DESIGNS} from './tactics.mjs';
-import {STRATAGEM_DESIGNS} from './stratagems.mjs';
+import {STRATAGEM_DESIGNS,STRATAGEM_IDS} from './stratagems.mjs';
 
 // The playable roster is opt-in. An effect definition alone never grants an ability.
 // Each person has at most one entry per column. Empty columns are intentional.
@@ -14,13 +14,13 @@ const traitHolders={
   provision:['person-255','person-568','person-634','person-576','person-660'],
   headhunter:['person-709','person-294','person-707','person-449','person-191','person-411','person-144','person-35','person-55','person-558'],
   recruiter:['person-636','person-368','person-277','person-234','person-637','person-283','person-529','person-54','person-259','person-598'],
-  trailblazer:['person-338','person-475','person-610','person-159','person-125','person-513','person-119','person-390','person-609','person-399','person-646','person-662'],
+  trailblazer:['he','person-338','person-475','person-610','person-159','person-125','person-513','person-390','person-609','person-399','person-646','person-662'],
   mediator:['person-123','person-114','person-487','person-3','person-305','person-405','person-668','person-421','person-454','person-493','person-401'],
   merchantReach:['person-296','person-367','person-420','person-520','person-649','person-565','person-60'],
-  recruitFill:['jin','person-170','person-342','person-252','person-547','person-77'],
-  patrolReadiness:['person-69','person-251','person-467','person-68','person-424','person-247'],
+  recruitFill:['person-404','person-170','person-342','person-252','person-547','person-77'],
+  patrolReadiness:['person-46','jin','person-69','person-251','person-467','person-68','person-424','person-247'],
   forcedMarch:['yuanxia','person-482'],
-  lightMarch:['liao','person-204','person-416'],      // 张辽、胡车儿、张绣
+  lightMarch:['liao','person-119','person-204','person-416'],      // 张辽、甘宁、胡车儿、张绣
   receiveGrain:['person-533'],
   relayCargo:['person-13','person-263'],
   cycleCargo:['person-195'],
@@ -31,7 +31,7 @@ export const TRAIT_GROUPS=[
  {name:'治城',ids:['architect','zhugeCoordination','armyFarm','provision','recruitFill','patrolReadiness','fieldMedicine']},
  {name:'统军与转运',ids:['hero-cao','forcedMarch','lightMarch','receiveGrain','relayCargo','cycleCargo']},
 ];
-export const STRATAGEM_IDS=['fortify','heal','disrupt','zhou-redcliffs','swift','reinforce','fireSignal','sowDiscord','holdFirm','shareIntent'];
+export {STRATAGEM_IDS};
 export const OFFICER_ASSIGNMENTS=Object.fromEntries(Object.keys(OFFICER_DESIGNS).map(id=>
   [id,{traits:[],stratagems:[],specialTactic:null}]));
 for(const [trait,ids] of Object.entries(traitHolders))for(const id of ids)OFFICER_ASSIGNMENTS[id].traits.push(trait);
