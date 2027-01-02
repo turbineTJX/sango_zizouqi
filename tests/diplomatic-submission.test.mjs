@@ -117,6 +117,10 @@ test('现役与总兵力都要达标，空有预备兵、疆域或擅自批准�
 
 test('受控继位后双方 AI 自主遣使、改赴新驻城并签署，盟友不跟降',()=>{
  const s=disputedCourt('observer'),d=s.campaign.diplomacy;
+ // A succession alone need not induce surrender. Model a divided court
+ // without relying on the current roster's average loyalty or envoy choice.
+ const lord=factionLord(s,g);
+ for(const [id,o] of servingPeople(s))if(o.faction===g&&id!==lord)s.campaign.domestic.loyalty[id]=45;
  assert.ok(factionsAllied(s,g,ally));
  assert.equal(diplomaticAIPlan(s,f)[0].goal,'submission');
  // Relocate the ruler by an actual journey instead of relying on the AI

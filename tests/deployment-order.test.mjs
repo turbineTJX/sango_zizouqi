@@ -9,7 +9,9 @@ import {createScenario} from './helpers/scenarios.mjs';
 import {canOccupy} from '../battlefield.mjs';
 import {learnFixtureTactics} from './helpers/learn-tactics.mjs';
 
-const enemyIds=['shao','yan','wen','he','ju','person-636','gao','jin','yuanxia'];
+// Keep this a six-slot replacement fixture. Pairing he with yuanxia
+// activates 神速 and admits an extra reserve outside the normal queue.
+const enemyIds=['shao','yan','wen','he','ju','person-636','gao','jin','tian'];
 function encounter(entries,seed=710321){
   const s=newGame(seed),own=s.armies[0],enemy=s.armies[1];
   s.armies=[own,enemy];own.units=own.units.slice(0,6);

@@ -60,10 +60,13 @@ test('建设协作按首次实际进度节省一次，读档后完工结算与�
  const {s,c,post}=fixture('guandu-200','cao','xuchang',417);
  restrictWork(c,'commerce','build_commerce');
  post('commerce','荀彧','郭嘉');
- assert.equal(beginExecution(s),null);
+ // Isolate the pair's initial draw from unrelated factions' automatic
+ // appointments. Advance a full campaign day so the save can be resumed.
+ s.campaign.phase='executing';beginDomesticTurn(s);
  const before=c.gold;
  advanceCampaignDay(s);
  const r=s.campaign.domestic.cooperation[c.id+':commerce'];
+ assert.equal(r.success,true);
  assert.equal(r.actual,20);assert.equal(r.savedGold,225);
  assert.equal(c.gold-before,r.savedGold);
  assert.equal(projectSaving(r,500,0,40),0);
