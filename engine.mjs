@@ -912,7 +912,11 @@ function combatEffect(b, attacker, target, skill, damage, phase = 'impact', defi
 }
 const infantry=u=>['spear','halberd'].includes(combatFamily(u));
 const steadyInfantry=(b,u)=>infantry(u)&&holdsLine(b,u)&&!turned(b,u);
-// The escort must be in contact with both units to prevent an exposed flank.
+// A designated escort protects its neighbour even when the rider attacks from the far side.
+function hasEscort(b,t){
+  return b.sides[t.side].units.some(g=>g.deploymentBehavior?.guardId===t.id&&distance(g,t)===1&&steadyInfantry(b,g));
+}
+// Other infantry must be in contact with both units.
 function screened(b,t,u){
   return b.sides[t.side].units.some(g=>distance(g,t)===1&&distance(g,u)===1&&steadyInfantry(b,g));
 }
@@ -920,9 +924,8 @@ export function formationDamageFactor(b,u,t,{skill,allowCounter,adjacent}){
   if(u.side===t.side||turned(b,u))return 1;
   const family=combatFamily(u);
   if(family==='cavalry'&&isRear(t)){
-    const covered=b.sides[t.side].units.some(g=>g.deploymentBehavior?.guardId===t.id&&distance(g,t)===1&&steadyInfantry(b,g));
-    if(covered)return .75;
-    return !skill&&allowCounter?(u.deploymentBehavior?.flank?1.25:1.1):1;
+    if(hasEscort(b,t))return .5;
+    return !skill&&allowCounter?(u.deploymentBehavior?.flank?1.4:1.15):1;
   }
   if(family==='archer'&&!adjacent&&allowCounter&&infantry(t)){
     const cover=formationPeer(b,u,'screen');
@@ -990,7 +993,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const power=skill?tacticPowerValue(own,definition):orb?(orb.skillId==='curse'?own.strategyPower:own.attack+own.martialPower*orbProfile.bonus*(orbTerrain?.damage??1)):intellectual?own.strategyPower*.8:own.attack;
   const adjacent=distance(attacker,target)===1;
   const bowInMelee=adjacent&&combatFamily(attacker)==='archer'&&!skill;
-  const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer'&&!screened(b,target,attacker);
+  const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer'&&!screened(b,target,attacker)&&!hasEscort(b,target);
   const resistance=intellectual?enemy.discipline:enemy.defense*(exposedBow ? 0.5 : 1)*(1-bondDefenseIgnore(b,attacker,target,kind));
   const counter=counters(combatType(attacker),combatType(target))?1.28:counters(combatType(target),combatType(attacker))?.84:1;
   const positioning=formationDamageFactor(b,attacker,target,{skill,allowCounter,adjacent});

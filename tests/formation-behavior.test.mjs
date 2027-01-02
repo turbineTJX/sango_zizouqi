@@ -283,10 +283,25 @@ for(const side of [0,1])test('枪戟掩护与骑兵侧翼按实际站位和控�
  const [rider,,target]=b.sides[1-side].units,front=units.find(g=>g.id===main.deploymentBehavior.screenId);
  const factor=(u,t,skill=false)=>formationDamageFactor(b,u,t,{skill,allowCounter:true,adjacent:false});
  assert.equal(factor(main,target),2);assert.equal(factor(main,target,true),1.35);
- assert.equal(factor(rider,main),.75);
+ assert.equal(factor(rider,main),.5);
  setStatus(b,front,'stun',24);assert.equal(factor(main,target),1);
- setStatus(b,guard,'stun',24);rider.deploymentBehavior.flank='upper';assert.equal(factor(rider,main),1.25);
- rider.deploymentBehavior.flank=null;assert.equal(factor(rider,main),1.1);
- delete guard.statuses.stun;Object.assign(guard,sideCell({x:1,y:1},side));assert.equal(factor(rider,main),1.1);
+ setStatus(b,guard,'stun',24);rider.deploymentBehavior.flank='upper';assert.equal(factor(rider,main),1.4);
+ rider.deploymentBehavior.flank=null;assert.equal(factor(rider,main),1.15);
+ delete guard.statuses.stun;Object.assign(guard,sideCell({x:1,y:1},side));assert.equal(factor(rider,main),1.15);
  main.field.turnedUntil=b.tick+24;assert.equal(factor(main,guard),1);
+});
+
+for(const side of [0,1])test('留守者不贴攻击者也能保住弓弩物防，离位后恢复贴身惩罚 '+side,()=>{
+ const {b,main,guard}=scene(side);pauseSkills(b);
+ const attacker=b.sides[1-side].units.find(u=>u.type==='spear');
+ Object.assign(attacker,sideCell({x:3,y:2},side),{cooldown:0});
+ assert.equal(hexDistance(attacker,main),1);assert.equal(hexDistance(attacker,guard),2);
+ for(const g of b.sides[side].units.filter(g=>g.type==='halberd'))Object.assign(g,sideCell({x:1,y:g.y},side));
+ const hit=protectedRear=>{
+  const copy=structuredClone(b);
+  if(!protectedRear)Object.assign(copy.sides[side].units.find(u=>u.id===guard.id),sideCell({x:0,y:0},side));
+  stepBattle(copy,{aiSides:[]});
+  return copy.effects.find(e=>e.from===attacker.id&&e.to===main.id&&e.damage>0)?.damage;
+ };
+ const covered=hit(true),open=hit(false);assert.ok(covered>0&&covered<open,[covered,open].join('/'));
 });
