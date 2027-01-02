@@ -228,7 +228,7 @@ export function gateImpact(b,u,g,damage,api){
  }
  return damage;
 }
-export function disarm(b,u,t){
+export function disarm(b,u,t,bond="bondSpear"){
  if(!alive(t)||t.field?.disarmSafe||t.field?.disarmUntil>b.tick||hasStatus(b,t,'resolve')||controlBlocked(b,t))return;
  const n=rank(b,t.side,'bondMirror');
  if(n===4&&rank(b,u.side,'bondMirror')!==4&&u.field&&!u.field.disarmSafe&&!hasStatus(b,u,'resolve')){
@@ -236,6 +236,7 @@ export function disarm(b,u,t){
   receipt(b,t.side,'bondMirror',t,[u],'反制缴械');
  }else if(n!==4&&t.field){
   t.field.disarmUntil=b.tick+(n===3?2:n===2?3:4)+1;
-  receipt(b,u.side,'bondSpear',u,[t],'缴械 '+t.name);
+  if(bond==='bondSpear')receipt(b,u.side,bond,u,[t],'缴械 '+t.name);
+  return true;
  }
 }

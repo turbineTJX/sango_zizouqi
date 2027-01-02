@@ -115,7 +115,7 @@ function infantryLine(b,u,family){
 // Only the strongest applicable cooperation on each side counts. Look up a
 // live rank only for an actual provider, so reserves and duplicate IDs follow
 // the same rules as the rest of the field catalogue.
-function cooperation(b,unit,opponent,offense,skill,strategy,area,distance){
+function cooperation(b,unit,opponent,offense,skill,strategy,area,distance,rewards){
  if(offense&&turned(b,unit))return 0;
  const side=unit.side,team=b.sides[side].units;
  let best=0;
@@ -124,7 +124,7 @@ function cooperation(b,unit,opponent,offense,skill,strategy,area,distance){
   for(const key in points){
    if(FIELD_BONDS[key]?.group!=='协力')continue;
    const n=rank(b,side,key);
-   if(n<=best)continue;
+   if(n<=best&&(n!==4||b.sides[side].field?.receipts?.[key]))continue;
    let matches=false;
    if(offense){
     switch(key){
@@ -149,16 +149,56 @@ function cooperation(b,unit,opponent,offense,skill,strategy,area,distance){
      case 'bondCounsel':matches=skill&&area;break;
     }
    }
-   if(matches)best=n;
-   if(best===4)return COOPERATION_PERCENT[best]/100;
+   if(!matches)continue;
+   best=n;
+   if(n===4){
+    if(!rewards)return COOPERATION_PERCENT[n]/100;
+    if(!b.sides[side].field?.receipts?.[key]&&contributes(b,unit)&&contributes(b,opponent)&&unit.side!==opponent.side){
+     rewards.push({key,unit,opponent});
+     return COOPERATION_PERCENT[n]/100;
+    }
+   }
   }
  }
  return COOPERATION_PERCENT[best]/100;
 }
+// Pick from the same pre-hit formation as the damage modifier. Previews never spend a use.
+export function settleCooperation(b,rewards,api){
+ for(const {key,unit,opponent} of rewards){
+  const side=unit.side,{name,reward:{group,kind,value,control}}=FIELD_BONDS[key];
+  if(fieldSide(b,side).receipts[key])continue;
+  // A resisted or reflected control still spends the attempt.
+  if(control){
+   const applied=api.control(unit,opponent,value,key,name,kind);
+   receipt(b,side,key,unit,[opponent],opponent.name+' '+control+(applied?'':'未命中'));
+   continue;
+  }
+  const center=group==='splash'||group==='target'?opponent:unit;
+  const targets=fieldUnits(b,center.side).filter(t=>{
+   switch(group){
+    case 'army':return true;
+    case 'mounted':return combatFamily(t)==='cavalry';
+    case 'neighbors':return hexDistance(center,t)===1;
+    case 'near':case 'splash':return hexDistance(center,t)<=1;
+    default:return t===center;
+   }
+  });
+  const affected=[];
+  let total=0;
+  for(const t of targets){
+   const amount=api[kind](unit,t,value,key,name);
+   if(amount>0){affected.push(t);total+=amount;}
+  }
+  if(!total)continue;
+  const label={shield:'护盾 +',heal:'救回伤兵 +',intent:'战意 +',drain:'战意 −'}[kind];
+  const who=affected.length===1?affected[0].name:affected.length+' 队合计';
+  receipt(b,side,key,unit,affected,who+' '+label+total,total);
+ }
+}
 function adjacentAlly(b,u){
  return b.sides[u.side].units.some(v=>v.id!==u.id&&contributes(b,v)&&hexDistance(u,v)===1);
 }
-export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,cover=dot?null:siegeCover(b,t)}={}){
+export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,rewards=null,cover=dot?null:siegeCover(b,t)}={}){
  const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
  // A turned unit can attack former allies but does not inherit the
  // offensive bonuses of the army it temporarily assists.
@@ -166,7 +206,7 @@ export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
  const distance=hexDistance(u,t);
- m*=(1+cooperation(b,u,t,true,skill,strategy,area,distance))*(1-cooperation(b,t,u,false,skill,strategy,area,distance));
+ m*=(1+cooperation(b,u,t,true,skill,strategy,area,distance,rewards))*(1-cooperation(b,t,u,false,skill,strategy,area,distance,rewards));
  // Infantry and siege cover use only the strongest direct protection.
  const protection=infantryLine(b,t,g)?(g==='spear'?.8:.48):1;
  m*=Math.min(cover?.factor??1,protection);

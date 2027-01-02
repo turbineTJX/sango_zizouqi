@@ -103,7 +103,13 @@ function bondEffectText(d,i){
  default:throw new Error('Unknown bond handler: '+d.special);
  }
 }
-export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?d.group==='协力'?'。原生每人 1 点，同向协力只取最高值。':'。单将达到2点即可激活。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
+export function bondTierText(d,i){
+ if(!d.actions)return bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
+ const coop=d.group==='协力';
+ const retained=i<2?'':coop?'保留 3 点效果。':d.actions[1]+'。';
+ const note=i!==0?'':coop?'每人 1 点，同向取最高。':'单将达到2点即可激活。';
+ return retained+d.actions[i]+'。'+note;
+}
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  const rows=d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)]);

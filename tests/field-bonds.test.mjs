@@ -13,7 +13,7 @@ import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {bondContributors,bondSummary,personalBondsMarkup} from '../bond-display.mjs';
 import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
-import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
+import {rank,fieldMultiplier,settleCooperation,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond,castStart} from '../field-tactics.mjs';
 import {firstOffense,charm,syncField,kindle,fieldPulse} from '../field-events.mjs';
 import {fieldCounter,beforeBasic,afterBasic,fieldAction,contactEvents} from '../field-actions.mjs';
@@ -950,15 +950,15 @@ test('协力按实时兵力分档，撤离失效，不能叠乘或提高持续�
  for(const [i,v] of b.sides[0].units.slice(1).entries())Object.assign(v,{x:1,y:i+1});
  u.hp=2000;
  const hit=()=>fieldMultiplier(b,u,t,{skill:true,area:true});
- assert.equal(hit(),1.1);
- assert.equal(fieldMultiplier(b,u,t),1.1);
+ assert.equal(hit(),1.08);
+ assert.equal(fieldMultiplier(b,u,t),1.08);
  assert.equal(fieldMultiplier(b,u,t,{dot:true}),1);
  d.withdrawing=true;assert.equal(hit(),1.08);
  c.withdrawing=true;assert.equal(hit(),1.05);
  a.withdrawing=true;assert.equal(hit(),1);
  a.withdrawing=false;u.hp=t.hp;assert.equal(hit(),1);
 });
-test('金旋与巩志的乡守只保护以少战多的部队',()=>{
+test('金旋与巩志的固守只保护以少战多的部队',()=>{
  const {b,ours:[u],theirs:[t]}=isolate(battle(['金旋','巩志']));
  const hit=()=>fieldMultiplier(b,t,u,{skill:true});
  assert.equal(hit(),1);u.hp--;assert.equal(hit(),.95);
@@ -973,3 +973,49 @@ test('谋主满档只反施一次，论客满档总共只驳回两次',()=>{
   assert.deepEqual(ours.map(u=>Boolean(castStart(b,u,cast)[key])),[true,limit===2,false]);
  }
 });
+
+test('协力满档的范围保护只给受击者与相邻友军，掉档再满不刷新',()=>{
+ const key='bondCounsel',x=isolate(battle(FIELD_BONDS[key].groups[0].slice(0,4)));
+ const {b,army,ours:[u,v,far,last],theirs:[t]}=x;
+ Object.assign(v,{x:5,y:2});
+ const hit=(opts={})=>{
+  const rewards=[];
+  fieldMultiplier(b,t,u,{skill:true,area:true,...opts,rewards});
+  return rewards;
+ };
+ assert.equal(hit({dot:true}).length,0);
+ assert.equal(hit({area:false}).length,0);
+ last.withdrawing=true;assert.equal(hit().length,0);last.withdrawing=false;
+ const rewards=hit();assert.equal(rewards.length,1);
+ assert.equal(army.field.receipts[key],undefined);
+ const api={shield:(_,target,pct)=>Math.round(target.initial*pct/100)};
+ settleCooperation(b,rewards,api);
+ const rec=army.field.receipts[key];
+ assert.deepEqual(rec.targets,[u.id,v.id]);assert.equal(rec.amount,960);
+ far.withdrawing=true;assert.equal(hit().length,0);far.withdrawing=false;
+ assert.equal(hit().length,0);
+ settleCooperation(b,rewards,api);assert.equal(rec.count,1);
+});
+
+test('格挡先于单体战法扣兵生效，存读不重复发盾',()=>{
+ const key='bondEnvoy',x=isolate(battle(['赵云'],{opponents:FIELD_BONDS[key].groups[0].slice(0,4)}));
+ const {b,ours:[u],theirs:[t],foes}=x;
+ cast(u,'spearThrust');tick(b);
+ const rec=foes.field.receipts[key];
+ assert.equal(rec.amount,900);assert.equal(t.hp,3000);
+ assert.ok(t.statuses.shield.amount>0&&t.statuses.shield.amount<900);
+ resume(x.state);
+ const copy=structuredClone(x.state);copy.battle.sides[1].field.receipts[key].count++;
+ assert.throws(()=>validateSave(copy));
+});
+
+for(const [key,type,status] of [['bondStalwart','spear','disarm'],['bondDispatch','archer','stun'],['bondRaider','spear','seal']]){
+ test(FIELD_BONDS[key].name+'满档实际限制敌军行动，控制状态可续战',()=>{
+  const x=isolate(battle(FIELD_BONDS[key].groups[0].slice(0,4),{type})),{b,ours:[u],theirs:[t]}=x;
+  if(type==='archer')t.x=8;
+  u.cooldown=0;tick(b);
+  assert.equal(x.army.field.receipts[key]?.count,1);
+  assert.ok((status==='disarm'?t.field.disarmUntil:t.statuses[status]?.until)>b.tick);
+  resume(x.state);
+ });
+}

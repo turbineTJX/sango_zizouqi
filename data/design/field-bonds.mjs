@@ -1,11 +1,20 @@
 import {MOVES} from './battle-branches.mjs';
 // Read percentages from the same table in combat and in the reference.
-export const COOPERATION_PERCENT=[0,0,5,8,10];
-function cooperation(name,side,when,plan,counter,officers){
+export const COOPERATION_PERCENT=[0,0,5,8,8];
+function cooperation(name,side,when,plan,counter,group,kind,value,officers){
+ const scope={self:'本队',near:'本队及相邻友军',neighbors:'相邻友军',army:'全军',target:'目标',splash:'目标及相邻敌军',mounted:'己方骑兵'}[group];
  const effect=side==='攻'?'直接伤害 +':'受到的直接伤害 −';
- const [,,first,second,full]=COOPERATION_PERCENT;
- return {name,group:'协力',summary:when+'，'+effect+[first,second,full].join('%／')+'%',actions:[first,second].map(n=>when+'，'+effect+n+'%').concat('同一条件下提高至 '+full+'%，同侧协力只取最高值'),
-  plan,counter,groups:[officers,[],[]]};
+ const control={disarm:'缴械',seal:'封技',stun:'眩晕'}[kind];
+ const bonus=control?'被'+control+(kind==='disarm'?'一次':' '+value+' 天'):{
+  shield:'获得入场兵力 '+value+'% 的护盾，持续 1 天',
+  heal:'救回伤兵，最多为入场兵力的 '+value+'%',
+  intent:'战意 +'+value,
+  drain:'战意 −'+value
+ }[kind];
+ const actions=COOPERATION_PERCENT.slice(2,4).map(n=>when+'，'+effect+n+'%');
+ actions.push('每战一次，'+scope+bonus);
+ return {name,group:'协力',summary:actions[1]+'。满档时'+scope+bonus+'，每战一次',actions,
+  reward:{group,kind,value,control},plan,counter,groups:[officers,[],[]]};
 }
 // Fixed points by stable officer ID. Groups give one, two and three points respectively.
 export const FIELD_BONDS={
@@ -129,37 +138,37 @@ export const FIELD_BONDS={
   name:'铁壁',group:'风水',actions:["我方城门受到的伤害 −15%","我方城门受到的伤害 −30%","我方守军紧邻城门时，城门至少保留 1 点耐久","保留守军护门。城门首次将被击破时，内门立即落下，恢复完整耐久并把门旁敌军震退两格"],
   plan:"第一道门可以让给攻城器械，留预备队守第二道门",counter:"先清守军，拆掉内门前别提前消耗完攻门战法",
   groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-349","person-530","person-398","person-444","person-638","person-624","person-574","person-644","person-193","person-232","person-554","person-587"],["person-342","person-68","person-226"],["person-69"]]},
- bondFrontier:cooperation('边镇','攻','进攻现兵多于自己的敌军时','用小队牵制重兵','分兵接战',
+ bondFrontier:cooperation('逆击','攻','进攻现兵多于自己的敌军时','用小队牵制重兵','分兵接战','self','shield',16,
   ["person-179","person-180","person-183","person-530","person-587","person-159","person-16","person-649","person-103","person-511","person-650","person-515","person-405"]),
- bondHomeGuard:cooperation('乡守','守','自身现兵少于对手时','弱队先接敌','派轻兵牵制',
+ bondHomeGuard:cooperation('固守','守','自身现兵少于对手时','弱队先接敌','派轻兵牵制','self','intent',12,
   ["person-194","person-150","person-138","person-432","person-633","person-106","person-121","person-566","person-143","person-236","person-73","person-438","person-310","person-527","person-632","person-643","person-519","person-612","person-620","person-638","person-456"]),
- bondHousehold:cooperation('世家','守','自身有相邻友军时','两队并肩','迫使对方分散',
+ bondHousehold:cooperation('并肩','守','自身有相邻友军时','两队并肩','迫使对方分散','neighbors','shield',8,
   ["person-14","person-18","person-21","person-23","person-11","person-352","person-328","person-345","person-499","person-362","person-364","person-386","person-372","person-387","person-88","person-616","person-618","person-629","person-631","person-623","person-422","person-284","person-523","person-311","person-365","person-348","person-231"]),
- bondBanner:cooperation('号召','攻','自身兵力至少八成时','主力先攻','先用远射削兵',
+ bondBanner:cooperation('先声','攻','自身兵力至少八成时','主力先攻','先用远射削兵','army','intent',3,
   ["person-350","person-330","person-630","person-359","person-381","person-369","person-384","person-363","person-233","person-625","person-92","person-431","person-141","person-29","person-10","person-325","person-83","person-50","person-368","shao","person-636"]),
- bondStalwart:cooperation('健儿','攻','近身普攻时','贴身缠斗','保持距离',
+ bondStalwart:cooperation('短兵','攻','近身普攻时','贴身缠斗','保持距离','target','disarm',1,
   ["person-477","person-97","person-389","person-308","person-430","person-614","person-67","person-353","person-407","person-42","person-414","person-474","person-115","person-70","person-293"]),
- bondOutrider:cooperation('骁骑','攻','骑兵普攻时','骑兵绕后','用枪阵挡路',
+ bondOutrider:cooperation('骁骑','攻','骑兵普攻时','骑兵绕后','用枪阵挡路','mounted','intent',5,
   ["person-175","person-314","person-465","person-608","person-647","person-507","person-584","person-508","person-517","person-272","person-429","person-324","person-177","person-48","person-313","person-657","person-658","person-392","person-545","person-78","person-4","person-415","person-134","person-518"]),
- bondMutualAid:cooperation('协防','守','遭受远程战法时','掩护后排','贴身出招',
+ bondMutualAid:cooperation('协防','守','遭受远程战法时','掩护后排','贴身出招','self','shield',20,
   ["person-200","person-276","person-285","person-471","person-561","person-327","person-322","person-287","person-261","person-275","person-198","person-581","person-648","person-230","person-453","person-491","person-91","person-87","person-467","person-243"]),
- bondRaider:cooperation('暗袭','攻','进攻没有相邻友军的敌军时','围攻孤军','互相贴靠',
+ bondRaider:cooperation('暗袭','攻','进攻没有相邻友军的敌军时','围攻孤军','互相贴靠','target','seal',1,
   ["person-548","person-140","person-582","person-223","person-160","person-606","person-357","person-136","person-403","person-486","person-271","person-592","person-130","person-133","person-24","person-514","person-379","person-394"]),
- bondEnvoy:cooperation('游说','守','遭受单体战法时','分散承受单体战法','用范围战法',
+ bondEnvoy:cooperation('格挡','守','遭受单体战法时','分散承受单体战法','用范围战法','self','shield',30,
   ["person-98","person-44","person-589","person-319","person-401","person-151","person-262","person-82","person-541","person-144","person-135","person-5","person-265","person-54","person-454","person-111","person-522","person-531","person-496"]),
- bondSupply:cooperation('军需','守','自身兵力至少八成时','顶住首波攻势','持续消耗',
+ bondSupply:cooperation('披甲','守','自身兵力至少八成时','顶住首波攻势','持续消耗','army','shield',2,
   ["person-195","person-501","person-282","person-570","person-296","person-256","person-105","person-645","person-576","person-534","person-539","person-300","person-309","person-634","person-107"]),
- bondIntegrity:cooperation('清议','守','遭受谋略战法时','抵挡谋攻','用武技强攻',
+ bondIntegrity:cooperation('防谋','守','遭受谋略战法时','抵挡谋攻','用武技强攻','army','intent',6,
   ["person-94","person-664","person-207","person-201","person-202","person-57","person-188","person-20","person-221","person-2","person-595","person-667","person-13","person-169","person-215","person-568"]),
- bondDispatch:cooperation('文翰','攻','使用远程普攻时','保持射界','近身追击',
+ bondDispatch:cooperation('齐射','攻','使用远程普攻时','保持射界','近身追击','target','stun',0.25,
   ["person-34","person-340","person-461","person-452","person-154","person-318","person-406","person-583","person-203","person-402"]),
- bondInsight:cooperation('博识','攻','使用单体战法时','单点突破','分散承伤',
+ bondInsight:cooperation('强袭','攻','使用单体战法时','单点突破','分散承伤','splash','drain',14,
   ["person-6","person-37","person-158","person-602","person-53","person-62","person-653","person-36","person-258","person-283","person-257","person-469"]),
- bondCare:cooperation('安民','守','自身兵力不超过一半时','掩护残兵撤离','优先打击满兵部队',
+ bondCare:cooperation('死战','守','自身兵力不超过一半时','掩护残兵撤离','优先打击满兵部队','self','heal',20,
   ["person-346","person-39","person-89","person-458","person-75","person-533","person-668","person-481"]),
- bondCounsel:cooperation('参议','守','遭受范围战法时','密集布防','用单体战法',
+ bondCounsel:cooperation('盾阵','守','遭受范围战法时','密集布防','用单体战法','near','shield',16,
   ["person-274","person-626","person-270","person-590","person-279","person-81","person-563","person-538","person-269","person-52","person-131","person-120"]),
- bondIntrigue:cooperation('密谋','攻','进攻兵力不超过一半的敌军时','追击残兵','及时换防',
+ bondIntrigue:cooperation('追歼','攻','进攻兵力不超过一半的敌军时','追击残兵','及时换防','near','intent',8,
   ["person-218","person-168","person-607","person-302","person-30","person-380","person-585","person-224","person-483","person-434","person-464","person-45","person-334","person-128","person-174","person-323","person-613","person-417","person-104","person-627","person-321","person-129","person-374","person-521","person-26","person-553","person-72","person-306"]),
 };
 

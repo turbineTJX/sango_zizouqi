@@ -95,7 +95,8 @@ export function validFieldBonds(b,side,strategic=false){
   if(contributions.some(n=>!n)||contributions.reduce((a,n)=>a+n,0)<=FIELD_BONDS[id].actions.length)return false;
   if(CORE_BOND_OFFICERS[id]&&!holders.some(u=>nativePointsOf(u)[id]===2))return false;
  }
- for(const r of Object.values(a.receipts)){
+ for(const [key,r] of Object.entries(a.receipts)){
+  if(FIELD_BONDS[key].reward&&(!r||r.count!==1||r.first!==r.last||(!FIELD_BONDS[key].reward.control&&!(r.amount>0))))return false;
   if(!keys(r,['count','amount','first','last','actor','targets','text'])||!integer(r.first,r.last)||!integer(r.last,b.tick)||!integer(r.count,100000)||!r.count||
    !integer(r.amount,1e10)||!entered.some(u=>u.id===r.actor)||!Array.isArray(r.targets)||r.targets.length>all.length+1||r.targets.some(id=>!find(id))||typeof r.text!=='string'||r.text.length>500)return false;
  }
