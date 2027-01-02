@@ -184,10 +184,10 @@ test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',
   assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:2);
  }
 });
-test('276 people have fixed levels and each solo field bond activates from two points',()=>{
+test('448 people have fixed levels and each solo field bond activates from two points',()=>{
  assert.equal(BOND_IDS.length,30);assert.equal(bondOverview().groups.length,6);
  const assigned=Object.keys(BOND_ASSIGNMENTS).filter(id=>Object.keys(BOND_ASSIGNMENTS[id]).length);
- assert.equal(assigned.length,276);
+ assert.equal(assigned.length,448);
  for(const id of assigned){
   const u=makeOfficer(id,3000);
   for(const level of [1,10,2]){

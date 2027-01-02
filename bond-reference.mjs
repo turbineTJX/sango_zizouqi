@@ -5,6 +5,7 @@ import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
+import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {FIELD_PARTNERS,RALLY_TEXT,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 import {OFFICER_BY_ID,officerTemplate,scenarioOfficers,scenarioFormations,bondCores} from './officer-catalog.mjs';
 const supportsRally=id=>Object.values(TACTIC_BONDS).some(rule=>rule.bonds.includes(id));
@@ -59,7 +60,9 @@ export function formationRows(person=null,opening=null){
 }
 export function bondHolders(id){
  if(scenarioOfficers.length)return scenarioOfficers.map(o=>({id:o.id,name:o.name,cap:officerTemplate(o.id)?.bonds[id]})).filter(h=>h.cap);
- return Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
+ const holders=Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
+ for(const [person,o] of Object.entries(REGIONAL_BY_ID))if(o.bonds[id])holders.push({id:person,name:o.name,cap:o.bonds[id]});
+ return holders;
 }
 export const BOND_STAT_NAMES={attack:'攻击',defense:'防御',move:'移速',attackSpeed:'攻速',siege:'攻城威力',martialPower:'武技威力',strategyPower:'谋略威力',discipline:'军纪'};
 export const bondGradeLabel=d=>d.group?d.group+'羁绊':d.grade==='advanced'?'高级羁绊':'低级羁绊';

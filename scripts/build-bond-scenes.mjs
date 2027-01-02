@@ -8,7 +8,7 @@ import {spearMoves,disarmMoves,currentEffects,branchTeams} from './bond-proposal
 import {COMBAT_TACTICS} from '../data/design/s11-signatures.mjs';
 import {MOVES} from '../data/design/battle-branches.mjs';
 import {EXPANDED_TACTICS} from '../expanded-tactics.mjs';
-import {OFFICER_CATALOG} from '../officer-catalog.mjs';
+import {OFFICER_CATALOG,REGIONAL_ART_CATALOG} from './officer-art-roster.mjs';
 import {BUILTIN_SCENARIOS,NATIONAL_FACTIONS,nationalPersonnel,nationalRoster,nationalWorld} from '../national-scenarios.mjs';
 
 const file=name=>new URL(name,import.meta.url);
@@ -62,16 +62,18 @@ const scenarios=BUILTIN_SCENARIOS.filter(s=>!s.series).map(({id,name,year,kind,f
 const live=Object.entries(FIELD_BONDS);
 assert.deepEqual(groups.map(g=>[g.name,g.category,g.actions]),live.map(([,d])=>[d.name,d.group,d.actions]));
 const portraits=JSON.parse(read('../art/playtest/manifest.json')).public.portraits;
+const originalArt=JSON.parse(read('../assets/officers/manifest.json')).officers;
+const assignments=new Map([...Object.entries(BOND_ASSIGNMENTS),...REGIONAL_ART_CATALOG.map(o=>[o.id,o.bonds])]);
 const people={};
 for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,3],[twos,2],[ones,1]])for(const name of names.split('、')){
   if(name==='—')continue;
-  const matches=OFFICER_CATALOG.filter(o=>o.name===name);
+  const matches=OFFICER_CATALOG.filter(o=>o.name===name&&Object.keys(assignments.get(o.id)).length);
   assert.equal(matches.length,1,name);
   const [o]=matches;
-  const portrait=portraits[o.id]?.replace('/local-art/','art/playtest/');
+  const portrait=portraits[o.id]?.replace('/local-art/','art/playtest/')??originalArt[o.id]?.neutral?.url;
   assert(portrait&&existsSync(file('../'+portrait)),name);
   const grade={枪将:o.aptitudes.spear,戟将:o.aptitudes.halberd,骑将:o.aptitudes.cavalry,弓将:o.aptitudes.archer,
-    水将:o.aptitudes.ship,攻坚:o.source.machineLv}[key];
+    水将:o.aptitudes.ship,攻坚:o.source?.machineLv}[key];
   if(name==='太史慈'&&key==='戟将')assert.equal(grade,1,'太史慈的戟兵适性与图谱不符');
   else if(forms[key])assert(grade>=2,name+' '+key+' 适性须与表内说明相符');
   const alias=({甄氏:'甄宓 甄姬',蔡琰:'蔡文姬',马云𫘧:'马云騄',曲义:'麴义 鞠义',田予:'田豫',朱俊:'朱儁'})[name];
@@ -84,9 +86,9 @@ for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,
   const values=Object.values(p.points);
   assert(values.length<=4&&values.filter(v=>v>=2).length<=2&&values.filter(v=>v===3).length<=1,name+' 兼长数量或点数不符');
 }
-for(const [key,points] of Object.entries(BOND_ASSIGNMENTS)){
+for(const [key,points] of assignments){
  const name=OFFICER_CATALOG.find(p=>p.id===key).name;
- assert.deepEqual(people[name]?.points||{},Object.fromEntries(Object.entries(points).map(([id,n])=>[FIELD_BONDS[id].name,n])),name+' 试搭与战斗点数不一致');
+ assert.deepEqual(people[name]?.id===key?people[name].points:{},Object.fromEntries(Object.entries(points).map(([id,n])=>[FIELD_BONDS[id].name,n])),name+' 试搭与战斗点数不一致');
 }
 assert.equal(new Set(Object.values(people).map(p=>p.id)).size,Object.keys(people).length);
 for(const [name,points] of Object.entries({貂蝉:{倾国:2},大乔:{倾国:1,音律:1},小乔:{倾国:1,音律:1},甄氏:{倾国:1},蔡琰:{音律:2}}))
@@ -356,7 +358,7 @@ const classOf=new Map(classifications.flatMap(([grade,count,,,names])=>{
   assert.equal(members.length,+count,grade);
   return members.map(name=>[name,grade]);
 }));
-assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','14'],['A','8'],['S','8']]);
+assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','16'],['A','6'],['S','8']]);
 assert.equal(classOf.size,30);
 function recruitment(name,cap){
   const ranked=Object.values(people).filter(p=>p.points[name]).sort((a,b)=>b.points[name]-a.points[name]);
@@ -397,7 +399,7 @@ const checks=groups.map(group=>{
   const branch=branchesByName.get(name);
   if(branch){
     const points=Object.values(people).map(p=>p.points[name]);
-    assert.deepEqual([cap,...[3,2,1].map(v=>points.filter(p=>p===v).length),needed,ways],[6,1,5,18,3,110],name);
+    assert.deepEqual([cap,...[3,2,1].map(v=>points.filter(p=>p===v).length),needed,ways],[6,1,5,22,3,130],name);
     const row=lists.find(r=>r[0]===name);
     assert.deepEqual(branch.slice(1,4),[row[2],row[3].replace('马云𫘧','马云騄'),ready+' / '+sum('factions')],name);
     assert.equal(branch[5],gaps.map(s=>s.name).join('、')||'无',name+' 需要核对全图不足的剧本');

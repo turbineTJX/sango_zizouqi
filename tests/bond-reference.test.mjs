@@ -4,7 +4,7 @@ import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BOND_DESIGNS} from '../data/design/bonds.mjs';
-import {bondOverview,bondReference,bondTierText,bondRecipients} from '../bond-reference.mjs';
+import {bondOverview,bondReference,bondTierText,bondRecipients,bondHolders} from '../bond-reference.mjs';
 import {detailTable} from '../ui-detail-table.mjs';
 test('overview and details track every design and variable threshold count',()=>{
  const before=JSON.stringify(BOND_DESIGNS),overview=bondOverview();
@@ -17,7 +17,7 @@ test('overview and details track every design and variable threshold count',()=>
   const partners=FIELD_PARTNERS[id];
   assert.equal(rows.length,d.thresholds.length);
   const text=overview.groups.flatMap(g=>g.rows).find(r=>r[0]===d.name)[3];
-  if(id==='bondCharm')assert.match(text,/一次/);
+  if(id==='bondCharm')assert.match(text,/策反兵力最多的一队1天.*跳过.*本场已倒戈者/);
   if(partners)for(const [lead,others] of Object.entries(partners)){
    for(const person of [lead,...others])assert.ok(text.includes(OFFICER_DESIGNS[person].name));
   }
@@ -45,4 +45,19 @@ test('张飞的斗将详情只列档位，颜良与袁绍同场也不补斗将',
  assert.doesNotMatch(JSON.stringify(rows),/颜良|袁绍/);
  assert.doesNotMatch(JSON.stringify(detail(['person-433','shao'])),/袁绍/);
  assert.deepEqual(detail(['yan','shao']),detail(['yan']));
+});
+
+test('三国本篇的羁绊持有人合并地方人物，稀有核心保留独立名单',()=>{
+ const all=new Set();
+ for(const id of BOND_IDS){
+  const holders=bondHolders(id);
+  assert.ok(holders.length<=28,id);
+  assert.equal(new Set(holders.map(h=>h.id)).size,holders.length);
+  for(const h of holders)all.add(h.id);
+ }
+ assert.equal(all.size,460);
+ for(const [id,name] of [['bondEscape','向宠'],['bondFortress','刘馥'],['bondTiger','史涣'],['bondStrategist','沮授']]){
+  assert.equal(bondHolders(id).find(h=>h.name===name)?.cap,1,name);
+ }
+ assert.deepEqual(bondHolders('bondCharm').map(h=>h.name).sort(),['貂蝉','大乔','小乔','甄氏'].sort());
 });
