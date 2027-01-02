@@ -77,7 +77,7 @@ test('intent transfer leaves the highest remaining threshold and pays two exact 
 test('a fixed branch makes different choices as the same enemies close in',()=>{
  const {b,u,target,rear}=currentBattle('breakout','cavalry',{holder:'person-661',enemyTypes:['archer','archer']});
  u.skillReady={};u.intent=36;
- assert.deepEqual(unitTactics(u).map(s=>s.name),['横冲','冲阵','追斩']);
+ assert.deepEqual(unitTactics(u).map(s=>s.name),['独骑破军','冲阵','追斩']);
  const pick=()=>readyTactic(b,u,1)?.skill.id;
  const seed=b.seed;
  assert.equal(pick(),'rush');

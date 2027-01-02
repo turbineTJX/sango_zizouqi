@@ -17,9 +17,17 @@ export function officerUpgradeTrait(id){
 export function displayedTraits(u,b=null,onlyBattle=false){
  const list=passiveList(u,b).filter(t=>!t.cap&&(!onlyBattle||t.domain==='battle'));
  const upgrade=officerUpgradeTrait(u.id);
+ const division=list.find(t=>t.id==='division');
+ if(!upgrade&&!division)return list;
+ const pool=!u.tacticLearning&&u.type?selectedTactics(u):null;
+ const equipped=pool?[...pool.low,...pool.high]:activeTacticIds(u);
+ if(division){
+  division.active=equipped.includes('silencePlan')&&(!b||division.state==='已生效');
+  division.summary=division.description;
+  division.effect=!equipped.includes('silencePlan')?'未生效，当前部队未携带「封谋」。':division.active?'已生效':division.state;
+ }
  if(upgrade){
-  const pool=!u.tacticLearning&&u.type?selectedTactics(u):null;
-  const active=pool?[...pool.low,...pool.high].includes(upgrade.tactic):activeTacticIds(u).includes(upgrade.tactic);
+  const active=equipped.includes(upgrade.tactic);
   list.push({...upgrade,active,effect:active?'已生效':'未生效，当前部队未携带「'+upgrade.base+'」。'});
  }
  return list;

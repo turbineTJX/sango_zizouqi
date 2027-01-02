@@ -1,7 +1,7 @@
 // Resolving the current loadout must not depend on tactic selection or aiming.
 import {MOVES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 import {officerUpgradeId} from './officer-catalog.mjs';
-import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
+import {tacticBondText} from './data/design/field-bonds.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {activeTacticIds} from './tactic-learning.mjs';
 import {tacticPowerProfile,tacticPowerDescription} from './tactic-power.mjs';
@@ -17,8 +17,8 @@ export function personalTactic(u,id){
  if(!variants.has(key)){
   const s={...base};
   if(up)Object.assign(s,{name:move.advanced,baseName:base.name,upgrade:move.trait,
-   ...(personal?{signature:u.id}:{}),
-   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus+(personal?RALLY_TEXT:tacticBondText(id))});
+   ...(personal?{personalBonus:u.id}:{}),
+   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus+tacticBondText(id)});
   if(siege)s.powerSource='combined';
   s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);
   variants.set(key,s);

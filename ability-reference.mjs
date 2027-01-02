@@ -1,6 +1,6 @@
 import {officerUpgradeTrait,upgradeDefinition} from './trait-display.mjs';
 import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
-import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
+import {tacticBondText} from './data/design/field-bonds.mjs';
 import {tacticGrid,personalTactic,unitTactics} from './tactics.mjs';
 import {learnedWeaponTactic,sharedNavalOrders} from './tactic-learning.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
@@ -29,7 +29,7 @@ export function abilityReference(kind,id){
   const move=MOVES[id];
   rows.push([move.advanced,move.trait,move.trait+'使'+item.name+'进阶。'+move.enhancement+move.bonus+tacticBondText(id)]);
   for(const [who,variant] of Object.entries(PERSONAL_UPGRADES))if(UPGRADES[who]===id)
-   rows.push([variant.advanced,variant.trait,variant.officer+'独有「'+variant.trait+'」。'+variant.enhancement+variant.bonus+RALLY_TEXT]);
+   rows.push([variant.advanced,variant.trait,variant.officer+'独有「'+variant.trait+'」。'+variant.enhancement+variant.bonus+tacticBondText(id)]);
  }
  return {title:tactic?'战法说明':kind==='stratagem'?'军略说明':'特性说明',groups:[{name:item.name,rows}]};
 }

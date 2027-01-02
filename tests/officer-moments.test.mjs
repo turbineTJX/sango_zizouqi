@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {momentGame,playXiapiOrder} from '../scripts/officer-moments-lab.mjs';
 import {lockDeployment,stepBattle,validateSave,issueCommand,settleBattle} from '../engine.mjs';
-import {UPGRADES} from '../data/design/battle-branches.mjs';
+import {UPGRADES,PERSONAL_UPGRADES} from '../data/design/battle-branches.mjs';
 import {personalTactic} from '../tactics.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {rank} from '../field-rules.mjs';
@@ -27,16 +27,17 @@ function opening(key,options){
  return s;
 }
 
-test('同一战法特性共用说明和威力，貂蝉保留独有的离间与连环计',()=>{
+test('普通进阶共用说明，个人战法继承原效果，貂蝉保留基础封谋',()=>{
  for(const [id,move,type] of [['person-246','wildfire','archer'],['person-447','silencePlan','crossbow'],['liao','rush','tigerCavalry'],['person-661','breakout','cavalry']]){
-  const other=Object.keys(UPGRADES).find(k=>UPGRADES[k]===move&&k!==id&&k!=='person-425');
+  const other=Object.keys(UPGRADES).find(k=>UPGRADES[k]===move&&k!==id&&!PERSONAL_UPGRADES[k]);
   const skill=personalTactic({id,type},move);
   assert.ok(skill.upgrade);
-  if(other)assert.deepEqual(skill,personalTactic({id:other,type},move));
+  if(skill.personalBonus)assert.equal(skill.personalBonus,id);
+  else if(other)assert.deepEqual(skill,personalTactic({id:other,type},move));
   assert.doesNotMatch(skill.description,/升[一二三]档|每战额外|一击溃敌/);
  }
  const diao=personalTactic({id:'person-425',type:'crossbow'},'silencePlan');
- assert.equal(diao.name,'连环计');assert.equal(diao.upgrade,'离间');
+ assert.equal(diao.name,'封谋');assert.equal(diao.upgrade,undefined);
  assert.doesNotMatch(diao.description,/神算|燎原/);
 });
 

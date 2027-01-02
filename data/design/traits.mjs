@@ -1245,6 +1245,27 @@ export const TRAIT_DESIGNS = {
   }
 };
 
+// 本军在场的军团长下令后，给仍能行动的同军部队稳住阵脚。
+TRAIT_DESIGNS.division={
+ name:'离间',tier:'普通',domain:'battle',
+ description:'本人施放封谋，使命中且能行动的敌军中兵力最多的一队倒戈1天。每队每战只能倒戈一次。已有敌军倒戈时不再策反，倾国满档则续至1天，若另命中至少两队存活且未倒戈的敌军，各扣18战意。',
+ mechanics:[{event:'passive',effect:'division'}]
+};
+TRAIT_DESIGNS.fieldCommand={
+ name:'督阵',tier:'普通',domain:'battle',
+ description:'本人在场任军团长时，己方施放军略后，为本军在场部队解除镇静类异常，获得1天坚定及最大兵力6%的护盾。每天最多一次。',
+ mechanics:[{event:'ownCommand',effect:'armyCleanse',roles:['leader'],steps:DAY,interval:DAY,remedies:['calm'],fraction:.06}]
+};
+for(const [id,name,route,speed,condition] of [
+ ['riderColumn','驭骑','cavalry',1.25,'陆路上所有有兵部队均为骑兵且未带攻城器械'],
+ ['riverFleet','驭舟','water',1.3,'走水路且各队均有船'],
+ ['siegeRoad','开道','siege',1.2,'陆路上有带兵部队携带攻城器械']
+]){
+ TRAIT_DESIGNS[id]={name,tier:'普通',domain:'movement',scope:'army',kinds:[],
+  strategic:{effect:'marchFormation',route,speed},
+  description:'本人带兵任军团长时，'+condition+'，全军行军速度提高'+Math.round((speed-1)*100)+'%。自动生效。'};
+}
+
 // 剧本限定。沿用征募、巡备和行军结算，保留原产能上限、携粮代价与士气消耗。
 export const S11_TRAIT_IDS=Object.freeze(['s11Wuzu','s11Coast','s11Raid','s11Rush']);
 // 血色衣冠另启用已有的六种事务特性。共用原结算，三国的开放名单保持不变。

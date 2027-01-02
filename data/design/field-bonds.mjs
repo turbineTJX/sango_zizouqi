@@ -1,4 +1,4 @@
-import {MOVES,PERSONAL_UPGRADES} from './battle-branches.mjs';
+import {MOVES} from './battle-branches.mjs';
 // Fixed points by stable officer ID. Groups give one, two and three points respectively.
 export const FIELD_BONDS={
  bondMusic:{
@@ -50,7 +50,7 @@ export const FIELD_BONDS={
   plan:"高顺领枪顶在前面，弓弩跟在两格内，贯甲时能互相掩护",counter:"让两队贴住同一名护卫，或让护卫眩晕、混乱、脱离接战，都能拆掉掩护。灼烧不受减伤影响",
   groups:[["person-642","person-509","person-304","person-411","person-428","person-264","person-596","person-567","person-655","person-211","person-662","person-9","person-456"],["person-70","person-38"],["person-170"]]},
  bondCharm:{
-  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的一队1天。倒戈结束后，保持满档施放军略可再策反一队。跳过眩晕、混乱和本场已倒戈者"],
+  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的一队1天。倒戈结束后，保持满档施放军略可再策反一队。跳过眩晕、混乱和本场已倒戈者。离间·封谋，已有敌军倒戈时续至1天，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意"],
   plan:"等上一轮倒戈结束，用军略控制一翼，让貂蝉策反另一翼",counter:"分兵出击，先逼退貂蝉或协助她的同伴",
   groups:[["person-267","person-388","person-301"],["person-425"],[]]},
  bondStrategist:{
@@ -151,7 +151,6 @@ export const TACTIC_BONDS={
  spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾',extra:{bondSiege:coverText}},
  wildfire:{bonds:['bondWind'],effect:'至少两队可见在场敌军正灼烧时才可用军略重整，音律只再奏首发',rallyOnly:true},
  silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲1天'},
- 'person-425':{bonds:['bondCharm'],effect:'已有敌军倒戈时续至1天，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意'},
 };
 export const RALLY_TEXT='本人进阶战法用尽后，保持对应满档再施军略可恢复一次，冷却清除，战意补至门槛。每人每战限一次。';
 export function tacticBondText(id){
@@ -161,7 +160,7 @@ export function tacticBondText(id){
 for(const [id,{bonds,effect}] of Object.entries(TACTIC_BONDS)){
  for(const key of bonds){
   const {actions}=FIELD_BONDS[key];
-  const move=PERSONAL_UPGRADES[id]||MOVES[id];
+  const move=MOVES[id];
   const extra=TACTIC_BONDS[id].extra?.[key];
   actions[actions.length-1]+='。'+move.trait+'·'+move.advanced+'，'+effect+(extra?'。'+extra:'');
  }

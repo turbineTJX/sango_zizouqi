@@ -16,7 +16,7 @@ const group=(count,reason)=>count>=2?rating(76+6*(count-2),reason):rating(35,'æ‰
 // A favourable setup can move an advanced cast ahead of a cheaper attack.
 // The area is still locked and the effects are checked again on impact.
 const thresholds={warCry:28,wildfire:24,silencePlan:30};
-export const preparedThreshold=s=>s.upgrade&&!s.signature?thresholds[s.id]:undefined;
+export const preparedThreshold=s=>s.upgrade?thresholds[s.id]:undefined;
 function preparedArea(b,u,s,target,hits){
  if(!preparedThreshold(s)||hits.length<2)return;
  const real=hits.filter(t=>!t.isDecoy&&!statusOn(b,t,'invincible')&&!statusOn(b,t,'magicImmune')&&!bondBlocksEffect(b,t,u));

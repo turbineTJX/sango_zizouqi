@@ -1,3 +1,4 @@
+import {workTraitIds} from './work-traits.mjs';
 import {DAY} from './skill-time.mjs';
 import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned,contributes,ready} from './field-rules.mjs';
 import {ARCHER_COVER,FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
@@ -6,7 +7,7 @@ import {appendBattleLog} from './battle-log.mjs';
 import {unitTactics} from './unit-tactics.mjs';
 import {tacticUsesLeft,clearSlotCooldown} from './tactic-tempo.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-grid.mjs';
-import {MOVES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
+import {MOVES} from './data/design/battle-branches.mjs';
 import {officerUpgradeId} from './officer-catalog.mjs';
 import {combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {disarm} from './field-actions.mjs';
@@ -15,21 +16,25 @@ import {statusOn} from './battle-status-rules.mjs';
 
 export const ordinary=s=>!!MOVES[s.id]&&!isWeaponTactic(s.id);
 export const offensive=s=>s.mode!=='support'&&!['phalanx','rally'].includes(s.id);
+export const canDivide=(u,s)=>s.id==='silencePlan'&&!u.isDecoy&&workTraitIds(u).includes('division');
 // Check at impact: an ally may have routed while this move was travelling.
 export function tacticBond(b,u,s){
- if(!s.upgrade||officerUpgradeId(u.id)!==s.id||s.reprise||s.reflected||!contributes(b,u))return;
- return TACTIC_BONDS[s.signature||s.id]?.bonds.find(id=>rank(b,u.side,id)===FIELD_BONDS[id].actions.length+1);
+ if(s.reprise||s.reflected||!contributes(b,u))return;
+ const full=id=>rank(b,u.side,id)===FIELD_BONDS[id].actions.length+1;
+ if(canDivide(u,s))return full('bondCharm')?'bondCharm':undefined;
+ if(!s.upgrade||officerUpgradeId(u.id)!==s.id)return;
+ return TACTIC_BONDS[s.id]?.bonds.find(full);
 }
 // Reuse the ordinary stock ledger. A full party can recover an exhausted
 // personal upgrade once. A different form or a borrowed upgrade cannot qualify.
 export function rallyStatus(b,u){
  const id=officerUpgradeId(u.id);
- if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])return;
+ if(!TACTIC_BONDS[id]||!u.tacticCasts[id]||u.tacticRestored[id])return;
  const skill=unitTactics(u).find(s=>s.id===id);
  if(!skill||tacticUsesLeft(u,skill)||!tacticBond(b,u,skill))return;
  if(id==='wildfire'){
   const burning=fieldUnits(b,1-u.side).filter(t=>isTargetable(b,t)&&statusOn(b,t,'burn')).length;
-  if(burning<2)return {missing:'燎原还需点燃 '+(2-burning)+' 队可见敌军，再施军略'};
+  if(burning<2)return {missing:skill.name+'还需点燃 '+(2-burning)+' 队可见敌军，再施军略'};
  }
  return {skill};
 }
@@ -53,7 +58,7 @@ export function rallyUpgrades(b,side){
 // conditional damage already used the same snapshot in resolveBranch.
 export function finishTacticBond(b,u,s,hit,api){
  if(!hit.length||!alive(u)||b.result||s.reprise||s.reflected||turned(b,u))return;
- if(s.signature==='person-425'&&s.signature===u.id){
+ if(canDivide(u,s)){
   const army=b.sides[1-u.side].units.filter(t=>alive(t)&&turned(b,t));
   if(!army.length){
    const next=charm(b,u.side,hit);
@@ -61,7 +66,7 @@ export function finishTacticBond(b,u,s,hit,api){
   }else if(api.link==='bondCharm'){
    if(army.some(t=>t.field.turnedUntil<b.tick+DAY)){
     for(const t of army)t.field.turnedUntil=b.tick+DAY;
-    api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 1 天',{ongoing:true});
+    api.signal(u,'离间 · '+army.map(t=>t.name).join('、')+'倒戈续至 1 天',{ongoing:true});
    }
    const guards=hit.filter(t=>alive(t)&&!turned(b,t));
    if(guards.length>=2)for(const t of guards)api.drain(t,18);

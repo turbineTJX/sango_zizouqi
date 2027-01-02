@@ -8,7 +8,7 @@ import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
 import {personnelSpeed,lightPersonnelSpeed} from '../personnel-movement.mjs';
 import {domesticEffects} from '../passives.mjs';
 test('all 832 assignments allow no independent trait and preserve only genuine mechanisms',()=>{
- assert.equal(Object.keys(OFFICER_ASSIGNMENTS).length,832);assert.equal(Object.keys(TRAIT_DESIGNS).filter(id=>!S11_TRAIT_IDS.includes(id)).length,72);
+ assert.equal(Object.keys(OFFICER_ASSIGNMENTS).length,832);assert.equal(Object.keys(TRAIT_DESIGNS).filter(id=>!S11_TRAIT_IDS.includes(id)).length,77);
  for(const [id,a]of Object.entries(OFFICER_ASSIGNMENTS)){
   assert.ok(a.traits.every(t=>TRAIT_DESIGNS[t]&&!S11_TRAIT_IDS.includes(t)));assert.deepEqual(officerTraits(makeOfficer(id,1000,0,1)),officerTraits(makeOfficer(id,1000,0,10)));
  }

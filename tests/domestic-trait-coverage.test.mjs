@@ -64,7 +64,7 @@ test('appointments display every direction trait across cities and searches, wit
 
 test('治军、招众、踏勘与轻装按专长分配，每人至多一项',()=>{
  const rows=Object.values(OFFICER_ASSIGNMENTS);
- assert.equal(rows.filter(u=>u.traits.length).length,95);
+ assert.equal(rows.filter(u=>u.traits.length).length,113);
  assert.ok(rows.every(u=>u.traits.length<=1));
  for(const [id,trait] of Object.entries({jin:'patrolReadiness','person-46':'patrolReadiness','person-404':'recruitFill',he:'trailblazer','person-119':'lightMarch'}))
   assert.deepEqual(OFFICER_ASSIGNMENTS[id].traits,[trait],id);

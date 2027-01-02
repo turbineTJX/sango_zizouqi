@@ -1,6 +1,7 @@
 import {hexDistance as distance,hexBeyond} from './hex-grid.mjs';
 import {battleBuildings} from './building-rules.mjs';
-import {contributes} from './field-rules.mjs';
+import {battleWounded} from './combat-rules.mjs';
+import {contributes,fieldUnits,inOrder} from './field-rules.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {isTargetable,isMelee,pinningSpear,holdsLine} from './engagement.mjs';
@@ -178,7 +179,11 @@ export function resolveBranch(b,u,s,target,impact,api){
    strikeAll(t=>.85*(!up?1:pinned.some(a=>adjacent(a,t))?1.28:1.10));
    break;
   }
-  case 'snipe':hit(target,!up?1.65:distance(u,target)>=4&&!engaged(u)?2.85:1.9);break;
+  case 'snipe':{
+   const far=distance(u,target)>=4;
+   if(far&&s.personalBonus==='person-186'&&!s.reprise&&!s.reflected&&contributes(b,u)&&real.includes(target))shave(target,power);
+   hit(target,!up?1.65:far&&!engaged(u)?2.85:1.9);break;
+  }
   case 'horseShot':{
    const trapped=up&&pinningSpear(b,target,{side:u.side});
    hit(target,!up?1.75:trapped?2.65:2);
@@ -209,7 +214,7 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   case 'silencePlan':{
-   const lock=up&&!s.signature;
+   const lock=up;
    // Neither hit income nor this spell's own drain changes its comparison.
    const pinned=new Map();
    if(lock&&multi)for(const t of real){
@@ -250,5 +255,47 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   default:throw Error('未接入战法 '+s.id);
+ }
+}
+
+// Only the original caster gets the extra effect. Resolve once per cast,
+// including area attacks, after casualties and before any bond follow-up.
+export function finishPersonalBonus(b,u,s,hits,impact,api){
+ if(s.reprise||s.reflected||b.result||!contributes(b,u)||u.id!==s.personalBonus)return;
+ const friends=()=>fieldUnits(b,u.side).filter(a=>a!==u&&!a.disengage);
+ if(u.id==='person-396'){
+  const patient=friends().filter(a=>adjacent(u,a)&&battleWounded(a)>0).sort((a,c)=>battleWounded(c)-battleWounded(a)||inOrder(a,c))[0];
+  if(patient)api.heal(patient);
+  return;
+ }
+ if(!hits.length)return;
+ switch(u.id){
+  case 'person-661': // 吕布
+   if(hits.length>=2)api.shield(u,.12);
+   break;
+  case 'person-99': // 关羽
+   if(hits.some(t=>t.hp<=0)){api.advance(u);u.cooldown=0;u.attackCarry=0;}
+   break;
+  case 'person-433': // 张飞
+   if(hits.length>=2)for(const a of friends())if(adjacent(u,a))api.give(a,8);
+   break;
+  case 'person-472': // 典韦
+   if(u.hp*2<=u.maxHp)api.shield(u,.18,true);
+   break;
+  case 'person-170': // 高顺
+   for(const a of friends())if(adjacent(u,a)&&['spear','halberd'].includes(combatFamily(a)))api.give(a,10);
+   break;
+  case 'person-371':{ // 孙策
+   if(!impact?.movement||impact.path.length<2)break;
+   const rider=friends().filter(a=>combatFamily(a)==='cavalry').sort((a,c)=>distance(u,a)-distance(u,c)||inOrder(a,c))[0];
+   if(rider)api.advance(rider);
+   break;
+  }
+  case 'person-246': // 周瑜
+   if(hits.length>=2){
+    const nearby=friends().filter(a=>distance(u,a)<=2).sort((a,c)=>a.intent-c.intent||inOrder(a,c));
+    for(const a of nearby.slice(0,2))api.give(a,10);
+   }
+   break;
  }
 }

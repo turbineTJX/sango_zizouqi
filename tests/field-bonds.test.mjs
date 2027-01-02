@@ -679,10 +679,10 @@ test('战法特性在命中时看本方满档，换兵、离场、再奏和反�
  ]){
   const {b,ours}=battle(names,{type}),u=ours[0];
   const skill=unitTactics(u).find(s=>s.id===id);
-  assert.ok(skill?.upgrade,names[0]+' '+id);
+  assert.ok(key==='bondCharm'?skill&&!skill.upgrade:skill?.upgrade,names[0]+' '+id);
   assert.equal(tacticBond(b,u,skill),key);
-  assert.ok(JSON.stringify(abilityReference('tactic',id)).includes(FIELD_BONDS[key].name));
-  for(const flags of [{upgrade:null},{reprise:true},{reflected:true}])assert.equal(tacticBond(b,u,{...skill,...flags}),undefined);
+  assert.ok(JSON.stringify(key==='bondCharm'?abilityReference('trait','division'):abilityReference('tactic',id)).includes(FIELD_BONDS[key].name));
+  for(const flags of [...(key==='bondCharm'?[]:[{upgrade:null}]),{reprise:true},{reflected:true}])assert.equal(tacticBond(b,u,{...skill,...flags}),undefined);
   ours.at(-1).withdrawing=true;
   assert.equal(tacticBond(b,u,skill),undefined);
  }
@@ -698,13 +698,13 @@ test('高顺贯甲实际命中后给近处两队加盾，距离过远或攻坚�
   resume(x.state);
  }
 });
-test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋、神算或纵火继承',()=>{
+test('貂蝉持有离间，单独领弓弩也能策反，不能让普通封谋、神算或纵火继承',()=>{
  const x=isolate(battle(['貂蝉','陈宫','周瑜'],{type:'archer'})),[diao,chen,zhou]=x.ours;
  const skill=(u,id)=>unitTactics(u).find(t=>t.id===id);
  assert.equal(skill(chen,'silencePlan').name,'锁谋');
- assert.equal(skill(diao,'silencePlan').name,'连环计');
- assert.equal(skill(diao,'silencePlan').upgrade,'离间');
- assert.equal(skill(zhou,'wildfire').name,'燎原');
+ assert.equal(skill(diao,'silencePlan').name,'封谋');
+ assert.equal(skill(diao,'silencePlan').upgrade,undefined);
+ assert.equal(skill(zhou,'wildfire').name,'赤壁烈焰');
  assert.equal(skill(zhou,'silencePlan').name,'封谋');
  for(const type of ['archer','longbow','crossbow','ship','mengchong'])
   assert.ok(unitTactics({...diao,formType:type}).every(t=>t.id!=='wildfire'));
@@ -718,7 +718,14 @@ test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋�
  saved.battle.sides[1].units[0].field.turnedUntil++;
  assert.throws(()=>resume(saved),/在场羁绊/);
 });
-test('连环计配倾国只延续正在倒戈的部队，空档命中另策一队，落空不触发',()=>{
+test('王允与貂蝉同队时，王允也能独立触发离间并读档',()=>{
+ const x=isolate(battle(['貂蝉','王允'],{type:'archer'}));
+ cast(x.ours[1],'silencePlan');
+ for(let i=0;i<8&&!x.theirs.some(t=>t.field.turnedUntil);i++)tick(x.b);
+ assert.equal(x.theirs.filter(t=>t.field.turnedUntil).length,1);
+ resume(x.state);
+});
+test('封谋配倾国只延续正在倒戈的部队，空档命中另策一队，落空不触发',()=>{
  const x=isolate(battle(['貂蝉','小乔','甄氏','大乔'],{type:'archer'})),{b,ours:[diao]}=x;
  const drained=[];
  const s=unitTactics(diao).find(t=>t.id==='silencePlan'),api={link:tacticBond(b,diao,s),signal(){},drain(t,n){drained.push([t.id,n]);}};

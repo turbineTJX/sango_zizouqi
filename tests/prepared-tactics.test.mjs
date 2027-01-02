@@ -104,9 +104,9 @@ for(const side of [0,1])for(const [id,holder,n] of [
  assert.ok(detail().includes(n+' / '+skill.threshold+' / 0'));
  u.intent=skill.threshold;assert.equal(choose(),id);
 });
-test('貂蝉的连环计不会借用锁谋的提前出手条件',()=>{
+test('貂蝉的封谋不会借用锁谋的提前出手条件',()=>{
  const {b,u,skill}=setup('silencePlan','person-425',0);
- assert.equal(skill.name,'连环计');u.intent=30;
+ assert.equal(skill.name,'封谋');u.intent=30;
  assert.equal(battleReadyTactic(b,u),null);
  assert.ok(battleTacticDetailMarkup(b,u,skill).includes('30 / 36 / 0'));
 });
@@ -120,7 +120,7 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  while(b.commandProgress<COMMAND_RESOURCE.capacity&&!b.result){stepBattle(b,{aiSides:[1],pauseForReinforcements:false});observe(s,'step');}
  assert.equal(lead.tacticCasts.wildfire,1);
  const before=structuredClone(b);
- assert.ok(commandRallyPreview(b).includes('周瑜的燎原'));
+ assert.ok(commandRallyPreview(b).includes('周瑜的赤壁烈焰'));
  assert.deepEqual(b,before);
  const cold=structuredClone(b),zhou=cold.sides[0].units.find(u=>u.id===lead.id);
  const lit=fieldUnits(cold,1).filter(t=>isTargetable(cold,t)&&statusOn(cold,t,'burn'));
@@ -136,7 +136,7 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  assert.equal(lead.tacticRestored.wildfire,1);
  assert.equal(b.lastCommand.key,'fireSignal');
  assert.equal(lead.skillReady.wildfire,undefined);
- assert.ok(!commandRallyPreview(b).includes('周瑜的燎原'));
+ assert.ok(!commandRallyPreview(b).includes('周瑜的赤壁烈焰'));
  const second=validateSave(structuredClone(s)).battle;
  while(b.tick<before.tick+24&&!b.result){
   for(const battle of [b,second])stepBattle(battle,{aiSides:[1],pauseForReinforcements:false});
@@ -144,7 +144,7 @@ test('东风必须保持两处可见灼烧，军略可恢复第二发，不能�
  }
  assert.deepEqual(b,second);
  assert.equal(lead.tacticCasts.wildfire,2);
- const casts=timeline.officers.周瑜.casts.filter(([,k])=>k==='燎原').map(([t])=>t);
+ const casts=timeline.officers.周瑜.casts.filter(([,k])=>k==='赤壁烈焰').map(([t])=>t);
  assert.equal(casts.length,2);
  assert.ok(casts[0]<before.tick&&casts[1]>before.tick&&casts[1]<=b.tick);
  assert.equal(rallyCandidate(b,lead),undefined);

@@ -2,7 +2,7 @@ import {OFFICER_BY_ID,scenarioOfficers,officerTemplate} from './officer-catalog.
 
 import {TRAIT_DESIGNS,S11_AVAILABLE_TRAITS} from './data/design/traits.mjs';
 import {OFFICER_ASSIGNMENTS,TRAIT_IDS} from './data/design/assignments.mjs';
-import {workTraitIds} from './work-traits.mjs';
+import {workTraitIds,independentTrait} from './work-traits.mjs';
 export const WORK_TRAITS=Object.fromEntries(Object.entries(TRAIT_DESIGNS).filter(([id,t])=>[...TRAIT_IDS,...S11_AVAILABLE_TRAITS].includes(id)&&t.scope&&t.domain!=='command').map(([id,t])=>[id,structuredClone(t)]));
 export const COMMAND_TRAITS=Object.fromEntries(Object.entries(TRAIT_DESIGNS).filter(([,t])=>t.domain==='command').map(([id,t])=>[id,structuredClone(t)]));
 export const COMMAND_TRAIT_HOLDERS=Object.freeze(Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).map(([id,a])=>[id,a.traits.filter(t=>COMMAND_TRAITS[t])]).filter(([,ids])=>ids.length)));
@@ -21,7 +21,7 @@ export function aptitudeKey(u){
  return p.type;
 }
 export const OFFICER_TRAITS=Object.freeze(Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).map(([id,a])=>[id,Object.freeze([...a.traits])])));
-export const independentTrait=id=>!!TRAIT_DESIGNS[id]&&TRAIT_DESIGNS[id]?.domain!=='battle'||TRAIT_DESIGNS[id]?.mechanics?.some(m=>m.roles);
+export {independentTrait};
 export const officerTraits=u=>workTraitIds(u).filter(independentTrait);
 export const hasTrait=(u,id)=>!!u&&officerTraits(u).includes(id);
 export const traitMatchesTask=(t,def)=>!!t&&(!t.work||t.work.actions.includes(def.id))&&!!t.kinds?.includes(def.kind)&&(!t.direction||t.direction===def.direction)&&(!t.value||t.value===def.value);

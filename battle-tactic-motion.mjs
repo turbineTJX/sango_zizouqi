@@ -1,3 +1,4 @@
+import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 // Visual vocabulary only. Both ranks share the movement, missile and contact
 // clock. Only the label actually present on a receipt can request a flourish.
 const groups = [
@@ -36,8 +37,11 @@ const lookup=new Map();
 for(const [base,advanced,stroke,kind,hint] of groups) {
   for(const label of [base,advanced]) lookup.set(label,Object.freeze({base,advanced,stroke,kind,hint,up:label===advanced}));
 }
+for(const [id,variant] of Object.entries(PERSONAL_UPGRADES)){
+ const shared=lookup.get(MOVES[UPGRADES[id]].advanced);
+ lookup.set(variant.advanced,Object.freeze({...shared,advanced:variant.advanced,hint:variant.bonus}));
+}
 // Diao Chan keeps the existing seal gesture and the timing of her base slot.
-lookup.set('连环计',Object.freeze({...lookup.get('锁谋'),advanced:'连环计',hint:'木简合拢，两条封带交叉。貂蝉用连环计挑拨敌军。'}));
 export function tacticMotion(event) {
   if(!event?.skill || event.ongoing || event.militaryOrder || event.combo || event.enchantment ||
      event.damageKind==='dot' || event.abilityKind==='trait' || event.phase==='cast') return null;

@@ -7,6 +7,14 @@ import {STRATAGEM_DESIGNS,STRATAGEM_IDS} from './stratagems.mjs';
 // Each person has at most one entry per column. Empty columns are intentional.
 const traitHolders={
   'hero-cao':['cao'],                                // 曹操
+  'hero-person-226':['person-226'],                  // 司马懿
+  'hero-person-668':['person-578','person-670'],     // 羊祜、卢植
+  division:['person-425','person-26'],              // 貂蝉、王允
+  fieldCommand:['person-601','person-190'],          // 陆抗、皇甫嵩
+  riderColumn:['person-516','person-181','person-518'], // 马超、公孙瓒、马腾
+  riverFleet:['person-38','person-246','person-268'],   // 王濬、周瑜、蒋钦
+  siegeRoad:['person-291','person-70'],              // 徐晃、乐进
+  resupplyStop:['person-137','person-163','person-455'], // 姜维、吴懿、陈泰
   fieldMedicine:['person-705'],                      // 华佗
   architect:['person-642','person-509','person-666','person-638','person-304','person-604','person-502','person-212','person-167'],
   zhugeCoordination:['person-290'],                   // 诸葛亮
@@ -29,7 +37,9 @@ export const TRAIT_IDS=Object.keys(traitHolders);
 export const TRAIT_GROUPS=[
  {name:'侦察与用人',ids:['trailblazer','headhunter','recruiter','merchantReach','mediator']},
  {name:'治城',ids:['architect','zhugeCoordination','armyFarm','provision','recruitFill','patrolReadiness','fieldMedicine']},
- {name:'统军与转运',ids:['hero-cao','forcedMarch','lightMarch','receiveGrain','relayCargo','cycleCargo']},
+ {name:'战场',ids:['division']},
+ {name:'统军',ids:['hero-cao','hero-person-226','hero-person-668','fieldCommand']},
+ {name:'行军与转运',ids:['forcedMarch','lightMarch','riderColumn','riverFleet','siegeRoad','resupplyStop','receiveGrain','relayCargo','cycleCargo']},
 ];
 export {STRATAGEM_IDS};
 export const OFFICER_ASSIGNMENTS=Object.fromEntries(Object.keys(OFFICER_DESIGNS).map(id=>
@@ -88,6 +98,14 @@ export const TACTIC_HINTS={
 };
 
 export const TRAIT_HINTS={
+ 'hero-person-226':'司马懿任军团长或军师，敌方下令后恢复己方军略进度。',
+ 'hero-person-668':'任军团长或军师，自动为本军两队解控、加盾。',
+ division:'封谋命中可策反一队，倾国满档可延长倒戈。',
+ fieldCommand:'军团长在场时，己方下令可稳住本军并加盾。',
+ riderColumn:'纯骑兵军团不带攻城器械时，陆路行军更快。',
+ riverFleet:'全军乘船时，水路行军更快。',
+ siegeRoad:'带攻城器械的军团走陆路更快。',
+ resupplyStop:'途经己方据点时，自动补充余粮。',
  'hero-cao':'曹操任军团长，本军团能多上一队。',
  fieldMedicine:'华佗无需医馆就能救治伤兵，治疗量翻倍。',
  architect:'本人经办或在城任太守，图志能帮建设，工匠能帮研究。',

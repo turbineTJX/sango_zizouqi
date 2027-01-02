@@ -44,7 +44,7 @@ function checkUnit(u){
 }
 test('all playable sources use the same small catalogue, including regional, random and imported officers',()=>{
  assert.equal(BOND_IDS.length,30);
- assert.equal(TRAIT_IDS.length,18);
+ assert.equal(TRAIT_IDS.length,26);
  assert.deepEqual(Object.keys(STRATAGEMS),STRATAGEM_IDS);
  assert.equal(STRATAGEM_IDS.length,10);
  assert.deepEqual(Object.keys(FIXED_ACTIONS).sort(),Object.keys(TROOP_DESIGNS).sort());
@@ -99,8 +99,8 @@ test('the reference shows the six spear actions first, with no repeated bond row
  const groups=abilityOverview('trait').groups;
  assert.equal(groups.slice(0,-1).flatMap(g=>g.rows).length,TRAIT_IDS.length);
  assert.equal(groups.at(-1).name,'战法进阶');
- assert.equal(groups.at(-1).rows.length,30);
- assert.ok(groups.at(-1).rows.some(([name,,text,detail])=>name==='威震'&&text==='将「震喝」进阶为「怒喝」。'&&detail.includes('张飞')));
+ assert.equal(groups.at(-1).rows.length,38);
+ assert.ok(groups.at(-1).rows.some(([name,,text,detail])=>name==='燕威'&&text==='将「震喝」进阶为「长坂断喝」。'&&detail.includes('张飞')));
  assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,30);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);
 });
@@ -158,14 +158,19 @@ test('both armies can use fallback actions against a vulnerable enemy and resume
 
 test('战法进阶与独立特性同栏，切换兵种保留进阶并标明是否生效',()=>{
  const u=makeOfficer('person-433',3000);
- assert.match(officerDetailMarkup(u.id),/trait-active" aria-label="威震，生效"/);
- assert.match(traitChips(u,null,true),/data-effect="已生效".*>威震</);
+ assert.match(officerDetailMarkup(u.id),/trait-active" aria-label="燕威，生效"/);
+ assert.match(traitChips(u,null,true),/data-effect="已生效".*>燕威</);
  const inactive=traitChips({...u,type:'cavalry'});
- assert.match(inactive,/未生效，当前部队未携带「震喝」。.*>威震</);
+ assert.match(inactive,/未生效，当前部队未携带「震喝」。.*>燕威</);
  assert.doesNotMatch(inactive,/trait-active/);
  const details=html=>abilityReference('trait',html.match(/data-id="(upgrade:[^"]+)"/)[1]).groups[0].rows[0][2];
- assert.match(details(inactive),/^将「震喝」进阶为「怒喝」。每队改扣9战意/);
- assert.match(details(traitChips(makeOfficer('person-425',3000))),/^将「封谋」进阶为「连环计」/);
+ assert.match(details(inactive),/^将「震喝」进阶为「长坂断喝」。保留怒喝的全部效果。每队改扣9战意/);
+ for(const id of ['person-425','person-26']){
+  const officer=makeOfficer(id,3000);
+  assert.match(traitChips({...officer,type:'archer'}),/aria-label="离间，生效"/);
+  assert.match(traitChips({...officer,type:'spear'}),/未生效，当前部队未携带「封谋」。.*>离间</);
+ }
+ assert.match(details(traitChips(makeOfficer('person-425',3000))),/^将「振旅」进阶为「振军」/);
  assert.equal(traitChips(makeOfficer('cao',3000)).match(/data-kind="trait"/g).length,2);
  assert.equal(traitChips(makeOfficer('person-1',3000)),'<span>无</span>');
 });

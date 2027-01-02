@@ -28,7 +28,7 @@ test('下邳同阵开局保留原军力和援军，倾国两点不会自动策�
  assert.deepEqual(saved.battle,b);validateSave(structuredClone(s));
 });
 
-test('下邳两点倾国的连环计只施放一次，成功军略不重整它',()=>{
+test('下邳两点倾国的封谋只施放一次，成功军略不重整它',()=>{
  const s=xiapiCompany(1,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const diao=b.sides[0].units.find(u=>u.id===XIAPI_IDS.diao);
@@ -40,7 +40,7 @@ test('下邳两点倾国的连环计只施放一次，成功军略不重整它',
  validateSave(structuredClone(s));
 });
 
-test('下邳攻坚和倾国未满，军略不会重整贯甲和连环计',()=>{
+test('下邳攻坚和倾国未满，军略不会重整贯甲和封谋',()=>{
  const s=xiapiCompany(2,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const unit=k=>b.sides[0].units.find(u=>u.id===XIAPI_IDS[k]);
@@ -60,7 +60,7 @@ test('下邳攻坚和倾国未满，军略不会重整贯甲和连环计',()=>{
  assert.equal(unit('gao').tacticRestored.spearThrust,undefined);
  assert.equal(unit('diao').tacticCasts.silencePlan,1);
  assert.equal(unit('diao').tacticRestored.silencePlan,undefined);
- // 攻坚只有四点。两点倾国允许主动连环计，但军略不能重整它。
+ // 攻坚只有四点。两点倾国允许主动封谋，但军略不能重整它。
  while(!b.result&&b.tick<66)stepBattle(b);
  assert.equal(unit('diao').tacticCasts.silencePlan,1);
  assert.equal(unit('diao').tacticRestored.silencePlan,undefined);

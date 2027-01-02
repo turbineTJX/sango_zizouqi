@@ -6,6 +6,10 @@ import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 export const WORK_MODIFIERS=['quantity','successQuantity','effect','price','discount','purchaseDiscount','duration','durationDays','setbackDays','partialFloor','failureFloor','riskReduction','criticalRefund','completionRefund','chance','secondaryTargets','secondaryFraction','cooperationMultiplier','capacityMultiplier','durationFactor','teamMultiplier'];
 export const MAX_WORK_CAPACITY=ECONOMY_RULES.work.capacityMultiplierMax;
 export const workMatches=(t,def)=>!!t?.work?.actions.includes(def?.id);
+export function independentTrait(id){
+ const trait=TRAIT_DESIGNS[id];
+ return !!trait&&(trait.domain!=='battle'||trait.mechanics?.some(m=>m.roles||m.effect==='division'));
+}
 export const workTraitIds=u=>OFFICER_ASSIGNMENTS[u?.id]?.traits||REGIONAL_BY_ID[u?.id]?.traits||officerTemplate(u?.id)?.traits||[];
 export function workProfile(ids,def,target=null){
  const p={};

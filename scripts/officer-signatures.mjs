@@ -21,7 +21,9 @@ export const skills=rows(section('战法与唯一升级'),9).map(([role,slot,ski
 });
 export const personal=rows(section('人物专属进阶'),6).map(([officer,skill,trait,advanced,enhancement,bonus])=>{
   assert(skills.some(s=>s.skill===skill),officer+' 基础战法');
-  return {officer,skill,trait,advanced,enhancement,bonus};
+  const common=skills.find(s=>s.skill===skill);
+  assert.equal(enhancement,'保留'+common.advanced+'的全部效果。',officer);
+  return {officer,skill,trait,advanced,enhancement:enhancement+common.enhancement+common.bonus,bonus};
 });
 const labels=[...skills.flatMap(s=>[s.skill,s.trait,s.advanced]),...personal.flatMap(s=>[s.trait,s.advanced])];
 assert.equal(new Set(labels).size,labels.length,'战法、特性和进阶名不得重名');

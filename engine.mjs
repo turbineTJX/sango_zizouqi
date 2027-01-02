@@ -1,11 +1,11 @@
 import {DAY,skillDuration,dailyRate} from './skill-time.mjs';
 import {validFieldBonds,validRushAdvance,savedStunDuration} from './field-save.mjs';
-import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
+import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,canDivide,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
 import {fieldAction,fieldCounter,contactEvents,gateInReach,gateImpact,beforeBasic,afterBasic,movingShot} from './field-actions.mjs';
 import {personalOrder,orderPlan,applyOrder,validOrderStatus,legacyHoldFirmDuration} from './officer-commands.mjs';
-import {resolveBranch} from './branch-effects.mjs';
+import {resolveBranch,finishPersonalBonus} from './branch-effects.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
 import {scenarioReplayRecord,validateCampaignRecording} from './campaign-recording.mjs';
 import {integerText} from './number-rules.mjs';
@@ -1257,7 +1257,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     combatEffect(b,u,t,true,0,'impact',s,{text,resolution:{effect:key,chance:blocked?0:chance,success,immune:blocked}});
     return success;
   };
-  const status=(t,key,steps,extra={})=>{
+  const status=(t,key,steps,extra={},personalLayer=false)=>{
     if(bondBlocksEffect(b,t,u,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'})){signal(t,'勇武 · 战法免疫');return false;}
     if(t.side!==u.side&&!s.geometry&&!s.areaHit&&!isTargetable(b,t,u))return false;
     if(t.side!==u.side&&hasStatus(b,t,'magicImmune')&&NEGATIVE_STATUSES.includes(key))return false;
@@ -1269,7 +1269,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     if(key==='despair')extra={...extra,amount:1};
     if(['burn','plague','regrowth'].includes(key))extra={...extra,amount:dailyRate(extra.amount,weight)};
     if(key==='magicImmune')for(const negative of NEGATIVE_STATUSES)if(negative!=='hunger')delete t.statuses[negative];
-    const apply=()=>setStatus(b,t,key,lasting,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,potency:factor,...extra,...(key==='magicImmune'?{sourceTactic:s.id,castTick:b.tick,duration:lasting,powerSnapshot:power}:{}),...(key==='ward'?{percent:Math.min(80,Math.round(extra.percent*factor))}:{}),...(key==='shield'?{source:u.id+':'+s.id,label:u.name+' · '+s.name}:{})})!==false;
+    const apply=()=>setStatus(b,t,key,lasting,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,potency:factor,...extra,...(key==='magicImmune'?{sourceTactic:s.id,castTick:b.tick,duration:lasting,powerSnapshot:power}:{}),...(key==='ward'?{percent:Math.min(80,Math.round(extra.percent*factor))}:{}),...(key==='shield'?{source:u.id+':'+s.id+(personalLayer?':personal':''),label:u.name+' · '+s.name}:{})})!==false;
     const applied=['seal','taunt'].includes(key)?attempt(t,key,apply,weight):apply();
     if(applied&&fresh)recordContribution(u,t.side===u.side?'support':'control',1);
     return applied;
@@ -1312,10 +1312,10 @@ function finishTacticInner(b,u,s,target,impact=null) {
   const controlSteps=4;
   const eligible=t=>!battleInvincible(b,t)&&!bondBlocksEffect(b,t,u)&&!commandBlocksDamage(b,t,{skill:true,intellectual:s.category==='intellect'});
   if(MOVES[s.id]){
-    const shield=(t,fraction)=>{
+    const shield=(t,fraction,personalLayer=false)=>{
       if(!t||t.hp<=0)return;
       const prior=shieldAmount(b,t);
-      status(t,'shield',6,{amount:Math.round(t.initial*fraction)});
+      status(t,'shield',6,{amount:Math.round(t.initial*fraction)},personalLayer);
       const added=shieldAmount(b,t)-prior;
       signal(t,added>0?'护盾 +'+added:'护盾未增加',{shieldGranted:Math.max(0,added)});
       return added;
@@ -1325,7 +1325,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       const added=t.intent-prior;
       signal(t,'战意 +'+added,{intentRestored:added,intentOverflow:amount-added});return added;
     };
-    const link=tacticBond(b,u,s),track=link||s.signature,struck=[];
+    const link=tacticBond(b,u,s),track=link||s.personalBonus||canDivide(u,s),struck=[];
     const branchApi={
       link,status,signal,control,boosted,power,shield,give,eligible,
       hit(t,...args){
@@ -1364,6 +1364,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     else for(const recipient of affected)if(recipient.hp>0&&!b.result){
       resolveBranch(b,u,s,recipient,impact?{...impact,targets:[recipient],path:impact.path||[]}:null,branchApi);
     }
+    if(s.personalBonus)finishPersonalBonus(b,u,s,struck,impact,branchApi);
     finishTacticBond(b,u,s,struck,branchApi);
     if(impact?.movement){
       const contact=b.effects.slice(effectStart).find(e=>e.from===u.id&&e.to===target.id);
@@ -2231,8 +2232,11 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
               const source=side.units.find(v=>v.id===status.sourceId)||
                 (status.sourceTactic==='advanceOrder'&&b.sides[1-index].units.find(v=>v.id===status.sourceId&&
                   (v.field?.turnedAt??v.field?.dividedAt??v.field?.turnedUntil-DAY)<=status.castTick&&status.castTick<v.field?.turnedUntil));
-              const validSource=source===u?status.sourceTactic==='breakout'||status.sourceTactic==='rush'&&validRushAdvance(side,u,status.castTick)
-                :status.sourceTactic==='advanceOrder';
+              const bonus=source&&['pursuitCut','rush'].includes(status.sourceTactic)&&personalTactic(source,status.sourceTactic)?.personalBonus;
+              const validSource=source===u
+                ?status.sourceTactic==='breakout'||status.sourceTactic==='rush'&&validRushAdvance(side,u,status.castTick)||
+                  status.sourceTactic==='pursuitCut'&&bonus==='person-99'
+                :status.sourceTactic==='advanceOrder'||status.sourceTactic==='rush'&&bonus==='person-371';
               require(status.sourceTactic?source&&validSource&&source.tacticCasts[status.sourceTactic]>0&&
                 status.sourceSkillName===personalTactic(source,status.sourceTactic).name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&[4,DAY+1].includes(status.until-status.castTick)
                 :validSwiftStatus(b,u,status),'突进来源或时长无效');

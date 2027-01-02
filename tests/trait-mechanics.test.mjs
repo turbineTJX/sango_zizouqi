@@ -16,8 +16,8 @@ function scene(id,role='leader',side=0){
  return{state,b,u:b.sides[side].units[0],ally:b.sides[side].units[1],other:b.sides[side].units[2],side};
 }
 function resume(x){const copy=validateSave(structuredClone(x.state));for(let i=0;i<12;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.state,copy);}
-test('current independent battle mechanics all require explicit appointments',()=>{
- const defs=Object.values(TRAIT_DESIGNS).filter(d=>d.domain==='battle');assert.equal(defs.length,4);assert.ok(defs.every(d=>d.mechanics.every(r=>r.roles?.length)));
+test('战场特性中只有离间无需任职',()=>{
+ const defs=Object.values(TRAIT_DESIGNS).filter(d=>d.domain==='battle');assert.equal(defs.length,6);assert.ok(defs.every(d=>d.mechanics.every(r=>r.roles?.length||r.effect==='division')));
  for(const id of ['person-661','person-290','person-472','person-119','person-294'])assert.deepEqual(mechanicEntries({id}),[]);
 });
 for(const side of [0,1])for(const role of ['leader','advisor'])test('Ji Jun cleans two actual allies, protects them and respects its interval on '+side+'/'+role,()=>{

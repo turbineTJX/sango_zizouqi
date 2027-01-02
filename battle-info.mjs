@@ -65,14 +65,14 @@ function formationHint(b,u){
   return enemy.name+'有盾，'+(hasStatus(b,u,'rapidAdvance')?'突进中，'+piercer.name+'的削盾上限已翻倍':'让本队在突进时打出'+piercer.name+'，削盾上限翻倍');
  }
  const s=personalTactic(u,aim.skillId);
- if(!s.upgrade||s.signature)return;
+ if(!s.upgrade)return;
  if(u.movementAim)return s.id==='rush'?'已冲 '+aim.index+' 格，当前增伤 '+rushBonus(aim.index)+'%，按实际推进结算':null;
  const targets=tacticAimTargets(b,u,aim,s).filter(t=>!t.isDecoy&&!hidden(b,t));
  if(!targets.length)return;
  if(s.id==='wildfire'){
   const main=targets.find(t=>t.id===aim.targetId);
   if(!main)return;
-  if(fireSpreads(b,u,aim,main))return main.name+'已着火，燎原可烧遍锁区。再命中一支已燃敌军可打出 300% 威力';
+  if(fireSpreads(b,u,aim,main))return main.name+'已着火，'+s.name+'可烧遍锁区。再命中一支已燃敌军可打出 300% 威力';
   if(!hasStatus(b,main,'burn'))return '命中前点燃'+main.name+'，可烧遍锁区';
  }
  if(s.id==='breakout'){
@@ -114,11 +114,11 @@ function counterHint(b,u){
   const main=aim?.skillId===skill.id&&tacticAimTargets(b,u,aim,skill).find(t=>t.id===aim.targetId&&!t.isDecoy);
   if(main&&fireSpreads(b,u,aim,main)){
    const rescue=battleHealth(main).wounded>0&&battleStratagems(b,0).includes('heal');
-   return main.name+'已着火，燎原可能烧遍锁区。'+(rescue?'命中前用抚军安众救回伤兵可扑火':'可尝试打断蓄势，阻止传火');
+   return main.name+'已着火，'+skill.name+'可能烧遍锁区。'+(rescue?'命中前用抚军安众救回伤兵可扑火':'可尝试打断蓄势，阻止传火');
   }
-  return '分开接敌，派骑兵绕向弓弩。燎原命中前扑灭主目标身上的火，可阻止传火';
+  return '分开接敌，派骑兵绕向弓弩。'+skill.name+'命中前扑灭主目标身上的火，可阻止传火';
  }
- if(skill.id==='silencePlan')return skill.signature?'主力倒戈后分散护卫，避免连环计续时又打掉两队战意':'分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
+ if(skill.id==='silencePlan')return '分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
  if(skill.id==='splitArmor')return '摧坚在突进时削盾更强。别让己方骑兵被枪兵拦住，给敌军夹击的机会';
  if(skill.id==='spearThrust')return '贯甲在突进时削盾更强，等敌军突进结束再补盾，或先控住枪兵';
 }

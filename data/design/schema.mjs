@@ -253,7 +253,7 @@ export const DESIGN_EFFECTS={
 };
 
 // Existing ID-based trait handlers; new handlers must be registered deliberately.
-export const ENGINE_TRAIT_IDS=["battleInsight","fieldMedicine","rapidMarch",
+export const ENGINE_TRAIT_IDS=["division","fieldCommand","battleInsight","fieldMedicine","rapidMarch",
   "hero-cao",
   "merchant",
   "farming",

@@ -1,13 +1,13 @@
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {bondEntryIgnoresZoc,bondBlocksEffect} from './bond-state.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
-import {workTraitIds} from './work-traits.mjs';
+import {workTraitIds,independentTrait} from './work-traits.mjs';
 
 // Data-only eligibility helpers: safe to share with movement, status and UI.
 export const TRAIT_EVENTS=['passive','pulse','basic','basicHit','tacticHit','cast','kill','ownCommand','enemyCommand','revealAttack'];
-export const TRAIT_EFFECTS=['debuff','rescue','status','push','immunity','disrupt','steadyRange','link','allyShield','entryStealth','armyCleanse','rallySelf','burn','armyRemedy','spreadFire','followUp','commandRefund','phase','guard','ignoreZoc','areaBasic','thunder','drain','frontline','selfStatus'];
+export const TRAIT_EFFECTS=['division','debuff','rescue','status','push','immunity','disrupt','steadyRange','link','allyShield','entryStealth','armyCleanse','rallySelf','burn','armyRemedy','spreadFire','followUp','commandRefund','phase','guard','ignoreZoc','areaBasic','thunder','drain','frontline','selfStatus'];
 export function mechanicEntries(u,event=null){
- return workTraitIds(u).flatMap(id=>(TRAIT_DESIGNS[id]?.domain==='battle'&&!TRAIT_DESIGNS[id]?.mechanics?.some(m=>m.roles)?[]:TRAIT_DESIGNS[id]?.mechanics||[]).map((rule,index)=>({id,key:id+':'+index,name:TRAIT_DESIGNS[id].name,rule}))).filter(x=>!event||x.rule.event===event);
+ return workTraitIds(u).filter(independentTrait).flatMap(id=>(TRAIT_DESIGNS[id]?.mechanics||[]).map((rule,index)=>({id,key:id+':'+index,name:TRAIT_DESIGNS[id].name,rule}))).filter(x=>!event||x.rule.event===event);
 }
 export function traitEligible(b,u,rule){
  if(!u||u.hp<=0||u.withdrawing||b?.sides?.[u.side]?.retreat)return false;
@@ -27,5 +27,5 @@ export const commandTraitMultiplier=()=>1;
 export function validTraitState(u,tick){
  if(!u.traitState||Array.isArray(u.traitState)||typeof u.traitState!=='object')return false;
  const entries=mechanicEntries(u);
- return Object.entries(u.traitState).every(([key,s])=>{const e=entries.find(x=>x.key===key);return e&&s&&Object.keys(s).length===2&&Number.isInteger(s.uses)&&s.uses>=1&&s.uses<=(e.rule.maxUses??tick+1)&&Number.isInteger(s.ready)&&s.ready>=0&&s.ready<=tick+(e.rule.interval||0);});
+ return Object.entries(u.traitState).every(([key,s])=>{const e=entries.find(x=>x.key===key);return e&&e.rule.effect!=='division'&&s&&Object.keys(s).length===2&&Number.isInteger(s.uses)&&s.uses>=1&&s.uses<=(e.rule.maxUses??tick+1)&&Number.isInteger(s.ready)&&s.ready>=0&&s.ready<=tick+(e.rule.interval||0);});
 }

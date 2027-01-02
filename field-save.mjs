@@ -1,3 +1,4 @@
+import {workTraitIds} from './work-traits.mjs';
 import {DAY} from './skill-time.mjs';
 import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS,fieldBondRank} from './data/design/field-bonds.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
@@ -8,6 +9,7 @@ import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs
 import {alive,turned,pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
 
+const dividedBy=(enemy,tick)=>enemy.units.some(v=>!v.isDecoy&&v.tacticCasts?.silencePlan&&v.bondEntry?.tick<=tick&&workTraitIds(v).includes('division'));
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 // At most one lower, later fire value can remain for each future tick.
 // Older saves have no embers and keep their original expiry.
@@ -120,11 +122,10 @@ export function validFieldBonds(b,side,strategic=false){
    const duration=f.turnedUntil-f.turnedAt;
    if(!(duration>=DAY&&duration<2*DAY)||u.bondEntry.tick>f.turnedAt)return false;
    if(f.dividedAt!==undefined?f.dividedAt!==f.turnedAt:!(enemy.field?.full?.bondCharm?.tick<=f.turnedAt))return false;
-   if(duration>DAY&&!enemy.units.some(v=>v.id==='person-425'&&v.tacticCasts?.silencePlan))return false;
+   if(duration>DAY&&!dividedBy(enemy,f.turnedUntil-DAY))return false;
   }
   if(f.dividedAt!==undefined){
-   const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);
-   if(!source?.tacticCasts?.silencePlan||!(source.bondEntry?.tick<=f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;
+   if(!dividedBy(enemy,f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;
    const renewed=f.turnedUntil-DAY;
    if(renewed!==f.dividedAt&&!(renewed>f.dividedAt&&renewed<f.dividedAt+DAY&&enemy.field?.full?.bondCharm?.tick<=renewed))return false;
   }else if(f.turnedUntil&&!enemy.field?.charmed)return false;
