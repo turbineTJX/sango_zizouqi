@@ -22,7 +22,7 @@ try{
  await field('query').fill('古代珍宝');assert.equal(await action('select').count(),19);
  await field('query').fill('黄盖');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/黄盖铁鞭/);
  await field('query').fill('巧匠');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/墨子/);
- for(const [name,bond,n] of [['韩非子','bondPoison',1],['泰阿剑','bondDuel',1],['玉玺','bondWarlord',1],['赤霄剑','bondWarlord',3]]){
+ for(const [name,bond,n] of [['凤凰羽衣','bondCharm',1],['洛神赋','bondCharm',1],['祝融飞刀','bondHeroine',1],['孙尚香雕弓','bondHeroine',1],['伤寒杂病论','bondMercy',1],['韩非子','bondPoison',1],['泰阿剑','bondDuel',1],['玉玺','bondWarlord',1],['赤霄剑','bondWarlord',3]]){
   await field('query').fill(name);await action('select').click();
   assert.equal(await field('effect').inputValue(),bond);
   assert.equal(await field('bonus').inputValue(),String(n));
@@ -38,7 +38,7 @@ try{
  await action('select').click();await field('name').fill('');assert.equal(await field('name').inputValue(),'');await action('save').click();await page.locator('.treasure-editor-error').waitFor();assert.equal((await saved()).treasures.skyHalberd.name,'方天画戟');
  await field('name').fill('试制画戟');assert.equal(await field('name').evaluate(el=>el===document.activeElement),true);
  await field('kind').selectOption('bond');await field('effect').selectOption('bondTiger');
- assert.equal(await field('effect').locator('option').count(),26);
+ assert.equal(await field('effect').locator('option').count(),29);
  assert.match(await page.locator('.treasure-editor-effect').textContent(),/虎卫/);
  assert.equal(await field('steps').count(),0);await field('kind').selectOption('attribute');await field('effect').selectOption('discipline');await field('percent').fill('9');await field('percent').press('Tab');
  await action('save').click();await status().filter({hasText:'已保存'}).waitFor();assert.equal((await saved()).treasures.skyHalberd.attribute,'discipline');

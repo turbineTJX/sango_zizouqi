@@ -56,7 +56,7 @@ const fail=(ok,message)=>assert.ok(ok,message);
 function storage(s,id,cityId){const t=treasureRecord(s,id);for(const o of treasureOfficerRows(s))if(equippedTreasureIds(o.unit).includes(id))removeTreasureEquipment(o.unit,id);Object.assign(t,{state:'treasury',cityId:null,factionId:s.cities.find(c=>c.id===cityId).owner,holderId:null});return t;}
 function battle(id='skyHalberd',holder=null){const d=defaultCustomBattle();if(holder)d.ownTeam[0].id=holder;d.ownTeam[0].treasureId=id;const s=generateBattle(d);lockDeployment(s.battle);return s;}
 test('catalogue is bounded and seven new worlds have one physical record per treasure',()=>{
- assert.equal(Object.keys(TREASURE_DESIGNS).length,160);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,57);
+ assert.equal(Object.keys(TREASURE_DESIGNS).length,160);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,62);
  assert.equal(new Set(Object.values(TREASURE_DESIGNS).map(d=>d.name)).size,160);
  for(const [slot,n] of Object.entries({weapon:79,mount:16,other:65}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id);assert.equal(s.campaign.treasures.items.length,160);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,160);restore(s);}
@@ -73,7 +73,7 @@ test('ancient prizes stay hidden, personal treasures start with their designated
   }else if(d.kind==='bond')assert.equal(d.bonus,1,d.name);
   if(d.kind==='bond')counts[d.bonus-1]++;
  }
- assert.deepEqual(counts,[48,8,1]);
+ assert.deepEqual(counts,[53,8,1]);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){
   const s=newCampaign(19,spec.id),items=s.campaign.treasures.items;
   assert.ok(!s.campaign.treasures.events.some(e=>e.kind==='grant'));
@@ -104,8 +104,8 @@ test('ancient prizes stay hidden, personal treasures start with their designated
 });
 test('weapons supply one lasting attribute or one personal bond bonus while equipped',()=>{
  const weapons=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.category==='weapon');
- assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,53);
- assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,26);
+ assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,51);
+ assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,28);
  for(const [id,d] of weapons){
   const b=battle(id).battle,u=b.sides[0].units[0];assert.equal(u.treasureEntries?.[id],undefined);
   const bare={...u,treasureIds:[]};
@@ -137,7 +137,7 @@ test('the five military classics reward their strategic theme independently of t
  const book={treasureIds:['wuzi'],bondGrowth:{levels:{bondSpear:2}}};
  assert.deepEqual(personalBondStrength(book).levels,{bondSpear:2,bondVanguard:2});
 });
-test('all 20 default bonds can be granted from zero or added to native points without truncation',()=>{
+test('all 23 default bonds can be granted from zero or added to native points without truncation',()=>{
  const keys=new Set();
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,v])=>v.kind==='bond')){
   keys.add(d.bondId);
@@ -148,8 +148,9 @@ test('all 20 default bonds can be granted from zero or added to native points wi
    assert.equal(power.nativePoints,n);assert.equal(power.treasurePoints,d.bonus);
   }
  }
- assert.equal(keys.size,20);
- for(const key of ['Charm','Heroine','Mercy','Wind'])assert.ok(!keys.has('bond'+key));
+ assert.equal(keys.size,23);
+ for(const key of ['Charm','Heroine','Mercy'])assert.ok(keys.has('bond'+key));
+ assert.ok(!keys.has('bondWind'));
 });
 test('defensive treasures use a single reduction and independently expiring sources',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['whiteFeatherFan','liangzhou','dragonScaleArmor'];const s=generateBattle(d),b=s.battle,u=b.sides[0].units[0];lockDeployment(b);

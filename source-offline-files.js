@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "1ab3172922415562a50ff070a911ba996167afc4397423f48f3655681e638083",
+  "revision": "3de9bdb670f456a6df3511cfe6682a57304df36cb94a5525f4b00817f92acb4a",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -933,7 +933,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "data/design/technologies.mjs": "2f35102a2aa95294078d56872ec4d5bf81253e6ee43da8686bcbecb8f31bab95",
     "data/design/traits.mjs": "13c99522b0d014da8574490294eaad28f1b9787f62f9042cca6ca400f9fdfa33",
     "data/design/treasure-origins.mjs": "8822e0daf1a5f2b0773de8038e1cfa3b9e6f09435c5617eacf612102f24c706a",
-    "data/design/treasures.mjs": "241d23416f564387b8f5fb6e8caf78988f93d2ca6dd7d30579a928e4dadf0625",
+    "data/design/treasures.mjs": "ee5ab755014c2965ada31c6e8b54dc1520b8a750603133bc43be9ca0cc2ef9e6",
     "data/design/troops.mjs": "ef93a78c4829165825de39aaf16b81eb5e416c5116ca1a3832c72d9fbbbcd88f",
     "data/national-map.mjs": "7a36741335b8f793d1461d560372120f847b90e240212028c40c2aa719cc7019",
     "data/officer-profile-overrides.mjs": "0ea15978330fbe4f8295591647f6d935f9a4034a8637bf06e74aac4880a05258",
@@ -1243,7 +1243,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "treasure-appearance.mjs": "b3953c72515303fca33a2afc0b4cc503a8a9441b03834d68df504881bc6e675b",
     "treasure-art.mjs": "5853a2dd0c9d730248e13249aec414c511f038145627bcd483e6224d2ccc3551",
     "treasure-battle.mjs": "21a07da80301b365032a94e04c0320516da803e4f8c0bd6bd44144e6a21647f3",
-    "treasure-catalog.mjs": "540cc5d786b45aed3eacf389852cec0202b1735979c359d74d8be3f7f289380a",
+    "treasure-catalog.mjs": "bf23b7c378fbe01a93f9207748c82bbef6d21f84f53739b2427916e3d89ebb27",
     "treasure-design-validation.mjs": "5f9d57bdb82ce0d6cc987059fe87ffa177e7cdef85338ecf50763c4f6a406361",
     "treasure-editor.css": "fc044d2cae830261a182a2fc98d3c23dd4570e5d5c4cabb4ddfd097d6613762a",
     "treasure-editor.mjs": "513d59585f1b8f80aec8845aea1cb00ac171a5ff8b1bcd7fcf35be49bba3ea05",

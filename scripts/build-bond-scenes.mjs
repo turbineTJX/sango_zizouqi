@@ -1,3 +1,5 @@
+import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
+import {treasureOrigin} from '../data/design/treasure-origins.mjs';
 import {FIELD_BONDS,FIELD_PARTNERS} from '../data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import assert from 'node:assert/strict';
@@ -296,6 +298,24 @@ for(const form of options){
   const team=['貂蝉','大乔','小乔'].map(n=>fieldOfficer(people[n],form));
   assert.equal(measure('倾国',team).rank,4);
   assert.equal(measure('音律',team).rank,2);
+}
+// Check opening availability before optional partner points are added. Each of
+// these relics fits on a separate field unit, including a non-native wearer.
+for(const [name,base,boosted,names] of rows('### 宝物能补多少缺口')){
+ const group=groups.find(g=>g.name===name);
+ const items=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond'&&FIELD_BONDS[d.bondId].name===name);
+ assert.deepEqual(items.map(([,d])=>d.name).sort(),names.split('、').sort(),name);
+ assert(items.length<=6&&items.every(([,d])=>d.bonus===1));
+ let natural=0,equipped=0;
+ for(const [i,s] of scenarios.entries()){
+  if(s.kind==='fictional')continue;
+  const team=group.holders.map(n=>people[n]).filter(p=>!['缺席','待登场'].includes(p.opening[i]));
+  if(group.required&&!team.some(p=>p.name===group.required))continue;
+  const points=team.map(p=>p.points[name]).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
+  if(points>=group.cap)natural++;
+  if(points+items.filter(([id])=>!treasureOrigin(id,s).absent).length>=group.cap)equipped++;
+ }
+ assert.deepEqual([natural,equipped],[Number(base),Number(boosted)],name+' 宝物补点可达性');
 }
 const stats=scenarios.map(({name,year,factions},i)=>{
   const openings=factions.map(f=>Object.values(people).filter(p=>p.opening[i]===f));

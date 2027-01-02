@@ -32,7 +32,7 @@ test('two different source layers of the same entry status do not overwrite each
 test('separate equipped bonds can both count, duplicate sources and obsolete effects cannot',()=>{
  const u={treasureIds:['ganjiang','redHare','sunZiNotes']};
  const two=[{id:'bondVanguard',points:2},{id:'bondStrategist',points:1}];
- for(const bondId of ['bondVanguard','bondMercy','bondEscort'])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns:{redHare:{kind:'bond',bondId,bonus:1}}}),two);
+ for(const bondId of ['bondVanguard','bondWind','bondEscort'])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns:{redHare:{kind:'bond',bondId,bonus:1}}}),two);
 });
 test('one holder uses only the strongest item, then falls back to the weaker item after removal',()=>{
  const u={treasureIds:['redFirmament','threeStrategies'],bondGrowth:{levels:{}}};

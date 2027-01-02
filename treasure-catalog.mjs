@@ -117,8 +117,14 @@ function expandLegacyCatalogue(items,version){
    Object.keys(before).every(k=>Object.hasOwn(d,k)&&(['description','name'].includes(k)||before[k]===d[k])))items[id]={...TREASURE_DESIGNS[id],name:d.name};
  }
 }
+// Only migrate unchanged pre-v8 effects. Custom names survive the upgrade.
+const defaultsV7={
+ phoenixRobe:gear('','armor','aid'),goddess:entryTreasure('','book','resolve',3),
+ fireKnives:attributeWeapon('','attackSpeed',6),tigerBow:attributeWeapon('','attack',6),
+ coldDamage:gear('','medicine','aid')
+};
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||![2,3,4,5,6,7].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
+ if(input?.format!=='sango-treasure-pack'||![2,3,4,5,6,7,8].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -141,6 +147,12 @@ export function validateTreasurePack(input){
   }
  }
  if(input.version<7)expandLegacyCatalogue(items,input.version);
- return {format:'sango-treasure-pack',version:7,treasures:validateTreasureCatalog(items)};
+ if(input.version<8)for(const [id,previous] of Object.entries(defaultsV7)){
+  const item=items[id];
+  if(item&&Object.keys(item).length===Object.keys(previous).length&&
+    Object.keys(previous).every(k=>k==='name'?Object.hasOwn(item,k):previous[k]===item[k]))
+   items[id]={...TREASURE_DESIGNS[id],name:item.name};
+ }
+ return {format:'sango-treasure-pack',version:8,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:7,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:8,treasures:structuredClone(TREASURE_DESIGNS)});

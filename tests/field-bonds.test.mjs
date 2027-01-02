@@ -52,6 +52,19 @@ for(const side of [0,1])test('倾国满四点才会在敌军首次出手时自�
   }
  }
 });
+test('倾国宝物只补一点，单貂蝉不自动策反，分给两人可凑满',()=>{
+ for(const [names,gear,points] of [
+  [['貂蝉'],['phoenixRobe'],3],
+  [['貂蝉','大乔'],['phoenixRobe'],4],
+  [['貂蝉','赵云'],['phoenixRobe','goddess'],4]
+ ]){
+  const {b,state,theirs}=battle(names,{gear});
+  assert.equal(rank(b,0,'bondCharm'),points);
+  firstOffense(b,theirs[0]);
+  assert.equal(theirs.filter(t=>t.field.turnedUntil>b.tick).length,points===4?1:0);
+  resume(state);
+ }
+});
 const kitsByBond={
  bondWarlord:['孙权','曹操'],
  bondFortress:['曹仁','霍峻'],
@@ -77,11 +90,14 @@ const kitsByBond={
  bondPoison:['李儒','贾诩'],
  bondMirror:['李典','辛宪英'],
  bondMusic:['周瑜','蔡琰'],
+ bondCharm:['大乔','貂蝉'],
+ bondHeroine:['孙尚香','吕玲绮'],
+ bondMercy:['卞氏','吴国太'],
  bondRelief:['曹真','张郃'],
  bondEscape:['曹洪','关羽'],
 };
 const kits=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond').map(([id,d])=>[id,...kitsByBond[d.bondId]]);
-for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore','simaArt','sixTeachings']){
+for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore','simaArt','sixTeachings','phoenixRobe','goddess','fireKnives','tigerBow','coldDamage']){
  const key=TREASURE_DESIGNS[item].bondId,d=FIELD_BONDS[key];
  test(d.name+'没有核心人物，三名普通持有人加宝物也只到 3 点效果',()=>{
   const {b,army,state}=battle(d.groups[0],{gear:[item]});
