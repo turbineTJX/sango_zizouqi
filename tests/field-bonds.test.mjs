@@ -1,6 +1,7 @@
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
 import {advanceCampaignStep,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import * as tactics from '../tactics.mjs';
+import {focusSupport} from '../field-actions.mjs';
 import {battleWounded} from '../combat-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1019,3 +1020,105 @@ for(const [key,type,status] of [['bondStalwart','spear','disarm'],['bondDispatch
   resume(x.state);
  });
 }
+
+test('防谋先截火计，奇策不能扩散，音律不能再奏，下一招正常放行',()=>{
+ const x=isolate(battle(['周瑜','小乔','蔡琰','庞统','法正','荀攸'],{type:'archer',opponents:['贾范','伦直','顾谭','吾粲']}));
+ const {b,ours:[u],theirs:[t],foes}=x;
+ assert.equal(rank(b,0,'bondMusic'),4);assert.equal(rank(b,0,'bondScheme'),4);
+ assert.equal(castStart(b,u,{id:'rally',category:'intellect'}).cancel,undefined);
+ assert.equal(castStart(b,u,{id:'snipe',category:'force'}).cancel,undefined);
+ t.x=8;cast(u,'wildfire');tick(b);
+ assert.equal(u.tacticCasts.wildfire,1);assert.ok(!u.tacticAim);
+ assert.equal(foes.field.receipts.bondIntegrity.count,1);assert.equal(t.hp,3000);
+ const copy=resume(x.state).battle;
+ const flags=castStart(copy,copy.sides[0].units[0],{id:'silencePlan',category:'intellect'});
+ assert.equal(flags.cancel,undefined);assert.ok(flags.repeat&&flags.expand);
+});
+test('防谋低档抵御灼烧，撤下一名持有人立即降档',()=>{
+ const {b,ours:[u,v,w],theirs:[t]}=isolate(battle(['贾范','伦直','顾谭']));
+ const fire=()=>fieldMultiplier(b,t,u,{dot:true});
+ assert.equal(fire(),.5);w.withdrawing=true;assert.equal(fire(),.75);
+ v.withdrawing=true;assert.equal(fire(),1);
+});
+test('强袭以单体战法破甲，只有满档同时击碎虎卫共用盾和个人护盾',()=>{
+ for(const n of [2,3,4]){
+  const x=isolate(battle(['赵云',...['尹默','王肃','严畯','陆绩'].slice(0,n)],{opponents:['许褚','典韦','郭淮']}));
+  const {b,ours:[u],theirs:[t],foes,army}=x;
+  assert.equal(foes.field.shield,3000);
+  tactics.setStatus(b,t,'shield',24,{amount:450,source:'fixture',label:'护盾'});
+  cast(u,'spearThrust');tick(b);
+  assert.equal(army.field.receipts.bondInsight.count,1);
+  assert.ok(t.statuses.armorBreak?.until>b.tick);
+  if(n===4){
+   assert.equal(foes.field.shield,0);assert.ok(!t.statuses.shield);
+   assert.equal(army.field.receipts.bondInsight.amount,3450);assert.ok(t.hp<3000);
+  }else{assert.ok(foes.field.shield>0);assert.equal(t.hp,3000)}
+  resume(x.state);
+ }
+});
+test('齐射只召集射程覆盖目标的友军，受控者不补射，追加攻击不会递归',()=>{
+ for(const n of [2,3,4]){
+  const x=isolate(battle(['王粲','曹植','陈琳','陈寿'].slice(0,n),{type:'archer'}));
+  const {b,army,ours:[u,v,w,z],theirs:[t]}=x;
+  t.x=8;Object.assign(v,{x:6,y:2});if(w)Object.assign(w,{x:6,y:4});
+  if(z){Object.assign(z,{x:6,y:3});z.statuses.stun={until:b.tick+3}}
+  u.cooldown=0;tick(b);
+  const rec=army.field.receipts.bondDispatch;
+  assert.equal(rec.count,1);assert.ok(rec.amount>0);assert.ok(rec.text.includes(v.name));
+  if(w)assert.ok(rec.text.includes(w.name));if(z)assert.ok(!rec.text.includes(z.name));
+  assert.equal(!!t.statuses.stun,n===4);
+  const copy=resume(x.state).battle;
+  tick(copy);tick(b);assert.deepEqual(copy,b);
+ }
+});
+test('追歼先封救治再结算致命一击，三点仍给仁心救回机会',()=>{
+ for(const n of [3,4]){
+  const x=isolate(battle(['蔡氏','黄皓','李胜','辛敞'].slice(0,n),{opponents:['吴国太','卞氏','刘备']}));
+  const {b,army,ours:[u,v],theirs:[t],foes}=x;
+  Object.assign(v,{x:6,y:2});t.hp=3;t.battleDamage=2997;u.cooldown=0;
+  tick(b);assert.equal(army.field.receipts.bondIntrigue.count,1);
+  if(n===4){assert.equal(t.hp,0);assert.equal(foes.field.receipts.bondMercy,undefined)}
+  else{assert.ok(t.hp>0);assert.ok(t.healed>100);assert.ok(army.field.receipts.bondIntrigue.amount>0)}
+  resume(x.state);
+ }
+});
+
+test('齐射只在满档对骑兵提高跟射和补射威力',()=>{
+ for(const [enemyType,level,expected] of [['cavalry',3,[1]],['spear',4,[1,1]],['cavalry',4,[3,3]]]){
+  const {b,ours:[u,v],theirs:[t]}=isolate(battle(['王粲','曹植','陈琳','陈寿'].slice(0,level),{type:'archer',enemyType}));
+  t.x=8;Object.assign(v,{x:6,y:2});
+  const shots=[];
+  const fire=focusSupport(b,u,t,'bondDispatch',level,{control:()=>false,hit:(a,target,power)=>{shots.push(power);return 1;}});
+  fire();
+  assert.deepEqual(shots,expected);
+ }
+});
+test('齐射满档按领射者记次，跟射不占次数，读档不刷新，骑兵多受眩晕',()=>{
+ const x=isolate(battle(['王粲','曹植','陈琳','陈寿'],{type:'archer',enemyType:'cavalry'}));
+ const {b,army,ours:[u,v],theirs:[t]}=x;
+ t.x=8;Object.assign(v,{x:6,y:2});u.cooldown=0;tick(b);
+ assert.equal(army.field.receipts.bondDispatch.count,1);
+ assert.ok(u.field.volley&&!v.field.volley);
+ assert.equal(t.statuses.stun.until,b.tick+25);
+ const copy=resume(x.state).battle;
+ for(const active of [b,copy]){
+  const [first,second]=active.sides[0].units;
+  first.cooldown=0;second.cooldown=0;tick(active);
+  assert.ok(second.field.volley);
+  assert.equal(active.sides[0].field.receipts.bondDispatch.count,2);
+ }
+ assert.deepEqual(b,copy);
+ resume(x.state);delete v.field.volley;
+ assert.throws(()=>resume(x.state),/在场羁绊/);
+});
+test('强袭只能在虎卫共用盾尚存时由普攻提前发动，个人盾不提前消耗强袭',()=>{
+ for(const shared of [false,true]){
+  const x=isolate(battle(['尹默','王肃','严畯','陆绩'],{opponents:shared?['许褚','典韦','郭淮']:neutral.slice(0,3)}));
+  const {b,army,ours:[u],theirs:[t]}=x;
+  tactics.setStatus(b,t,'shield',24,{amount:500,source:'fixture',label:'护盾'});
+  u.cooldown=0;tick(b);
+  if(shared){assert.equal(army.field.receipts.bondInsight.amount,3500);assert.ok(t.hp<3000)}
+  else{assert.equal(army.field.receipts.bondInsight,undefined);assert.ok(t.statuses.shield.amount>0)}
+  resume(x.state);
+ }
+});

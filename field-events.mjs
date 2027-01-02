@@ -120,7 +120,7 @@ export function fieldFatal(b,u,n){
   receipt(b,u.side,'bondDefiant',u,[u],'死守三分之一天');
   return u.hp-1;
  }
- if(!u.field.revived&&rank(b,u.side,'bondMercy')===4){
+ if(!(u.field.pursuitUntil>b.tick)&&!u.field.revived&&rank(b,u.side,'bondMercy')===4){
   u.field.revived=true;u.field.rescue=true;
   return u.hp-1;
  }

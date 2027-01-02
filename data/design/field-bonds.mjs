@@ -2,19 +2,22 @@ import {MOVES} from './battle-branches.mjs';
 // Read percentages from the same table in combat and in the reference.
 export const COOPERATION_PERCENT=[0,0,5,8,8];
 function cooperation(name,side,when,plan,counter,group,kind,value,officers){
- const scope={self:'本队',near:'本队及相邻友军',neighbors:'相邻友军',army:'全军',target:'目标',splash:'目标及相邻敌军',mounted:'己方骑兵'}[group];
+ const scope={self:'本队',near:'本队及相邻友军',neighbors:'相邻友军',army:'全军',target:'目标',mounted:'己方骑兵'}[group];
  const effect=side==='攻'?'直接伤害 +':'受到的直接伤害 −';
- const control={disarm:'缴械',seal:'封技',stun:'眩晕'}[kind];
+ const control={disarm:'缴械',seal:'封技'}[kind];
  const bonus=control?'被'+control+(kind==='disarm'?'一次':' '+value+' 天'):{
   shield:'获得入场兵力 '+value+'% 的护盾，持续 1 天',
   heal:'救回伤兵，最多为入场兵力的 '+value+'%',
-  intent:'战意 +'+value,
-  drain:'战意 −'+value
+  intent:'战意 +'+value
  }[kind];
  const actions=COOPERATION_PERCENT.slice(2,4).map(n=>when+'，'+effect+n+'%');
  actions.push('每战一次，'+scope+bonus);
  return {name,group:'协力',summary:actions[1]+'。满档时'+scope+bonus+'，每战一次',actions,
   reward:{group,kind,value,control},plan,counter,groups:[officers,[],[]]};
+}
+function tacticalCooperation(name,plan,counter,kind,first,second,full,officers){
+ return {name,group:'协力',actions:[first,second,full],summary:plan+'。'+full,
+  reward:{kind,tactical:true},plan,counter,groups:[officers,[],[]]};
 }
 // Fixed points by stable officer ID. Groups give one, two and three points respectively.
 export const FIELD_BONDS={
@@ -158,17 +161,17 @@ export const FIELD_BONDS={
   ["person-98","person-44","person-589","person-319","person-401","person-151","person-262","person-82","person-541","person-144","person-135","person-5","person-265","person-54","person-454","person-111","person-522","person-531","person-496"]),
  bondSupply:cooperation('披甲','守','自身兵力至少八成时','顶住首波攻势','持续消耗','army','shield',2,
   ["person-195","person-501","person-282","person-570","person-296","person-256","person-105","person-645","person-576","person-534","person-539","person-300","person-309","person-634","person-107"]),
- bondIntegrity:cooperation('防谋','守','遭受谋略战法时','抵挡谋攻','用武技强攻','army','intent',6,
+ bondIntegrity:tacticalCooperation('防谋','截断火计和再奏','先用低耗谋略引出防谋','intercept','谋略战法减伤 5%，灼烧减 25%','谋略战法减伤 8%，灼烧减 50%','每战截断首个敌对谋略战法，阻止再奏',
   ["person-94","person-664","person-207","person-201","person-202","person-57","person-188","person-20","person-221","person-2","person-595","person-667","person-13","person-169","person-215","person-568"]),
- bondDispatch:cooperation('齐射','攻','使用远程普攻时','保持射界','近身追击','target','stun',0.25,
+ bondDispatch:tacticalCooperation('齐射','让弓兵射程重叠','贴住后排或拆散弓阵','volley','远程普攻增伤 5%，1 队跟射','远程普攻增伤 8%，跟射增至 2 队','各队每战领射一次并补射，尝试晕敌 0.25 天。对骑兵追加箭三倍，晕 1 天',
   ["person-34","person-340","person-461","person-452","person-154","person-318","person-406","person-583","person-203","person-402"]),
- bondInsight:cooperation('强袭','攻','使用单体战法时','单点突破','分散承伤','splash','drain',14,
+ bondInsight:tacticalCooperation('强袭','先破共用盾，再集火前锋','等强袭发动后再开盾','breach','单体战法增伤 5%，首击破甲半天','单体战法增伤 8%，首击破甲 1 天','清空目标盾和虎卫共用盾。有共用盾时普攻也能发动',
   ["person-6","person-37","person-158","person-602","person-53","person-62","person-653","person-36","person-258","person-283","person-257","person-469"]),
  bondCare:cooperation('死战','守','自身兵力不超过一半时','掩护残兵撤离','优先打击满兵部队','self','heal',20,
   ["person-346","person-39","person-89","person-458","person-75","person-533","person-668","person-481"]),
  bondCounsel:cooperation('盾阵','守','遭受范围战法时','密集布防','用单体战法','near','shield',16,
   ["person-274","person-626","person-270","person-590","person-279","person-81","person-563","person-538","person-269","person-52","person-131","person-120"]),
- bondIntrigue:cooperation('追歼','攻','进攻兵力不超过一半的敌军时','追击残兵','及时换防','near','intent',8,
+ bondIntrigue:tacticalCooperation('追歼','包围残兵，压制仁心救治','分隔前锋，防止围攻','pursuit','敌兵≤一半时增伤 5%，可引 1 队追击','敌兵≤一半时增伤 8%，追击增至 2 队','目标禁疗 1 天，仁心也不能救回',
   ["person-218","person-168","person-607","person-302","person-30","person-380","person-585","person-224","person-483","person-434","person-464","person-45","person-334","person-128","person-174","person-323","person-613","person-417","person-104","person-627","person-321","person-129","person-374","person-521","person-26","person-553","person-72","person-306"]),
 };
 

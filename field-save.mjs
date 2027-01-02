@@ -59,8 +59,8 @@ export function validRushAdvance(side,u,tick){
 }
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
-const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedAt:0,turnedUntil:DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
+const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile volley'.split(' ');
+const timers={turnedAt:0,turnedUntil:DAY,dividedAt:0,standUntil:8,pursuitUntil:DAY,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -95,8 +95,13 @@ export function validFieldBonds(b,side,strategic=false){
   if(contributions.some(n=>!n)||contributions.reduce((a,n)=>a+n,0)<=FIELD_BONDS[id].actions.length)return false;
   if(CORE_BOND_OFFICERS[id]&&!holders.some(u=>nativePointsOf(u)[id]===2))return false;
  }
+ const volleys=entered.filter(u=>u.field?.volley);
+ if(volleys.length!==(a.receipts.bondDispatch?.count??0)||volleys.length>1&&!a.full.bondDispatch)return false;
  for(const [key,r] of Object.entries(a.receipts)){
-  if(FIELD_BONDS[key].reward&&(!r||r.count!==1||r.first!==r.last||(!FIELD_BONDS[key].reward.control&&!(r.amount>0))))return false;
+  const reward=FIELD_BONDS[key].reward;
+  if(key==='bondDispatch'){
+   if(!volleys.some(u=>u.id===r?.actor))return false;
+  }else if(reward&&(!r||r.count!==1||r.first!==r.last||(!reward.tactical&&!reward.control&&!(r.amount>0))))return false;
   if(!keys(r,['count','amount','first','last','actor','targets','text'])||!integer(r.first,r.last)||!integer(r.last,b.tick)||!integer(r.count,100000)||!r.count||
    !integer(r.amount,1e10)||!entered.some(u=>u.id===r.actor)||!Array.isArray(r.targets)||r.targets.length>all.length+1||r.targets.some(id=>!find(id))||typeof r.text!=='string'||r.text.length>500)return false;
  }
@@ -118,6 +123,10 @@ export function validFieldBonds(b,side,strategic=false){
   if(f.escape!==undefined&&!integer(f.escape,5))return false;
   for(const [k,max] of Object.entries(timers))if(f[k]!==undefined&&!integer(f[k],b.tick+max))return false;
   const enemy=b.sides[1-u.side];
+  if(f.pursuitUntil!==undefined){
+   const rec=enemy.field?.receipts?.bondIntrigue;
+   if(!rec||!enemy.field.full.bondIntrigue||!rec.targets.includes(u.id)||f.pursuitUntil!==rec.first+DAY)return false;
+  }
   if(f.poisonLoss!==undefined&&(!integer(f.poisonLoss,Math.min(u.battleDamage,Math.floor(u.initial/4)))||!enemy.field?.full.bondPoison))return false;
   if(f.turnedAt!==undefined){
    const duration=f.turnedUntil-f.turnedAt;

@@ -84,7 +84,7 @@ export function concealed(b,t,viewer){
  return n===5||(viewer?hexDistance(viewer,t)>3:!enemies.some(e=>hexDistance(e,t)<=3));
 }
 export function healLimit(b,u,n){
- if(u.field?.poisonUntil>b.tick)return 0;
+ if(u.field?.poisonUntil>b.tick||u.field?.pursuitUntil>b.tick)return 0;
  return Math.max(0,Math.floor(n*(1-.2*baseBonus(b,1-u.side,'bondPoison'))));
 }
 export function siegeCover(b,t){
@@ -115,16 +115,24 @@ function infantryLine(b,u,family){
 // Only the strongest applicable cooperation on each side counts. Look up a
 // live rank only for an actual provider, so reserves and duplicate IDs follow
 // the same rules as the rest of the field catalogue.
-function cooperation(b,unit,opponent,offense,skill,strategy,area,distance,rewards){
+function cooperationSpent(b,unit,key,level){
+ if(key==='bondDispatch'&&level===4)return !!unit.field?.volley;
+ return !!b.sides[unit.side].field?.receipts?.[key];
+}
+function cooperation(b,unit,opponent,offense,skill,strategy,area,distance,rewards,extra){
  if(offense&&turned(b,unit))return 0;
  const side=unit.side,team=b.sides[side].units;
- let best=0;
+ let best=0,chosen=null;
  for(const provider of team){
+  if(!contributes(b,provider))continue;
   const points=pointsOf(provider);
   for(const key in points){
    if(FIELD_BONDS[key]?.group!=='协力')continue;
    const n=rank(b,side,key);
-   if(n<=best&&(n!==4||b.sides[side].field?.receipts?.[key]))continue;
+   if(!n)continue;
+   const reward=FIELD_BONDS[key].reward;
+   const available=rewards&&!(extra&&reward.tactical)&&reward.kind!=='intercept'&&(n===4||reward.tactical)&&!cooperationSpent(b,unit,key,n);
+   if(n<=best&&!available)continue;
    let matches=false;
    if(offense){
     switch(key){
@@ -149,37 +157,47 @@ function cooperation(b,unit,opponent,offense,skill,strategy,area,distance,reward
      case 'bondCounsel':matches=skill&&area;break;
     }
    }
-   if(!matches)continue;
-   best=n;
-   if(n===4){
-    if(!rewards)return COOPERATION_PERCENT[n]/100;
-    if(!b.sides[side].field?.receipts?.[key]&&contributes(b,unit)&&contributes(b,opponent)&&unit.side!==opponent.side){
-     rewards.push({key,unit,opponent});
-     return COOPERATION_PERCENT[n]/100;
-    }
+   // The tiger shield opens a breach even to a basic attack. The regular
+   // damage bonus remains exclusive to single-target tactics.
+   const breach=key==='bondInsight'&&n===4&&!skill&&b.sides[opponent.side].field?.shield>0;
+   if(!matches&&!breach)continue;
+   if(matches)best=Math.max(best,n);
+   if(available&&(!chosen||n>chosen.level)&&contributes(b,unit)&&contributes(b,opponent)&&unit.side!==opponent.side){
+    chosen={key,unit,opponent,level:n};
    }
+   if(chosen?.level===4&&best===4){rewards.push(chosen);return COOPERATION_PERCENT[4]/100;}
+   if(!rewards&&best===4)return COOPERATION_PERCENT[4]/100;
   }
  }
+ if(chosen)rewards.push(chosen);
  return COOPERATION_PERCENT[best]/100;
 }
 // Pick from the same pre-hit formation as the damage modifier. Previews never spend a use.
 export function settleCooperation(b,rewards,api){
- for(const {key,unit,opponent} of rewards){
+ for(const {key,unit,opponent,level} of rewards){
   const side=unit.side,{name,reward:{group,kind,value,control}}=FIELD_BONDS[key];
-  if(fieldSide(b,side).receipts[key])continue;
+  if(cooperationSpent(b,unit,key,level))continue;
+  if(kind==='volley'||kind==='pursuit'){
+   api.focus(unit,opponent,key,level);
+   continue;
+  }
+  if(kind==='breach'){
+   api.breach(unit,opponent,key,level);
+   continue;
+  }
   // A resisted or reflected control still spends the attempt.
   if(control){
    const applied=api.control(unit,opponent,value,key,name,kind);
    receipt(b,side,key,unit,[opponent],opponent.name+' '+control+(applied?'':'未命中'));
    continue;
   }
-  const center=group==='splash'||group==='target'?opponent:unit;
+  const center=unit;
   const targets=fieldUnits(b,center.side).filter(t=>{
    switch(group){
     case 'army':return true;
     case 'mounted':return combatFamily(t)==='cavalry';
     case 'neighbors':return hexDistance(center,t)===1;
-    case 'near':case 'splash':return hexDistance(center,t)<=1;
+    case 'near':return hexDistance(center,t)<=1;
     default:return t===center;
    }
   });
@@ -190,7 +208,7 @@ export function settleCooperation(b,rewards,api){
    if(amount>0){affected.push(t);total+=amount;}
   }
   if(!total)continue;
-  const label={shield:'护盾 +',heal:'救回伤兵 +',intent:'战意 +',drain:'战意 −'}[kind];
+  const label={shield:'护盾 +',heal:'救回伤兵 +',intent:'战意 +'}[kind];
   const who=affected.length===1?affected[0].name:affected.length+' 队合计';
   receipt(b,side,key,unit,affected,who+' '+label+total,total);
  }
@@ -204,9 +222,9 @@ export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot
  // offensive bonuses of the army it temporarily assists.
  const add=(id,k)=>turned(b,u)?1:1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
- if(dot)return m*add('bondWind',.25);
+ if(dot)return m*add('bondWind',.25)*reduce('bondIntegrity',.25);
  const distance=hexDistance(u,t);
- m*=(1+cooperation(b,u,t,true,skill,strategy,area,distance,rewards))*(1-cooperation(b,t,u,false,skill,strategy,area,distance,rewards));
+ m*=(1+cooperation(b,u,t,true,skill,strategy,area,distance,rewards,extra))*(1-cooperation(b,t,u,false,skill,strategy,area,distance,rewards,extra));
  // Infantry and siege cover use only the strongest direct protection.
  const protection=infantryLine(b,t,g)?(g==='spear'?.8:.48):1;
  m*=Math.min(cover?.factor??1,protection);

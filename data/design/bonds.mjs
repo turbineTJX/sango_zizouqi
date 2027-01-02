@@ -1057,5 +1057,11 @@ export function fieldBondDescription(id,core=CORE_BOND_OFFICERS[id]){
 for(const [id,{name,group,actions,plan,counter}] of Object.entries(FIELD_BONDS)){
  const thresholds=actions.map((_,i)=>i+2);
  const description=fieldBondDescription(id);
- BOND_DESIGNS[id]={name,group,actions,thresholds,summary:FIELD_BONDS[id].summary??actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
+ const cooperationNote={
+  bondDispatch:'满档前全军一次，须能同射一敌。',
+  bondIntrigue:'每战一次，限两格内能攻击目标的友军。',
+  bondInsight:'每战一次，单体战法命中时发动。',
+  bondIntegrity:'也能抵御东风火场。'
+ }[id];
+ BOND_DESIGNS[id]={name,group,actions,thresholds,...(cooperationNote?{cooperationNote}:{}),summary:FIELD_BONDS[id].summary??actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
 }

@@ -3,7 +3,7 @@ import {validFieldBonds,validRushAdvance,savedStunDuration} from './field-save.m
 import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,canDivide,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,settleCooperation,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
-import {disarm,fieldAction,fieldCounter,contactEvents,gateInReach,gateImpact,beforeBasic,afterBasic,movingShot} from './field-actions.mjs';
+import {focusSupport,disarm,fieldAction,fieldCounter,contactEvents,gateInReach,gateImpact,beforeBasic,afterBasic,movingShot} from './field-actions.mjs';
 import {personalOrder,orderPlan,applyOrder,validOrderStatus,legacyHoldFirmDuration} from './officer-commands.mjs';
 import {resolveBranch,finishPersonalBonus} from './branch-effects.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
@@ -1005,7 +1005,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const bondCriticalChance=!skill&&allowCounter?bondFinisherCritical(b,attacker,target):0;
   const bondCritical=bondCriticalChance>0&&(bondCriticalChance===1||random(b)<bondCriticalChance);
   const cover=siegeCover(b,target);
-  const rewards=[];
+  const rewards=attack?.cooperation?null:[];
   const raw=base*fieldMultiplier(b,attacker,target,{rewards,cover,skill,strategy:intellectual,area:definition?.areaHit||!!definition?.geometry,extra:attack?.extra})*(bowInMelee ? 0.55 : 1)*(1+heavyBonus)*(attack?.roll??(.9+random(b)*.2))*COMBAT.damageScale*(terrain?.damage??1)*(definition?.critical||bondCritical?POWER_RULES.criticalMultiplier:1);
   let damage;
   if(attack){
@@ -1015,7 +1015,20 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   }else damage=Math.max(1,Math.round(raw*scale));
   if(valorImmune)damage=0;
   if(target.isDecoy){hitDecoy(b,attacker,target,damage);if(!skill)settleAttackInterval(b,attacker,own.attackInterval,false);return 0;}
-  if(damage>0&&rewards.length)settleCooperation(b,rewards,{
+  let followUp;
+  if(damage>0&&rewards?.length)settleCooperation(b,rewards,{
+    focus(source,t,key,level){followUp=focusSupport(b,source,t,key,level,fieldApi(b));},
+    breach(source,t,key,level){
+      const enemy=fieldSide(b,t.side);
+      let removed=0;
+      if(level===4){
+        const personal=shieldAmount(b,t);
+        removed=personal-absorbBattleShield(b,t,personal,true)+(enemy.shield||0);
+        if(enemy.shield)enemy.shield=0;
+      }
+      const applied=setStatus(b,t,'armorBreak',level===2?DAY/2:DAY,{sourceId:source.id,sourceName:source.name,sourceSkillName:'强袭'})!==false;
+      receipt(b,source.side,key,source,[t],t.name+(applied?' 破甲':' 破甲未命中')+(removed?'，破盾 '+removed:''),removed);
+    },
     control:(source,t,days,key,name,kind)=>kind==='disarm'?disarm(b,source,t,key):applyControl(b,t,Math.round(days*DAY),kind,{sourceId:source.id,sourceName:source.name,sourceSkillName:name}),
     shield(source,t,percent,key,name){
       const before=shieldAmount(b,t);
@@ -1024,7 +1037,6 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     },
     heal:(source,t,percent,key,name)=>healWounded(b,t,Math.round(t.initial*percent/100),true,source,name),
     intent(source,t,n){const before=t.intent;gainIntent(t,n,source);return t.intent-before;},
-    drain:(source,t,n)=>lowerIntent(t,n,source,b)
   });
   if(allowCounter&&hasStatus(b,target,'guard')){
     const guard=b.sides[target.side].units.find(v=>v.id===target.statuses.guard.sourceId&&v!==target&&v.status==='active'&&v.hp>0&&!hasStatus(b,v,'stasis')&&distance(v,target)<=statusValue(target,'guard','range'));
@@ -1073,6 +1085,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     if(!skill){resolveBondHit(b,attacker,target,bondComboApi(b),{isolated});if(!attack)resolveBondAttack(b,attacker,bondComboApi(b));}
     if(target.hp<=0)traitEvent(b,attacker,'kill',{target,damage});
   }
+  followUp?.();
   if(allowCounter&&!definition?.reprise&&!definition?.reflected&&(damage||shieldAbsorbed))fieldCounter(b,attacker,target,fieldApi(b),damage);
   if(attack)attack.targets.push(target);
   else if(allowCounter)counterAttack(b,attacker,target);

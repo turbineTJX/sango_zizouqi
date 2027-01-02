@@ -1,3 +1,4 @@
+import {DAY} from './skill-time.mjs';
 import {rank,fieldSide,fieldUnits,pointsOf,ready,alive,opponent,receipt,weakestFirst,inOrder,canFight,controlBlocked} from './field-rules.mjs';
 import {gainFieldIntent,kindle} from './field-events.mjs';
 import {hexDistance as distance,hexNeighbors,hexBeyond} from './hex-grid.mjs';
@@ -25,6 +26,42 @@ export function pushBack(b,u,t,steps,stun,api){
  }
  if(count<steps&&stun)api.control(u,t,3,'stun','先锋');
  return !!count||count<steps&&stun&&hasStatus(b,t,'stun');
+}
+// Supporting attacks never recruit another wave or bypass range, duels or concealment.
+export function focusSupport(b,u,t,key,level,api){
+ const volley=key==='bondDispatch',full=level===4;
+ const allies=fieldUnits(b,u.side).filter(a=>{
+  if(a===u||!ready(b,a)||a.disengage||a.movementAim||a.tacticAim||a.field.disarmUntil>b.tick||hasStatus(b,a,'disarm'))return false;
+  if(!isTargetable(b,t,a)||!inRange(a,t,unitAttributes(a,b)))return false;
+  return volley?distance(a,t)>1:distance(a,t)<=2;
+ }).sort(closest(t)).slice(0,Math.min(2,level-1));
+ if(!allies.length&&!full)return;
+ const antiCavalry=full&&volley&&combatFamily(t)==='cavalry';
+ let effect='';
+ if(volley)u.field.volley=true;
+ if(full&&volley){
+  allies.push(u);
+  const duration=antiCavalry?DAY:DAY/4;
+  effect=api.control(u,t,duration,'stun','齐射')?'眩晕':'眩晕未命中';
+ }else if(full){
+  t.field.pursuitUntil=b.tick+DAY;
+  effect='禁疗 1 天';
+ }
+ const label=volley?'跟射':'追击';
+ receipt(b,u.side,key,u,[t],[t.name,effect,allies.length?allies.length+' 队'+label:''].filter(Boolean).join(' '));
+ return ()=>{
+  const fired=[];
+  let damage=0;
+  for(const a of allies){
+   if(!alive(t))break;
+   if(!ready(b,a)||!isTargetable(b,t,a))continue;
+   damage+=api.hit(a,t,antiCavalry?3:1,{cooperation:true});
+   fired.push(a.name);
+  }
+  const rec=fieldSide(b,u.side).receipts[key];
+  rec.text=[t.name,effect,fired.length?fired.join('、')+label+'，伤害 '+damage:''].filter(Boolean).join(' ');
+  rec.amount+=damage;
+ };
 }
 function attackGroup(b,u,id,targets,api,scale,options={}){
  let total=0;const hits=[];

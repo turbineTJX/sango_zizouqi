@@ -120,6 +120,12 @@ export function castStart(b,u,s,target){
    receipt(b,side,'bondStrategist',source,[u],(n===5?'反施':'截下')+s.name);
    return {cancel:n===4,reflect:n===5};
   }
+  // Intercept after 谋主 and before 论客. The original cast is spent, including its chance to reprise.
+  if(s.category==='intellect'&&!state.receipts.bondIntegrity&&rank(b,side,'bondIntegrity')===4){
+   const source=fieldUnits(b,side).find(t=>pointsOf(t).bondIntegrity);
+   receipt(b,side,'bondIntegrity',source,[u],'截断 '+u.name+'的'+s.name);
+   return {cancel:true};
+  }
   if(initial&&(state.receipts.bondDebate?.count||0)<2&&rank(b,side,'bondDebate')===4){
    const speaker=fieldUnits(b,side).sort(inOrder).find(t=>pointsOf(t).bondDebate&&!t.field.debated);
    if(speaker){
