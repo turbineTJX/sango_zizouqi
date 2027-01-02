@@ -84,7 +84,7 @@ export function firstOffense(b,u){
  return turned(b,u);
 }
 export function charm(b,side,hit=null){
- const full=rank(b,side,'bondCharm')===4;
+ const full=rank(b,side,'bondCharm')===FIELD_BONDS.bondCharm.actions.length+1;
  if(b.result||!full&&!hit)return;
  const enemies=hit||fieldUnits(b,1-side),state=fieldSide(b,side);
  // Do not stack waves or turn the same unit twice, even after a reload.
@@ -94,7 +94,7 @@ export function charm(b,side,hit=null){
  if(full)state.charmed=true;
  for(const t of targets){
   if(!full)t.field.dividedAt=b.tick;
-  t.field.turnedUntil=b.tick+DAY;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
+  t.field.turnedAt=b.tick;t.field.turnedUntil=b.tick+DAY;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
  }
  const source=fieldUnits(b,side).find(v=>nativePointsOf(v).bondCharm===2);
  receipt(b,side,'bondCharm',source,targets,'倒戈 '+targets.map(t=>t.name).join('、'));

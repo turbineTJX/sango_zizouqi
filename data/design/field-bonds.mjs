@@ -50,7 +50,7 @@ export const FIELD_BONDS={
   plan:"高顺领枪顶在前面，弓弩跟在两格内，贯甲时能互相掩护",counter:"让两队贴住同一名护卫，或让护卫眩晕、混乱、脱离接战，都能拆掉掩护。灼烧不受减伤影响",
   groups:[["person-642","person-509","person-304","person-411","person-428","person-264","person-596","person-567","person-655","person-211","person-662","person-9","person-456"],["person-70","person-38"],["person-170"]]},
  bondCharm:{
-  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的一队1天。倒戈结束后，保持满档施放军略可再策反一队。跳过眩晕、混乱和本场已倒戈者"],
+  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","再补1点可自动策反，当前仅连环计能策反","敌军发起攻势时，策反兵力最多的一队1天。倒戈结束后，保持满档施放军略可再策反一队。跳过眩晕、混乱和本场已倒戈者"],
   plan:"等上一轮倒戈结束，用军略控制一翼，让貂蝉策反另一翼",counter:"分兵出击，先逼退貂蝉或协助她的同伴",
   groups:[["person-267","person-388","person-301"],["person-425"],[]]},
  bondStrategist:{

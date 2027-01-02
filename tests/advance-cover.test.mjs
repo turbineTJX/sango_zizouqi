@@ -12,8 +12,8 @@ import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
 
 const p={key:'xiapi',swapped:false};
 const at=(b,name)=>b.sides[0].units.find(u=>u.name===name);
-const opening=()=>{
- const {player:s}=preparePair(p);
+const opening=seed=>{
+ const {player:s}=preparePair({...p,seed});
  assert.equal(lockDeployment(s.battle),null);
  return s;
 };
@@ -72,7 +72,7 @@ for(const side of [0,1])test('疾风迅雷只衔接内圈战法突进，不重�
 });
 
 test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预览、实际效果和读档相符',()=>{
- const s=opening(),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
+ const s=opening(6),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
  let covered=false;
  // 留住首道军略，等横冲命中后再给吕布续突进。
  while(b.tick<100&&!b.result){

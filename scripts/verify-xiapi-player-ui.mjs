@@ -36,11 +36,12 @@ try{
  const dialog=page.locator('.modal');
  for(const name of ['貂蝉','吕布','陈宫'])assert.ok((await dialog.innerText()).includes(name));
  assert.match(await dialog.innerText(),/连环计/);
- assert.match(await dialog.innerText(),/军略重整/);
+ assert.match(await dialog.innerText(),/4 点 · 当前.*−12%.*再补1点/);
+ assert.match(await dialog.innerText(),/5 点.*策反兵力最多的一队1天/);
  await dialog.locator('[data-action="close"]').first().click();
  for(const [key,expected] of [
   ['bondMight',['吕布','张辽','高顺','反扫','普攻']],
-  ['bondAmbush',['陈宫','张辽','奇兵','军略重整']],
+  ['bondAmbush',['陈宫','张辽','奇兵','破隐首击']],
  ]){
   await panel.locator('[data-bond="'+key+'"]').click();
   const text=await dialog.innerText();

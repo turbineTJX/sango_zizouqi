@@ -2227,7 +2227,10 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
             require(status.sourceSkillName==='桃园'?validPeachStatus(b,u,key,status):validEscortStatus(b,u,key,status),'无敌来源或时长无效');
           if(key==='rapidAdvance'&&!status.sourceCommand&&!status.sourceTreasure)
             {
-              const source=side.units.find(v=>v.id===status.sourceId);
+              // A turncoat may grant advance to its temporary allies, even if it has since returned.
+              const source=side.units.find(v=>v.id===status.sourceId)||
+                (status.sourceTactic==='advanceOrder'&&b.sides[1-index].units.find(v=>v.id===status.sourceId&&
+                  (v.field?.turnedAt??v.field?.dividedAt??v.field?.turnedUntil-DAY)<=status.castTick&&status.castTick<v.field?.turnedUntil));
               const validSource=source===u?status.sourceTactic==='breakout'||status.sourceTactic==='rush'&&validRushAdvance(side,u,status.castTick)
                 :status.sourceTactic==='advanceOrder';
               require(status.sourceTactic?source&&validSource&&source.tacticCasts[status.sourceTactic]>0&&

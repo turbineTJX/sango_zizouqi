@@ -58,7 +58,7 @@ export function validRushAdvance(side,u,tick){
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedUntil:DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
+const timers={turnedAt:0,turnedUntil:DAY,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -116,6 +116,12 @@ export function validFieldBonds(b,side,strategic=false){
   for(const [k,max] of Object.entries(timers))if(f[k]!==undefined&&!integer(f[k],b.tick+max))return false;
   const enemy=b.sides[1-u.side];
   if(f.poisonLoss!==undefined&&(!integer(f.poisonLoss,Math.min(u.battleDamage,Math.floor(u.initial/4)))||!enemy.field?.full.bondPoison))return false;
+  if(f.turnedAt!==undefined){
+   const duration=f.turnedUntil-f.turnedAt;
+   if(!(duration>=DAY&&duration<2*DAY)||u.bondEntry.tick>f.turnedAt)return false;
+   if(f.dividedAt!==undefined?f.dividedAt!==f.turnedAt:!(enemy.field?.full?.bondCharm?.tick<=f.turnedAt))return false;
+   if(duration>DAY&&!enemy.units.some(v=>v.id==='person-425'&&v.tacticCasts?.silencePlan))return false;
+  }
   if(f.dividedAt!==undefined){
    const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);
    if(!source?.tacticCasts?.silencePlan||!(source.bondEntry?.tick<=f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;

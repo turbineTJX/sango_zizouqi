@@ -37,7 +37,7 @@ test('换边后只调整玩家，敌方保持默认首发、位置、任职和�
 
 test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双可以再次发挥',()=>{
  const p={...options('melee'),seed:88103};
- const s=at('melee',102,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ const s=at('melee',12,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
  const formation=zhang.statuses.phalanx;
  delete zhang.statuses.phalanx;
  assert.equal(pinningSpear(b,lu),zhang);

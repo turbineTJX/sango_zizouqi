@@ -45,7 +45,7 @@ function aim(b,key,plan,side){
  }
  if(key==='disrupt'&&focus==='倾国'){
   const units=stratagemAreaUnits(b,s,side);
-  const saved=rank(b,side,'bondCharm')===4&&b.sides[side].field?.charmed
+  const saved=rank(b,side,'bondCharm')===FIELD_BONDS.bondCharm.actions.length+1&&b.sides[side].field?.charmed
    ?units.filter(t=>ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp).slice(0,1):[];
   return pick(units.filter(t=>ready(b,t)&&stratagemHasEffect(b,s,t)),s,side?cells.map(p=>spot(sideCell(p,side))):cells,
     t=>t.hp+(t.tacticAim?5000:0),saved);
@@ -64,7 +64,7 @@ export function playOrder(b,plan,side=0){
   const caster=active(b,side,plan.roster[0].name);
   if(caster&&!rallyCandidate(b,caster)&&b.tick<36)return;
  }
- if(plan.focus==='倾国'&&rank(b,side,'bondCharm')===4&&stratagemAreaUnits(b,STRATAGEMS.disrupt,side).some(t=>turned(b,t)))return;
+ if(plan.focus==='倾国'&&rank(b,side,'bondCharm')===FIELD_BONDS.bondCharm.actions.length+1&&stratagemAreaUnits(b,STRATAGEMS.disrupt,side).some(t=>turned(b,t)))return;
  const available=battleStratagems(b,side);
  for(const key of plan.orders.split(' ')){
   if(!available.includes(key)||commandUnavailableReason(b,key,side))continue;
