@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {generateBattle} from '../battle-generator.mjs';
+import {momentField} from '../scripts/officer-moments-lab.mjs';
 import {sideGame,playerOrder,counters} from '../scripts/audit-officer-counterplay.mjs';
 import {lockDeployment,stepBattle,validateSave,issueCommand} from '../engine.mjs';
 import {setStatus} from '../battle-status-effects.mjs';
@@ -36,8 +38,11 @@ test('换边后只调整玩家，敌方保持默认首发、位置、任职和�
 });
 
 test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双可以再次发挥',()=>{
- const p={...options('melee'),seed:88103};
- const s=at('melee',12,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ const p={...options('melee'),seed:1};
+ const s=at('melee',1,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ // 固定为两军正面接触，避免依赖首发隐蔽改变后的行军路径。
+ Object.assign(zhang,{x:6,y:7});Object.assign(lu,{x:7,y:7});
+ zhang.intent=100;lu.cooldown=3;stepBattle(b);
  const formation=zhang.statuses.phalanx;
  delete zhang.statuses.phalanx;
  assert.equal(pinningSpear(b,lu),zhang);
@@ -122,7 +127,9 @@ test('换回周瑜一方，电脑按原优先序自行救治，也能扑灭身�
 });
 
 test('应对建议不透露隐蔽部队，也不会替玩家预判随机结果',()=>{
- const s=sideGame(options('melee')),b=s.battle,lu=get(b,'吕布');
+ const {draft}=momentField('melee',{side:1});
+ draft.enemyTeam[5].id='person-610'; // 李典与陈宫协助张辽，满足奇兵四点
+ const s=generateBattle(draft),b=s.battle,lu=get(b,'吕布');
  assert.match(battleInspectionBriefMarkup(b,lu),/应对建议.*枪兵/);
  assert.equal(lockDeployment(b),null);
  const before=b.seed;

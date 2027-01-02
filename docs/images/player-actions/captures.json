@@ -4645,7 +4645,7 @@
     "playtestArt": false
   },
   "peach-bench": {
-    "title": "关张同阵，猛将还差一点",
+    "title": "关羽自带一点血路",
     "file": "images/player-actions/peach-bench.webp",
     "group": "peach",
     "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
@@ -4653,12 +4653,12 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:27:56.255Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-02T04:53:36.936Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "peach-bond": {
-    "title": "刘备上场，猛将达到五点",
+    "title": "刘备上场，血路达到四点",
     "file": "images/player-actions/peach-bond.webp",
     "group": "peach",
     "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
@@ -4666,8 +4666,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:27:56.668Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-02T04:53:37.342Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "peach-deploy": {
@@ -4679,8 +4679,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T12:28:08.432Z",
-    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
+    "capturedAt": "2027-01-02T04:53:38.795Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "peach-command": {
@@ -4692,8 +4692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T12:28:21.065Z",
-    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
+    "capturedAt": "2027-01-02T04:53:51.974Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "peach-aim": {
@@ -4705,8 +4705,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T12:28:21.582Z",
-    "sourceHash": "28f70f178ceeed38843145d7bbd0ad2c9c1299137cc337247ed214b36e12a69e",
+    "capturedAt": "2027-01-02T04:53:52.517Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "peach-win": {
@@ -4718,8 +4718,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2027-01-01T03:28:19.288Z",
-    "sourceHash": "4a88505f86783c519d5812bb2466ddbac6a269ff22df2f09d4d32220d1eaa857",
+    "capturedAt": "2027-01-02T04:53:56.413Z",
+    "sourceHash": "1b329c24a062078f02da5266cf3950f5c9f89eb632ae4ee3b57d9414c76363b2",
     "playtestArt": false
   },
   "observer-strategies": {

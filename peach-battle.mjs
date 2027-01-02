@@ -8,7 +8,7 @@ import {sideBondDetails} from './bond-state.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 
 // A regular field battle. The three brothers' on-field bonuses come from the
-// shared officer and partner tables, including the five points of 猛将.
+// shared officer and partner tables, including the retreat bonus from 血路.
 export function peachBattleDraft(){
  const unit=(id,type,troops)=>({id,type,troops,level:5});
  return validateCustomBattle({
@@ -20,9 +20,9 @@ export function peachBattleDraft(){
   ],
   ownTeamRoles:{leader:'person-636',advisor:'person-99'},
   enemyTeam:[
-   unit('person-463','spear',5000),    // 程远志
-   unit('person-500','cavalry',5000),  // 邓茂
-   unit('person-504','archer',5000)    // 裴元绍
+   unit('person-463','spear',3500),    // 程远志
+   unit('person-500','cavalry',3500),  // 邓茂
+   unit('person-504','archer',3500)    // 裴元绍
   ],
   enemyTeamRoles:{leader:'person-463',advisor:'person-504'}
  });
@@ -58,15 +58,15 @@ export function createPeachDrill(){
   if(error)throw Error(error);
   return liu.status==='active';
  }
- function might(){
-  const {points,tier}=sideBondDetails(b,0).bondMight;
-  const thresholds=BOND_DESIGNS.bondMight.thresholds,active=tier===thresholds.length;
-  return {points,max:thresholds.at(-1),active,effect:active?'张飞连击时能横扫邻敌':'张飞普攻时可连击'};
+ function escapeBond(){
+  const {points,tier}=sideBondDetails(b,0).bondEscape;
+  const bond=BOND_DESIGNS.bondEscape;
+  return {points,max:bond.thresholds.at(-1),active:liu.status==='active',effect:tier?bond.actions[tier-1]:'血路需2点激活，后备不计入羁绊。'};
  }
  function prepare(){
   if(liu.status==='reserve')toggleLiu();
   return state;
  }
  toggleLiu();
- return {state,officers,might,toggleLiu,prepare};
+ return {state,officers,escapeBond,toggleLiu,prepare};
 }

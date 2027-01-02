@@ -34,7 +34,7 @@ test('fixed points show the basic effect and only the current special rule',()=>
  assert.equal(bondReference('bondSong'),null);
 });
 
-test('张飞的斗将详情只列档位，颜良与袁绍同场才显示加点',async()=>{
+test('张飞的斗将详情只列档位，颜良与袁绍同场也不补斗将',async()=>{
  const {bondSummary,bondDetail}=await import('../bond-display.mjs');
  const detail=ids=>{
   const units=ids.map(id=>({id,name:OFFICER_DESIGNS[id].name,troops:1000}));
@@ -44,5 +44,5 @@ test('张飞的斗将详情只列档位，颜良与袁绍同场才显示加点',
  assert.deepEqual(rows.map(r=>r[0]),['2 点','3 点 · 当前','4 点']);
  assert.doesNotMatch(JSON.stringify(rows),/颜良|袁绍/);
  assert.doesNotMatch(JSON.stringify(detail(['person-433','shao'])),/袁绍/);
- assert.deepEqual(detail(['yan','shao'])[0],['同阵','','颜良与袁绍同场 +1']);
+ assert.deepEqual(detail(['yan','shao']),detail(['yan']));
 });

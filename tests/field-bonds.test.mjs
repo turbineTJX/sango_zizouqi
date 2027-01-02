@@ -34,7 +34,7 @@ function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neu
  return {state,b,army:b.sides[side],foes:b.sides[1-side],ours:b.sides[side].units,theirs:b.sides[1-side].units};
 }
 for(const side of [0,1])test('倾国只有五点能在敌军首次出手时自动策反，阵营 '+side,()=>{
- for(const [points,names] of [[2,['貂蝉']],[4,['貂蝉','吕布','陈宫']],[5,['貂蝉','吕布','陈宫','大乔']]]){
+ for(const [points,names] of [[2,['貂蝉']],[2,['貂蝉','吕布','陈宫']],[4,['貂蝉','大乔','小乔','吕布','陈宫']],[5,['貂蝉','小乔','甄氏','大乔']]]){
   const {state,b,army,theirs}=battle(names,{side});
   assert.equal(rank(b,side,'bondCharm'),points);
   for(const enemy of theirs)firstOffense(b,enemy);
@@ -262,6 +262,16 @@ for(const side of [0,1])test('神速首名额外后备与前锋夹击才消耗�
  t.hp=0;afterBasic(b,u,t,late,api);
  assert.equal(u.intent,100);assert.equal(hits.length,1);
 });
+test('个人特质不能借同阵凑点，主君和同僚不能凭关系补档',()=>{
+ for(const key of ['bondCharm','bondHeroine','bondMusic','bondDuel','bondTiger'])assert.equal(FIELD_PARTNERS[key],undefined);
+ for(const [names,key,points] of [
+  [['关羽','张飞','刘备'],'bondMight',4],
+  [['诸葛亮','姜维','魏延','王平'],'bondMinister',2],
+  [['乐进','张辽','李典'],'bondSpear',2],
+  [['颜良','袁绍'],'bondDuel',2],
+  [['典韦','曹操'],'bondTiger',2]
+ ])assert.equal(sideBondDetails(battle(names).b,0)[key].points,points);
+});
 test('同阵只给团队加点，核心和同伴必须真实在场，不能借宝物冒充核心',()=>{
  for(const [key,leads] of Object.entries(FIELD_PARTNERS))for(const [lead,peers] of Object.entries(leads)){
   assert.ok(BOND_ASSIGNMENTS[lead][key]);
@@ -288,7 +298,7 @@ test('同阵只给团队加点，核心和同伴必须真实在场，不能借�
 for(const side of [0,1])test('五将同阵和离场降档，双方共用同一套存档校验 '+side,()=>{
  const {state,b,ours,army}=battle(['吕布','张辽','高顺','陈宫','貂蝉'],{side});
  const [lu,liao,gao,chen,diao]=ours;
- for(const [key,level] of Object.entries({bondMight:5,bondCharm:4,bondAmbush:4,bondSiege:5,bondRider:4})){
+ for(const [key,level] of Object.entries({bondMight:5,bondCharm:2,bondAmbush:3,bondSiege:4,bondRider:4})){
   assert.equal(rank(b,side,key),level);
   assert.equal(sideBondDetails(b,side)[key].points,level);
  }
@@ -302,8 +312,8 @@ for(const side of [0,1])test('五将同阵和离场降档，双方共用同一�
  for(const change of [{status:'reserve'},{hp:0},{withdrawing:true},{statuses:{stasis:{until:1}}},{field:{turnedUntil:1}},{isDecoy:true}]){
   const copy=structuredClone(b);
   Object.assign(copy.sides[side].units.find(t=>t.id===chen.id),change);
-  assert.equal(rank(copy,side,'bondCharm'),3);
-  assert.equal(rank(copy,side,'bondAmbush'),3);
+  assert.equal(rank(copy,side,'bondCharm'),2);
+  assert.equal(rank(copy,side,'bondAmbush'),2);
   assert.equal(rank(copy,side,'bondSiege'),4);
   assert.equal(rank(copy,side,'bondMight'),5);
  }
@@ -314,7 +324,7 @@ for(const side of [0,1])test('五将同阵和离场降档，双方共用同一�
  assert.equal(rank(resume(state).battle,side,'bondMight'),5);
 });
 test('枪戟贴敌才掩护两格内的队友，撤走同伴缩小保护圈，不减灼烧',()=>{
- const x=isolate(battle(['高顺','陈宫','张辽','貂蝉'])),{b,ours:[gao,chen,liao,diao],theirs:[enemy]}=x;
+ const x=isolate(battle(['高顺','刘晔','张辽','貂蝉'])),{b,ours:[gao,chen,liao,diao],theirs:[enemy]}=x;
  Object.assign(diao,{x:3,y:3});
  assert.equal(siegeCover(b,diao).source,gao);
  assert.equal(siegeCover(b,diao).factor,.5);
@@ -464,7 +474,7 @@ test('攻坚护卫遭第二队贴身、脱离接战或被控时，掩护出现�
  tactics.setStatus(b,gao,'stun',4);assert.equal(siegeCover(b,chen),null);
 });
 test('倒戈普攻不借奇兵首击，会破隐、消耗首次普攻并服从缴械',()=>{
- const {b,theirs:[u,t]}=isolate(battle(['貂蝉','吕布','陈宫','张辽','高顺']));
+ const {b,theirs:[u,t]}=isolate(battle(['貂蝉','吕布','陈宫','张辽','李典']));
  Object.assign(u,{x:11,y:2,cooldown:0});
  charm(b,0,[u]);assert.ok(u.field.turnedUntil);
  assert.equal(rank(b,0,'bondAmbush'),4);
@@ -506,7 +516,7 @@ test('后补毒士首度满档，未伤、已有可救伤兵、伤兵救尽分�
  syncField(b,{half(){assert.fail('二次中毒');}});
 });
 test('五点倾国倒戈到期后，读档再施军略只策反一个新目标',()=>{
- const x=isolate(battle(['曹操','貂蝉','陈宫','吕布','大乔'])),{b,army,theirs}=x;
+ const x=isolate(battle(['曹操','貂蝉','小乔','甄氏','大乔'])),{b,army,theirs}=x;
  firstOffense(b,theirs[0]);
  const first=army.field.receipts.bondCharm.targets[0];
  while(!b.result&&(b.tick<24||b.commandProgress<COMMAND_RESOURCE.capacity))tick(b);
@@ -523,11 +533,11 @@ test('五点倾国倒戈到期后，读档再施军略只策反一个新目标',
  assert.deepEqual(copy,b);
  resume(x.state);
 });
-test('music, charm and might activate together with a single team of six',()=>{
- const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
- assert.equal(rank(b,0,'bondMight'),5);
+test('music and charm activate together with the four native charm holders',()=>{
+ const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','甄氏','关羽']);
+ assert.equal(rank(b,0,'bondCharm'),5);
  for(let i=0;i<55&&!b.result;i++)tick(b);
- for(const key of ['bondMight','bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
+ for(const key of ['bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
  assert.equal(army.field.receipts.bondCharm.count,1);
  assert.equal(theirs.filter(t=>t.field.turnedUntil).length,1);
  assert.ok(theirs.every(t=>t.side===1));
@@ -608,6 +618,20 @@ function cast(u,id){
  assert.ok(unitTactics(u).some(s=>s.id===id),u.name+' '+id);
  u.intent=100;u.skillReady[id]=0;
 }
+test('倒戈期间的奋进在归队后可以读档，倒戈前的跨阵营施法无效',()=>{
+ const x=isolate(battle(['大乔','貂蝉','小乔','甄氏'],{opponents:['姜维','张飞']})),{b,ours:[target],theirs:[source]}=x;
+ b.tick=5;
+ const [turned]=charm(b,0,[source]);
+ assert.equal(turned,source);
+ cast(source,'advanceOrder');source.cooldown=0;
+ tick(b);
+ const status=target.statuses.rapidAdvance;
+ assert.equal(status.sourceId,source.id);
+ while(b.tick<source.field.turnedUntil)tick(b);
+ const bad=resume(x.state),fake=bad.battle.sides[0].units[0].statuses.rapidAdvance;
+ fake.castTick=source.field.turnedAt-1;fake.until=fake.castTick+25;
+ assert.throws(()=>resume(bad),/突进/);
+});
 test('掩杀追击已有异常、穿杨长弓远射能提高伤害，同兵力不会保送斩杀',()=>{
  for(const bow of [false,true]){
   const damage=[];
@@ -630,12 +654,12 @@ test('战法特性在命中时看本方满档，换兵、离场、再奏和反�
  for(const [names,type,id,key] of [
   [['吕布','高顺','张辽'],'cavalry','breakout','bondMight'],
   [['张辽','李典','乐进'],'cavalry','rush','bondAmbush'],
-  [['关羽','刘备','张飞'],'cavalry','pursuitCut','bondMight'],
-  [['高顺','张辽','陈宫'],'spear','spearThrust','bondSiege'],
-  [['陈宫','张辽','高顺'],'archer','silencePlan','bondAmbush'],
-  [['诸葛亮','魏延','姜维','王平'],'archer','silencePlan','bondMinister'],
+  [['关羽','黄忠','张飞'],'cavalry','pursuitCut','bondMight'],
+  [['高顺','张辽','刘晔'],'spear','spearThrust','bondSiege'],
+  [['陈宫','张辽','李典'],'archer','silencePlan','bondAmbush'],
+  [['诸葛亮','荀彧'],'archer','silencePlan','bondMinister'],
   [['周瑜','陆逊'],'archer','wildfire','bondWind'],
-  [['貂蝉','陈宫','吕布','大乔'],'archer','silencePlan','bondCharm']
+  [['貂蝉','小乔','甄氏','大乔'],'archer','silencePlan','bondCharm']
  ]){
   const {b,ours}=battle(names,{type}),u=ours[0];
   const skill=unitTactics(u).find(s=>s.id===id);
@@ -649,7 +673,7 @@ test('战法特性在命中时看本方满档，换兵、离场、再奏和反�
 });
 test('高顺贯甲实际命中后给近处两队加盾，距离过远或攻坚未满时没有额外保护',()=>{
  for(const keep of [true,false]){
-  const x=isolate(battle(['高顺',keep?'张辽':'曹性','陈宫','貂蝉'])),[gao,other,chen,diao]=x.ours;
+  const x=isolate(battle(['高顺',keep?'张辽':'曹性','陈宫','貂蝉','刘晔'])),[gao,other,chen,diao]=x.ours;
   Object.assign(chen,{x:4,y:3});Object.assign(diao,{x:4,y:4});
   cast(gao,'spearThrust');tick(x.b);
   assert.ok(x.theirs[0].hp<3000);
@@ -668,7 +692,7 @@ test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋�
  assert.equal(skill(zhou,'silencePlan').name,'封谋');
  for(const type of ['archer','longbow','crossbow','ship','mengchong'])
   assert.ok(unitTactics({...diao,formType:type}).every(t=>t.id!=='wildfire'));
- assert.equal(rank(x.b,0,'bondCharm'),3);
+ assert.equal(rank(x.b,0,'bondCharm'),2);
  cast(diao,'silencePlan');
  for(let i=0;i<8&&!x.theirs[0].field.turnedUntil;i++)tick(x.b);
  assert.equal(x.theirs[0].field.turnedUntil,x.b.tick+24);
@@ -679,7 +703,7 @@ test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋�
  assert.throws(()=>resume(saved),/在场羁绊/);
 });
 test('连环计配倾国只延续正在倒戈的部队，空档命中另策一队，落空不触发',()=>{
- const x=isolate(battle(['貂蝉','吕布','陈宫','大乔'],{type:'archer'})),{b,ours:[diao]}=x;
+ const x=isolate(battle(['貂蝉','小乔','甄氏','大乔'],{type:'archer'})),{b,ours:[diao]}=x;
  const drained=[];
  const s=unitTactics(diao).find(t=>t.id==='silencePlan'),api={link:tacticBond(b,diao,s),signal(){},drain(t,n){drained.push([t.id,n]);}};
  const first=charm(b,0),others=x.theirs.filter(t=>!first.includes(t));

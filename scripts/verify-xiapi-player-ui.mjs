@@ -22,21 +22,21 @@ try{
  await page.locator('#battle-board').waitFor();
  assert.equal(await page.locator('.battle-unit.side-0').count(),6);
  const panel=page.locator('#battle-bonds .bond-panel').first();
- for(const [key,tier] of Object.entries({bondCharm:3,bondMight:4,bondSiege:4,bondAmbush:3,bondRider:3})){
+ for(const [key,tier] of Object.entries({bondCharm:1,bondMight:4,bondSiege:3,bondAmbush:2,bondRider:3})){
   assert.equal(await panel.locator('[data-bond="'+key+'"]').getAttribute('data-bond-tier'),String(tier),key);
  }
  const charm=panel.locator('[data-bond="bondCharm"]');
  await charm.hover();
  const hover=page.locator('#bond-contributors-tooltip');
  await hover.waitFor({state:'visible'});
- assert.equal(await hover.locator('[data-art-portrait]').count(),3);
+ assert.equal(await hover.locator('[data-art-portrait]').count(),1);
  const text=await hover.innerText();
- for(const name of ['貂蝉','吕布','陈宫'])assert.ok(text.includes(name));
+ assert.match(text,/貂蝉/);assert.doesNotMatch(text,/吕布|陈宫/);
  await charm.click();
  const dialog=page.locator('.modal');
- for(const name of ['貂蝉','吕布','陈宫'])assert.ok((await dialog.innerText()).includes(name));
+ assert.doesNotMatch(await dialog.innerText(),/吕布|陈宫/);
  assert.match(await dialog.innerText(),/连环计/);
- assert.match(await dialog.innerText(),/4 点 · 当前.*−12%.*再补1点/);
+ assert.match(await dialog.innerText(),/2 点 · 当前.*−6%/);
  assert.match(await dialog.innerText(),/5 点.*策反兵力最多的一队1天/);
  await dialog.locator('[data-action="close"]').first().click();
  for(const [key,expected] of [

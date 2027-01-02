@@ -24,8 +24,8 @@ const melee=[['丁奉','spear',3500],['张任','halberd',3500],['韩当','halber
 const samples={
   倾国:{
     own:[['大乔','spear',2000],['小乔','halberd',2000],['貂蝉','cavalry',2000],
-      ['蔡琰','halberd',3000],['吕布','cavalry',4500],['关羽','spear',4500]],
-    enemy:melee,holders:['貂蝉','大乔','小乔']
+      ['甄氏','halberd',3000],['吕布','cavalry',4500],['关羽','spear',4500]],
+    enemy:melee,holders:['貂蝉','大乔','小乔','甄氏']
   },
   枪将:{
     own:[['赵云','cavalry',3000],['张飞','halberd',3500],['许褚','spear',4500],

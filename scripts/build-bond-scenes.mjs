@@ -399,9 +399,9 @@ for(const [key,links] of Object.entries(FIELD_PARTNERS)){
   }
 }
 assert.equal(result('倾国',['吕布','陈宫','貂蝉']).full,false);
-assert(result('倾国',['吕布','陈宫','貂蝉','甄氏']).full);
+assert.equal(result('倾国',['吕布','陈宫','貂蝉','甄氏']).rank,3);
 assert(result('倾国',['大乔','小乔','貂蝉','甄氏']).full);
-for(const key of ['猛将','奇兵','攻坚'])assert(result(key,['吕布','张辽','貂蝉','高顺','陈宫']).full,key);
+for(const [key,n] of Object.entries({猛将:5,奇兵:3,攻坚:4,倾国:2}))assert.equal(result(key,['吕布','张辽','貂蝉','高顺','陈宫']).rank,n,key);
 const data={groups,people,branchTeams,forms:options,scenarios:scenarios.map(({name,year,factions})=>({name,year,factions}))};
 const html=read('bond-scenes.template.html')
   .replace('/*BOND_SCENES*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))

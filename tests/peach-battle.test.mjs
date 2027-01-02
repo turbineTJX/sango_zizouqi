@@ -29,32 +29,32 @@ test('桃园识将的配兵、相克、战法和延揽效果来自正式规则',
  }
 });
 
-test('刘备可反复出入后备，跳过时原位上场，沿用同一战局和满阶猛将',()=>{
+test('刘备可反复出入后备，跳过时原位上场，沿用同一战局和血路加点',()=>{
  const drill=createPeachDrill(),b=drill.state.battle;
  const [liu,guan,zhang]=drill.officers.map(card=>b.sides[0].units.find(u=>u.id===card.id));
- const initial=drill.might();
+ const initial=drill.escapeBond();
  assert.equal(liu.status,'reserve');
- assert.equal(initial.points,4);
+ assert.equal(initial.points,1);
  assert.equal(initial.max,5);
  assert.equal(initial.active,false);
  assert.equal(topBond(b,guan,'bondMight'),false);
  assert.equal(drill.toggleLiu(),true);
- const full=drill.might();
- assert.equal(full.points,full.max);
+ const full=drill.escapeBond();
+ assert.equal(full.points,4);
  assert.equal(full.active,true);
  assert.notEqual(full.effect,initial.effect);
  assert.deepEqual([liu.x,liu.y],[1,3]);
  assert.equal(drill.toggleLiu(),false);
- assert.deepEqual(drill.might(),initial);
+ assert.deepEqual(drill.escapeBond(),initial);
  assert.equal(drill.prepare(),drill.state);
  assert.equal(drill.prepare().battle,b);
- assert.deepEqual(drill.might(),full);
+ assert.deepEqual(drill.escapeBond(),full);
  assert.deepEqual([liu.status,liu.x,liu.y],['active',1,3]);
  const might=sideBondDetails(b,0).bondMight;
- assert.equal(might.points,5);
- assert.equal(might.partnerPoints,2);
- assert.equal(topBond(b,guan,'bondMight'),true);
- assert.equal(topBond(b,zhang,'bondMight'),true);
+ assert.equal(might.points,4);
+ assert.equal(might.partnerPoints,1);
+ assert.equal(topBond(b,guan,'bondMight'),false);
+ assert.equal(topBond(b,zhang,'bondMight'),false);
 });
 
 function complete(state){

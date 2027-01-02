@@ -126,24 +126,17 @@ export const FIELD_BONDS={
 // A companion adds one team point only while the listed native holder is
 // present. This never grants personal ownership, core status or AI weights.
 export const FIELD_PARTNERS={
- // 吕布、张辽、高顺；貂蝉、吕布、陈宫
- bondMight:{'person-661':['liao','person-170'],'person-99':['person-636','person-433']},
- bondCharm:{'person-425':['person-661','person-447']},
- bondSiege:{'person-170':['liao','person-447']},
- // 张辽的两支旧部、司马懿的关中守军
- bondAmbush:{liao:['person-170','person-447','person-610','person-70'],'person-226':['person-77','person-482','person-228']},
- bondSpear:{'person-70':['liao','person-610']},
- // 曹魏宿卫、荀氏叔侄、蜀汉北伐军，刘备与关张
- bondTiger:{'person-472':['cao']},
- bondMinister:{'person-255':['yu'],'person-290':['person-137','person-125','person-46']},
+ // 同阵需有与羁绊对应的专长或具体战术配合。君臣、亲属、同阵营本身不加点。
+ // 猛将协同突阵，攻坚由陷阵营与张辽配合，奇兵由谋划与突袭配合。
+ bondMight:{'person-661':['liao','person-170'],'person-99':['person-433']},
+ bondSiege:{'person-170':['liao']},
+ bondAmbush:{liao:['person-447','person-610','person-70'],'person-226':['person-77','person-482','person-228']},
+ // 中枢辅政与护送撤退。
+ bondMinister:{'person-255':['yu']},
  bondEscape:{'person-636':['person-99','person-433']},
- // 江东水军、夷陵诸将、黄巾三兄弟
- bondVanguard:{'person-371':['person-246','person-119']},
+ // 水战火攻、黄巾术法、西凉骑军与南中山地战。
  bondWind:{'person-246':['person-467'],'person-603':['person-117','person-295'],'person-404':['person-436','person-441']},
- // 西凉马氏、河北诸将、南中诸部
  bondRider:{'person-516':['person-513']},
- bondRelief:{he:['yan','wen']},
- bondDuel:{yan:['shao']},
  bondTerrain:{'person-569':['person-249','person-208']},
 };
 

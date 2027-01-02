@@ -5,7 +5,7 @@ export const campaignLessons = [
   {id:'hefei', skill:'前后排布阵',
     deploy:'将乐进拖到李典旁边。张辽、乐进、李典同场可使“奇兵”达到满档。', fight:'部队自动接敌。选择武将头像可暂停战斗，查阅兵力。'},
   {id:'xiapi', skill:'首发与后备',
-    deploy:'以貂蝉替换宋宪，与吕布、陈宫同场激活满档“倾国”。貂蝉率弓弩兵，可用“离间”发动“连环计”。', fight:'上一轮倒戈结束后再施放军略。倾国满档可策反新目标，“连环计”次数耗尽后可恢复一次。'},
+    deploy:'以貂蝉替换宋宪，倾国2点让敌军普攻伤害降低6%。貂蝉率弓弩兵可用连环计。', fight:'保护貂蝉，等连环计命中后策反一队。下邳的首发无法凑满倾国。'},
   {id:'guandu', skill:'军略时机',
     deploy:'在军议中查看军团长和军师的军略。', fight:'军略条蓄满后可施放军略。'},
   {id:'chibi', skill:'水战与援军',
@@ -24,9 +24,8 @@ export function lessonInstruction(lesson,battle){
   if(lesson.id==='xiapi'){
     const starters=new Set(battle.sides[0].units.filter(u=>u.status==='active').map(u=>u.id));
     if(starters.has('person-425')){
-      if(!starters.has('person-661')||!starters.has('person-447'))return '将吕布、陈宫和貂蝉编入首发，激活满档“倾国”。';
-      if(!starters.has('liao')||!starters.has('person-170'))return '“倾国”已达满档。增派张辽、高顺，可使猛将、攻坚和奇兵同时达到满档。';
-      return '四项羁绊均已满档。双骑沿上、下两翼外侧两行突袭，高顺率枪戟兵护阵。';
+      if(!['person-661','liao','person-170'].every(id=>starters.has(id)))return '貂蝉已入阵。再派吕布、张辽和高顺可凑满猛将。';
+      return '猛将已满档。让吕布与张辽突阵，高顺护住身后的弓弩。貂蝉用连环计主动策反。';
     }
   }
   if(lesson.id==='hefei'){

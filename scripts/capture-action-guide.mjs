@@ -356,8 +356,8 @@ const groups={
   await shot('peach-compare','同一开局对比商业和农业优先的首旬净增减');
   await click('peach-next');await shot('peach-troop','刘备的特性和战法，选弓兵在后排远射');
   for(const key of ['archer','cavalry','spear'])await page.locator('[data-action="peach-troop"][data-key="'+key+'"]').click();
-  await click('peach-next');await shot('peach-bench','关张同阵，猛将还差一点');
-  await click('peach-liu');await shot('peach-bond','刘备上场，猛将达到五点');
+  await click('peach-next');await shot('peach-bench','关羽自带一点血路');
+  await click('peach-liu');await shot('peach-bond','刘备上场，血路达到四点');
   await click('peach-battle');
   await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
   await shot('peach-deploy','拖张飞到亮格，枪兵拦骑兵');

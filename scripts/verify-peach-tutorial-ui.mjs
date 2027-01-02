@@ -94,12 +94,12 @@ async function lessons(){
   await action('troop',type).click();
  }
  await action('next').click();
- const might=page.locator('.peach-orders h2');
- assert.match(await might.innerText(),/猛将\s*4\/5/);
+ const escapeBond=page.locator('.peach-orders h2');
+ assert.match(await escapeBond.innerText(),/血路\s*1\/5/);
  await chapterShot('04-bonds');
  await action('liu').click();
- assert.match(await might.innerText(),/猛将\s*5\/5/);
- await chapterShot('05-full-bond');
+ assert.match(await escapeBond.innerText(),/血路\s*4\/5/);
+ await chapterShot('05-active-bond');
 }
 
 async function checkDeployment(view){

@@ -6,7 +6,6 @@ import {areaPreview,stratagemTargetIds} from '../stratagem-area-view.mjs';
 import {finishTacticBond} from '../field-tactics.mjs';
 import {stratagemHasEffect} from '../stratagem-area.mjs';
 import {issueCommand,lockDeployment,stepBattle,validateSave,STRATAGEMS} from '../engine.mjs';
-import {shieldAmount} from '../tactics.mjs';
 import {hexDistance,sideCell} from '../hex-grid.mjs';
 import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
 
@@ -71,23 +70,16 @@ for(const side of [0,1])test('疾风迅雷只衔接内圈战法突进，不重�
  assert.ok(applies(5));
 });
 
-test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预览、实际效果和读档相符',()=>{
- const s=opening(6),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
- let covered=false;
- // 留住首道军略，等横冲命中后再给吕布续突进。
+test('下邳未满攻坚不触发贯甲掩护，张辽续吕布突进的预览、实际效果和读档相符',()=>{
+ const s=opening(6),b=s.battle,lu=at(b,'吕布');
+ // 固定接敌时机，让吕布有战意施展横冲，张辽留出施令时间。
+ lu.intent=100;
+ for(const u of b.sides[1].units)u.cooldown=80;
  while(b.tick<100&&!b.result){
   stepBattle(b,{pauseForReinforcements:false});
-  if(b.effects.some(e=>e.text?.includes('掩护高顺'))){
-   const layers=g.statuses.shield.layers.filter(l=>l.source===g.id+':spearThrust');
-   assert.equal(layers.length,1);
-   assert.equal(layers[0].until,b.tick+25);
-   assert.ok(shieldAmount(b,g)>0&&shieldAmount(b,g)<=g.maxHp);
-   assert.ok(b.moments.some(m=>m.tick===b.tick&&m.text.includes('掩护高顺')));
-   covered=true;
-  }
+  assert.ok(!b.effects.some(e=>e.text?.includes('掩护高顺')));
   if(lu.statuses.rapidAdvance?.sourceTactic==='breakout')break;
  }
- assert.ok(covered);
  assert.equal(lu.statuses.rapidAdvance?.sourceTactic,'breakout');
  assert.ok(lu.statuses.rapidAdvance.until>b.tick);
  const forged=validateSave(structuredClone(s));

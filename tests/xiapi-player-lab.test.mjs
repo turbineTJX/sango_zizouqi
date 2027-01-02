@@ -5,7 +5,7 @@ import {validateSave,COMMAND_RESOURCE,fillSlots,reserveDeploymentUnit,stepBattle
 import {rank} from '../field-rules.mjs';
 import {rankEnemyReserves} from '../battle-ai.mjs';
 
-test('下邳同阵开局保留原军力和援军，倾国四点不会自动策反或随军略策反',()=>{
+test('下邳同阵开局保留原军力和援军，倾国两点不会自动策反或随军略策反',()=>{
  const s=xiapiCompany(undefined,{sixth:'zang'}),b=s.battle,stock=generateBattle(historicalBattleDraft('xiapi')).battle;
  const roster=a=>a.units.map(u=>[u.id,u.initial,u.level,u.treasureIds,u.arrivalTick]).sort();
  for(const side of [0,1])assert.deepEqual(roster(b.sides[side]),roster(stock.sides[side]));
@@ -18,7 +18,7 @@ test('下邳同阵开局保留原军力和援军，倾国四点不会自动策�
  assert.equal(lockDeployment(b),null);
  const record=()=>b.sides[0].field.receipts.bondCharm;
  while(!b.result&&b.commandProgress<COMMAND_RESOURCE.capacity)stepBattle(b);
- assert.equal(rank(b,0,'bondCharm'),4);
+ assert.equal(rank(b,0,'bondCharm'),2);
  assert.equal(record(),undefined);
  assert.ok(issueCommand(b,'disrupt',{x:-1,y:-1}));
  const saved=validateSave(JSON.parse(JSON.stringify(s)));
@@ -28,19 +28,19 @@ test('下邳同阵开局保留原军力和援军，倾国四点不会自动策�
  assert.deepEqual(saved.battle,b);validateSave(structuredClone(s));
 });
 
-test('下邳四点倾国的连环计只施放一次，成功军略不重整它',()=>{
+test('下邳两点倾国的连环计只施放一次，成功军略不重整它',()=>{
  const s=xiapiCompany(1,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const diao=b.sides[0].units.find(u=>u.id===XIAPI_IDS.diao);
  while(!b.result&&b.commandProgress<COMMAND_RESOURCE.capacity)stepBattle(b);
- assert.equal(rank(b,0,'bondCharm'),4);
+ assert.equal(rank(b,0,'bondCharm'),2);
  assert.equal(diao.tacticCasts.silencePlan,1);
  assert.equal(issueCommand(b,'disrupt',{x:4,y:5,rotation:0}),null);
  assert.equal(diao.tacticRestored.silencePlan,undefined);
  validateSave(structuredClone(s));
 });
 
-test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会重复补发',()=>{
+test('下邳攻坚和倾国未满，军略不会重整贯甲和连环计',()=>{
  const s=xiapiCompany(2,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const unit=k=>b.sides[0].units.find(u=>u.id===XIAPI_IDS[k]);
@@ -56,11 +56,11 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
   validateSave(structuredClone(s));
  };
  order('disrupt',4,5,30);
- assert.equal(unit('gao').tacticRestored.spearThrust,1);
- assert.equal(unit('gao').skillReady.spearThrust,undefined);
- assert.equal(unit('diao').tacticCasts.silencePlan,undefined);
+ assert.equal(rank(b,0,'bondSiege'),4);
+ assert.equal(unit('gao').tacticRestored.spearThrust,undefined);
+ assert.equal(unit('diao').tacticCasts.silencePlan,1);
  assert.equal(unit('diao').tacticRestored.silencePlan,undefined);
- // 贯甲已重整。四点倾国允许主动连环计，但军略不能重整它。
+ // 攻坚只有四点。两点倾国允许主动连环计，但军略不能重整它。
  while(!b.result&&b.tick<66)stepBattle(b);
  assert.equal(unit('diao').tacticCasts.silencePlan,1);
  assert.equal(unit('diao').tacticRestored.silencePlan,undefined);
@@ -90,7 +90,7 @@ test('human starter swaps use six real historical units and preserve the fixed e
  assert.deepEqual(after.battle.sides[1],before.battle.sides[1]);assert.equal(after.battle.sides[0].units.reduce((n,u)=>n+u.initial,0),38000);
  const bonds=sideBonds(after.battle,0);
  assert.equal(sideBonds(before.battle,0).bondCharm,undefined);
- assert.deepEqual(bonds.bondCharm,{points:4,tier:3});
+ assert.deepEqual(bonds.bondCharm,{points:2,tier:1});
  assert.deepEqual(bonds.bondMight,{points:5,tier:4});
  assert.equal(after.battle.sides[0].units.filter(u=>u.status==='active').length,6);assert.equal(after.battle.sides[0].units.find(u=>u.id===XIAPI_IDS.diao).status,'active');
  assert.doesNotThrow(()=>validateSave(structuredClone(after)));

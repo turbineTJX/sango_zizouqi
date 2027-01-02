@@ -81,15 +81,15 @@ export function createPeachTutorial({render,esc,enterBattle,leave}){
    `${facts}<h3>${u.troopHint}</h3><p class="peach-error">${hint}</p>`,choices);
  }
  function bonds(){
-  const m=drill.might();
+  const m=drill.escapeBond();
   const team=lineUp((u,i)=>i?`<small>${u.troopName} · 在场</small>`:button('liu',m.active?'退回后备':'刘备上场',!m.active));
   const meter=Array.from({length:m.max},(_,i)=>`<i class="${i<m.points?'filled':''}"></i>`).join('');
-  return lesson(team,`猛将 ${m.points}/${m.max}${m.active?' · 满档':''}`,
-   `<div class="peach-meter">${meter}</div><p>${m.effect}</p><p>${m.active?'刘备与关羽同场，猛将加 1 点。':'后备不计入羁绊。'}</p>`,
+  return lesson(team,`血路 ${m.points}/${m.max}${m.active?' · 已激活':''}`,
+   `<div class="peach-meter">${meter}</div><p>${m.effect}</p><p>${m.active?'刘备、关羽各1点，关羽和张飞与刘备同阵再各加1点。':'关羽自带1点。让刘备上场，看看同阵加点。'}</p>`,
    m.active?button('battle','出战黄巾',true):'');
  }
  function markup(){
-  const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${[town?.advanced,matched===3,drill.might().active][i]?'✓':'一二三四'[i]}</span>${name}</button>`).join('');
+  const nav=chapters.map((name,i)=>`<button data-action="peach-chapter" data-index="${i}" ${chapter===i?'aria-current="step"':''}><span>${[town?.advanced,matched===3,drill.escapeBond().active][i]?'✓':'一二三四'[i]}</span>${name}</button>`).join('');
   return `<main class="peach-school"><header class="lobby-nav">${button('exit','返回首页')}<h1>桃园初战</h1>${button('training','内政指引')}${button('field','军事指引')}${button('guides','开局提示')}</header>
     <div class="peach-book"><nav aria-label="教学章节">${nav}</nav>${[affairs,troops,bonds][chapter]()}</div>
     <footer>桃园初战不写存档。内政与军事指引将开启普通对局。</footer></main>`;

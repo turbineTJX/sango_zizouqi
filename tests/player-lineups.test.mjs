@@ -1,28 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lineups,plans,prepareLineup,counterPlan,lineupDraft,arrangeLineup} from '../scripts/player-lineups.mjs';
-import {audit,duels,switches,validation,playOrder,faceOff} from '../scripts/audit-player-lineups.mjs';
+import {duels,switches,validation,playOrder,faceOff} from '../scripts/audit-player-lineups.mjs';
 import {flank,swapOfficer,swapCases} from '../scripts/audit-officer-swaps.mjs';
 import {sideCell} from '../hex-grid.mjs';
 import {lockDeployment,stepBattle,validateSave,battleStratagems} from '../engine.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {rank} from '../field-rules.mjs';
-test('倒戈期间的奋进在归队后可以读档，倒戈前的跨阵营施法无效',()=>{
- const plan=key=>plans.find(p=>p.key===key);
- let checked=false;
- audit(plan('family'),92077,false,{auto:(s,phase)=>{
-  if(checked||phase!=='step')return;
-  const b=s.battle,source=b.sides[0].units.find(u=>u.name==='姜维');
-  const target=b.sides[1].units.find(u=>u.name==='大乔'),status=target.statuses.rapidAdvance;
-  if(status?.sourceId!==source.id||b.tick<source.field.turnedUntil)return;
-  validateSave(structuredClone(s));
-  const bad=structuredClone(s),fake=bad.battle.sides[1].units.find(u=>u.id===target.id).statuses.rapidAdvance;
-  fake.castTick=source.field.turnedAt-1;fake.until=fake.castTick+25;
-  assert.throws(()=>validateSave(bad),/突进/);
-  checked=true;
- }},plan('charm'));
- assert.ok(checked);
-});
 const budget=a=>a.units.reduce((n,u)=>n+u.initial,0);
 test('同一位置可自由换将，兵种、分兵、队友、任职和军略方案都保留',()=>{
  const cases=swapCases();
@@ -129,7 +113,7 @@ test('互战不重名，保留全部验证种子和交换方向',()=>{
  }
 });
 test('双方布阵回放包含对手单独下令后的当回合状态',()=>{
- const turns=new Map(),rival=swapOfficer(plans.find(t=>t.key==='charm'),'庞统','小乔');
+ const turns=new Map(),rival=plans.find(t=>t.key==='tao-cheap');
  const match=faceOff(flank,rival,validation[0],({battle:b},phase)=>{
   if(phase==='step'||phase==='order')turns.set(b.tick,b.enemyCommand.commandSerial);
  });
