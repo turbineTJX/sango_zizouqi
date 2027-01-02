@@ -1,3 +1,4 @@
+import {PERFORMANCE_BUDGETS} from './performance-budgets.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -100,8 +101,13 @@ try{
  result.errors=errors;assert.equal(await fingerprint(),signature);
  await writeFile(out+'/result.json',JSON.stringify(result,null,2)+'\n');
  assert.deepEqual(errors,[]);assert.deepEqual(graphicsWarnings,[]);assert.deepEqual(result.rawTownRequests,[],'source art must be compiled rather than decoded in the live map');assert.deepEqual(result.rasterCalls,[],'GPU map must not rasterize SVG or encode PNG at runtime');assert.ok(result.savedUnchanged);
+ const wheel={wheelColdMs:result.cold.inputToPaintMs,wheelUpdateMs:result.wheelAnchor.firstUpdateMs,wheelFrameP95Ms:result.coarseWheel.frameP95,wheelFrameMaxMs:result.coarseWheel.frameMax};
+ console.log(JSON.stringify({wheel,scenes:result.scenes.map(({size,frameP95,frameMax})=>({size,frameP95,frameMax}))}));
  for(const scene of result.scenes){assert.equal(scene.resources.backend,'webgl');assert.equal(scene.resources.errors,0);assert.ok(scene.resources.artBytes<=64*1024*1024);assert.ok(scene.resources.terrainBytes<=64*1024*1024);assert.ok(scene.frameP95<=20,'60 FPS frame target missed at '+scene.size+': '+scene.frameP95);}
- assert.ok(result.coarseWheel.frameP95<=20,'mouse wheel frame target missed: '+result.coarseWheel.frameP95);
+ for(const [metric,value] of Object.entries(wheel)){
+  const limit=PERFORMANCE_BUDGETS.desktop[metric];
+  assert.ok(Number.isFinite(value)&&value>=0&&value<=limit,metric+' measured '+value+' ms, limit '+limit+' ms');
+ }
  // A city flight can run for 510 ms. Compare the same settled viewport
  // on either side of context loss, even on a slower graphics driver.
  await page.waitForFunction(()=>!document.querySelector('.national-world').hasAttribute('data-map-flight'));

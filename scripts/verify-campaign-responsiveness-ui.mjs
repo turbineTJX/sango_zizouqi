@@ -1,3 +1,4 @@
+import {PERFORMANCE_BUDGETS} from './performance-budgets.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
@@ -43,14 +44,22 @@ try{
  const direct=validateCampaign(JSON.parse(raw));assert.equal(beginExecution(direct),null);
  // Continuous playback may finish another day before the pause click settles.
  // Compare every committed field at the observed date, including those days.
+ function replayDay(){
+  const day=direct.campaign.day,start=performance.now();
+  advanceCampaignDay(direct);
+  const dayMs=performance.now()-start;
+  console.log(JSON.stringify({day,dayMs}));
+  assert.ok(direct.campaign.day>day,'replay must advance');
+  assert.ok(dayMs<=PERFORMANCE_BUDGETS.desktop.dayMs,'campaign day exceeded desktop budget: '+dayMs+' ms');
+ }
  const begun=await saved(),begunDay=JSON.parse(begun).campaign.day;
- while(direct.campaign.day<begunDay)advanceCampaignDay(direct);
+ while(direct.campaign.day<begunDay)replayDay();
  assert.equal(begun,serializeCampaign(direct),'background begin uses the common execution handler');
  await page.evaluate(()=>{globalThis.mapIdentity={svg:document.querySelector('.national-world'),terrain:document.querySelector('.ancient-atlas-terrain'),image:document.querySelector('.ancient-atlas-terrain image')};});
  await runCampaignDay(page);await page.waitForFunction(()=>document.querySelector('.world-turn')?.getAttribute('aria-busy')==='false',{},{timeout:120000});
  const completed=await saved(),completedDay=JSON.parse(completed).campaign.day;
  assert.ok(completedDay>direct.campaign.day,'playback commits at least one complete day');
- while(direct.campaign.day<completedDay)advanceCampaignDay(direct);
+ while(direct.campaign.day<completedDay)replayDay();
  assert.equal(completed,serializeCampaign(direct),'the completed daily state equals the foreground engine');
  assert.ok(await page.evaluate(()=>mapIdentity.svg===document.querySelector('.national-world')&&mapIdentity.terrain===document.querySelector('.ancient-atlas-terrain')&&mapIdentity.image===document.querySelector('.ancient-atlas-terrain image')),'daily refresh must retain the SVG, terrain and decoded image nodes');
  const patchChecks=await page.evaluate(async()=>{

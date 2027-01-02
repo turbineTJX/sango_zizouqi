@@ -13,11 +13,11 @@ import {planBattleCouncilsAI,lockDeployment} from '../engine.mjs';
 import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 
-const root=resolve(import.meta.dirname,'..'),out=resolve(root,process.env.ART_PERFORMANCE_OUT||'work/art-performance-fix-20261027');await mkdir(out,{recursive:true});
+const root=resolve(import.meta.dirname,'..'),out=resolve(root,process.env.ART_PERFORMANCE_OUT||'work/art-performance-'+Date.now());await mkdir(out,{recursive:true});
 const sources=['app.js','art-assets.mjs','art-battle.mjs','art-models.mjs','native-model-batches.mjs','game-audio.mjs','officer-voice-player.mjs','asset-server.mjs','asset-archive.mjs','sw.js','presentation-style.mjs','battle-text-cache.mjs','battle-effects.mjs','battle-cinematic.mjs','art-strategic-map.mjs','server.mjs','packaging/desktop.mjs','scripts/release-lib.mjs','scripts/release-worker-source.mjs'];
 const fingerprint=async()=>createHash('sha256').update((await Promise.all(sources.map(f=>readFile(resolve(root,f))))).map(b=>b.toString()).join('\n')).digest('hex');
 const fileFingerprints=async()=>Object.fromEntries(await Promise.all(sources.map(async f=>[f,createHash('sha256').update(await readFile(resolve(root,f))).digest('hex')])));
-const result={date:'2026-10-27',sourceSignature:await fingerprint(),notes:['Read-only runtime audit; no asset files changed.','Static server uses the actual asset/local-art handlers; service workers are blocked for isolated measurements.','Headless Edge measurements describe this machine and workload, not physical phone GPU performance.']};
+const result={date:new Date().toISOString(),sourceSignature:await fingerprint(),notes:['Read-only runtime audit; no asset files changed.','Static server uses the actual asset/local-art handlers; service workers are blocked for isolated measurements.','Headless Edge measurements describe this machine and workload, not physical phone GPU performance.']};
 result.sourceFilesBefore=await fileFingerprints();
 const catalog=JSON.parse(await readFile(assetFile('./assets/manifest.json'),'utf8'));
 const officers=JSON.parse(await readFile(assetFile(catalog.officers),'utf8'));
@@ -56,7 +56,9 @@ try{
   const council=await context.newPage();
   for(const path of ['manifest.json','officers/manifest.json'])await council.route('**/assets/'+path,async route=>{await new Promise(ok=>setTimeout(ok,path==='manifest.json'?2200:800));await route.continue();});
   const ready=council.waitForResponse(response=>response.url().endsWith('/assets/officers/manifest.json'));
-  await council.goto(base);await importSaveFixture(council,fixture);await council.locator('.retreat-council>summary').click();await council.locator('[data-retreat-batch]').fill('123');
+  await council.goto(base);await importSaveFixture(council,fixture);
+  await council.locator('[data-action="show-council"]:visible').first().click();
+  await council.locator('.retreat-council>summary').click();await council.locator('[data-retreat-batch]').fill('123');
   await council.locator('[data-retreat-batch]').evaluate(el=>{globalThis.draftBeforeArt=el;});
   const saved=await council.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1'));
   await ready;await council.waitForTimeout(150);
@@ -85,7 +87,9 @@ try{
   const savedFetch=await fetch(assetURL),blob=await savedFetch.blob(),blobURL=URL.createObjectURL(blob);
   const originalImage=globalThis.Image;let release;
   globalThis.Image=class extends originalImage{set src(value){if(value===url){release=()=>{super.src=blobURL;};}else super.src=value;}get src(){return super.src;}};
-  let effectRefreshes=0;const effects={clock:0,actions:[],cinematics:[],currentCinematic:()=>null,currentActions:()=>[],invalidate:()=>effectRefreshes++};
+  // Count rendered effect frames, coalescing requests through the production scheduler.
+  const {BattleEffects}=await import('/battle-effects.mjs');
+  let effectRefreshes=0;const effects={clock:0,actions:[],cinematics:[],currentCinematic:()=>null,currentActions:()=>[],invalidate:BattleEffects.prototype.invalidate,draw:()=>effectRefreshes++};
   const view=new BattleArt(host,effects);view.modelLoading=true;let draws=0;const draw=view.draw.bind(view);view.draw=t=>{draws++;draw(t);};
   try{
    art.pack={id:'local-playtest',portraits:{},criticals:{},troops:{spear:{idle:{url,columns:1,rows:1,frames:1,duration:1}}},models:{}};
@@ -93,9 +97,9 @@ try{
    view.modelPack=art.pack;view.modelLoading=true;const marker=document.createElement('div');marker.dataset.unit='cao';host.append(marker);
    view.update({id:'late-sprite',tick:0,terrain:'land',sides:[{units:[unit]}],effects:[]},{paused:true,speed:1});
    await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));await new Promise(ok=>setTimeout(ok,200));
-   const before=draws,image=art.images.get(url);release();await image.decode();await new Promise(ok=>setTimeout(ok,200));
-   const after=draws,ready=host.querySelector('[data-unit]').classList.contains('has-unit-art');view.invalidate();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
-   return {kind:'Synthetic delayed sprite; existing image bytes, paused WebGL fallback path',drawsWhileLoadingFinished:after-before,effectRefreshes,effectClock:effects.clock,imageDecoded:!!image.naturalWidth,hasArtBeforeManualInvalidation:ready,hasArtAfterManualInvalidation:host.querySelector('[data-unit]').classList.contains('has-unit-art')};
+   const before=draws,initialEffects=effectRefreshes,image=art.images.get(url);release();await image.decode();await new Promise(ok=>setTimeout(ok,200));
+   const after=draws,renderedEffects=effectRefreshes-initialEffects,ready=host.querySelector('[data-unit]').classList.contains('has-unit-art');view.invalidate();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+   return {kind:'Synthetic delayed sprite; existing image bytes, paused WebGL fallback path',drawsWhileLoadingFinished:after-before,effectRefreshes:renderedEffects,effectClock:effects.clock,imageDecoded:!!image.naturalWidth,hasArtBeforeManualInvalidation:ready,hasArtAfterManualInvalidation:host.querySelector('[data-unit]').classList.contains('has-unit-art')};
   }finally{view.destroy();host.remove();URL.revokeObjectURL(blobURL);globalThis.Image=originalImage;art.pack=pack;art.images.delete(url);}
  },catalog.town.art.arrowTower);
  assert.equal(result.pausedSpriteLateLoad.imageDecoded,true);assert.equal(result.pausedSpriteLateLoad.hasArtBeforeManualInvalidation,true);assert.equal(result.pausedSpriteLateLoad.drawsWhileLoadingFinished,1);
